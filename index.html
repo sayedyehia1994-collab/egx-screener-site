@@ -3103,7 +3103,8 @@ function loadSignals(){
   (function next(i){
     if(i>=paths.length){ renderVA(); return; }
     fetch(paths[i]+'?v='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(j){ SIG=j; renderVA(); renderTop(); try{ renderSessLine(); }catch(e){} try{ renderList(); }catch(e){} })
+      .then(function(j){ SIG=j; renderVA(); renderTop(); try{ renderSessLine(); }catch(e){} try{ renderList(); }catch(e){}
+        if(STATE.view==='ind'){ try{ renderInd(); }catch(e){} } })
       .catch(function(){ next(i+1); });
   })(0);
 }
