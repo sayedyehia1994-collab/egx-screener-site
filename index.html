@@ -394,6 +394,8 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 @media (max-width:560px){
   .tnm{max-width:132px}
   .top10 .tnm{max-width:104px}
+  .top10 .t10rows{max-height:none;overflow:visible}
+  .top10 .t10r{padding:9px 10px}
   .top10 .l1{flex-wrap:wrap;row-gap:4px;gap:7px}
   .top10 .chg{min-width:48px}
   .top10 .sc{order:9}
@@ -435,6 +437,14 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .top10{display:none;margin:16px 0 2px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
 .top10.show{display:block}
 .top10 .t10rows{max-height:56vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+html{scrollbar-width:thin;scrollbar-color:#2b3646 transparent}
+*{scrollbar-width:thin;scrollbar-color:#2b3646 transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2b3646;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:#3a4757}
+::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
 .idxbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px 8px;border-bottom:1px solid #1b2637}
 .idxT{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid #2b3a52;background:#131c29;color:#cfe0f4;cursor:pointer}
 .idxT.on{background:#12302a;border-color:#24604f;color:#7fd7bd}
