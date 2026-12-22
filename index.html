@@ -786,11 +786,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .nhhead .car{margin-inline-start:auto;font-style:normal;color:#64748b}
 .nhbody{display:none}
 .nhgroup.open .nhbody{display:block}
-.nhrow .px,.nhrow .chg,.nhrow .sc{color:#64748b}
-.nhrow .r1{gap:8px;padding-bottom:0}
-.nhrow .nhb{margin-inline-start:auto}
-.nhwhy{font-size:11px;color:#4b5563;padding:2px 12px 10px}
-.nhrow{padding-bottom:2px}
+.nhrow{padding:0}
+.nh1{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:11px 12px}
+.nh1 .tkr{font-weight:700;font-size:13px;color:#111827}
+.nh1 .tnm{font-size:11.5px;color:#4b5563;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.nh1 .nb{margin-inline-start:0}
 /* ---------- separate views: one page per tab (2026-12-22) ---------- */
 .view{display:none}
 .view.on{display:block}
@@ -3308,10 +3308,10 @@ function noHistGroup(q){
   var h='<div class="nhgroup"><button class="nhhead" type="button" onclick="this.parentNode.classList.toggle(\'open\')">'+
     '<b>مفيش تاريخ ('+keys.length+' سهم)</b><span> · الجلسة '+esc(NH.asof||'')+' · مش في البانل · مفيش قراية</span><i class="car">▾</i></button><div class="nhbody">';
   keys.forEach(function(t){
-    h+='<div class="row nhrow" data-i="'+esc(t)+'"><div class="r1">'+logoHTML({tick:t})+
-      '<span class="tkw"><span class="tkr">'+esc(t)+'</span><span class="tnm">'+esc(((nameOf(t)||{}).ar)||'')+'</span></span>'+
-      '<span class="nhb">'+nhBadge(t)+'</span></div>'+
-      '<div class="nhwhy">'+esc('مفيش له بارات في البانل، فمفيش سعر ولا قراية')+'</div></div>';
+    h+='<div class="row nhrow" data-i="'+esc(t)+'"><div class="nh1">'+logoHTML({tick:t})+
+      '<span class="tkr">'+esc(t)+'</span>'+
+      '<span class="tnm">'+esc(((nameOf(t)||{}).ar)||'')+'</span>'+
+      nhBadge(t)+'</div></div>';
   });
   h+='</div></div>'; return h;
 }
