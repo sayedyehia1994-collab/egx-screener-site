@@ -1974,6 +1974,9 @@ function chartSVG(r){
   return h;
 }
 
+var LIC_LABEL={'kaggle-pdosss':'Kaggle · pdosss · Apache 2.0',
+                'kaggle-alrefaey-yahoo':'Kaggle · alrefaey · CC0',
+                'kaggle-eyadshaban':'Kaggle · eyadshaban · ترخيص مش واضح'};
 function chartCap(r){
   var C=STATE.charts;
   var SC=sessOhlcOf(r.tick);
@@ -2668,7 +2671,8 @@ function archiveToScan(rec){
   return {totalCount:rows.length, data:rows};
 }
 function loadFromArchive(){
-  return fetch(ALT('archive/index.json'),{cache:'no-store'}).catch(function(){ return fetch('archive_index.json',{cache:'no-store'}); })
+  function tryIdx(p){ return fetch(p,{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('فهرس الأرشيف HTTP '+r.status); return r; }); }
+  return tryIdx('archive/index.json').catch(function(){ return tryIdx('archive_index.json'); })
     .then(function(r){ if(!r.ok) throw new Error('فهرس الأرشيف HTTP '+r.status); return r.json(); })
     .then(function(ix){
       var list=(ix&&ix.sessions)||ix||[];
