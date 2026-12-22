@@ -361,6 +361,9 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .hot .ar{font-size:12px;color:var(--dim);line-height:1.95;margin-top:6px}
 .hotrows{margin-top:8px}
 .probblk .b{line-height:1.9}
+.ulrow{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px}
+.ulrow b{min-width:58px;color:#e6edf3;direction:ltr}
+.ulrow span{color:var(--dim)}
 .probBig{font-size:30px;font-weight:700;color:#e6edf3;direction:ltr;text-align:right;line-height:1.2}
 .probSub{font-size:11.5px;color:var(--dim);margin-top:2px}
 .tvv{display:inline-block;margin-inline-end:8px}
@@ -1924,12 +1927,27 @@ function probHTML(r){
   }
   return head+sess+h;
 }
+function renderUnscored(){
+  var P=STATE.prob; if(!P||!P.unscored||!P.unscored.length) return;
+  var host=document.getElementById('unscored');
+  if(!host){ var l=document.getElementById('list'); if(!l) return;
+    host=document.createElement('div'); host.id='unscored';
+    l.parentNode.insertBefore(host, l.nextSibling); }
+  var h='<div class="blk probblk"><h3>مش مقيس ('+P.unscored.length+' سهم) — الجلسة '+esc(P.session)+'</h3><div class="b">'
+    +'<div class="anNote">الأسهم دي مش داخلة في القياس، والسبب مكتوب جنب كل واحد. مش بنحط صفر ومش بنستبدل المستوى الناقص. أغلبهم مش في قايمة الفلتر أصلاً، فمفيش لهم كارت تفاصيل.</div>'
+    + P.unscored.map(function(u){
+        var m=(u.missing||[]).map(function(x){ return PROB_LABEL[x]||x; }).join(' · ');
+        return '<div class="ulrow"><b>'+esc(u.ticker)+'</b><span>'+esc(m)+'</span></div>';
+      }).join('')
+    +'</div></div>';
+  host.innerHTML=h;
+}
 function loadProbability(){
   var paths=['probability.json','bars/probability.json'];
   (function next(i){
     if(i>=paths.length) return;
     fetch(paths[i],{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(j){ if(!j||!j.scores) throw 0; STATE.prob=j; try{ renderTop(); renderList(); }catch(e){} })
+      .then(function(j){ if(!j||!j.scores) throw 0; STATE.prob=j; try{ renderTop(); renderList(); renderUnscored(); }catch(e){} })
       .catch(function(){ next(i+1); });
   })(0);
 }
