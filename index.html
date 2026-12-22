@@ -550,6 +550,8 @@ header .sub{font-size:12px;line-height:1.75;margin-top:5px;max-width:62ch}
 .statusline{font-size:11px;margin:4px 0 0;line-height:1.8;color:#7fd7bd}
 .statusline.warn{color:#e8c477}
 .statusline.bad{color:#f0a8b4}
+.autoline{font-size:10.5px;margin:1px 0 0;line-height:1.7;color:var(--dim)}
+.autoline.on{color:#7fd7bd}
 .mo{margin:12px 0 0;border:1px solid var(--cardline);border-radius:var(--r);background:var(--panel);padding:12px 13px}
 .mo .moh2{display:flex;align-items:baseline;gap:8px;font-size:12px;font-weight:700;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 .mo .tagx{font-size:10px;font-weight:600;color:var(--dim);background:#0d1219;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
@@ -578,7 +580,7 @@ header .sub{font-size:12px;line-height:1.75;margin-top:5px;max-width:62ch}
 .mo td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 .mo .mox{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--dim);line-height:1.85}
 .mo .mox b{color:var(--ink);font-weight:600}
-@media (max-width:560px){.mo{padding:10px 11px}.mo .mok{grid-template-columns:1fr 1fr}.mo .mok1 b{font-size:14px}}
+@media (max-width:560px){.mo{padding:10px 11px}.mo .moh{flex-direction:column;align-items:flex-start;gap:2px}.mo .moh b{font-size:13.5px}.mo .moh .mos{margin-inline-start:0;font-size:10.5px}.mo .mok{grid-template-columns:1fr;gap:6px;margin-top:9px}.mo .mok1{padding:7px 9px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}.mo .mok1 span{white-space:normal;line-height:1.35;font-size:10.5px}.mo .mok1 b{font-size:13.5px;margin-top:0}.mo .moh2{font-size:11.5px;margin-top:11px}.mo table{font-size:10.5px;margin-top:8px}.mo table.itab{font-size:11px}.mo table.itab thead{display:none}.mo table.itab tr{display:block;padding:7px 0;border-top:1px solid var(--line)}.mo table.itab tr:first-child{border-top:0}.mo table.itab td{display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;padding:2px 0}.mo table.itab td:first-child{display:block;font-weight:700;font-size:11.5px;margin-bottom:3px}.mo table.itab td.bar{display:block;padding:3px 0 5px}.mo table.itab td.n:before{content:attr(data-l);color:var(--dim);font-weight:600;font-size:10.5px}.mo table.itab tr.tot td{border:0}.mo .mox{font-size:10.5px}}
 .stateCard{margin:12px 0 0;border:1px solid var(--cardline);border-radius:var(--r);background:var(--panel);padding:12px 13px}
 .stateCard .heroMain{font-size:18px;font-weight:700;line-height:1.4}
 .stateCard .heroSub{font-size:11.5px;color:var(--dim);line-height:1.9;margin-top:6px}
@@ -649,6 +651,7 @@ html{scroll-padding-top:64px}
 
 <div class="sessline" id="sessLine"></div>
 <div class="statusline" id="statusLine">مفيش سجل تحديث</div>
+<div class="autoline" id="autoLine"></div>
 
 <section class="mo" id="mo" aria-live="polite"></section>
 
@@ -2421,8 +2424,8 @@ function renderMO(){
           var wb=maxv?100*buy/maxv:0, ws=maxv?100*sell/maxv:0;
           h+='<tr'+(g==='Total'?' class="tot"':'')+'><td>'+AR[g]+' \u00b7 '+kk[1]+'</td>'+
              '<td class="bar"><i class="b" style="width:'+wb.toFixed(1)+'%"></i><i class="s" style="width:'+ws.toFixed(1)+'%"></i></td>'+
-             '<td class="n">\u2066'+esc(moM(buy))+'\u2069</td><td class="n">\u2066'+esc(moM(sell))+'\u2069</td>'+
-             '<td class="n '+(net>0?'pos':(net<0?'neg':''))+'">\u2066'+(net>0?'+':'')+esc(moM(net))+'\u2069</td></tr>';
+             '<td class="n" data-l="شراء">\u2066'+esc(moM(buy))+'\u2069</td><td class="n" data-l="بيع">\u2066'+esc(moM(sell))+'\u2069</td>'+
+             '<td class="n '+(net>0?'pos':(net<0?'neg':''))+' data-l="صافي">\u2066'+(net>0?'+':'')+esc(moM(net))+'\u2069</td></tr>';
         });
       });
       h+='</tbody></table>';
@@ -3248,7 +3251,7 @@ function render(){
     (f?(' · آخر تحديث <span class="n">'+f.hour+':'+f.minute+'</span> بتوقيت القاهرة'):'');
   $('univ').style.display='';
   $('stages').style.display='';
-  document.addEventListener('click',function(e){
+  if(!render._cl){ render._cl=1; document.addEventListener('click',function(e){
     var tab=e.target.closest&&e.target.closest('.sectab');
     if(tab){ var href=tab.getAttribute('href')||'';
       if(href.charAt(0)==='#'){
@@ -3260,7 +3263,7 @@ function render(){
         return;
       }
     }
-    var b=e.target.closest&&e.target.closest('#idxT'); if(b){ e.preventDefault(); toggleOnlyIdx(); return; } var u=e.target.closest&&e.target.closest('#ikT'); if(u){ e.preventDefault(); STATE.onlyUp=!STATE.onlyUp; renderTop(); return; } var c=e.target.closest&&e.target.closest('#indBtn'); if(c){ e.preventDefault(); toggleInd(); return; } var k=e.target.closest&&e.target.closest('.icard'); if(k){ k.classList.toggle('open'); } });
+    var b=e.target.closest&&e.target.closest('#idxT'); if(b){ e.preventDefault(); toggleOnlyIdx(); return; } var u=e.target.closest&&e.target.closest('#ikT'); if(u){ e.preventDefault(); STATE.onlyUp=!STATE.onlyUp; renderTop(); return; } var c=e.target.closest&&e.target.closest('#indBtn'); if(c){ e.preventDefault(); toggleInd(); return; } var k=e.target.closest&&e.target.closest('.icard'); if(k){ k.classList.toggle('open'); } }); }
   renderRegime(); renderStages(); renderTop(); renderList(); loadSignals(); loadOHLC(); loadMembers(); loadIndicators(); bidiSigns(document.body);
   setTimeout(function(){ bidiSigns(document.body); },80);
 }
@@ -3464,7 +3467,9 @@ function load(manual){
         (err&&err.message?err.message:'خطأ في الشبكة')+')، ومقدرتش أقرأ آخر جلسة محفوظة كمان ('+
         (e2&&e2.message?e2.message:'خطأ')+').</div>';
     });
-  }).then(function(){STATE.loading=false;});
+  }).then(function(){STATE.loading=false;
+    if(typeof AUTO!=='undefined'&&AUTO.firing){ AUTO.firing=false; AUTO.last=new Date(); AUTO.ok=!($('err').innerHTML); autoNote(); }
+  });
 }
 
 var ALT_MAP={};
@@ -3552,8 +3557,43 @@ loadCharts(0);
   });
 })();
 
+/* ---- التحديث التلقائي أثناء جلسة البورصة ---- */
+var AUTO={base:new Date(),last:null,ok:true,firing:false,busy:false};
+function inEGXSession(){
+  var d=new Date(), day=d.getDay();          /* 0=الأحد .. 5=الجمعة 6=السبت */
+  if(day===5||day===6) return false;
+  var m=d.getHours()*60+d.getMinutes();
+  return m>=600 && m<870;                    /* 10:00–14:30 بتوقيت القاهرة */
+}
+function userBusy(){
+  var a=document.activeElement;
+  if(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)) return true;
+  if(document.querySelector('.row.open,.qres.on')) return true;
+  return false;
+}
+function autoNote(){
+  var el=document.getElementById('autoLine'); if(!el) return;
+  if(AUTO.last){
+    var p=cairoParts(AUTO.last);
+    el.textContent=(AUTO.ok?'تحديث تلقائي ':'تعذر التحديث التلقائي ')+'\u2066'+((p?p.hour+':'+p.minute:''))+'\u2069';
+    el.className='autoline'+(AUTO.ok?' on':'');
+  } else if(inEGXSession()){
+    el.textContent='التحديث التلقائي شغال · كل 10 دقايق'; el.className='autoline';
+  } else { el.textContent=''; el.className='autoline'; }
+}
+function autoTick(){
+  autoNote();
+  if(document.visibilityState!=='visible') return;
+  if(!inEGXSession()) return;
+  if(STATE.loading||AUTO.busy) return;
+  if(userBusy()) return;
+  var base=AUTO.last?AUTO.last.getTime():AUTO.base.getTime();
+  if(Date.now()-base < 9.5*60*1000) return;
+  AUTO.busy=true; AUTO.firing=true;
+  try{ load(false); } finally { setTimeout(function(){ AUTO.busy=false; },5000); }
+}
 load(false);
-setInterval(function(){ if(document.visibilityState==='visible') load(false); },900000);
+setInterval(autoTick,30000);
 
 })();
 </script>
