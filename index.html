@@ -2390,7 +2390,8 @@ function renderMO(){
       var label=isNaN(d.getTime())?String(j.session_date):(days[d.getDay()]+' '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear());
       var k=(STATE.lastSession&&STATE.lastSession.key)?String(STATE.lastSession.key).slice(0,10):null;
       var isToday=(k&&String(j.session_date).slice(0,10)===k);
-      var stateTxt=isToday?'الجلسة مقفولة':'جلسة أقدم من آخر جلسة عندنا';
+      var stateTxt='الجلسة مقفولة';
+      if(!isToday && k){ stateTxt+=' \u00b7 آخر جلسة عندنا \u2066'+(k.slice(8,10)+'/'+k.slice(5,7))+'\u2069'; }
       var t=j.trading, tr=j.trades, listed=t.listed_stocks_incl_sme||{}, total=t.total||{};
       var h='<div class="moh"><b>نظرة على السوق</b><span class="mos">\u2066'+esc(label)+'\u2069 \u00b7 '+esc(stateTxt)+'</span></div>';
       h+='<div class="mok">'+
