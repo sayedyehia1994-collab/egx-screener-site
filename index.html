@@ -551,6 +551,16 @@ header .sub{font-size:12px;line-height:1.75;margin-top:5px;max-width:62ch}
 .statusline.warn{color:#e8c477}
 .statusline.bad{color:#f0a8b4}
 .mo{margin:12px 0 0;border:1px solid var(--cardline);border-radius:var(--r);background:var(--panel);padding:12px 13px}
+.mo .moh2{display:flex;align-items:baseline;gap:8px;font-size:12px;font-weight:700;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.mo .tagx{font-size:10px;font-weight:600;color:var(--dim);background:#0d1219;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+.mo table.itab td.bar{width:38%;padding:6px 6px}
+.mo table.itab td.bar i{display:inline-block;height:7px;border-radius:4px;vertical-align:middle}
+.mo table.itab td.bar i.b{background:#2ea043}
+.mo table.itab td.bar i.s{background:#c9453d;margin-inline-start:3px}
+.mo table.itab td.pos{color:#7fd7bd;font-weight:700}
+.mo table.itab td.neg{color:#f0a8b4;font-weight:700}
+.mo table.itab tr.tot td{border-top:1px solid var(--cardline);font-weight:700}
+
 .mo .moh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .mo .moh b{font-size:14px}
 .mo .moh .mos{font-size:11px;color:var(--dim);margin-inline-start:auto}
@@ -2359,35 +2369,62 @@ function renderStatus(){
     })
     .catch(function(){ el.textContent='مفيش سجل تحديث'; el.className='statusline warn'; });
 }
+function moNum(v){ if(v==null) return '\u2014'; return Number(v).toLocaleString('en-US'); }
+function moShort(v){
+  if(v==null) return '\u2014';
+  var a=Math.abs(v);
+  if(a>=1e9) return (v/1e9).toFixed(2)+' مليار';
+  if(a>=1e6) return (v/1e6).toFixed(1)+' مليون';
+  return moNum(v);
+}
+function moM(v){ return (v==null)?'\u2014':(Math.abs(v)>=1000?moNum(Math.round(v)):v.toFixed(1)); }
 function renderMO(){
   var el=document.getElementById('mo'); if(!el) return;
-  fetch('market_overview.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+  fetch('market_summary.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){
-      if(j.source_kind!=='exchange_summary'){ el.style.display='none'; return; }
-      var t=j.totals||{}, b=j.breadth||{}, tot=(b.up||0)+(b.down||0)+(b.flat||0);
-      var money=moBig(t.turnover_egp,'جنيه'), vol=moBig(t.volume,'سهم');
-      var state=(j.state==='open')?'الجلسة مفتوحة':'الجلسة مقفولة';
-      var LBL={p10:'+10% وأكتر',p5:'+5% لـ +10%',p0:'0 لـ +5%',flat:'ثابت',m0:'0 لـ \u22125%',m5:'\u22125% لـ \u221210%',m10:'\u221210% وأكتر'};
-      var h='<div class="moh"><b>نظرة على السوق</b><span class="mos">\u2066'+esc(j.session_label_ar||j.session_date||'')+'\u2069 \u00b7 '+esc(state)+'</span></div>';
+      if(!j||!j.trades||!j.trading||!j.investor_activity){ el.style.display='none'; return; }
+      el.style.display='';
+      var d=new Date(String(j.session_date)+'T00:00:00');
+      var days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+      var months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+      var label=isNaN(d.getTime())?String(j.session_date):(days[d.getDay()]+' '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear());
+      var k=(STATE.lastSession&&STATE.lastSession.key)?String(STATE.lastSession.key).slice(0,10):null;
+      var isToday=(k&&String(j.session_date).slice(0,10)===k);
+      var stateTxt=isToday?'الجلسة مقفولة':'جلسة أقدم من آخر جلسة عندنا';
+      var t=j.trading, tr=j.trades, listed=t.listed_stocks_incl_sme||{}, total=t.total||{};
+      var h='<div class="moh"><b>نظرة على السوق</b><span class="mos">\u2066'+esc(label)+'\u2069 \u00b7 '+esc(stateTxt)+'</span></div>';
       h+='<div class="mok">'+
-         '<div class="mok1"><span>قيمة التداول</span><b>'+(money?('\u2066'+esc(money)+'\u2069'):'—')+'</b></div>'+
-         '<div class="mok1"><span>الكمية المتداولة</span><b>'+(vol?('\u2066'+esc(vol)+'\u2069'):'—')+'</b></div>'+
-         '<div class="mok1'+(t.trades==null?' na':'')+'"><span>عدد العمليات</span><b>'+(t.trades==null?'مش متاح':('\u2066'+Number(t.trades).toLocaleString('en-US')+'\u2069'))+'</b></div>'+
+         '<div class="mok1"><span>قيمة تداول الأسهم المقيدة</span><b>\u2066'+esc(moShort(listed.egp_value))+' جنيه\u2069</b></div>'+
+         '<div class="mok1"><span>الكمية المتداولة</span><b>\u2066'+esc(moShort(listed.volume))+' سهم\u2069</b></div>'+
+         '<div class="mok1"><span>عدد العمليات</span><b>\u2066'+esc(moNum(tr.total))+'\u2069</b></div>'+
          '</div>';
+      h+='<div class="mol"><span>إجمالي السوق بكل الأوراق (مع السندات والأذون): <b>\u2066'+esc(moShort(total.egp_value))+' جنيه\u2069</b></span><span>عمليات الأسهم المقيدة: <b>\u2066'+esc(moNum(tr.listed_stocks_incl_sme))+'\u2069</b></span></div>';
+      var up=0,dn=0,fl=0;
+      (STATE.rows||[]).forEach(function(r){ if(!r.traded||r.chg==null) return; if(r.chg>0) up++; else if(r.chg<0) dn++; else fl++; });
+      var tot=up+dn+fl;
       if(tot){
-        var wu=100*(b.up||0)/tot, wd=100*(b.down||0)/tot, wf=100*(b.flat||0)/tot;
-        h+='<div class="mob"><i style="width:'+wu.toFixed(2)+'%;background:#2ea043"></i><i style="width:'+wf.toFixed(2)+'%;background:#4b5563"></i><i style="width:'+wd.toFixed(2)+'%;background:#c9453d"></i></div>';
-        h+='<div class="mol"><span>طلع <b>'+b.up+'</b></span><span>نزل <b>'+b.down+'</b></span><span>ثابت <b>'+b.flat+'</b></span><span>من <b>'+tot+'</b> سهم اتداول</span></div>';
+        h+='<div class="moh2">اتجاه الجلسة <span class="tagx">محسوب من السكان بتاعنا، مش من تقرير البورصة</span></div>';
+        h+='<div class="mob"><i style="width:'+(100*up/tot).toFixed(2)+'%;background:#2ea043"></i><i style="width:'+(100*fl/tot).toFixed(2)+'%;background:#4b5563"></i><i style="width:'+(100*dn/tot).toFixed(2)+'%;background:#c9453d"></i></div>';
+        h+='<div class="mol"><span>طلع <b>'+up+'</b></span><span>نزل <b>'+dn+'</b></span><span>ثابت <b>'+fl+'</b></span><span>من <b>'+tot+'</b> سهم</span></div>';
       }
-      var bk=j.buckets||[];
-      if(bk.length){
-        h+='<table><thead><tr><th>الحركة</th><th>عدد الأسهم</th><th>% من الأسهم</th><th>% من قيمة التداول</th></tr></thead><tbody>';
-        bk.forEach(function(x){
-          h+='<tr><td>'+esc(LBL[x.key]||x.key)+'</td><td class="n">\u2066'+x.count+'\u2069</td><td class="n">\u2066'+x.share_names+'%\u2069</td><td class="n">'+(x.share_turnover==null?'—':('\u2066'+x.share_turnover+'%\u2069'))+'</td></tr>';
+      var rows=j.investor_activity.rows||{}, order=['Egyptians','Arabs','Foreigners','Total'];
+      var AR={Egyptians:'مصريين',Arabs:'عرب',Foreigners:'أجانب',Total:'الإجمالي'};
+      var maxv=0;
+      order.forEach(function(g){ var o=rows[g]||{}; ['institutions','retail'].forEach(function(kk){ var x=o[kk]||{}; maxv=Math.max(maxv,x.buy||0,x.sell||0); }); });
+      h+='<div class="moh2">نشاط المستثمرين <span class="tagx">من تقرير البورصة \u00b7 مليون جنيه</span></div>';
+      h+='<table class="itab"><thead><tr><th>الجهة</th><th>شراء / بيع</th><th>شراء</th><th>بيع</th><th>صافي</th></tr></thead><tbody>';
+      order.forEach(function(g){
+        var o=rows[g]||{};
+        [['institutions','مؤسسات'],['retail','أفراد']].forEach(function(kk){
+          var x=o[kk[0]]||{}; var buy=x.buy||0, sell=x.sell||0, net=x.net||0;
+          var wb=maxv?100*buy/maxv:0, ws=maxv?100*sell/maxv:0;
+          h+='<tr'+(g==='Total'?' class="tot"':'')+'><td>'+AR[g]+' \u00b7 '+kk[1]+'</td>'+
+             '<td class="bar"><i class="b" style="width:'+wb.toFixed(1)+'%"></i><i class="s" style="width:'+ws.toFixed(1)+'%"></i></td>'+
+             '<td class="n">\u2066'+esc(moM(buy))+'\u2069</td><td class="n">\u2066'+esc(moM(sell))+'\u2069</td>'+
+             '<td class="n '+(net>0?'pos':(net<0?'neg':''))+'">\u2066'+(net>0?'+':'')+esc(moM(net))+'\u2069</td></tr>';
         });
-        h+='</tbody></table>';
-      }
-      h+='<div class="mox"><b>نشاط المستثمرين (مصريين/عرب/أجانب، أفراد/مؤسسات):</b> مش متاح. النشرة اليومية اللي بنحفظها فيها سعر وكمية وقيمة كل سهم، لكنها مفيهاش توزيع المشترين والبائعين، والسكان مبيجيبش الرقم ده. مش هنحط رقم من عندنا.</div>';
+      });
+      h+='</tbody></table>';
       el.innerHTML=h;
     }).catch(function(){ el.style.display='none'; });
 }
@@ -3521,6 +3558,7 @@ setInterval(function(){ if(document.visibilityState==='visible') load(false); },
 <!-- build-marker chart-numbers 2026-12-22 -->
 </body>
 </html>
+
 
 
 
