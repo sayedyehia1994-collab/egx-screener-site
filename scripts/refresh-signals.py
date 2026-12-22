@@ -17,7 +17,7 @@ Outputs (all in --out, default the repo root):
                     SuperTrend(10,4) direction + trailing stop, per ticker
   indicators.json   the eight indicator cards: tested figures + the picks for the latest session,
                     plus the market-state reading (Choppiness below 38 with close above SMA50)
-  ohlc.json         last 60 daily bars of every ticker, for the gap candle chart
+  ohlc.json         last 250 daily bars of every ticker (d,o,h,l,c,v), for the candle chart
 
 Blank cells in indicator-results.csv mean the measurement was not supplied for that cell; they
 are never filled by estimate. The CCI / Choppiness / SuperTrend rows were added 2026-12-22 from
@@ -375,7 +375,10 @@ def ohlc_block(P, bars=250):
     for t in sorted(P):
         w=P[t][-bars:]
         out[t]={'d':[x[0] for x in w],'o':[round(x[1],2) for x in w],'h':[round(x[2],2) for x in w],
-                'l':[round(x[3],2) for x in w],'c':[round(x[4],2) for x in w]}
+                'l':[round(x[3],2) for x in w],'c':[round(x[4],2) for x in w],
+                # volume rides along: the page already draws a volume panel when O.v is
+                # there, and the probability model needs it as a feature
+                'v':[int(round(x[5])) for x in w]}
     return out
 
 def names_map(path):
