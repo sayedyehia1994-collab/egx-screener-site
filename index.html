@@ -2187,7 +2187,7 @@ function renderQRes(){
   }).join('');
 }
 function openTick(t){
-  STATE.q=''; STATE.stageView=null;
+  STATE.q=''; STATE.stageView=null; STATE.onlyPass=false;
   var qi=document.getElementById('q'); if(qi) qi.value='';
   var box=document.getElementById('qres'); if(box){ box.className='qres'; box.innerHTML=''; }
   STATE.forceTick=t; renderList(); STATE.forceTick=null;
@@ -3153,8 +3153,9 @@ function renderList(){
   }
   if(STATE.forceTick){
     var fr=null;
-    for(var fi=0;fi<STATE.rows.length;fi++){
-      var cand=STATE.rows[fi];
+    var srcU=(STATE.uni&&STATE.uni.length)?STATE.uni:STATE.rows;
+    for(var fi=0;fi<srcU.length;fi++){
+      var cand=srcU[fi];
       if(cand.tick===STATE.forceTick && cand.traded && cand.hasData){ fr=cand; break; }
     }
     if(fr && rows.indexOf(fr)<0) rows=[fr].concat(rows);
