@@ -14,7 +14,13 @@ name: Daily data refresh
 # the page can say the data is not current instead of showing a stale session as fresh.
 on:
   schedule:
+    # after the exchange publishes the session (report ~16:06 Cairo) and after the
+    # bulletin carries every listed stock's close: this is the run that must leave the
+    # signals on the same session as the page.
     - cron: '45 16 * * 0-4'
+    # before the session opens (05:30 Cairo), so the day starts on the previous close
+    # with everything refreshed.
+    - cron: '30 3 * * 0-4'
   workflow_dispatch:
 
 
@@ -60,6 +66,9 @@ jobs:
 
       - name: Build the panel
         run: python3 scripts/build-panel.py --tickers-file /tmp/tickers.txt --out /tmp/panel.csv.gz --cache-dir /tmp/raw
+
+      - name: Put the closed session into the panel from the exchange's bulletin
+        run: python3 scripts/append_session.py --panel /tmp/panel.csv.gz --hlc hlc_sessions.json
 
       - name: Refresh the data files and correct the session record
         run: python3 scripts/refresh-signals.py --panel /tmp/panel.csv.gz --names scripts/ticker-names.csv --out . --archive-dir .
