@@ -659,11 +659,21 @@ def main():
         tv_cards.append({'id':cid,'name':nm_,'link':link,'builtin':False,'line1':why,
                          'line2':'مش هيطلع له رقم، والسبب مكتوب فوق','stats':None,'picks':[]})
     cards=cards+tv_cards
+    # the full TradingView catalogue (892 scripts) ships with the same file, so the tab
+    # can list everything that exists while the measurements fill in behind it
+    _cat=None
+    _catp=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','indicators-catalogue.json')
+    if os.path.exists(_catp):
+        try:
+            _cat=json.load(open(_catp,encoding='utf-8'))
+        except Exception:
+            _cat=None
     guard_write('indicators.json', {'asof':asof,'bt_label':'رقم باك تست','sel_note':'الاختيار تحت لجلسة %s، آخر جلسة مقفولة'%asof,
         'state':mkt,
         'basis':('corrected daily panel, excess over the equal-weighted liquid universe (names passing the liquidity gate that session), '
                  'entry at the next open, no look-ahead, no shorting. Figures are the measured backtest results from scripts/indicator-results.csv.'),
-        'indicators':cards})
+        'indicators':cards,
+        'catalogue':_cat})
     print('asof %s · tickers %d · va %d · div %d · skipped %d'%(asof,len(sig),va_hits,div_hits,len(skipped)))
     patch_archive(a.archive_dir, asof)
 
