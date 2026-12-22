@@ -383,6 +383,14 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .tkw{display:inline-flex;flex-direction:column;line-height:1.12;min-width:0;flex:0 0 auto;max-width:min(46vw,260px)}
 .tkr{white-space:nowrap}
 .tnm{font-size:11px;color:#9aa4b2;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+@media (min-width:561px){
+  .top10 .l1{display:grid;grid-template-columns:18px auto minmax(150px,1fr) auto 64px auto;
+    align-items:center;column-gap:12px}
+  .top10 .sc{margin-inline-start:0}
+  .top10 .chg{text-align:center}
+  .top10 .tkw{max-width:none}
+  .top10 .tnm{max-width:none}
+}
 @media (max-width:560px){
   .tnm{max-width:132px}
   .top10 .tnm{max-width:104px}
