@@ -774,6 +774,19 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   padding:1px 8px;border-radius:999px;border:1px solid #f9f6f1;background:#f9f7f1;color:#6c5012;
   white-space:nowrap;line-height:1.7}
 .wbadge:before{content:"!";font-weight:900}
+.nb{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;
+  padding:1px 8px;border-radius:999px;border:1px solid #e2e8f0;background:#f1f5f9;color:#334155;
+  white-space:nowrap;line-height:1.7}
+.nb:before{content:"\061F";font-weight:900}
+.nhgroup{margin:16px 0 8px}
+.nhhead{display:flex;align-items:center;gap:8px;width:100%;text-align:right;font:inherit;font-size:13px;
+  font-weight:700;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;
+  padding:10px 12px;cursor:pointer}
+.nhhead span{font-weight:600;color:#4b5563;font-size:11.5px}
+.nhhead .car{margin-inline-start:auto;font-style:normal;color:#64748b}
+.nhbody{display:none}
+.nhgroup.open .nhbody{display:block}
+.nhrow .px,.nhrow .chg,.nhrow .sc{color:#64748b}
 /* ---------- separate views: one page per tab (2026-12-22) ---------- */
 .view{display:none}
 .view.on{display:block}
@@ -3266,6 +3279,38 @@ function weakBadge(t){
   var tip='بيانات ضعيفة من '+(w.since||'—')+wd+' — '+weakWhy(w.why);
   return '<span class="wbadge" title="'+esc2(tip)+'">بيانات ضعيفة</span>';
 }
+
+/* ---------- no history: the name is in the session file but has no bars at all ---------- */
+var NH=null;
+function loadNoHist(){
+  fetch('no-history.json?v='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){ NH=j; try{ renderList(); }catch(e){} })
+    .catch(function(){ NH=null; });
+}
+function nhOf(t){ var N=NH&&NH.names; return (N&&N[t])?N[t]:null; }
+var NH_AR={'in the session file, no bars in the panel':'السهم في ملف الجلسة بس مفيش له بارات في البانل، فمفيش حاجة نحسب منها'};
+function nhWhy(e){ var k=String((e&&e.why)||'').trim(); return NH_AR[k]||k; }
+function nhBadge(t){
+  var e=nhOf(t); if(!e) return '';
+  var tip='مفيش تاريخ من '+(NH.asof||'—')+' — '+nhWhy(e);
+  return '<span class="nb" title="'+esc2(tip)+'">مفيش تاريخ</span>';
+}
+function noHistGroup(q){
+  var N=NH&&NH.names; if(!N) return '';
+  var keys=Object.keys(N); if(!keys.length) return '';
+  if(q) keys=keys.filter(function(t){ return t.indexOf(q)>=0 || String(((nameOf(t)||{}).ar)||'').indexOf(q)>=0; });
+  if(!keys.length) return '';
+  keys.sort();
+  var h='<div class="nhgroup"><button class="nhhead" type="button" onclick="this.parentNode.classList.toggle(\'open\')">'+
+    '<b>مفيش تاريخ ('+keys.length+' سهم)</b><span> · الجلسة '+esc(NH.asof||'')+' · مش في البانل · مفيش قراية</span><i class="car">▾</i></button><div class="nhbody">';
+  keys.forEach(function(t){
+    h+='<div class="row nhrow" data-i="'+esc(t)+'"><div class="r1">'+logoHTML({tick:t})+
+      '<span class="tkw"><span class="tkr">'+esc(t)+'</span><span class="tnm">'+esc(((nameOf(t)||{}).ar)||'')+'</span></span>'+
+      '<span class="px">—</span><span class="chg fl">—</span><span class="sc">—</span></div>'+
+      '<div class="fchips">'+nhBadge(t)+'</div></div>';
+  });
+  h+='</div></div>'; return h;
+}
 function loadIndicators(){
   var paths=['bars/indicators.json','indicators.json'];
   (function next(i){
@@ -3558,6 +3603,7 @@ function renderList(){
   var h='';
   rows.forEach(function(r){ r.armedNow=STATE.armed.indexOf(r)>=0; h+=rowHTML(r); });
   if(!h) h='<div class="err">مفيش أسهم مطابقة.</div>';
+  try{ var nhg=noHistGroup(q); if(nhg) h=h+nhg; }catch(e){}
   $('list').innerHTML=h;
   try{ renderAlerts(); }catch(e){} try{ renderUnscored(); }catch(e){} try{ renderQRes(); }catch(e){} try{ renderMine(); }catch(e){} try{ renderFields(); }catch(e){}
   STATE.shownRows=rows;
@@ -3668,7 +3714,7 @@ function render(){
     var bk=e.target.closest&&e.target.closest('.backBtn');
     if(bk){ e.preventDefault(); goView('list'); return; }
     var b=e.target.closest&&e.target.closest('#idxT'); if(b){ e.preventDefault(); toggleOnlyIdx(); return; } var u=e.target.closest&&e.target.closest('#ikT'); if(u){ e.preventDefault(); STATE.onlyUp=!STATE.onlyUp; renderTop(); return; } var c=e.target.closest&&e.target.closest('#indBtn'); if(c){ e.preventDefault(); toggleInd(); return; } var k=e.target.closest&&e.target.closest('.icard'); if(k){ k.classList.toggle('open'); } }); }
-  renderRegime(); renderStages(); renderTop(); renderList(); loadSignals(); loadOHLC(); loadMembers(); loadIndicators(); loadFundamentals(); loadWeak(); bidiSigns(document.body);
+  renderRegime(); renderStages(); renderTop(); renderList(); loadSignals(); loadOHLC(); loadMembers(); loadIndicators(); loadFundamentals(); loadWeak(); loadNoHist(); bidiSigns(document.body);
   setTimeout(function(){ bidiSigns(document.body); },80);
   if(STATE.view&&STATE.view!=='list'){ try{ applyView(STATE.view); }catch(e){} }
 }
@@ -4063,7 +4109,7 @@ function fundFmt(v,kind){
 }
 function fundHTML(t){
   var F=STATE.fund; if(!F||!F.tickers) return '';
-  var r=F.tickers[t]; if(!r) return '<div class="fblk"><h4>الأساسيات</h4><div class="frow fm">مش متاح من المصدر للسهم ده.</div></div>';
+  var r=F.tickers[t]; if(!r) return '<div class="fblk"><h4>الأساسيات</h4><div class="frow fm">مفيش أساسيات للسهم ده من المصدر خالص.</div></div>';
   var rows=[];
   function add(label,key,kind){
     var st=r[key+'_state']||'missing', v=r[key];
