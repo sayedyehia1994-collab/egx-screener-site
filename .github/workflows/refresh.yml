@@ -76,6 +76,24 @@ jobs:
       - name: Refresh the data files and correct the session record
         run: python3 scripts/refresh-signals.py --panel /tmp/panel.csv.gz --names scripts/ticker-names.csv --out . --archive-dir .
 
+      # charts.json is extended, never rebuilt: back-adjustment is a factor on the bars
+      # before an action date, so bars after the last action are raw and a new session's
+      # close can simply be appended. extend-charts.py refuses to write if any old value
+      # moves. The asof check below fails the run rather than let the series sit behind.
+      - name: Extend the chart series to this session (append-only)
+        run: |
+          python3 extend-charts.py --root .
+          python3 - <<'PY'
+          import json, sys
+          want = open('/tmp/session.txt', encoding='utf-8').read().strip()
+          got = str(json.load(open('charts.json', encoding='utf-8')).get('asof') or '')
+          if not want:
+              sys.exit('charts asof check: no session for this run')
+          if got != want:
+              sys.exit('charts asof check: charts.json is on %s but this run is %s' % (got or 'nothing', want))
+          print('charts asof check: %s matches the run session' % got)
+          PY
+
       # The chain itself writes four of the files the page reads. The rest - charts,
       # probability, levels, mcdx, state - come from producers outside this repo, and one
       # of them can stamp a fresh generated_at over a stale panel, which is how a file
@@ -151,7 +169,7 @@ jobs:
         run: |
           git config user.name "egx-screener-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add signals.json indicators.json ohlc.json status.json freshness.json
+          git add signals.json indicators.json ohlc.json status.json freshness.json charts.json
           for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
             [ -f "$f" ] && git add "$f"
           done
