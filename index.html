@@ -1697,35 +1697,36 @@ function liveSeries(r){
   return s;
 }
 function indexSessions(){ return (STATE.index&&STATE.index.sessions)?STATE.index.sessions:null; }
-function idxReturn(nSess){
+function idxReturnMonths(nMonths){
   var S=indexSessions(); if(!S||S.length<2) return null;
   var v=S.filter(function(x){ return !x.thin; });
   if(v.length<2) return null;
-  var end=v[v.length-1], i=Math.max(0, v.length-1-nSess), start=v[i];
-  return {pct:(end.c/start.c-1)*100, end:end.d, start:start.d, have:v.length-1-i, need:nSess, partial:(v.length-1-i)<nSess};
-}
-function stockReturn(r,n){
-  var s=liveSeries(r); if(!s||s.length<2) return null;
-  var i=Math.max(0, s.length-1-n);
-  return {pct:(s[s.length-1]/s[i]-1)*100, have:s.length-1-i, need:n};
+  var end=v[v.length-1];
+  var p=end.d.split('-'), y=+p[0], m=+p[1]-nMonths, d=+p[2];
+  while(m<=0){ m+=12; y-=1; }
+  var target=y+'-'+('0'+m).slice(-2)+'-'+('0'+d).slice(-2);
+  var best=null;
+  for(var i=0;i<v.length;i++){ if(v[i].d<=target) best=v[i]; else break; }
+  if(!best) best=v[0];
+  return {pct:(end.c/best.c-1)*100, end:end.d, start:best.d, target:target};
 }
 function marketHTML(r){
   var I=STATE.index;
   if(!I||!indexSessions()) return '<div class="anNote">مقابل السوق: <b>مش متاح</b> — مفيش سلسلة مؤشر منشورة على الصفحة. مبنحطش متوسط أسهم بدال المؤشر.</div>';
-  var w=60, a=idxReturn(w), b=stockReturn(r,w);
+  var a=idxReturnMonths(3);
   if(!a) return '<div class="anNote">مقابل السوق: <b>مش متاح</b> — السلسلة المنشورة مفيهاش جلسات كفاية.</div>';
-  if(!b) return '<div class="anNote">مقابل السوق: <b>مش متاح</b> — مفيش سلسلة سعرية حية للسهم.</div>';
-  var note='<div class="anNote">مقابل السوق (آخر '+w+' جلسة، لحد '+esc(a.end)+'): السهم <span class="n">\u2066'
-    +(b.pct>=0?'+':'')+b.pct.toFixed(1)+'%\u2069</span> · '+esc(I.label)+' <span class="n">\u2066'
+  if(r.p3m==null) return '<div class="anNote">مقابل السوق: <b>مش متاح</b> — مفيش أداء 3 شهور للسهم في بيانات الصفحة. '+esc(I.label)+' لوحده '+((a.pct>=0?'+':'')+a.pct.toFixed(1))+'% في نفس المدة.</div>';
+  var sp=r.p3m*100, d=sp-a.pct;
+  var h='<div class="anNote">مقابل السوق (3 شهور، '+esc(a.start)+' → '+esc(a.end)+'): السهم <span class="n">\u2066'
+    +(sp>=0?'+':'')+sp.toFixed(1)+'%\u2069</span> · '+esc(I.label)+' <span class="n">\u2066'
     +(a.pct>=0?'+':'')+a.pct.toFixed(1)+'%\u2069</span> · الفرق <span class="n">\u2066'
-    +((b.pct-a.pct)>=0?'+':'')+(b.pct-a.pct).toFixed(1)+'\u2069</span> نقطة';
-  if(b.partial||a.partial) note+=' · السلسلة أقصر من '+w+' جلسة، فالمقارنة على المتاح ('+Math.min(a.have,b.have)+' جلسة)';
-  note+='</div>';
-  note+='<div class="anNote">'+esc(I.label)+' من الفيد بالساعة (بارات 60 دقيقة)، '+esc(I.window.from)+' لحد '+esc(I.window.to)
-    +' — '+(I.window.sessions)+' جلسة. الجلسات الرقيقة (بار واحد أو اتنين) مستبعدة من الحساب: '
-    +(I.thin_sessions||[]).join(' · ')+'.</div>';
-  return note;
+    +(d>=0?'+':'')+d.toFixed(1)+'\u2069</span> نقطة</div>';
+  h+='<div class="anNote">'+esc(I.label)+' من الفيد بالساعة (بارات 60 دقيقة)، '+esc(I.window.from)+' لحد '+esc(I.window.to)
+    +' — '+(I.window.sessions)+' جلسة. الجلسات الرقيقة (بار واحد أو اتنين) مستبعدة: '
+    +(I.thin_sessions||[]).join(' · ')+'. أداء السهم هو نفس رقم «أداء 3ش» اللي في كارت الأرقام، مش محسوب تاني.</div>';
+  return h;
 }
+
 function weeklyRead(r){
   var s=liveSeries(r); if(!s||s.length<55) return null;
   var w=[], i;
