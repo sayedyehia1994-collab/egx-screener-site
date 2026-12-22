@@ -1,14 +1,14 @@
 {
- "last_attempt_at": "2026-12-22T20:46:35+00:00",
+ "last_attempt_at": "2026-12-22T20:52:05+00:00",
  "last_attempt_status": "stale_layers",
  "last_success_at": "2026-12-22T17:48:23+00:00",
  "session": "2026-12-22",
  "session_closed": true,
  "signals_asof": "2026-12-22",
- "workflow_run": "51165399378",
+ "workflow_run": "51166648636",
  "freshness": {
   "expected": "2026-12-22",
-  "checked_at": "2026-12-22T20:46:35Z",
+  "checked_at": "2026-12-22T20:52:05Z",
   "ok": false,
   "stale": [
    "probability.json",
