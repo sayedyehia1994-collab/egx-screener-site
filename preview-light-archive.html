@@ -24,8 +24,9 @@ nav.tabs a.on{background:#e6f0fb;border-color:#b6d3ea;color:var(--blue);font-wei
 .chip.up{background:#e9f7ef;border-color:#b7e4c7;color:var(--green)}
 .chip.dn{background:#fdecec;border-color:#fbd5d5;color:var(--red)}
 .chip.neu{background:#fdf6e3;border-color:#f0e0b8;color:var(--amber)}
-.stats{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
-.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 11px;min-width:84px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+@media (max-width:560px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 11px;min-width:0}
 .stat b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
 .stat span{font-size:10.5px;color:var(--dim)}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
