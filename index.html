@@ -363,7 +363,9 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .probblk .b{line-height:1.9}
 .ctl{position:relative}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0}
-.fcell{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--dim)}
+.fcell{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#9aa4b2}
+.fcell input::placeholder{color:#4b5563}
+.fcell input:focus{outline:none;border-color:rgba(88,166,255,.6);box-shadow:0 0 0 2px rgba(88,166,255,.15)}
 .fcell input{background:#0d1117;border:1px solid rgba(255,255,255,.14);color:#e6edf3;border-radius:6px;padding:4px 6px;font-size:12px;font-family:inherit;direction:ltr}
 .qres{display:none;position:absolute;top:100%;inset-inline-start:0;z-index:40;background:#161b22;border:1px solid rgba(255,255,255,.12);border-radius:8px;min-width:300px;max-width:420px;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .qres.on{display:block}
@@ -2016,7 +2018,7 @@ function renderFields(){
     +'<div class="anNote">اكتب رقم في أي خانة والقايمة بتتفلتر على طول. الخانات الفاضية مش بتتحسب. الفلتر ده على بيانات الصفحة نفسها، ومش بيتحفظ بين الزيارات.</div>'
     +'<div class="fgrid">';
   FIELDS.forEach(function(x){
-    h+='<label class="fcell"><span>'+esc(x.lab)+'</span><input type="number" inputmode="decimal" step="any" data-f="'+x.k+'" value="'+(f[x.k]!=null?f[x.k]:'')+'"></label>';
+    h+='<label class="fcell"><span>'+esc(x.lab)+'</span><input type="number" inputmode="decimal" step="any" placeholder="\u2014" data-f="'+x.k+'" value="'+(f[x.k]!=null?f[x.k]:'')+'"></label>';
   });
   h+='</div>';
   var n=(STATE.uni||[]).filter(function(r){ return r.traded && r.hasData; });
