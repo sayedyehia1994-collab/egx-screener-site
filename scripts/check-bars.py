@@ -73,6 +73,8 @@ def main():
     ap.add_argument('--actions', default='charts.json')
     ap.add_argument('--quarantine', default='quarantine.json')
     ap.add_argument('--out', default='bar-check.json')
+    ap.add_argument('--weak-out', default=None,
+                    help='write a per-name weak-data flag for the sessions being published')
     ap.add_argument('--recent', type=int, default=RECENT,
                     help='sessions at the end of the panel the run is publishing; older bars are counted, not listed')
     a = ap.parse_args()
@@ -114,6 +116,22 @@ def main():
                              'l': l, 'c': c, 'v': v,
                              'prev_close': bars[i - 1][4] if i else None})
 
+    # a name whose recent bars were filled with a carried-forward close, or whose close sat
+    # outside its own range, is still shown - it is just not presented as a clean reading
+    weak = {}
+    for tick, bars in series.items():
+        last = bars[-a.recent:]
+        why = []
+        for i in range(1, len(last)):
+            d, o, h, l, c, v = last[i]
+            prev = last[i - 1][4]
+            if v == 0 and c == prev and o == prev:
+                why.append({'d': d, 'why': 'carried forward: no trade, close repeated at zero volume'})
+            elif c > h * (1 + CLOSE_TOL) or c < l * (1 - CLOSE_TOL):
+                why.append({'d': d, 'why': 'close outside its own range'})
+        if why:
+            weak[tick] = {'since': why[-1]['d'], 'sessions': len(why), 'why': why[-1]['why']}
+
     blocking = [h for h in hits if h['t'] not in q and h['fatal']]
     known = [h for h in hits if h['t'] in q]
     reported = [h for h in hits if h['t'] not in q and not h['fatal']]
@@ -126,12 +144,19 @@ def main():
         'blocking': blocking,
         'quarantined': known,
         'reported_for_repair': reported,
+        'weak': weak,
         'older_bars_counted_not_listed': old_counts,
         'recent_sessions_checked': a.recent,
     }
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(result, f, indent=1, ensure_ascii=False)
 
+    if a.weak_out:
+        with open(a.weak_out, 'w', encoding='utf-8') as f:
+            json.dump({'asof': result['asof'], 'note': 'names whose last sessions carry a '
+                       'carried-forward close or a close outside its own range; shown, not '
+                       'presented as a clean reading', 'names': weak}, f, indent=1, ensure_ascii=False)
+        print('wrote %s with %d weak names' % (a.weak_out, len(weak)))
     print('bar check on %d tickers, last %d sessions through %s: %d blocking, %d in quarantine, %d reported'
           % (len(series), a.recent, result['asof'], len(blocking), len(known), len(reported)))
     if old_counts:
