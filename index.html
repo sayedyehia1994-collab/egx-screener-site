@@ -1263,6 +1263,7 @@ function build(json){
     return r.relRvol!=null && r.relRvol>=2 && r.chg>=1 && r.chg<9 && r.turnPace!=null && r.turnPace>=1.5;
   });
   STATE.rows=raw; STATE.uni=uni; STATE.s1=s1; STATE.s3=s3; STATE.s4=s4; STATE.armed=s5;
+  try{ renderCons(); }catch(e){}
   var liqTurnOk=function(r){ return r.turnover!=null && STATE.medTurn && r.turnover>=STATE.medTurn; };
   var liqPriceOk=function(r){ return r.close>=2; };
   var liqBoth=uni.filter(function(r){return !liqTurnOk(r)&&!liqPriceOk(r);}).length;
