@@ -2328,6 +2328,7 @@ document.addEventListener('click', function(e){
   fetch('names_ar.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){ if(!j||!j.names) throw 0; STATE.names=j; try{ renderList(); renderQRes(); renderMine(); }catch(e){} })
     .catch(function(){});
+})();
 function moBig(v,suf){
   if(v==null) return null;
   var a=Math.abs(v);
@@ -2437,7 +2438,6 @@ try{ setTimeout(renderSessLine, 2500); setTimeout(renderSessLine, 6000); }catch(
   fetch('logos_local.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){ STATE.logoLocal=j||{}; try{ renderTop(); renderList(); renderQRes(); renderMine(); }catch(e){} })
     .catch(function(){});
-})();
 (function loadGuard(){
   fetch('chart_guard.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){ if(!j||!j.names) throw 0; STATE.guard=j; try{ renderList(); }catch(e){} })
