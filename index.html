@@ -546,6 +546,10 @@ html{scrollbar-width:thin;scrollbar-color:#2b3646 transparent}
 header h1{font-size:21px;margin:0}
 header .sub{font-size:12px;line-height:1.75;margin-top:5px;max-width:62ch}
 /* state card: verdict, breadth, market state and the session line in one block */
+.sessline{font-size:11px;color:var(--dim);margin:8px 0 0;line-height:1.8}
+.statusline{font-size:11px;margin:4px 0 0;line-height:1.8;color:#7fd7bd}
+.statusline.warn{color:#e8c477}
+.statusline.bad{color:#f0a8b4}
 .mo{margin:12px 0 0;border:1px solid var(--cardline);border-radius:var(--r);background:var(--panel);padding:12px 13px}
 .mo .moh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .mo .moh b{font-size:14px}
@@ -632,6 +636,9 @@ html{scroll-padding-top:64px}
   <h1>فلتر البورصة المصرية</h1>
   <div class="sub">فلترة على مراحل: السيولة، حالة السوق، شروط الترند، التجهيز، التفعيل، وبعدين ترتيب. كل مرحلة على بيانات حقيقية من TradingView.</div>
 </header>
+
+<div class="sessline" id="sessLine"></div>
+<div class="statusline" id="statusLine">مفيش سجل تحديث</div>
 
 <section class="mo" id="mo" aria-live="polite"></section>
 
@@ -2315,6 +2322,42 @@ function moBig(v,suf){
   if(a>=1e6) return (v/1e6).toFixed(1)+' مليون '+suf;
   return Math.round(v).toLocaleString('en-US')+' '+suf;
 }
+function stTime(iso){
+  if(!iso) return null;
+  var d=new Date(iso); if(isNaN(d.getTime())) return null;
+  try{ var f=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Cairo',hour:'2-digit',minute:'2-digit',hour12:false}).format(d); return f; }catch(e){}
+  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function stDate(iso){ return iso?String(iso).slice(0,10):null; }
+function renderSessLine(){
+  var el=document.getElementById('sessLine'); if(!el) return;
+  var k=(STATE.lastSession&&STATE.lastSession.key)?String(STATE.lastSession.key).slice(0,10):null;
+  var a=sigAsof();
+  if(!k){ el.textContent=''; return; }
+  var h='الصفوف على جلسة \u2066'+dTag(k)+'\u2069';
+  if(a) h+=' \u00b7 القراءات محفوظة على جلسة \u2066'+dTag(a)+'\u2069'+(a===k?'':' \u2014 مش نفس الجلسة، فالقراءات مخفية');
+  el.innerHTML=h;
+}
+function renderStatus(){
+  var el=document.getElementById('statusLine'); if(!el) return;
+  fetch('status.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){
+      var t=stTime(j.last_attempt_at), s=stTime(j.last_success_at);
+      var k=(STATE.lastSession&&STATE.lastSession.key)?String(STATE.lastSession.key).slice(0,10):null;
+      var rec=j.session?String(j.session).slice(0,10):null;
+      var msg, cls='statusline';
+      if(j.last_attempt_status==='success' && j.session_closed===false){
+        msg='الجلسة شغالة \u00b7 آخر تحديث \u2066'+(t||'\u2014')+'\u2069';
+      } else if(rec && k && rec===k){
+        msg='تم تحديث جلسة \u2066'+dTag(rec)+'\u2069 \u00b7 دي البيانات اللي هنشتغل عليها بكرة \u00b7 آخر تحديث \u2066'+(t||'\u2014')+'\u2069';
+      } else {
+        msg='البيانات مش محدّثة \u00b7 آخر تحديث ناجح \u2066'+(stDate(j.last_success_at)||'\u2014')+'\u2069 \u2066'+(s||'')+'\u2069';
+        cls='statusline warn';
+      }
+      el.textContent=msg; el.className=cls;
+    })
+    .catch(function(){ el.textContent='مفيش سجل تحديث'; el.className='statusline warn'; });
+}
 function renderMO(){
   var el=document.getElementById('mo'); if(!el) return;
   fetch('market_overview.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -2752,7 +2795,12 @@ function openStage(i){
 var SIG=null;
 var SHOW_SCORE=true; /* one-line switch: set false to hide the strength score badge everywhere */
 STATE.ohlc=null;
-function sigOf(t){ return (SIG&&SIG.tickers)?(SIG.tickers[t]||null):null; }
+function votesOn(){
+  var a=(SIG&&SIG.asof)?String(SIG.asof).slice(0,10):null;
+  var k=(STATE&&STATE.lastSession&&STATE.lastSession.key)?String(STATE.lastSession.key).slice(0,10):null;
+  return !!(a&&k&&a===k);
+}
+function sigOf(t){ if(!votesOn()) return null; return (SIG&&SIG.tickers)?(SIG.tickers[t]||null):null; }
 
 /* ---------- ADX(14): trend strength, a state not a crossing ---------- */
 function adxOf(r){
@@ -2803,6 +2851,7 @@ function stvPill(s){
 }
 function stvChip(r){ var s=strengthOf(r); return s?stvPill(s):''; }
 function strengthHTML(r){
+  if(!votesOn()) return '<div class="stl">قراءات القوة محفوظة على جلسة أقدم من جلسة الصفوف، فمش معروضة هنا.</div>';
   var s=strengthOf(r);
   if(!s) return '<div class="stl">مفيش سلسلة إشارات كافية للسهم ده، فمفيش قراية.</div>';
   return '<div class="strow">'+stvPill(s)+'</div>'+
@@ -2862,6 +2911,7 @@ function topWhy(r){
 }
 function rowChips(r){
   // one reading decides the row: the strength verdict, its count, and who agrees and who does not.
+  if(!votesOn()) return '';
   var s=strengthOf(r);
   if(!s) return '<span class="wc">مفيش سلسلة كافية</span>';
   return stvPill(s)+'<span class="stl">مع: '+esc(s.ag.join('، ')||'مفيش')+' · ضد: '+esc(s.an.join('، ')||'مفيش')+'</span>'+
@@ -3151,6 +3201,8 @@ function renderThin(){
 function render(){
   var f=STATE.fetched?cairoParts(STATE.fetched):null;
   renderStale();
+  renderSessLine();
+  renderStatus();
   renderHero(f);
   $('meta').innerHTML=STATE.rows.length+' سهم في القيد · '+STATE.uni.length+' متداول عليهم بيانات كاملة'+
     (f?(' · آخر تحديث <span class="n">'+f.hour+':'+f.minute+'</span> بتوقيت القاهرة'):'');
