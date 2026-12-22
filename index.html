@@ -973,7 +973,6 @@ function build(json){
     });
   });
   STATE.lastSession=maxT?sessionFromSec(maxT):null;
-  try{ renderSessLine(); }catch(e){}
   var lastKey=STATE.lastSession?STATE.lastSession.key:null;
 
   // universe = traded in the last session and has the daily indicators we screen on
@@ -2905,7 +2904,7 @@ function loadSignals(){
   (function next(i){
     if(i>=paths.length){ renderVA(); return; }
     fetch(paths[i]+'?v='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(j){ SIG=j; renderVA(); renderTop(); try{ renderList(); }catch(e){} })
+      .then(function(j){ SIG=j; renderVA(); renderTop(); try{ renderSessLine(); }catch(e){} try{ renderList(); }catch(e){} })
       .catch(function(){ next(i+1); });
   })(0);
 }
