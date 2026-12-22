@@ -770,10 +770,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .sectab{font-size:10.5px !important;padding:4px 9px !important;letter-spacing:0}
 }
 
-.wbadge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;
-  padding:1px 8px;border-radius:999px;border:1px solid #f9f6f1;background:#f9f7f1;color:#6c5012;
-  white-space:nowrap;line-height:1.7}
-.wbadge:before{content:"!";font-weight:900}
 /* ---------- separate views: one page per tab (2026-12-22) ---------- */
 .view{display:none}
 .view.on{display:block}
@@ -892,6 +888,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div class="sechead" id="indSec"><b>المؤشرات</b><span>أرقام باك تست لكل مؤشر، واختيار آخر جلسة</span></div>
 <div class="secnav" id="secnav"><button type="button" class="secbtn" id="indBtn" aria-expanded="false"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>افتح الكروت</span></button></div>
 <div class="indbox" id="indBox"></div>
+<div class="cons" id="indCons"></div>
+<div class="catbar"><input id="catQ" type="search" placeholder="فلتر بالاسم أو النوع أو المؤلف" autocomplete="off"><select id="catSort"><option value="strong">الأقوى أولاً</option><option value="cat">بالنوع</option></select><span class="catn" id="catN"></span></div>
+<div class="icat" id="indCat"></div>
 
 
 </div>
@@ -994,8 +993,6 @@ svg text{fill:#5b6472}
 .fibhead{margin:2px 0 12px !important}
 .fibchips{margin:12px 0 2px !important;gap:8px !important}
 .fchip{font-size:11.5px !important;padding:4px 11px !important}
-/* weak-data badge: amber tint, readable on white */
-.wbadge{background:#fdf6e3 !important;border-color:#f0e0b8 !important;color:#8a5a00 !important}
 /* navigation bar: sticky, light, one calm palette (2026-12-22) */
 .sectabs{background:#ffffff !important;border-bottom:1px solid #e4e7ec !important;
   box-shadow:0 1px 0 rgba(17,20,24,.04),0 10px 18px -16px rgba(17,20,24,.45) !important}
@@ -1010,6 +1007,62 @@ svg text{fill:#5b6472}
   .sectab svg{width:11px;height:11px;display:none}
   .sectab[data-view="list"] svg{display:inline-block}
 }
+
+/* catalogue: every TradingView script we know of, measured or not */
+.catbar{display:flex;align-items:center;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
+.catbar input{flex:1 1 180px;min-width:140px;font:inherit;font-size:12px;padding:6px 9px;border:1px solid var(--line,#e3e7ee);border-radius:8px;background:#fff;color:inherit}
+.catbar .catn{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.icat{border:1px solid var(--cardline,#e8ecf2);border-radius:10px;background:#fff;overflow:hidden}
+.icat .cath{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#f5f7fa;font-size:11.5px;font-weight:700;color:#115882}
+.icat .cath span{font-weight:600;color:var(--dim)}
+.icrow{display:grid;grid-template-columns:34px 1fr auto;gap:2px 8px;padding:6px 10px;border-top:1px solid #f0f3f7;font-size:12px}
+.icrow .n{color:var(--grey,#9aa4b2);font-variant-numeric:tabular-nums;font-size:11px}
+.icrow .nm{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;white-space:normal;line-height:1.3;word-break:break-word}
+.icrow .nm a{color:inherit;text-decoration:none}
+.icrow .au{font-size:10.5px;color:var(--dim);grid-column:2}
+.icrow .ln{grid-column:2/4;font-size:10.5px;color:var(--dim)}
+.icrow .cc{font-size:10px;color:#115882;background:#f1f6f9;border-radius:6px;padding:1px 6px;align-self:start}
+.icrow .ci{font-size:10px;color:#1e614e;background:#f1f9f2;border-radius:6px;padding:1px 6px;align-self:start}
+.icrow .ci.ni{color:#8a6d1f;background:#fbf6e9}
+.catbar select{font:inherit;font-size:11.5px;padding:5px 7px;border:1px solid var(--line,#e3e7ee);border-radius:8px;background:#fff;color:inherit}
+.icrow .gr{display:inline-block;margin-inline-start:5px;font-size:10px;font-weight:700;border-radius:6px;padding:1px 7px;white-space:nowrap;vertical-align:middle}
+.gr.g4{background:#e8f5ec;color:#136b3a}.gr.g3{background:#eef7e9;color:#2f6b1f}.gr.g2{background:#f4f8e6;color:#5a6b12}
+.gr.g1{background:#fdf7e3;color:#8a6d1f}.gr.g0{background:#fbf1e6;color:#9a5a1f}.gr.gn{background:#fbecec;color:#a51c33}
+.icrow.s-measured .ln{color:#1e614e;font-weight:600}
+.icrow.s-cannot .ln{color:#a51c33}
+.icrow.s-wait .ln,.icrow.s-waiti .ln{color:#8a6d1f}
+@media (max-width:560px){.icrow{grid-template-columns:26px 1fr;font-size:11.5px}.icrow .cc{display:none}}
+
+/* consensus: which stocks the implemented indicators flagged on the last closed session */
+.cons{border:1px solid var(--cardline,#e8ecf2);border-radius:10px;background:#fff;overflow:hidden;margin:10px 0 8px}
+.cons .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 11px;background:#f1f6f9}
+.cons .ch b{font-size:12.5px;color:#115882}
+.cons .ch span{font-size:10.5px;color:var(--dim)}
+.cons .cw{padding:7px 11px;font-size:10.5px;color:#8a6d1f;background:#fbf6e9;border-top:1px solid #f3ecd9;line-height:1.45}
+.cons .cr{display:grid;grid-template-columns:16px 22px auto auto auto;align-items:center;gap:3px 7px;padding:7px 11px;border-top:1px solid #f0f3f7;font-size:12px;cursor:pointer}
+.cons .cr:hover{background:#fafcfe}
+.cons .cr .rk{color:var(--grey,#9aa4b2);font-size:11px;font-variant-numeric:tabular-nums}
+.cons .cr .tk{font-weight:700;direction:ltr;text-align:right}
+.cons .cr .nv{font-size:11px;font-weight:700;color:#115882;background:#eaf2f8;border-radius:6px;padding:1px 7px;justify-self:start;white-space:nowrap}
+.cons .cr .il{grid-column:1/6;font-size:10.5px;color:var(--dim);line-height:1.4;margin-top:2px}
+.cons .cr .pl{grid-column:1/6;font-size:10.5px;color:#115882;line-height:1.45;margin-top:3px;background:#f7fafc;border-radius:6px;padding:3px 6px}
+.cons .cr .pl b{font-variant-numeric:tabular-nums}
+.cons .cr .pl.pw{color:#a51c33;background:#fdf2f2}
+.cons .cr .vd{font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.cons .cr .vd.q{background:#e8f5ec;color:#136b3a}.cons .cr .vd.m{background:#fdf7e3;color:#8a6d1f}.cons .cr .vd.d{background:#fbecec;color:#a51c33}
+.cons .cr .lg{width:20px;height:20px;border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cons .cr .lg img{width:100%;height:100%;object-fit:contain}
+.cons .ce{padding:9px 11px;font-size:11px;color:var(--dim)}
+@media (max-width:560px){.cons .cr{grid-template-columns:14px 20px auto auto auto;font-size:11.5px;gap:3px 5px}.cons .cr .il{grid-column:1/6;font-size:10px}}
+
+.fblk{margin-top:10px;border:1px solid var(--cardline,#e8ecf2);border-radius:10px;background:#fff;overflow:hidden}
+.fblk h4{margin:0;padding:8px 11px;background:#f5f7fa;font-size:12px;color:#115882;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fblk h4 span{font-size:10px;font-weight:600;color:var(--dim)}
+.fblk .frow{display:flex;justify-content:space-between;gap:8px;padding:5px 11px;border-top:1px solid #f2f5f9;font-size:11.5px}
+.fblk .frow b{font-variant-numeric:tabular-nums;direction:ltr}
+.fblk .frow b.fm{color:#9aa4b2;font-weight:600;direction:rtl}
+.fblk .frow b.fn{color:#8a6d1f;font-weight:700;direction:rtl}
+.fblk .fnote{padding:7px 11px;font-size:10px;color:var(--dim);background:#fbfcfd;border-top:1px solid #f0f3f7;line-height:1.45}
 </style>
 <script>
 (function(){
@@ -1222,6 +1275,7 @@ function build(json){
     return r.relRvol!=null && r.relRvol>=2 && r.chg>=1 && r.chg<9 && r.turnPace!=null && r.turnPace>=1.5;
   });
   STATE.rows=raw; STATE.uni=uni; STATE.s1=s1; STATE.s3=s3; STATE.s4=s4; STATE.armed=s5;
+  try{ renderCons(); }catch(e){}
   var liqTurnOk=function(r){ return r.turnover!=null && STATE.medTurn && r.turnover>=STATE.medTurn; };
   var liqPriceOk=function(r){ return r.close>=2; };
   var liqBoth=uni.filter(function(r){return !liqTurnOk(r)&&!liqPriceOk(r);}).length;
@@ -2946,7 +3000,7 @@ function rowHTML(r){
       chgCell(r)+
       sparkSVG(r)+gaugeHTML(r.score)+'</div>'+
     checklist(r)+
-    (function(){ var c=weakBadge(r.tick)+fvgChip(r)+idxChip(r.tick)+bigMoveChip(r)+probChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
+    (function(){ var c=fvgChip(r)+idxChip(r.tick)+bigMoveChip(r)+probChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
     '<button class="detBtn" type="button">التفاصيل</button>'+
     '<div class="det">'+
       '<div class="blk mineblk">'+mineBtn(r)+'</div>'+
@@ -3188,24 +3242,6 @@ function renderChop(){
 
 
 STATE.ind=null; STATE.indOpen=false;
-/* ---------- weak data: the reading is not clean, the name stays in place ---------- */
-var WEAK=null;
-var WEAK_AR={'carried forward: no trade, close repeated at zero volume':'إغلاق مكرر من جلسة سابقة: مفيش تداول والفوليوم صفر',
-             'close outside its own range':'الإغلاق بره مدى الجلسة نفسه'};
-function loadWeak(){
-  fetch('weak-data.json?v='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(j){ WEAK=j; try{ renderList(); }catch(e){} try{ renderTop(); }catch(e){} try{ renderInd(); }catch(e){} })
-    .catch(function(){ WEAK=null; });
-}
-function weakOf(t){ var W=WEAK&&WEAK.names; return (W&&W[t])?W[t]:null; }
-function weakWhy(w){ var k=String(w||'').trim(); return WEAK_AR[k]||k; }
-function weakBadge(t){
-  var w=weakOf(t); if(!w) return '';
-  var ns=(w.sessions!=null?Number(w.sessions):null);
-  var wd=(ns==null)?'':(' · '+ns+' '+(ns>=3&&ns<=10?'جلسات':'جلسة'));
-  var tip='بيانات ضعيفة من '+(w.since||'—')+wd+' — '+weakWhy(w.why);
-  return '<span class="wbadge" title="'+esc2(tip)+'">بيانات ضعيفة</span>';
-}
 function loadIndicators(){
   var paths=['bars/indicators.json','indicators.json'];
   (function next(i){
@@ -3232,7 +3268,7 @@ function renderInd(){
         var rr=rowOf(p.t), can=!!(rr&&rr.traded&&rr.hasData);
         h+='<div class="ipick'+(can?' tap':'')+'"'+(can?(' data-open="'+esc2(p.t)+'"'):'')+'>'+
            logoHTML(rr||{tick:p.t})+
-           '<span class="tk">'+esc2(p.t)+'</span>'+weakBadge(p.t)+
+           '<span class="tk">'+esc2(p.t)+'</span>'+
            (can&&rr&&votesOn()?(function(){ var ss=strengthOf(rr); return ss?stvPill(ss):''; })():'')+
            '<span class="nm">'+esc2(p.n||((nameOf(p.t)||{}).ar)||'')+'</span>'+
            (can?'':'<span class="nowhere">مش في المسح</span>')+
@@ -3245,7 +3281,104 @@ function renderInd(){
   });
   el.innerHTML=h;
   el.className='indbox'+(STATE.indOpen?' open':'');
+  try{ bindCat(); renderCat(); renderCons(); }catch(e){}
 }
+
+var CATOPEN={};
+function gradeOf(f){
+  if(!f || f.ex5===null || f.ex5===undefined) return null;
+  var x=f.ex5, g;
+  if(x>=0.90) g=['ممتاز','g4'];
+  else if(x>=0.60) g=['جيد جدا','g3'];
+  else if(x>=0.40) g=['جيد','g2'];
+  else if(x>=0.20) g=['مقبول','g1'];
+  else if(x>=0.00) g=['ضعيف','g0'];
+  else g=['ضعيف جدا','gn'];
+  if(f.t!==null && f.t!==undefined && Math.abs(f.t)<2) g[0]=g[0]+' · غير مؤكد';
+  return g;
+}
+function catRow(r,CATAR,showGrade){
+  var cls=r.state==='measured'?'s-measured':(r.state==='cannot'?'s-cannot':(r.state==='waiting_intraday'?'s-waiti':'s-wait'));
+  var L={'gold':'ذهب','crypto':'كريبتو','forex':'فوركس','futures':'عقود آجلة','options':'أوبشنز','foreign index/ticker':'سوق أجنبي'};
+  var inst=L[r.inst]||'أسهم';
+  var g=showGrade? gradeOf(r.fig):null;
+  var gh=g? '<span class="gr '+g[1]+'">'+g[0]+'</span>' : '';
+  return '<div class="icrow '+cls+'"><span class="n">'+r.n+'</span>'+
+    '<span class="nm"><a href="'+esc2(r.href)+'" target="_blank" rel="noopener">'+esc2(r.name)+'</a></span>'+
+    '<span class="cc">ص'+(r.page||'')+'</span>'+
+    '<span class="ci'+(L[r.inst]?' ni':'')+'">'+inst+'</span>'+
+    (r.author?'<span class="au">'+esc2(r.author)+'</span>':'')+
+    '<span class="ln">'+(function(){var L2=(r.line||'');if(!g) return esc2(L2);var parts=L2.split(' · ');return esc2(parts[0])+gh+(parts.length>1?(' · '+esc2(parts.slice(1).join(' · '))):'');})()+'</span></div>';
+}
+function renderCat(){
+  var el=$('indCat'); if(!el) return;
+  var D=STATE.ind; var rows=(D&&D.catalogue&&D.catalogue.rows)||[];
+  if(!rows.length){ el.innerHTML=''; return; }
+  var q=(($('catQ')&&$('catQ').value)||'').trim().toLowerCase();
+  var sortSel=$('catSort'); var sort=sortSel? sortSel.value : 'strong';
+  var cats=['Liquidity','Support and resistance','Moving averages','Oscillators','Momentum','Volume','Volatility','Trend and structure','Market internals','Uncategorised'];
+  var CATAR={'Liquidity':'سيولة','Support and resistance':'دعم ومقاومة','Moving averages':'متوسطات','Oscillators':'مذبذبات','Momentum':'زخم','Volume':'فوليوم','Volatility':'تقلب','Trend and structure':'اتجاه وهيكل','Market internals':'مؤشرات سوق','Uncategorised':'غير مصنّف'};
+  function match(r,c){ return !q || (((r.name||'')+' '+(r.author||'')+' '+(CATAR[c]||c)).toLowerCase().indexOf(q)>=0); }
+  var h='', shown=0;
+  if(sort==='strong'){
+    var measured=rows.filter(function(r){ return r.state==='measured' && r.fig && r.fig.ex5!==null && r.fig.ex5!==undefined; });
+    measured=measured.filter(function(r){ return match(r,''); });
+    measured.sort(function(a,b){ return b.fig.ex5-a.fig.ex5; });
+    var rest=rows.filter(function(r){ return !(r.state==='measured' && r.fig && r.fig.ex5!==null && r.fig.ex5!==undefined); });
+    rest=rest.filter(function(r){ return match(r, r.cat); });
+    shown=measured.length+rest.length;
+    if(measured.length){
+      h+='<div class="cath"><b>مرتّب من الأقوى</b><span>'+measured.length+' مؤشر متقاس</span></div>';
+      measured.forEach(function(r){ h+=catRow(r,CATAR,true); });
+    }
+    var byCat={}; rest.forEach(function(r){ (byCat[r.cat]=byCat[r.cat]||[]).push(r); });
+    cats.forEach(function(c){
+      var list=byCat[c]||[]; if(!list.length) return;
+      h+='<div class="cath"><b>'+(CATAR[c]||c)+'</b><span>'+list.length+' لسه</span></div>';
+      list.forEach(function(r){ h+=catRow(r,CATAR,false); });
+    });
+  } else {
+    var byCat2={}; rows.forEach(function(r){ (byCat2[r.cat]=byCat2[r.cat]||[]).push(r); });
+    cats.forEach(function(c){
+      var list=(byCat2[c]||[]).filter(function(r){ return match(r,c); });
+      if(!list.length) return;
+      shown+=list.length;
+      h+='<div class="cath"><b>'+(CATAR[c]||c)+'</b><span>'+list.length+' مؤشر</span></div>';
+      list.forEach(function(r){ h+=catRow(r,CATAR,true); });
+    });
+  }
+  el.innerHTML=h||'<div class="cath"><b>مفيش نتايج للفلتر ده</b></div>';
+  var n=$('catN'); if(n){ var c=(D.catalogue&&D.catalogue.counts)||[]; var tot=rows.length;
+    n.textContent=tot+' مؤشر · ظاهر '+shown+(q?'':' · '+(function(){var o={};c.forEach(function(x){o[x[0]]=x[1];});return 'متقاس '+(o.measured||0)+' · مستني '+((o.waiting||0))+' · داخل الجلسة '+((o.waiting_intraday||0))+' · مش بيشتغل '+((o.cannot||0));})()); }
+}
+function bindCat(){ var q=$('catQ'); if(q&&!q._b){ q._b=1; q.addEventListener('input',function(){ renderCat(); }); }
+  var s=$('catSort'); if(s&&!s._b){ s._b=1; s.addEventListener('change',function(){ renderCat(); }); } }
+
+
+function renderCons(){
+  var el=$('indCons'); if(!el) return;
+  var D=STATE.ind; var C=D&&D.consensus;
+  if(!C||!C.rows||!C.rows.length){ el.innerHTML=''; return; }
+  var tot=(D.catalogue&&D.catalogue.rows)?D.catalogue.rows.length:null;
+  var h='<div class="ch"><b>توافق المؤشرات</b><span>جلسة '+esc2(C.asof||'')+'</span></div>';
+  h+='<div class="cw">'+esc2((C.voters||0)+' مؤشر صوّتوا على الجلسة دي'+(tot?(' من '+tot+' مؤشر في القائمة'):'')+' · المؤشرات اللي مش متقاس أو مش بتشتغل مش بتصوّت. ده اتفاق مؤشرات على إشاراتها، ومستويات الدخول والوقف والهدف محسوبة من بيانات السهم نفسه، مش توصية شراء أو بيع.')+'</div>';
+  var max=C.rows[0].n||1;
+  C.rows.forEach(function(r,i){
+    var rr=rowOf(r.t); var sg=rr?strengthOf(rr):null;
+    h+='<div class="cr" data-open="'+esc2(r.t)+'"><span class="rk">'+(i+1)+'</span>'+
+       '<span class="lg">'+logoHTML(rr||{tick:r.t})+'</span>'+
+       '<span class="tk">'+esc2(r.t)+'</span>'+
+       (sg?'<span class="vd '+sg.cls+'">'+sg.lvl+'</span>':'')+
+       '<span class="nv">'+r.n+' مؤشر</span>'+
+       '<span class="il">'+esc2((r.inds||[]).join(' · '))+'</span>'+
+       (function(){var pl=r.plan; if(!pl) return '';
+         if(pl.suspect) return '<span class="pl pw">مفيش مستويات: '+esc2(pl.suspect)+'</span>';
+         return '<span class="pl">دخول: إغلاق فوق <b>'+pl.entry+'</b> ('+esc2(pl.entry_label)+') · وقف <b>'+pl.stop+'</b> ('+pl.stop_pct+'%−) · هدف <b>'+pl.target+'</b> (+'+pl.target_pct+'%) · R:R '+pl.rr+' · '+pl.shares_100k+' سهم لكل 100 ألف</span>';})()+'</div>';
+  });
+  h+='<div class="ce">اضغط على أي سهم يفتح بطاقته. الترتيب بعدد المؤشرات المتفقة، مش بقوة أي مؤشر لوحده.</div>';
+  el.innerHTML=h;
+}
+
 function toggleInd(){
   STATE.indOpen=!STATE.indOpen;
   var b=$('indBtn'); if(b) b.setAttribute('aria-expanded', STATE.indOpen?'true':'false');
@@ -3338,7 +3471,7 @@ function renderTop(){
       '<span class="px">'+num(r.close)+'</span>'+
       chgCell(r)+
       '<span class="sc">'+r.score+'</span></div>'+
-      '<div class="wy">'+weakBadge(r.tick)+rowChips(r)+'</div></div>';
+      '<div class="wy">'+rowChips(r)+'</div></div>';
   });
   if(rows.length) rowsHTML+='</div>';
   TOP_HTML=rowsHTML;
@@ -3511,7 +3644,7 @@ function render(){
     var bk=e.target.closest&&e.target.closest('.backBtn');
     if(bk){ e.preventDefault(); goView('list'); return; }
     var b=e.target.closest&&e.target.closest('#idxT'); if(b){ e.preventDefault(); toggleOnlyIdx(); return; } var u=e.target.closest&&e.target.closest('#ikT'); if(u){ e.preventDefault(); STATE.onlyUp=!STATE.onlyUp; renderTop(); return; } var c=e.target.closest&&e.target.closest('#indBtn'); if(c){ e.preventDefault(); toggleInd(); return; } var k=e.target.closest&&e.target.closest('.icard'); if(k){ k.classList.toggle('open'); } }); }
-  renderRegime(); renderStages(); renderTop(); renderList(); loadSignals(); loadOHLC(); loadMembers(); loadIndicators(); loadWeak(); bidiSigns(document.body);
+  renderRegime(); renderStages(); renderTop(); renderList(); loadSignals(); loadOHLC(); loadMembers(); loadIndicators(); loadFundamentals(); bidiSigns(document.body);
   setTimeout(function(){ bidiSigns(document.body); },80);
   if(STATE.view&&STATE.view!=='list'){ try{ applyView(STATE.view); }catch(e){} }
 }
@@ -3895,6 +4028,44 @@ function openOverview(){
   if(!MO_FULL) return;
   viewPush('نظرة على السوق','<section class="mo">'+MO_FULL+'</section>');
 }
+
+/* ---- fundamentals: its own block, three states per field ---- */
+function fundFmt(v,kind){
+  if(v===null||v===undefined) return null;
+  if(kind==='cap') return (v/1e9).toFixed(1)+' مليار جنيه';
+  if(kind==='pct') return (v).toFixed(2)+'%';
+  if(kind==='x') return (v).toFixed(2);
+  return (v).toFixed(2);
+}
+function fundHTML(t){
+  var F=STATE.fund; if(!F||!F.tickers) return '';
+  var r=F.tickers[t]; if(!r) return '<div class="fblk"><h4>الأساسيات</h4><div class="frow fm">مش متاح من المصدر للسهم ده.</div></div>';
+  var rows=[];
+  function add(label,key,kind){
+    var st=r[key+'_state']||'missing', v=r[key];
+    if(st==='value') rows.push('<div class="frow"><span>'+label+'</span><b>'+fundFmt(v,kind)+'</b></div>');
+    else if(key==='pe'&&st==='negative_eps') rows.push('<div class="frow"><span>'+label+'</span><b class="fn">مفيش: الشركة خاسرة'+(r.eps!=null?(' (ربحية السهم '+r.eps.toFixed(2)+')'):'')+'</b></div>');
+    else rows.push('<div class="frow"><span>'+label+'</span><b class="fm">مش متاح</b></div>');
+  }
+  add('القيمة السوقية','market_cap','cap');
+  add('مكرر الربحية P/E','pe','x');
+  add('ربحية السهم EPS','eps','x');
+  add('عائد التوزيع','div_yield','pct');
+  add('نمو ربحية السهم','eps_growth','pct');
+  add('نمو الإيرادات','revenue_growth','pct');
+  add('نمو صافي الدخل','income_growth','pct');
+  add('مضاعف الدفترية P/B','pb','x');
+  add('العائد على حقوق الملكية','roe','pct');
+  add('الديون لحقوق الملكية','debt_equity','x');
+  var cov=F.coverage||{};
+  return '<div class="fblk"><h4>الأساسيات <span>من TradingView · مش جزء من قراية المؤشرات</span></h4>'+rows.join('')+
+    '<div class="fnote">تغطية المصدر: P/E عند '+(cov.pe||0)+' سهم من '+(F.count||0)+'، وربحية السهم عند '+(cov.eps||0)+'، والتوزيعات عند '+(cov.div_yield||0)+'. «مش متاح» معناها إن المصدر مفيهوش الرقم، مش إنه وحش.</div></div>';
+}
+function loadFundamentals(){
+  fetch('fundamentals.json?v='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){ STATE.fund=j; }).catch(function(){});
+}
+
 function openCard(t){
   var r=rowOf(t); if(!r) return false;
   var tmp=document.createElement('div');
@@ -3902,6 +4073,7 @@ function openCard(t){
   var row=tmp.firstElementChild;
   if(row) row.classList.add('open');
   var db=tmp.querySelector('.detBtn'); if(db) db.style.display='none';
+  try{ var fb=fundHTML(t); if(fb){ var host=tmp.querySelector('.card')||tmp.firstElementChild; if(host) host.insertAdjacentHTML('beforeend',fb); } }catch(e){}
   var nm=nameOf(t);
   viewPush(t+' · '+((nm&&nm.ar)||r.desc||''),tmp.innerHTML);
   return true;
