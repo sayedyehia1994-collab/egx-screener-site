@@ -85,7 +85,7 @@ jobs:
         run: |
           python3 scripts/check-bars.py --panel /tmp/panel.csv.gz --actions charts.json \
             --quarantine quarantine.json --out bar-check.json --weak-out weak-data.json \
-            --universe /tmp/tickers.txt
+            --no-history-out no-history.json --universe /tmp/tickers.txt
           # weak-data.json is the per-name flag the page shows as بيانات ضعيفة: a name whose
           # recent bars were filled with a carried-forward close, or whose close sat outside
           # its own range. It is shown, not hidden, and not presented as a clean reading.
@@ -99,12 +99,6 @@ jobs:
       # changes at quarterly speed.
       - name: Fundamentals block (own file, never part of the technical score)
         run: python3 scripts/fetch-fundamentals.py --out fundamentals.json || echo "fundamentals fetch failed; keeping the previous file"
-
-      # The snapshot above is overwritten every run, so a test of whether a fundamental
-      # predicts anything would have nothing to look back at. This keeps one compact
-      # point-in-time line per session; a second run on the same session adds nothing.
-      - name: Archive the fundamentals snapshot (point-in-time history)
-        run: python3 scripts/archive-fundamentals.py --in fundamentals.json --history fundamentals-history.jsonl --date "$(cat /tmp/session.txt 2>/dev/null || date -u +%F)"
 
       # levels.json used to arrive from outside the chain, built from a twenty-year panel
       # nothing here could reach. It is now computed from the panel this run built: the same
@@ -223,7 +217,7 @@ jobs:
         run: |
           git config user.name "egx-screener-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json fundamentals.json fundamentals-history.jsonl
+          git add signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json fundamentals.json
           for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
             [ -f "$f" ] && git add "$f"
           done
