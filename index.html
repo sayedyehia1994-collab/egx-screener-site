@@ -2319,6 +2319,7 @@ function renderMO(){
   var el=document.getElementById('mo'); if(!el) return;
   fetch('market_overview.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){
+      if(j.source_kind!=='exchange_summary'){ el.style.display='none'; return; }
       var t=j.totals||{}, b=j.breadth||{}, tot=(b.up||0)+(b.down||0)+(b.flat||0);
       var money=moBig(t.turnover_egp,'جنيه'), vol=moBig(t.volume,'سهم');
       var state=(j.state==='open')?'الجلسة مفتوحة':'الجلسة مقفولة';
