@@ -1045,6 +1045,9 @@ svg text{fill:#5b6472}
 .cons .cr .tk{font-weight:700;direction:ltr;text-align:right}
 .cons .cr .nv{font-size:11px;font-weight:700;color:#115882;background:#eaf2f8;border-radius:6px;padding:1px 7px;justify-self:start;white-space:nowrap}
 .cons .cr .il{grid-column:1/6;font-size:10.5px;color:var(--dim);line-height:1.4;margin-top:2px}
+.cons .cr .pl{grid-column:1/6;font-size:10.5px;color:#115882;line-height:1.45;margin-top:3px;background:#f7fafc;border-radius:6px;padding:3px 6px}
+.cons .cr .pl b{font-variant-numeric:tabular-nums}
+.cons .cr .pl.pw{color:#a51c33;background:#fdf2f2}
 .cons .cr .vd{font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
 .cons .cr .vd.q{background:#e8f5ec;color:#136b3a}.cons .cr .vd.m{background:#fdf7e3;color:#8a6d1f}.cons .cr .vd.d{background:#fbecec;color:#a51c33}
 .cons .cr .lg{width:20px;height:20px;border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center}
@@ -3349,7 +3352,7 @@ function renderCons(){
   if(!C||!C.rows||!C.rows.length){ el.innerHTML=''; return; }
   var tot=(D.catalogue&&D.catalogue.rows)?D.catalogue.rows.length:null;
   var h='<div class="ch"><b>توافق المؤشرات</b><span>جلسة '+esc2(C.asof||'')+'</span></div>';
-  h+='<div class="cw">'+esc2((C.voters||0)+' مؤشر صوّتوا على الجلسة دي'+(tot?(' من '+tot+' مؤشر في القائمة'):'')+' · المؤشرات اللي مش متقاس أو مش بتشتغل مش بتصوّت. ده اتفاق مؤشرات على إشاراتها، مش توصية شراء أو بيع.')+'</div>';
+  h+='<div class="cw">'+esc2((C.voters||0)+' مؤشر صوّتوا على الجلسة دي'+(tot?(' من '+tot+' مؤشر في القائمة'):'')+' · المؤشرات اللي مش متقاس أو مش بتشتغل مش بتصوّت. ده اتفاق مؤشرات على إشاراتها، ومستويات الدخول والوقف والهدف محسوبة من بيانات السهم نفسه، مش توصية شراء أو بيع.')+'</div>';
   var max=C.rows[0].n||1;
   C.rows.forEach(function(r,i){
     var rr=rowOf(r.t); var sg=rr?strengthOf(rr):null;
@@ -3358,7 +3361,10 @@ function renderCons(){
        '<span class="tk">'+esc2(r.t)+'</span>'+
        (sg?'<span class="vd '+sg.cls+'">'+sg.lvl+'</span>':'')+
        '<span class="nv">'+r.n+' مؤشر</span>'+
-       '<span class="il">'+esc2((r.inds||[]).join(' · '))+'</span></div>';
+       '<span class="il">'+esc2((r.inds||[]).join(' · '))+'</span>'+
+       (function(){var pl=r.plan; if(!pl) return '';
+         if(pl.suspect) return '<span class="pl pw">مفيش مستويات: '+esc2(pl.suspect)+'</span>';
+         return '<span class="pl">دخول: إغلاق فوق <b>'+pl.entry+'</b> ('+esc2(pl.entry_label)+') · وقف <b>'+pl.stop+'</b> ('+pl.stop_pct+'%−) · هدف <b>'+pl.target+'</b> (+'+pl.target_pct+'%) · R:R '+pl.rr+' · '+pl.shares_100k+' سهم لكل 100 ألف</span>';})()+'</div>';
   });
   h+='<div class="ce">اضغط على أي سهم يفتح بطاقته. الترتيب بعدد المؤشرات المتفقة، مش بقوة أي مؤشر لوحده.</div>';
   el.innerHTML=h;
