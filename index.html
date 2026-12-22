@@ -770,6 +770,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .sectab{font-size:10.5px !important;padding:4px 9px !important;letter-spacing:0}
 }
 
+.wbadge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;
+  padding:1px 8px;border-radius:999px;border:1px solid #f9f6f1;background:#f9f7f1;color:#6c5012;
+  white-space:nowrap;line-height:1.7}
+.wbadge:before{content:"!";font-weight:900}
 /* ---------- separate views: one page per tab (2026-12-22) ---------- */
 .view{display:none}
 .view.on{display:block}
@@ -993,6 +997,8 @@ svg text{fill:#5b6472}
 .fibhead{margin:2px 0 12px !important}
 .fibchips{margin:12px 0 2px !important;gap:8px !important}
 .fchip{font-size:11.5px !important;padding:4px 11px !important}
+/* weak-data badge: amber tint, readable on white */
+.wbadge{background:#fdf6e3 !important;border-color:#f0e0b8 !important;color:#8a5a00 !important}
 /* navigation bar: sticky, light, one calm palette (2026-12-22) */
 .sectabs{background:#ffffff !important;border-bottom:1px solid #e4e7ec !important;
   box-shadow:0 1px 0 rgba(17,20,24,.04),0 10px 18px -16px rgba(17,20,24,.45) !important}
@@ -3000,7 +3006,7 @@ function rowHTML(r){
       chgCell(r)+
       sparkSVG(r)+gaugeHTML(r.score)+'</div>'+
     checklist(r)+
-    (function(){ var c=fvgChip(r)+idxChip(r.tick)+bigMoveChip(r)+probChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
+    (function(){ var c=weakBadge(r.tick)+fvgChip(r)+idxChip(r.tick)+bigMoveChip(r)+probChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
     '<button class="detBtn" type="button">التفاصيل</button>'+
     '<div class="det">'+
       '<div class="blk mineblk">'+mineBtn(r)+'</div>'+
@@ -3242,6 +3248,24 @@ function renderChop(){
 
 
 STATE.ind=null; STATE.indOpen=false;
+/* ---------- weak data: the reading is not clean, the name stays in place ---------- */
+var WEAK=null;
+var WEAK_AR={'carried forward: no trade, close repeated at zero volume':'إغلاق مكرر من جلسة سابقة: مفيش تداول والفوليوم صفر',
+             'close outside its own range':'الإغلاق بره مدى الجلسة نفسه'};
+function loadWeak(){
+  fetch('weak-data.json?v='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){ WEAK=j; try{ renderList(); }catch(e){} try{ renderTop(); }catch(e){} try{ renderInd(); }catch(e){} })
+    .catch(function(){ WEAK=null; });
+}
+function weakOf(t){ var W=WEAK&&WEAK.names; return (W&&W[t])?W[t]:null; }
+function weakWhy(w){ var k=String(w||'').trim(); return WEAK_AR[k]||k; }
+function weakBadge(t){
+  var w=weakOf(t); if(!w) return '';
+  var ns=(w.sessions!=null?Number(w.sessions):null);
+  var wd=(ns==null)?'':(' · '+ns+' '+(ns>=3&&ns<=10?'جلسات':'جلسة'));
+  var tip='بيانات ضعيفة من '+(w.since||'—')+wd+' — '+weakWhy(w.why);
+  return '<span class="wbadge" title="'+esc2(tip)+'">بيانات ضعيفة</span>';
+}
 function loadIndicators(){
   var paths=['bars/indicators.json','indicators.json'];
   (function next(i){
@@ -3268,7 +3292,7 @@ function renderInd(){
         var rr=rowOf(p.t), can=!!(rr&&rr.traded&&rr.hasData);
         h+='<div class="ipick'+(can?' tap':'')+'"'+(can?(' data-open="'+esc2(p.t)+'"'):'')+'>'+
            logoHTML(rr||{tick:p.t})+
-           '<span class="tk">'+esc2(p.t)+'</span>'+
+           '<span class="tk">'+esc2(p.t)+'</span>'+weakBadge(p.t)+
            (can&&rr&&votesOn()?(function(){ var ss=strengthOf(rr); return ss?stvPill(ss):''; })():'')+
            '<span class="nm">'+esc2(p.n||((nameOf(p.t)||{}).ar)||'')+'</span>'+
            (can?'':'<span class="nowhere">مش في المسح</span>')+
@@ -3471,7 +3495,7 @@ function renderTop(){
       '<span class="px">'+num(r.close)+'</span>'+
       chgCell(r)+
       '<span class="sc">'+r.score+'</span></div>'+
-      '<div class="wy">'+rowChips(r)+'</div></div>';
+      '<div class="wy">'+weakBadge(r.tick)+rowChips(r)+'</div></div>';
   });
   if(rows.length) rowsHTML+='</div>';
   TOP_HTML=rowsHTML;
@@ -3644,7 +3668,7 @@ function render(){
     var bk=e.target.closest&&e.target.closest('.backBtn');
     if(bk){ e.preventDefault(); goView('list'); return; }
     var b=e.target.closest&&e.target.closest('#idxT'); if(b){ e.preventDefault(); toggleOnlyIdx(); return; } var u=e.target.closest&&e.target.closest('#ikT'); if(u){ e.preventDefault(); STATE.onlyUp=!STATE.onlyUp; renderTop(); return; } var c=e.target.closest&&e.target.closest('#indBtn'); if(c){ e.preventDefault(); toggleInd(); return; } var k=e.target.closest&&e.target.closest('.icard'); if(k){ k.classList.toggle('open'); } }); }
-  renderRegime(); renderStages(); renderTop(); renderList(); loadSignals(); loadOHLC(); loadMembers(); loadIndicators(); loadFundamentals(); bidiSigns(document.body);
+  renderRegime(); renderStages(); renderTop(); renderList(); loadSignals(); loadOHLC(); loadMembers(); loadIndicators(); loadFundamentals(); loadWeak(); bidiSigns(document.body);
   setTimeout(function(){ bidiSigns(document.body); },80);
   if(STATE.view&&STATE.view!=='list'){ try{ applyView(STATE.view); }catch(e){} }
 }
