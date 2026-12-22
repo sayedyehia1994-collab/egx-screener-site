@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "market": "EGX",
+  "session_date": "2026-12-22",
+  "currency": "EGP",
+  "source": {
+    "publisher": "The Egyptian Exchange (EGX)",
+    "document": "Daily Report",
+    "document_url": "https://beta.egx.com.eg/api/periodicals/reports/1022/file/en",
+    "report_page": "https://beta.egx.com.eg/en/periodicals",
+    "pdf_id": 1022,
+    "resolved_by": "periodicals index (featured daily report)",
+    "issued_at": "2026-12-22 16:06:19",
+    "fetched_at": "2026-12-22T19:22:28+02:00",
+    "auth": "none (free, no login)"
+  },
+  "trades": {
+    "listed_stocks_incl_sme": 131830,
+    "unlisted_otc": 60,
+    "bonds_bills": 1080,
+    "etf": 97,
+    "sme": 1303,
+    "total": 133067
+  },
+  "trading": {
+    "listed_stocks_incl_sme": {
+      "egp_value": 5561047779,
+      "volume": 3645823911
+    },
+    "unlisted_otc": {
+      "egp_value": 5827012705,
+      "volume": 67487069
+    },
+    "bonds_bills": {
+      "egp_value": 299937147834,
+      "volume": 15833647
+    },
+    "etf": {
+      "egp_value": 617415,
+      "volume": 10661
+    },
+    "sme": {
+      "egp_value": 15363962,
+      "volume": 7550780
+    },
+    "total": {
+      "egp_value": 311325825733,
+      "volume": 3729155288
+    }
+  },
+  "investor_activity": {
+    "unit": "EGP_million",
+    "table": "Listed Stocks including Deals",
+    "columns": "institutions/retail x buy, sell, buy_plus_sell, net",
+    "rows": {
+      "Egyptians": {
+        "institutions": {
+          "buy": 1034.7,
+          "sell": 1055.9,
+          "buy_plus_sell": 2090.6,
+          "net": -21.2
+        },
+        "retail": {
+          "buy": 3544.0,
+          "sell": 3612.1,
+          "buy_plus_sell": 7156.1,
+          "net": -68.1
+        }
+      },
+      "Arabs": {
+        "institutions": {
+          "buy": 3.2,
+          "sell": 40.0,
+          "buy_plus_sell": 43.3,
+          "net": -36.8
+        },
+        "retail": {
+          "buy": 205.3,
+          "sell": 237.0,
+          "buy_plus_sell": 442.3,
+          "net": -31.7
+        }
+      },
+      "Foreigners": {
+        "institutions": {
+          "buy": 751.1,
+          "sell": 609.2,
+          "buy_plus_sell": 1360.3,
+          "net": 142.0
+        },
+        "retail": {
+          "buy": 22.7,
+          "sell": 6.8,
+          "buy_plus_sell": 29.5,
+          "net": 15.9
+        }
+      },
+      "Total": {
+        "institutions": {
+          "buy": 1789.1,
+          "sell": 1705.1,
+          "buy_plus_sell": 3494.2,
+          "net": 84.0
+        },
+        "retail": {
+          "buy": 3772.0,
+          "sell": 3855.9,
+          "buy_plus_sell": 7627.9,
+          "net": -84.0
+        }
+      }
+    }
+  },
+  "verification": {
+    "status": "agreed",
+    "checks": [
+      {
+        "check": "trades_reconcile",
+        "ok": true,
+        "detail": "live stocks 130624 - etf 97 + sme 1303 = 131830; report 131830"
+      },
+      {
+        "check": "net_egyptians",
+        "ok": true,
+        "detail": "live -89.3m vs report -89.3m"
+      },
+      {
+        "check": "net_arabs",
+        "ok": true,
+        "detail": "live -68.5m vs report -68.5m"
+      },
+      {
+        "check": "net_foreigners",
+        "ok": true,
+        "detail": "live 157.9m vs report 157.9m"
+      },
+      {
+        "check": "stocks_value",
+        "ok": true,
+        "detail": "live stocks+sme-etf 5,561,047,779 vs report 5,561,047,779"
+      },
+      {
+        "check": "stocks_volume",
+        "ok": true,
+        "detail": "live stocks+sme-etf 3,645,823,911 vs report 3,645,823,911"
+      }
+    ]
+  }
+}
