@@ -1901,8 +1901,8 @@ function probHTML(r){
   var P=STATE.prob; if(!P) return '<div class="anNote">ملف الاحتمال لسه مش محمّل.</div>';
   var x=probOf(r.tick);
   var head='<div class="anNote"><b>مقيس</b> · النسبة دي مش قياس للاتجاه: احتمال إن السهم يقفل فوق سعره بـ 2% أو أكتر في الجلسة اللي بعدها. '
-    +'أعلى شريحة بتطلع <span class="n">'+P.lookup[P.lookup.length-1].observed_pct+'%</span> مقابل '
-    +'<span class="n">'+P.lookup[0].observed_pct+'%</span> لأقل شريحة — مفيش رقم على الصفحة بيقول إن سهم هيطلع.</div>';
+    +'أعلى شريحة بتطلع <span class="n">⁦'+P.lookup[P.lookup.length-1].observed_pct+'%⁩</span> مقابل '
+    +'<span class="n">⁦'+P.lookup[0].observed_pct+'%⁩</span> لأقل شريحة — مفيش رقم على الصفحة بيقول إن سهم هيطلع.</div>';
   var sess='<div class="anNote">الجلسة: <b>'+esc(P.session)+'</b> — الفيد بيسيب جلسة، فالرقم ده بتاع الجلسة دي مش النهاردة.</div>';
   if(!x) return head+sess+'<div class="anNote">السهم مش في ملف الاحتمال.</div>';
   if(!x.ok){
@@ -1917,7 +1917,7 @@ function probHTML(r){
   h+='<div class="anNote">الاحتمال الخام للنموذج <span class="n">'+row.probability_pct.toFixed(1)+'%</span>، والرقم الكبير هو المعدل المتحقق في الشريحة.</div>';
   h+='<div class="anNote">أكبر ٣ أسباب: '+(row.contributors||[]).map(function(c){
       var nm=PROB_LABEL[c[0]]||c[0]; var sg=c[1]>0?'+':'−';
-      return esc(nm)+' <span class="n">'+sg+Math.abs(c[1]).toFixed(2)+'</span>';
+      return esc(nm)+' <span class="n">⁦'+sg+Math.abs(c[1]).toFixed(2)+'⁩</span>';
     }).join(' · ')+'</div>';
   if(row.room_to_resistance_pct!=null){
     h+='<div class="anNote">أقرب مقاومة فوقه بـ <span class="n">'+row.room_to_resistance_pct.toFixed(1)+'%</span>، اتلمست <span class="n">'+row.touches_of_resistance+'</span> مرة في آخر 60 جلسة.</div>';
@@ -2589,7 +2589,15 @@ function renderList(){
     if(fr && rows.indexOf(fr)<0) rows=[fr].concat(rows);
   }
   var q=STATE.q.trim().toUpperCase();
-  if(q) rows=rows.filter(function(r){return r.tick.toUpperCase().indexOf(q)>=0||(r.desc||'').toUpperCase().indexOf(q)>=0;});
+  if(q){
+    if(!STATE.onlyPass){
+      rows=STATE.uni.slice();
+      if(STATE.universe!=='ALL') rows=rows.filter(inUniverse);
+      rows.sort(cmpProb);
+      rows=rows.slice(0,140);
+    }
+    rows=rows.filter(function(r){return r.tick.toUpperCase().indexOf(q)>=0||(r.desc||'').toUpperCase().indexOf(q)>=0;});
+  }
   var openSyms=[];
   Array.prototype.forEach.call(document.querySelectorAll('.row.open'),function(el){
     openSyms.push(el.getAttribute('data-i'));
