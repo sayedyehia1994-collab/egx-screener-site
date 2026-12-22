@@ -2515,7 +2515,7 @@ function renderUnscored(){
   if(!host){ var l=document.getElementById('list'); if(!l) return;
     host=document.createElement('div'); host.id='unscored';
     l.parentNode.insertBefore(host, l.nextSibling); }
-  var h='<div class="blk probblk"><h3>مش مقيس ('+P.unscored.length+' سهم) — الجلسة '+esc(P.session)+'</h3><div class="b">'
+  var h='<div class="blk probblk"><h3>مش مقيس ('+P.unscored.length+' سهم) — الجلسة '+esc(P.session)+' · الجلسة الحالية لسه ما دخلتش النموذج</h3><div class="b">'
     +'<div class="anNote">الأسهم دي مش داخلة في القياس، والسبب مكتوب جنب كل واحد. مش بنحط صفر ومش بنستبدل المستوى الناقص. أغلبهم مش في قايمة الفلتر أصلاً، فمفيش لهم كارت تفاصيل.</div>'
     + P.unscored.map(function(u){
         var m=(u.missing||[]).map(function(x){ return PROB_LABEL[x]||x; }).join(' · ');
