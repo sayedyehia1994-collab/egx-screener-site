@@ -2934,7 +2934,7 @@ function rowHTML(r){
     (function(){ var c=fvgChip(r)+idxChip(r.tick)+bigMoveChip(r)+probChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
     '<button class="detBtn" type="button">التفاصيل</button>'+
     '<div class="det">'+
-      '<div class="blk probblk"><h3>احتمال حركة 2% الجلسة الجاية</h3>'+mineBtn(r)+'<div class="b">'+probHTML(r)+'</div></div>'+
+      '<div class="blk mineblk">'+mineBtn(r)+'</div>'+
       '<div class="blk strblk"><h3>قراية القوة</h3><div class="b">'+strengthHTML(r)+'</div></div>'+
       '<div class="blk"><h3>آخر طلعة ١٠٪</h3><div class="b">'+bigMoveLine(r)+'</div></div>'+
       '<div class="blk"><h3>الترند والمرحلة</h3><div class="b">'+trendLine(r)+weeklyHTML(r)+marketHTML(r)+
@@ -3830,6 +3830,11 @@ function viewHide(){
   var b=document.getElementById('viewBody'); if(b) b.innerHTML='';
   document.documentElement.style.overflow=''; document.body.style.overflow='';
   VIEW.open=false; VIEW.stack=[]; VIEW.depth=0;
+  /* back from a stock card leaves every row collapsed */
+  Array.prototype.forEach.call(document.querySelectorAll('.row.open'),function(el){
+    el.classList.remove('open');
+    var db=el.querySelector('.detBtn'); if(db) db.textContent='التفاصيل';
+  });
   window.scrollTo(0,VIEW.y);
 }
 function viewPush(title,html){
