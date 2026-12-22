@@ -557,6 +557,18 @@ header .sub{font-size:12px;line-height:1.75;margin-top:5px;max-width:62ch}
 .statusline.bad{color:#f0a8b4}
 .autoline{font-size:10.5px;margin:1px 0 0;line-height:1.7;color:var(--dim)}
 .autoline.on{color:#7fd7bd}
+.viewWrap{position:fixed;inset:0;z-index:300;background:#0e1117;display:flex;flex-direction:column}
+.viewWrap[hidden]{display:none}
+.viewBar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;background:#0e1117;border-bottom:1px solid #1c2330}
+.vback{background:#132a3a;border:1px solid #24506b;color:#8ecbf0;font-family:inherit;font-size:12.5px;padding:6px 13px;border-radius:999px;cursor:pointer}
+.vback:hover{background:#173347}
+.vtitle{font-size:12.5px;color:#9fb2c9;font-weight:700}
+.viewBody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 40px}
+.viewBody .mo{margin:0}
+.moMore{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.moBtn{background:#132a3a;border:1px solid #24506b;color:#8ecbf0;font-family:inherit;font-size:12px;padding:6px 13px;border-radius:999px;cursor:pointer}
+.moBtn:hover{background:#173347}
+.moHint{font-size:10.5px;color:var(--dim)}
 .mo{margin:12px 0 0;border:1px solid var(--cardline);border-radius:var(--r);background:var(--panel);padding:12px 13px}
 .mo .moh2{display:flex;align-items:baseline;gap:8px;font-size:12px;font-weight:700;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
 .mo .tagx{font-size:10px;font-weight:600;color:var(--dim);background:#0d1219;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
@@ -2190,13 +2202,8 @@ function openTick(t){
   STATE.q=''; STATE.stageView=null; STATE.onlyPass=false;
   var qi=document.getElementById('q'); if(qi) qi.value='';
   var box=document.getElementById('qres'); if(box){ box.className='qres'; box.innerHTML=''; }
-  STATE.forceTick=t; renderList(); STATE.forceTick=null;
-  var row=document.querySelector('.row[data-i="EGX:'+t+'"]');
-  if(!row){ renderMine(); return; }
-  var btn=row.querySelector('.detBtn');
-  if(btn && !row.classList.contains('open')) btn.click();
-  if(row.scrollIntoView) row.scrollIntoView({block:'start'});
   renderMine();
+  openCard(t);
 }
 function rowOf(t){
   var u=STATE.uni||[], i;
@@ -2436,7 +2443,13 @@ function renderMO(){
         });
       });
       h+='</tbody></table>';
-      el.innerHTML=h;
+      MO_FULL=h;
+      var cut=h.indexOf('<div class="moh2"');
+      var comp=(cut>0?h.slice(0,cut):h);
+      el.innerHTML=comp+'<div class="moMore"><button id="moOpen" class="moBtn" type="button">البيانات كاملة \u2039</button>'+
+        '<span class="moHint">تقرير البورصة + نشاط المستثمرين + اتجاه الجلسة</span></div>';
+      var mb=document.getElementById('moOpen');
+      if(mb) mb.addEventListener('click',function(){ openOverview(); });
     }).catch(function(){ el.style.display='none'; });
 }
 renderMO();
@@ -3393,13 +3406,13 @@ document.addEventListener('click',function(e){
     return;
   }
   var btn=e.target.closest?e.target.closest('.detBtn'):null;
-  if(btn){ e.preventDefault(); var r0=btn.closest('.row'); if(r0) r0.classList.toggle('open');
-    btn.textContent=r0.classList.contains('open')?'إخفاء التفاصيل':'التفاصيل'; return; }
+  if(btn){ e.preventDefault(); var r0=btn.closest('.row');
+    if(r0) openCard(String(r0.getAttribute('data-i')||'').replace(/^EGX:/,''));
+    return; }
   var rw=e.target.closest?e.target.closest('.row'):null;
-  if(rw && !(e.target.closest&&e.target.closest('a,button,.chip,.head,.mineBtn,.qhit'))){
-    e.preventDefault(); rw.classList.toggle('open');
-    var db2=rw.querySelector('.detBtn');
-    if(db2) db2.textContent=rw.classList.contains('open')?'إخفاء التفاصيل':'التفاصيل';
+  if(rw && !(e.target.closest&&e.target.closest('a,button,.chip,.head,.mineBtn,.qhit')) && !(rw.closest&&rw.closest('#viewBody'))){
+    e.preventDefault();
+    openCard(String(rw.getAttribute('data-i')||'').replace(/^EGX:/,''));
     return;
   }
   var head=e.target.closest?e.target.closest('.head'):null;
@@ -3621,11 +3634,58 @@ document.addEventListener('click',function(e){
   e.preventDefault(); e.stopPropagation();
   openTick(t);
 },true);
+var MO_FULL='';
+var VIEW={open:false,y:0,pushed:false};
+function openView(title,html){
+  var w=document.getElementById('viewWrap'), b=document.getElementById('viewBody');
+  if(!w||!b) return;
+  if(!VIEW.open) VIEW.y=window.scrollY||0;
+  var tt=document.getElementById('vTitle'); if(tt) tt.textContent=title||'';
+  b.innerHTML=html; b.scrollTop=0;
+  w.hidden=false; document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden';
+  VIEW.open=true;
+  if(!VIEW.pushed){ try{ history.pushState({egxView:1},''); VIEW.pushed=true; }catch(e){} }
+}
+function closeView(){
+  var w=document.getElementById('viewWrap');
+  if(!w||!VIEW.open) return;
+  w.hidden=true;
+  var b=document.getElementById('viewBody'); if(b) b.innerHTML='';
+  document.documentElement.style.overflow=''; document.body.style.overflow='';
+  VIEW.open=false; VIEW.pushed=false;
+  window.scrollTo(0,VIEW.y);
+}
+function openOverview(){
+  if(!MO_FULL) return;
+  openView('نظرة على السوق','<section class="mo">'+MO_FULL+'</section>');
+}
+function openCard(t){
+  var r=rowOf(t); if(!r) return false;
+  var tmp=document.createElement('div');
+  try{ tmp.innerHTML=rowHTML(r); }catch(e){ return false; }
+  var row=tmp.firstElementChild;
+  if(row) row.classList.add('open');
+  var db=tmp.querySelector('.detBtn'); if(db) db.style.display='none';
+  var nm=nameOf(t);
+  openView(t+' · '+((nm&&nm.ar)||r.desc||''),tmp.innerHTML);
+  return true;
+}
+window.addEventListener('popstate',function(){ if(VIEW.open) closeView(); });
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('#vBack'):null;
+  if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  if(VIEW.pushed){ history.back(); } else { closeView(); }
+},true);
 load(false);
 setInterval(autoTick,30000);
 
 })();
 </script>
+<div class="viewWrap" id="viewWrap" hidden>
+  <div class="viewBar"><button class="vback" id="vBack" type="button">‹ رجوع</button><span class="vtitle" id="vTitle"></span></div>
+  <div class="viewBody" id="viewBody"></div>
+</div>
 <!-- build-marker chart-numbers 2026-12-22 -->
 </body>
 </html>
