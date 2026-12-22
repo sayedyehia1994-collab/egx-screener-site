@@ -7,7 +7,7 @@
    "date": "2026-12-20",
    "label": "الأحد 20 ديسمبر 2026",
    "market": "EGX",
-   "file": "archive/2026-12-20.json",
+   "file": "2026-12-20.json",
    "regime": {
     "pct_above_sma50": 24,
     "stocks_above_sma50": 59,
@@ -31,7 +31,7 @@
    "market": "EGX",
    "kind": "universe",
    "instrument": null,
-   "file": "archive/2026-12-21.json",
+   "file": "2026-12-21.json",
    "regime": {
     "verdict": "يوم قعود",
     "verdict_rule": "يوم شراء لما EGX30 فوق متوسط 200 يوم و55% أو أكتر من الأسهم المتداولة فوق متوسطها 200 يوم؛ غير كده يوم قعود",
@@ -59,4 +59,3 @@
   }
  ]
 }
-
