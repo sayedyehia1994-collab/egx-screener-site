@@ -362,7 +362,11 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .hotrows{margin-top:8px}
 .probblk .b{line-height:1.9}
 .ctl{position:relative}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:6px 0;width:100%;max-width:100%}
+#fields,#alerts,#mine,#unscored{max-width:100%;overflow-x:hidden}
+#fields .blk,#alerts .blk,#mine .blk,#unscored .blk{max-width:100%;min-width:0}
+.fcell input{width:100%;min-width:0;box-sizing:border-box}
+.blk{min-width:0}
 .fcell{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#9aa4b2}
 .fcell input::placeholder{color:#4b5563}
 .fcell input:focus{outline:none;border-color:rgba(88,166,255,.6);box-shadow:0 0 0 2px rgba(88,166,255,.15)}
