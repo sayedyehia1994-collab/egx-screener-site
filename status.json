@@ -8,13 +8,14 @@
  "workflow_run": "51196840506",
  "freshness": {
   "expected": "2026-12-22",
-  "checked_at": "2026-12-22T23:25:25Z",
+  "checked_at": "2026-12-22T23:25:43Z",
   "ok": false,
   "stale": [
    "probability.json",
    "mcdx.json",
    "state.json"
   ],
+  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-22",
