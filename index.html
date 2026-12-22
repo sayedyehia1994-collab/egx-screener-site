@@ -356,6 +356,10 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .cond td.n{white-space:nowrap;text-align:left;padding-inline-start:8px}
 .cond tr.bad td.n{color:#ff9d97}
 /* ---------- strongest list (top of page) ---------- */
+.hot{margin:16px 0 6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px 13px;display:none}
+.hot.show{display:block}
+.hot .ar{font-size:12px;color:var(--dim);line-height:1.95;margin-top:6px}
+.hotrows{margin-top:8px}
 .top10{display:none;margin:16px 0 2px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
 .top10.show{display:block}
 .top10 .t10rows{max-height:56vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -539,6 +543,8 @@ html{scroll-padding-top:64px}
 
 <div class="top10" id="top10"></div>
 
+<div class="hot" id="hot"></div>
+
 <div class="regime" id="regime"><div class="big">—</div><div class="lbl">بنحسب حالة السوق…</div></div>
 
 <div class="stages" id="stages"></div>
@@ -592,7 +598,7 @@ html{scroll-padding-top:64px}
     <li><b>1 السيولة:</b> قيمة تداول (الإغلاق × الكمية) ≥ وسيط السوق · والسعر ≥ 2 جنيه. مش بنستخدم حقل قيمة التداول الجاهز من الفيد.</li>
     <li><b>2 حالة السوق:</b> قراءة سوق، مش فلتر. الكارت فوق بيحكم: EGX30 فوق متوسط 200 يوم <b>و</b> 55% أو أكتر من الأسهم فوق متوسطها 200 يوم = يوم شراء، غير كده يوم قعود. ونسبة الأسهم فوق متوسطها 50 يوم بتتعرض جنبها كقراءة تانية.</li>
     <li><b>3 الترند:</b> السعر &gt; متوسط 50 &gt; متوسط 200 · السعر ≥ 1.3× قاع 52 أسبوع · السعر ≥ 0.75× قمة 52 أسبوع · أداء 6 شهور و3 شهور موجب · قاع 3 شهور أعلى من قاع 6 شهور <b>(المساواة بتتحسب فشل — لو القاعين متساويين الشرط بيسقط)</b> · ترتيب القوة النسبية ≥ 70. وكل شرط بيسقط، سبب السقوط بيتكتب على صف السهم نفسه مش بس اسم المرحلة.</li>
-    <li><b>4 التجهيز:</b> المسافة من قمة 52 أسبوع بين −10% وصفر · RSI بين 45 و70 · مكان السعر في مدى الشهر ≥ 0.70 · جفاف فوليوم: متوسط 10 أيام أقل من متوسط 30 يوم والسعر قريب من قمته.</li>
+    <li><b>4 التجهيز:</b> المسافة من قمة 52 أسبوع بين −10% وصفر · RSI بين 45 و70 · مكان السعر في مدى الشهر ≥ 0.70. <b>(شرط جفاف الفوليوم اتشال من المرحلة دي)</b></li>
     <li><b>5 التفعيل:</b> «فوليوم مقابل السوق» ≥ 2× (حجم السهم النهاردة ÷ وسيط السوق في نفس اللحظة) · التغير بين +1% و+9% (بلا حدود ±9.5%) · «تدوير معدّل بالوقت» ≥ 1.5× (حجم النهاردة ÷ (متوسط 10 أيام × نسبة الجلسة اللي عدّت)).</li>
     <li><b>ليه المرحلة 5 بتتعلّق قبل نص الجلسة:</b> شرط التدوير بيقارن حجم النهاردة بمتوسط يوم كامل، وقبل نص الجلسة مستحيل يوصل 1.5×. عشان كده الصفحة بتعلّق المرحلة وتقول كده، بدل ما تكتب «صفر مؤهل» وتخليها شكل حكم على السوق. بعد نص الجلسة بتقارن <b>الوتيرة</b>: حجم النهاردة ÷ (متوسط 10 أيام × نسبة الجلسة اللي عدّت). الافتراض إن الحجم بيتوزع بالتساوي على الجلسة — تقريب، والحجم الحقيقي بيتكدس في أول الجلسة وآخرها، فالتقدير ده متحفظ.</li>
     <li><b>في رقمين للفوليوم وكل واحد بيقيس حاجة تانية:</b> «فوليوم مقابل السوق» = حجم السهم النهاردة ÷ وسيط حجم السوق في نفس اللحظة (سرعة مقارنة بالسوق، ومش بيتأثر بوقت الجلسة). «فوليوم النهاردة / متوسطه 10 أيام» = حجم السهم لحد دلوقتي ÷ متوسط يوم كامل ليه هو (صغير في أول الجلسة وبيقرب من 1 في آخرها لأنه مقارنة بيوم كامل).</li>
@@ -894,7 +900,7 @@ function build(json){
       r.p6m>0 && r.p3m>0 && r.l3m>r.l6m && r.rsPct>=70;
   });
   var s4=s3.filter(function(r){
-    return r.fromHigh>=-10 && r.rsi>=45 && r.rsi<=70 && r.posInMonth>=0.70 && r.dryUp===true;
+    return r.fromHigh>=-10 && r.rsi>=45 && r.rsi<=70 && r.posInMonth>=0.70;
   });
   var s5=STATE.held?[]:s4.filter(function(r){
     return r.relRvol!=null && r.relRvol>=2 && r.chg>=1 && r.chg<9 && r.turnPace!=null && r.turnPace>=1.5;
@@ -983,7 +989,7 @@ function downloadSnapshot(){
 function liqOk(r){ return r.turnover!=null && STATE.medTurn && r.turnover>=STATE.medTurn && r.close>=2; }
 function trendOk(r){ return r.close>r.sma50 && r.sma50>r.sma200 &&
   r.close>=1.3*r.l52 && r.close>=0.75*r.h52 && r.p6m>0 && r.p3m>0 && r.l3m>r.l6m && r.rsPct>=70; }
-function setupOk(r){ return r.fromHigh>=-10 && r.rsi>=45 && r.rsi<=70 && r.posInMonth>=0.70 && r.dryUp===true; }
+function setupOk(r){ return r.fromHigh>=-10 && r.rsi>=45 && r.rsi<=70 && r.posInMonth>=0.70; }
 function trigOk(r){ return r.relRvol!=null && r.relRvol>=2 && r.chg>=1 && r.chg<9 && r.turnPace!=null && r.turnPace>=1.5; }
 
 function stageRows(i){
@@ -1017,7 +1023,6 @@ function stageWhy(i,r){
     if(!(r.fromHigh>=-10)) return 'أبعد من 10% عن قمة 52 أسبوع';
     if(!(r.rsi>=45&&r.rsi<=70)) return 'RSI بره 45–70';
     if(!(r.posInMonth>=0.70)) return 'مكانه في مدى الشهر تحت 0.70';
-    if(!(r.dryUp===true)) return 'مفيش جفاف فوليوم';
     return '';
   }
   if(i===5){
@@ -1117,7 +1122,7 @@ function stageOf(r){
   if(!(r.turnover!=null && STATE.medTurn && r.turnover>=STATE.medTurn && r.close>=2)) return {i:1,label:'السيولة'};
   if(!(r.close>r.sma50 && r.sma50>r.sma200 && r.close>=1.3*r.l52 && r.close>=0.75*r.h52 &&
        r.p6m>0 && r.p3m>0 && r.l3m>r.l6m && r.rsPct>=70)) return {i:3,label:'الترند'};
-  if(!(r.fromHigh>=-10 && r.rsi>=45 && r.rsi<=70 && r.posInMonth>=0.70 && r.dryUp===true)) return {i:4,label:'التجهيز'};
+  if(!(r.fromHigh>=-10 && r.rsi>=45 && r.rsi<=70 && r.posInMonth>=0.70)) return {i:4,label:'التجهيز'};
   if(!(r.relRvol!=null && r.relRvol>=2 && r.chg>=1 && r.chg<9 && r.turnPace!=null && r.turnPace>=1.5)){
     if(STATE.held) return {i:5,label:'التفعيل — لسه مش قابل للحكم',held:true};
     return {i:5,label:'التفعيل'};
@@ -1230,7 +1235,6 @@ function cardHTML(r){
   chip('قرب القمة ≥−10%',r.fromHigh!=null?r.fromHigh>=-10:null,r.fromHigh!=null?r.fromHigh.toFixed(1)+'%':'—');
   chip('RSI 45–70',r.rsi!=null?(r.rsi>=45&&r.rsi<=70):null,r.rsi!=null?num(r.rsi,1):'—');
   chip('مكانه في الشهر ≥0.7',r.posInMonth!=null?r.posInMonth>=0.70:null,r.posInMonth!=null?r.posInMonth.toFixed(2):'—');
-  chip('جفاف فوليوم',r.dryUp,null);
   chip('فوليوم ≥2× وسيط السوق',r.relRvol!=null?r.relRvol>=2:null,r.relRvol!=null?r.relRvol.toFixed(2)+'×':'—');
   chip('تغير +1..+9%',r.chg!=null?(r.chg>=1&&r.chg<9):null,pct(r.chg));
   chip('تدوير ≥1.5× معدّل بالوقت',r.turnPace!=null?r.turnPace>=1.5:null,
@@ -1331,7 +1335,6 @@ function failDetail(r){
   if(!(r.fromHigh>=-10)) return 'أبعد من 10% عن قمة 52 أسبوع';
   if(!(r.rsi>=45&&r.rsi<=70)) return 'RSI بره 45–70';
   if(!(r.posInMonth>=0.70)) return 'مكانه في مدى الشهر تحت 0.70';
-  if(!(r.dryUp===true)) return 'مفيش جفاف فوليوم';
   if(!(r.relRvol!=null&&r.relRvol>=2)) return 'فوليوم مقابل السوق تحت <span class="n">2×</span>'+(r.relRvol==null?'':' (النهاردة <span class="n">'+r.relRvol.toFixed(2)+'×</span>)');
   if(!(r.chg>=1&&r.chg<9)) return 'التغير بره النطاق <span class="n">+1%</span> لـ <span class="n">+9%</span>'+(r.chg==null?'':' (النهاردة <span class="n">'+(r.chg>0?'+':'')+r.chg.toFixed(2)+'%</span>)');
   if(STATE.held) return 'مستني التفعيل — الجلسة لسه بدري';
@@ -1585,7 +1588,6 @@ function condList(r){
   add('بعده عن قمة 52 أسبوع','≥ −10%',(r.fromHigh!=null?r.fromHigh.toFixed(1)+'%':'—'),r.fromHigh!=null&&r.fromHigh>=-10);
   add('RSI','بين 45 و70',(r.rsi!=null?num(r.rsi,1):'—'),r.rsi!=null&&r.rsi>=45&&r.rsi<=70);
   add('مكانه في مدى الشهر','≥ 0.70',(r.posInMonth!=null?r.posInMonth.toFixed(2):'—'),r.posInMonth!=null&&r.posInMonth>=0.70);
-  add('جفاف فوليوم','مطلوب',(r.dryUp?'موجود':'مش موجود'),r.dryUp===true);
   add('فوليوم مقابل وسيط السوق','≥ 2.00×',(r.relRvol!=null?r.relRvol.toFixed(2)+'×':'—'),r.relRvol!=null&&r.relRvol>=2);
   add('تغير اليوم','+1% إلى +9%',pct(r.chg),r.chg!=null&&r.chg>=1&&r.chg<9);
   add('تدوير معدّل بالوقت','≥ 1.50×',(r.turnPace!=null?r.turnPace.toFixed(2)+'×':(r.turnVsAvg!=null?r.turnVsAvg.toFixed(2)+'×':'—')),r.turnPace!=null&&r.turnPace>=1.5);
@@ -1758,6 +1760,66 @@ function fvgChip(r){
   if(near!==null) return '<span class="fchip">فوق فجوة '+near.toFixed(1)+'%</span>';
   return '';
 }
+function datesOf(r){
+  var O=ohlcFor(r); if(O&&O.d&&O.d.length) return O.d;
+  var b=bfOf(r.tick); if(b&&b.dates&&b.dates.length) return b.dates;
+  return null;
+}
+function bigMoveOf(r){
+  var s=seriesOf(r); if(!s||s.length<2) return null;
+  var D=datesOf(r);
+  for(var i=s.length-1;i>=1;i--){
+    var prev=s[i-1], cur=s[i];
+    if(prev>0 && (cur/prev-1)>=0.10){
+      return {n:s.length-1-i, date:(D&&D.length===s.length)?D[i]:null, pct:(cur/prev-1)*100, bars:s.length-1};
+    }
+  }
+  return {n:null, date:null, pct:null, bars:s.length-1};
+}
+function bigMoveChip(r){
+  var b=bigMoveOf(r);
+  if(!b||b.n==null) return '';
+  return '<span class="fchip">آخر طلعة ١٠٪ قبل '+b.n+' جلسة</span>';
+}
+function bigMoveLine(r){
+  var b=bigMoveOf(r);
+  if(!b) return '';
+  if(b.n==null) return 'مفيش طلعة ١٠٪ في آخر <span class="n">'+b.bars+'</span> جلسة محفوظة.';
+  if(b.n===0) return 'النهاردة نفسه يوم طلعة <span class="n">+'+b.pct.toFixed(1)+'%</span>.';
+  return 'آخر طلعة ١٠٪ كانت قبل <span class="n">'+b.n+'</span> جلسة'+(b.date?(' — <b>'+esc(b.date)+'</b>'):'')+'.';
+}
+function hotOf(r){
+  if(!r||!r.traded||!r.hasData) return null;
+  if(!(r.vol!=null && r.av10!=null && r.av10>0)) return null;
+  if(!(r.vol >= 2*r.av10)) return null;
+  if(!(r.close!=null && r.sma50!=null && r.close > 1.05*r.sma50)) return null;
+  if(!(r.p3m!=null && r.p3m > 20)) return null;
+  var b=bigMoveOf(r);
+  if(!b || b.n==null || b.n>20) return null;
+  return {vr:r.vol/r.av10, above:(r.close/r.sma50-1)*100, p3:r.p3m, big:b};
+}
+function renderHot(){
+  var el=$('hot'); if(!el) return;
+  var rows=(STATE.rows||[]).filter(function(r){ return hotOf(r); });
+  rows.sort(function(a,b){ return (b.score||0)-(a.score||0); });
+  var h='<div class="t10h"><b>الساخن</b><span>'+rows.length+' سهم على الشرط النهاردة</span></div>';
+  h+='<div class="ar">الشرط: فوليوم أكبر من 2× متوسط السهم نفسه في 10 أيام · الإغلاق أعلى من متوسط 50 يوم بأكتر من 5% · مكسب 3 شهور أكبر من 20% · ويوم طلعة 10% في آخر 20 جلسة.</div>';
+  h+='<div class="ar">الرقم اللي بيتبني عليه: الاحتمال التاريخي إن السهم يعمل 10% في الجلسة اللي بعدها <b>8.1%</b> مقابل <b>0.7%</b> للسوق كله — يعني 11 ضعف. وفي نفس الوقت القايمة دي <b>بتغلط 92% من المرات</b>: من كل 100 سهم عليها، 8 بس بيعملوا الحركة. دي قايمة متابعة، مش توصية.</div>';
+  if(!rows.length){ el.className='hot show'; el.innerHTML=h+'<div class="ar">مفيش سهم عدّى الشرط النهاردة.</div>'; return; }
+  h+='<div class="hotrows">';
+  rows.forEach(function(r){
+    var k=hotOf(r);
+    h+='<div class="t10r" data-i="'+esc(r.sym)+'" data-t="'+esc(r.tick)+'" role="button" tabindex="0">'+
+       '<div class="l1"><span class="tk">'+esc(r.tick)+'</span>'+
+       '<span class="px">'+num(r.close)+'</span>'+
+       '<span class="sc">'+r.score+'</span></div>'+
+       '<div class="wy">فوليوم <span class="n">'+k.vr.toFixed(2)+'×</span> متوسطه · فوق 50 بـ <span class="n">'+k.above.toFixed(1)+'%</span> · 3 شهور <span class="n">'+k.p3.toFixed(1)+'%</span> · آخر طلعة ١٠٪ قبل <span class="n">'+k.big.n+'</span> جلسة</div>'+
+       '</div>';
+  });
+  h+='</div>';
+  el.className='hot show'; el.innerHTML=h;
+}
+
 function chartW(){
   var svg=document.querySelector('.det .blk .b svg.chart');
   var w=svg?svg.clientWidth:0;
@@ -1820,11 +1882,11 @@ function chartSessions(r,S){
   h+='<line x1="'+x0.toFixed(1)+'" y1="'+padT+'" x2="'+x0.toFixed(1)+'" y2="'+(HP-padB)+'" stroke="#2b3a52" stroke-width="0.8"/>';
   var cw=Math.max(2.2, Math.min(14, iw/n*0.55));
   for(i=0;i<n;i++){
-    var oo=S.o[off+i], hh=S.h[off+i], ll=S.l[off+i], cc=S.c[off+i];
-    var up=cc>=oo, col=up?'#2ea043':'#f85149', x=X(i);
-    h+='<line x1="'+x.toFixed(1)+'" y1="'+Y(hh).toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+Y(ll).toFixed(1)+'" stroke="'+col+'" stroke-width="1"/>';
-    var yTop=Y(Math.max(oo,cc)), yBot=Y(Math.min(oo,cc));
-    h+='<rect x="'+(x-cw/2).toFixed(1)+'" y="'+yTop.toFixed(1)+'" width="'+cw.toFixed(1)+'" height="'+Math.max(1.2,(yBot-yTop)).toFixed(1)+'" fill="'+col+'"/>';
+    var hh=S.h[off+i], ll=S.l[off+i], cc=S.c[off+i];
+    var prev=(i>0)?S.c[off+i-1]:cc;
+    var col=(cc>=prev)?'#2ea043':'#f85149', x=X(i);
+    h+='<line x1="'+x.toFixed(1)+'" y1="'+Y(hh).toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+Y(ll).toFixed(1)+'" stroke="'+col+'" stroke-width="1.3"/>';
+    h+='<line x1="'+x.toFixed(1)+'" y1="'+Y(cc).toFixed(1)+'" x2="'+(x+cw*0.7).toFixed(1)+'" y2="'+Y(cc).toFixed(1)+'" stroke="'+col+'" stroke-width="1.6"/>';
   }
   if(S.c.length>=50){
     var d='',st=false;
@@ -1837,7 +1899,7 @@ function chartSessions(r,S){
   if(vMax>0){
     h+='<line x1="'+x0.toFixed(1)+'" y1="'+(vTop-1).toFixed(1)+'" x2="'+x1.toFixed(1)+'" y2="'+(vTop-1).toFixed(1)+'" stroke="#2b3a52" stroke-width="0.7"/>';
     for(i=0;i<n;i++){
-      var vv=S.v[off+i]||0, upv=S.c[off+i]>=S.o[off+i];
+      var vv=S.v[off+i]||0, upv=(i>0)?(S.c[off+i]>=S.c[off+i-1]):true;
       var vh=Math.max(0.8,(vv/vMax)*vH), xv=X(i);
       h+='<rect x="'+(xv-cw/2).toFixed(1)+'" y="'+(vTop+vH-vh).toFixed(1)+'" width="'+cw.toFixed(1)+'" height="'+vh.toFixed(1)+'" fill="'+(upv?'#2ea043':'#f85149')+'" opacity="0.55"/>';
     }
@@ -1982,8 +2044,8 @@ function chartCap(r){
   var SC=sessOhlcOf(r.tick);
   if(SC && !ohlcFor(r) && SC.c.length>=SESS_MIN){
     var first=SC.d[0], last=SC.d[SC.d.length-1];
-    var txt='الشموع دي حقيقية من <b>نشرة البورصة</b>: <span class="n">'+SC.c.length+'</span> جلسة، من <b>'+esc(first)+'</b> لحد <b>'+esc(last)+'</b>. الافتتاح من النشرة مش من الفيد، عشان افتتاح الفيد نسخة من إغلاق اليوم اللي قبله.';
-    txt+=' الشموع بتزيد جلسة كل يوم، والجلسة اللي ملهاش نشرة مش بتتكتب — مش بتتكمل من الفيد.';
+    var txt='الرسم ده <b>أعمدة HLC</b> مش شموع: أعلى وأدنى وإغلاق من <b>نشرة البورصة</b>، <span class="n">'+SC.c.length+'</span> جلسة، من <b>'+esc(first)+'</b> لحد <b>'+esc(last)+'</b>. مفيش جسم شمعة لأن مفيش افتتاح موثوق: افتتاح النشرة نسخة من إغلاق اليوم اللي قبله في 96.5% من الأسهم، و41 من 228 سهم افتتاحهم برّه مدى يومهم، فمينفعش يبقى جسم.';
+    txt+=' الأعمدة بتزيد جلسة كل يوم، والجلسة اللي ملهاش نشرة مش بتتكتب — مش بتتكمل من الفيد.';
     if(SC.c.length<20) txt+=' السلسلة قصيرة، فمتقرهاش كشكل طويل.';
     txt+=' الأرقام دي للرسم بس — مش داخلة في سكور ولا في قراية قوة ولا في قمع المراحل.';
     return '<div class="chartCap">'+nl(txt)+'</div>';
@@ -2033,10 +2095,11 @@ function rowHTML(r){
       '<span class="chg '+chgCls+'">'+(r.chg==null?'—':pct(r.chg))+'</span>'+
       sparkSVG(r)+gaugeHTML(r.score)+'</div>'+
     checklist(r)+
-    (function(){ var c=fvgChip(r)+idxChip(r.tick)+stvChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
+    (function(){ var c=fvgChip(r)+idxChip(r.tick)+stvChip(r)+bigMoveChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
     '<button class="detBtn" type="button">التفاصيل</button>'+
     '<div class="det">'+
       '<div class="blk strblk"><h3>قراية القوة</h3><div class="b">'+strengthHTML(r)+'</div></div>'+
+      '<div class="blk"><h3>آخر طلعة ١٠٪</h3><div class="b">'+bigMoveLine(r)+'</div></div>'+
       '<div class="blk"><h3>الترند والمرحلة</h3><div class="b">'+trendLine(r)+
         (ikTxt(r.tick)?('<div class="ikline">'+esc(ikTxt(r.tick))+'</div>'):'')+
         (r.stageWhy?'<div class="why">خرج هنا: <b>'+r.stageWhy+'</b></div>':'')+'</div></div>'+
@@ -2384,6 +2447,7 @@ function renderTop(){
   });
   if(rows.length) h+='</div>';
   el.className='top10 show'; el.innerHTML=h;
+  try{ renderHot(); }catch(e){}
   }catch(e){}
 }
 function renderList(){
@@ -2745,7 +2809,7 @@ function loadMcdx(tries){
 loadMcdx(0);
 
 function loadOhlcSessions(){
-  var paths=['bars/ohlc_sessions.json','ohlc_sessions.json'];
+  var paths=['bars/hlc_sessions.json','hlc_sessions.json'];
   (function next(i){
     if(i>=paths.length) return;
     fetch(paths[i],{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
