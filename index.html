@@ -3306,7 +3306,7 @@ function noHistGroup(q){
   keys.forEach(function(t){
     h+='<div class="row nhrow" data-i="'+esc(t)+'"><div class="r1">'+logoHTML({tick:t})+
       '<span class="tkw"><span class="tkr">'+esc(t)+'</span><span class="tnm">'+esc(((nameOf(t)||{}).ar)||'')+'</span></span>'+
-      '<span class="px">—</span><span class="chg fl">—</span><span class="sc">—</span></div>'+
+      '<span class="px">—</span><span class="chg fl">—</span>'+gaugeHTML(null)+'</div>'+
       '<div class="fchips">'+nhBadge(t)+'</div></div>';
   });
   h+='</div></div>'; return h;
