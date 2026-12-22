@@ -67,8 +67,11 @@ jobs:
       - name: Build the panel
         run: python3 scripts/build-panel.py --tickers-file /tmp/tickers.txt --out /tmp/panel.csv.gz --cache-dir /tmp/raw
 
-      - name: Put the closed session into the panel from the exchange's bulletin
-        run: python3 scripts/append_session.py --panel /tmp/panel.csv.gz --hlc hlc_sessions.json
+      - name: Fetch the session tape from the scanner
+        run: python3 scripts/fetch_scan.py --out /tmp/scan.json
+
+      - name: Put the closed session into the panel (bulletin first, scanner for the rest)
+        run: python3 scripts/append_session.py --panel /tmp/panel.csv.gz --hlc hlc_sessions.json --scan /tmp/scan.json
 
       - name: Refresh the data files and correct the session record
         run: python3 scripts/refresh-signals.py --panel /tmp/panel.csv.gz --names scripts/ticker-names.csv --out . --archive-dir .
