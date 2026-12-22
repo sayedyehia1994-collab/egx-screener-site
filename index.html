@@ -546,6 +546,25 @@ html{scrollbar-width:thin;scrollbar-color:#2b3646 transparent}
 header h1{font-size:21px;margin:0}
 header .sub{font-size:12px;line-height:1.75;margin-top:5px;max-width:62ch}
 /* state card: verdict, breadth, market state and the session line in one block */
+.mo{margin:12px 0 0;border:1px solid var(--cardline);border-radius:var(--r);background:var(--panel);padding:12px 13px}
+.mo .moh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mo .moh b{font-size:14px}
+.mo .moh .mos{font-size:11px;color:var(--dim);margin-inline-start:auto}
+.mo .mok{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.mo .mok1{background:#0d1219;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.mo .mok1 span{display:block;font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mo .mok1 b{display:block;font-size:15px;margin-top:3px;font-variant-numeric:tabular-nums}
+.mo .mok1.na b{font-size:11.5px;color:#8b95a5;font-weight:600}
+.mo .mob{display:flex;height:8px;border-radius:6px;overflow:hidden;margin-top:12px;background:#0d1219}
+.mo .mob i{display:block;height:100%}
+.mo .mol{display:flex;gap:12px;font-size:11px;color:var(--dim);margin-top:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.mo table{width:100%;border-collapse:collapse;margin-top:10px;font-size:11.5px}
+.mo th,.mo td{padding:5px 3px;border-top:1px solid var(--line);text-align:start}
+.mo th{color:var(--dim);font-weight:600;font-size:10.5px}
+.mo td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.mo .mox{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--dim);line-height:1.85}
+.mo .mox b{color:var(--ink);font-weight:600}
+@media (max-width:560px){.mo{padding:10px 11px}.mo .mok{grid-template-columns:1fr 1fr}.mo .mok1 b{font-size:14px}}
 .stateCard{margin:12px 0 0;border:1px solid var(--cardline);border-radius:var(--r);background:var(--panel);padding:12px 13px}
 .stateCard .heroMain{font-size:18px;font-weight:700;line-height:1.4}
 .stateCard .heroSub{font-size:11.5px;color:var(--dim);line-height:1.9;margin-top:6px}
@@ -613,6 +632,8 @@ html{scroll-padding-top:64px}
   <h1>فلتر البورصة المصرية</h1>
   <div class="sub">فلترة على مراحل: السيولة، حالة السوق، شروط الترند، التجهيز، التفعيل، وبعدين ترتيب. كل مرحلة على بيانات حقيقية من TradingView.</div>
 </header>
+
+<section class="mo" id="mo" aria-live="polite"></section>
 
 <section class="stateCard" id="stateCard">
   <div class="hero"><div class="heroMain" id="heroMain">بنحسب…</div><div class="heroSub" id="heroSub"></div></div>
@@ -2287,6 +2308,45 @@ document.addEventListener('click', function(e){
   fetch('names_ar.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){ if(!j||!j.names) throw 0; STATE.names=j; try{ renderList(); renderQRes(); renderMine(); }catch(e){} })
     .catch(function(){});
+function moBig(v,suf){
+  if(v==null) return null;
+  var a=Math.abs(v);
+  if(a>=1e9) return (v/1e9).toFixed(2)+' مليار '+suf;
+  if(a>=1e6) return (v/1e6).toFixed(1)+' مليون '+suf;
+  return Math.round(v).toLocaleString('en-US')+' '+suf;
+}
+function renderMO(){
+  var el=document.getElementById('mo'); if(!el) return;
+  fetch('market_overview.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){
+      var t=j.totals||{}, b=j.breadth||{}, tot=(b.up||0)+(b.down||0)+(b.flat||0);
+      var money=moBig(t.turnover_egp,'جنيه'), vol=moBig(t.volume,'سهم');
+      var state=(j.state==='open')?'الجلسة مفتوحة':'الجلسة مقفولة';
+      var LBL={p10:'+10% وأكتر',p5:'+5% لـ +10%',p0:'0 لـ +5%',flat:'ثابت',m0:'0 لـ \u22125%',m5:'\u22125% لـ \u221210%',m10:'\u221210% وأكتر'};
+      var h='<div class="moh"><b>نظرة على السوق</b><span class="mos">\u2066'+esc(j.session_label_ar||j.session_date||'')+'\u2069 \u00b7 '+esc(state)+'</span></div>';
+      h+='<div class="mok">'+
+         '<div class="mok1"><span>قيمة التداول</span><b>'+(money?('\u2066'+esc(money)+'\u2069'):'—')+'</b></div>'+
+         '<div class="mok1"><span>الكمية المتداولة</span><b>'+(vol?('\u2066'+esc(vol)+'\u2069'):'—')+'</b></div>'+
+         '<div class="mok1'+(t.trades==null?' na':'')+'"><span>عدد العمليات</span><b>'+(t.trades==null?'مش متاح':('\u2066'+Number(t.trades).toLocaleString('en-US')+'\u2069'))+'</b></div>'+
+         '</div>';
+      if(tot){
+        var wu=100*(b.up||0)/tot, wd=100*(b.down||0)/tot, wf=100*(b.flat||0)/tot;
+        h+='<div class="mob"><i style="width:'+wu.toFixed(2)+'%;background:#2ea043"></i><i style="width:'+wf.toFixed(2)+'%;background:#4b5563"></i><i style="width:'+wd.toFixed(2)+'%;background:#c9453d"></i></div>';
+        h+='<div class="mol"><span>طلع <b>'+b.up+'</b></span><span>نزل <b>'+b.down+'</b></span><span>ثابت <b>'+b.flat+'</b></span><span>من <b>'+tot+'</b> سهم اتداول</span></div>';
+      }
+      var bk=j.buckets||[];
+      if(bk.length){
+        h+='<table><thead><tr><th>الحركة</th><th>عدد الأسهم</th><th>% من الأسهم</th><th>% من قيمة التداول</th></tr></thead><tbody>';
+        bk.forEach(function(x){
+          h+='<tr><td>'+esc(LBL[x.key]||x.key)+'</td><td class="n">\u2066'+x.count+'\u2069</td><td class="n">\u2066'+x.share_names+'%\u2069</td><td class="n">'+(x.share_turnover==null?'—':('\u2066'+x.share_turnover+'%\u2069'))+'</td></tr>';
+        });
+        h+='</tbody></table>';
+      }
+      h+='<div class="mox"><b>نشاط المستثمرين (مصريين/عرب/أجانب، أفراد/مؤسسات):</b> مش متاح. النشرة اليومية اللي بنحفظها فيها سعر وكمية وقيمة كل سهم، لكنها مفيهاش توزيع المشترين والبائعين، والسكان مبيجيبش الرقم ده. مش هنحط رقم من عندنا.</div>';
+      el.innerHTML=h;
+    }).catch(function(){ el.style.display='none'; });
+}
+renderMO();
   fetch('logos_local.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){ STATE.logoLocal=j||{}; try{ renderTop(); renderList(); renderQRes(); renderMine(); }catch(e){} })
     .catch(function(){});
