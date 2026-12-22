@@ -129,6 +129,7 @@ def main():
         return vals[min(len(vals) - 1, int(round(0.995 * (len(vals) - 1))))]
 
     added, skipped, from_scan = 0, 0, 0
+    no_history = []
     for tick, series in (doc.get('tickers') or {}).items():
         dates = series.get('d') or []
         if session not in dates:
@@ -143,7 +144,13 @@ def main():
             skipped += 1
             continue
         prev = last.get(tick)
-        o = float(prev['close']) if prev and prev.get('close') not in (None, '') else c
+        if prev is None:
+            # the panel has no history for this name, so appending its bar would create a
+            # one-bar series that looks like a stock with data and cannot carry levels or
+            # votes. Record it and leave it out; a name returns when its history returns.
+            no_history.append(tick)
+            continue
+        o = float(prev['close']) if prev.get('close') not in (None, '') else c
         rows.append({'ticker': tick, 'date': session, 'open': o, 'high': h, 'low': l, 'close': c, 'volume': v, 'src': 'bulletin'})
         added += 1
 
@@ -189,6 +196,9 @@ def main():
 
     rows.sort(key=lambda r: (r['ticker'], r['date']))
     write_panel(a.panel, rows)
+    if no_history:
+        print('append-session: %d name(s) left out because the panel has no history for them: %s'
+              % (len(no_history), ', '.join(sorted(no_history))))
     print('append-session: %s appended for %d names (%d from the scanner, %d skipped for an unusable or implausible bar); panel now ends %s'
           % (session, added, from_scan, skipped, session))
 

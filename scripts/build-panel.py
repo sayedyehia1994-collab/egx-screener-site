@@ -80,6 +80,10 @@ UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/131.0 Safari/537.36')
 
 
+import re as _re
+TICKER_RE = _re.compile(r'^[A-Z]{3,6}$')
+
+
 class PanelBuildError(Exception):
     """Named, loud failure. The message always starts with a machine-readable code."""
 
@@ -249,7 +253,18 @@ def read_tickers(args):
             tickers = [line.strip() for line in fh if line.strip()]
     if not tickers:
         raise PanelBuildError('NO_TICKERS: the ticker list is empty')
-    return sorted(set(tickers))
+    # An EGX ticker is three to six capitals. Anything else that turns up in a session file
+    # - an ISIN such as EGS3I0S1C019, or an instrument key such as EGS48271C018-EGP - is not
+    # a ticker and must not become one in the panel, the page or the levels.
+    good, rejected = [], []
+    for t in tickers:
+        (good if TICKER_RE.match(t) else rejected).append(t)
+    if rejected:
+        print('universe: %d key(s) rejected as not an EGX ticker: %s'
+              % (len(rejected), ', '.join(sorted(set(rejected)))))
+    if not good:
+        raise PanelBuildError('NO_TICKERS: every key was rejected as not an EGX ticker')
+    return sorted(set(good))
 
 
 def write_panel(path, data):

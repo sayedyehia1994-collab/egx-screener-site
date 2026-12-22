@@ -153,7 +153,7 @@ def main():
 
     if a.weak_out:
         with open(a.weak_out, 'w', encoding='utf-8') as f:
-            json.dump({'asof': result['asof'], 'note': 'names whose last sessions carry a '
+            json.dump({'schema': 'weak-data-v1', 'asof': result['asof'], 'note': 'names whose last sessions carry a '
                        'carried-forward close or a close outside its own range; shown, not '
                        'presented as a clean reading', 'names': weak}, f, indent=1, ensure_ascii=False)
         print('wrote %s with %d weak names' % (a.weak_out, len(weak)))
