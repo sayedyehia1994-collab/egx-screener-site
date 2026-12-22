@@ -619,15 +619,21 @@ header .sub{font-size:12px;line-height:1.75;margin-top:5px;max-width:62ch}
 .metaLine{font-size:10.5px;color:var(--grey);margin-top:8px;padding-top:7px;border-top:1px solid var(--line);line-height:1.7}
 .metaLine b{color:var(--dim);font-weight:600}
 /* section nav */
-.sectabs{position:sticky;top:0;z-index:40;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
-  margin:10px -12px 0;padding:8px 12px;background:var(--bg);
-  border-bottom:1px solid var(--line)}
+.sectabs{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:5px;
+  overflow-x:auto;scrollbar-width:none;margin:8px -12px 10px;padding:8px 12px;
+  background:var(--bg);border-bottom:1px solid var(--line);
+  box-shadow:0 1px 0 rgba(0,0,0,.04),0 10px 18px -16px rgba(0,0,0,.55)}
 .sectabs::-webkit-scrollbar{display:none}
-.sectab{flex:0 0 auto;font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid #f2f4f8;
-  background:#f2f4f8;color:#405671;text-decoration:none;white-space:nowrap}
-.sectab.on{background:#f1f6f9;border-color:#f1f6f9;color:#115882}
+.sectab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
+  padding:7px 11px;border-radius:999px;border:1px solid #f2f4f8;background:#f2f4f8;color:#405671;
+  text-decoration:none;white-space:nowrap;line-height:1}
+.sectab svg{width:13px;height:13px;flex:0 0 auto;opacity:.85}
+.sectab.on{background:#f1f6f9;border-color:#f1f6f9;color:#115882;font-weight:800;
+  box-shadow:inset 0 -2px 0 #f1f5f9}
+.sectab.on svg{opacity:1}
 /* anchor targets clear the sticky nav through html scroll-padding (2026-12-22) */
-#top10,#indBox,#vaBox,#list,#mktNote,.sechead,.row{scroll-margin-top:0}
+html{scroll-padding-top:58px}
+#top10,#indBox,#vaBox,#list,#mktNote,.sechead,.row{scroll-margin-top:58px}
 /* one card shape for every block */
 .top10,.icard,.vabox,.mktNote,.stageBar,.regime,.watch,.thinBox{border-radius:var(--r);border-color:var(--cardline)}
 .icard,.vabox{background:var(--panel)}
@@ -763,6 +769,40 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .sectabs{gap:5px !important;padding:7px 10px !important;margin:8px -10px 0 !important}
   .sectab{font-size:10.5px !important;padding:4px 9px !important;letter-spacing:0}
 }
+
+/* ---------- separate views: one page per tab (2026-12-22) ---------- */
+.view{display:none}
+.view.on{display:block}
+.vbackBar{display:flex;justify-content:flex-start;margin:10px 0 4px}
+.backBtn{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;padding:7px 14px;
+  border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-decoration:none}
+.backBtn:hover{border-color:var(--blue)}
+/* change %: colour + arrow + word */
+.chg{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.chg .ar{font-size:10px;line-height:1}
+.chg .cw{font-size:10px;font-weight:700}
+/* one verdict beside the ring */
+.scoreWrap .gmeta em.gword{font-style:normal;font-weight:800;font-size:11.5px;letter-spacing:.2px}
+.gmeta .gword.w-high{color:var(--green)}
+.gmeta .gword.w-mid{color:var(--amber)}
+.gmeta .gword.w-low{color:var(--red)}
+/* 390 row: logo+ticker+name at the right edge, price right beside them, score at the left */
+@media (max-width:560px){
+  .row .r1{flex-wrap:nowrap;gap:6px}
+  .row .r1 .px{margin-inline-start:0}
+  .row .r1 .scoreWrap{margin-inline-start:auto}
+  .row .r1 .tnm{max-width:min(34vw,150px)}
+  .row .r1 .tkr{font-size:12.5px}
+  .row .gauge{transform:scale(.85)}
+}
+@media (max-width:430px){
+  .row .r1{gap:5px}
+  .row .r1 .chg{gap:3px}
+  .row .r1 .chg .cw{display:none}
+  .row .r1 .tkw{display:flex;flex-direction:column;align-items:flex-end;gap:0;line-height:1.2}
+  .row .r1 .tnm{max-width:100%;white-space:normal;overflow:hidden;text-overflow:clip;
+    line-height:1.3;max-height:2.6em}
+}
 </style>
 </head>
 <body>
@@ -776,7 +816,15 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div class="sessline" id="sessLine"></div>
 <div class="statusline" id="statusLine">مفيش سجل تحديث</div>
 <div class="autoline" id="autoLine"></div>
+<nav class="sectabs" id="sectabs" aria-label="أقسام الصفحة">
+  <a class="sectab on" href="#/list" data-view="list" aria-current="page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span>القايمة</span></a>
+  <a class="sectab" href="#/ind" data-view="ind"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>المؤشرات</span></a>
+  <a class="sectab" href="#/va" data-view="va"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.5 12.5 3M6.5 3h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>الاختراق</span></a>
+  <a class="sectab" href="#/fib" data-view="fib"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h7.5M2.5 12h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span>فيبوناتشي</span></a>
+  <a class="sectab" href="archive.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.2 8 2l6 3.2v6.4L8 14.8 2 11.6z" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M2 5.2 8 8.4l6-3.2M8 8.4v6.4" stroke="currentColor" stroke-width="1.2" fill="none"/></svg><span>الأرشيف</span></a>
+</nav>
 
+<div class="view on" id="v-list">
 <section class="mo" id="mo" aria-live="polite"></section>
 
 <section class="stateCard" id="stateCard">
@@ -784,14 +832,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div class="stateLine" id="chopNote"></div>
   <div class="metaLine" id="meta">بنجيب البيانات…</div>
 </section>
-
-<nav class="sectabs" id="sectabs">
-  <a class="sectab on" href="#top10">القايمة</a>
-  <a class="sectab" href="#indSec" data-ind="1">المؤشرات</a>
-  <a class="sectab" href="#vaSec">الاختراق</a>
-  <a class="sectab" href="#fibSec">فيبوناتشي</a>
-  <a class="sectab" href="archive.html">الأرشيف</a>
-</nav>
 
 <div class="top10" id="top10"></div>
 
@@ -829,20 +869,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <b>السكور من ١٠٠</b> — مش نسبة مئوية ومش توقّع. بيتحسب من خمس حاجات بأوزان ثابتة:
   قوة السهم مقابل السوق <span class="n">٣٥٪</span>، قربه من قمة ٥٢ أسبوع <span class="n">٢٥٪</span>،
   الفوليوم النسبي مقابل السوق <span class="n">٢٠٪</span>، السيولة <span class="n">١٠٪</span>،
-  واستقرار التذبذب <span class="n">١٠٪</span>. القايمة مرتبة بالأعلى سكور الأول.
+  واستقرار التذبذب <span class="n">١٠٪</span>. القايمة مرتبة بالأعلى سكور الأول.<br>
+  الكلمة اللي جنب الحلقة هي حكم الصف: <b>قوي</b> 75 وأكتر · <b>متوسط</b> 50–74 · <b>ضعيف</b> أقل من 50.
 </div>
 <div class="list" id="list"></div>
 <div id="thin"></div>
-
-<div class="sechead" id="indSec"><b>المؤشرات</b><span>أرقام باك تست لكل مؤشر، واختيار آخر جلسة</span></div>
-<div class="secnav" id="secnav"><button type="button" class="secbtn" id="indBtn" aria-expanded="false"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>افتح الكروت</span></button></div>
-<div class="indbox" id="indBox"></div>
-
-<div class="sechead" id="vaSec"><b>الاختراق</b><span>الإغلاق فوق منطقة القيمة وفوق قمة 20 جلسة</span></div>
-<div id="vaBox"></div>
-
-<div class="sechead" id="fibSec"><b>فيبوناتشي</b><span>مستويات التصحيح على آخر 120 أو 60 أو 20 جلسة</span></div>
-<div id="fibBox" class="fibbox"></div>
 
 <div class="sechead" id="mktSec"><b>شرط السوق</b><span>قراءة واحدة لكل الأسهم</span></div>
 <div class="mktNote" id="mktNote"></div>
@@ -850,6 +881,32 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div class="second" id="second">
   <button class="secHead" id="secHead" type="button" aria-expanded="false"><b>رأي تاني</b><span>سكانر مستقل على نفس الأسهم</span></button>
   <div class="secBody" id="secBody"></div>
+</div>
+
+</div>
+
+<div class="view" id="v-ind">
+<div class="vbackBar"><a class="backBtn" href="#/list">→ رجوع للقايمة</a></div>
+
+<div class="sechead" id="indSec"><b>المؤشرات</b><span>أرقام باك تست لكل مؤشر، واختيار آخر جلسة</span></div>
+<div class="secnav" id="secnav"><button type="button" class="secbtn" id="indBtn" aria-expanded="false"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>افتح الكروت</span></button></div>
+<div class="indbox" id="indBox"></div>
+
+
+</div>
+
+<div class="view" id="v-va">
+<div class="vbackBar"><a class="backBtn" href="#/list">→ رجوع للقايمة</a></div>
+
+<div class="sechead" id="vaSec"><b>الاختراق</b><span>الإغلاق فوق منطقة القيمة وفوق قمة 20 جلسة</span></div>
+<div id="vaBox"></div>
+</div>
+
+<div class="view" id="v-fib">
+<div class="vbackBar"><a class="backBtn" href="#/list">→ رجوع للقايمة</a></div>
+
+<div class="sechead" id="fibSec"><b>فيبوناتشي</b><span>مستويات التصحيح على آخر 120 أو 60 أو 20 جلسة</span></div>
+<div id="fibBox" class="fibbox"></div>
 </div>
 
 <div class="foot">أداة فلترة، مش توصية. الفلتر بيرتب ويقلل القايمة، والقرار قرارك.<br><span class="ver">نسخة 2026-12-21 · 16:19 بتوقيت القاهرة</span></div>
@@ -936,10 +993,18 @@ svg text{fill:#5b6472}
 .fibhead{margin:2px 0 12px !important}
 .fibchips{margin:12px 0 2px !important;gap:8px !important}
 .fchip{font-size:11.5px !important;padding:4px 11px !important}
-/* no horizontal overflow on phones */
+/* navigation bar: sticky, light, one calm palette (2026-12-22) */
+.sectabs{background:#ffffff !important;border-bottom:1px solid #e4e7ec !important;
+  box-shadow:0 1px 0 rgba(17,20,24,.04),0 10px 18px -16px rgba(17,20,24,.45) !important}
+.sectab{background:#f7f9fc !important;border-color:#e4e7ec !important;color:#4b5563 !important}
+.sectab.on{background:#e8f1ff !important;border-color:#1d4ed8 !important;color:#1d4ed8 !important;
+  box-shadow:inset 0 -2px 0 #1d4ed8 !important}
+/* no horizontal overflow on phones: one scrollable row of tabs */
 @media (max-width:430px){
-  .sectabs{flex-wrap:wrap !important;overflow-x:visible !important;row-gap:6px}
-  .sectab{flex:0 0 auto}
+  .sectabs{flex-wrap:nowrap !important;overflow-x:auto !important;row-gap:0;gap:4px !important}
+  .sectab{flex:0 0 auto;font-size:11px !important;padding:6px 8px !important;gap:5px}
+  .sectab svg{width:12px;height:12px;display:none}
+  .sectab[data-view="list"] svg{display:inline-block}
 }
 </style>
 <script>
@@ -1719,15 +1784,21 @@ function checklist(r){
   var met=stock.filter(function(x){return x[1]===true;}).length;
   var held=stock.filter(function(x){return x[1]===null;}).length;
   var all=(met===3&&c1===true);
-  var vd=all?'<span class="vd buy">فرصة شراء</span>'
-    :('<span class="vd wait">لسة — '+met+' من 3'+(held?(' ('+held+' معلّقة)'):'')+'</span>');
+  var got=met+(c1===true?1:0);              /* the market gate is the fourth condition */
+  var vd;
+  if(all){ vd='<span class="vd buy">فرصة شراء</span>'; }
+  else{
+    var why='';
+    if(c1===false) why=(met===3?' · السوق بس ناقص':' · السوق ناقص');
+    else if(c1===null) why=' · السوق مش مقروء';
+    if(held) why+=' ('+held+' معلّقة)';
+    vd='<span class="vd wait">'+got+' من 4'+why+'</span>';
+  }
   var chips=stock.map(function(x){
     var cls=x[1]===true?'ok':(x[1]===false?'no':'hold');
     var m=x[1]===true?'✓':(x[1]===false?'✗':'—');
     return '<span class="c '+cls+'">'+x[0]+' '+m+'</span>';
   }).join('');
-  var mcls=c1===null?'hold':(c1?'ok':'no'), mm=c1===null?'—':(c1?'✓':'✗');
-  chips+='<span class="c mk '+mcls+'">والسوق '+mm+'</span>';
   return '<div class="chk">'+vd+chips+'</div>';
 }
 function structHTML(r){
@@ -1748,17 +1819,19 @@ function structHTML(r){
   h+='</div>';
   return h;
 }
+function scoreWord(v){ return (v==null)?null:(v>=75?'قوي':(v>=50?'متوسط':'ضعيف')); }
 function gaugeHTML(v){
   if(v==null) return '<span class="scoreWrap"><span class="gauge b-none"><b>—</b></span><span class="gmeta"><em>السكور</em></span></span>';
   var band=v>=75?'high':(v>=50?'mid':'low');
   var C=2*Math.PI*15.5;
   var off=C*(1-Math.max(0,Math.min(100,v))/100);
-  return '<span class="scoreWrap" title="سكور الترتيب: '+v+' من 100">'+
+  var w=scoreWord(v);
+  return '<span class="scoreWrap" title="السكور: '+v+' من 100 — '+w+'">'+
     '<span class="gauge b-'+band+'">'+
       '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="15.5"/>'+
       '<circle class="fg" cx="18" cy="18" r="15.5" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>'+
       '<b>'+v+'<i class="g100">/100</i></b></span>'+
-    '<span class="gmeta"><em>السكور</em></span></span>';
+    '<span class="gmeta"><em class="gword w-'+band+'">'+w+'</em></span></span>';
 }
 
 
@@ -1995,7 +2068,8 @@ function loadOHLC(){
   (function next(i){
     if(i>=paths.length) return;
     fetch(paths[i]+'?v='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(j){ STATE.ohlc=j; renderList(); renderTop(); })
+      .then(function(j){ STATE.ohlc=j; renderList(); renderTop();
+        if(STATE.view==='fib'){ try{ applyView('fib'); }catch(e){} } })
       .catch(function(){ next(i+1); });
   })(0);
 }
@@ -2851,6 +2925,14 @@ function chartCap(r){
 }
 
 
+function chgCell(r){
+  var v=r.chg;
+  var cls=(v==null)?'fl':(v>0?'up':(v<0?'dn':'fl'));
+  var ar=(v==null||v===0)?'\u00b7':(v>0?'\u25b2':'\u25bc');
+  var w=(v==null||v===0)?'ثابت':(v>0?'صعود':'هبوط');
+  return '<span class="chg '+cls+'"><span class="ar" aria-hidden="true">'+ar+'</span>'+
+    (v==null?'\u2014':pct(v))+'<span class="cw">'+w+'</span></span>';
+}
 function rowHTML(r){
   var st=stageOf(r);
   var chgCls=(r.chg==null)?'fl':(r.chg>0?'up':(r.chg<0?'dn':'fl'));
@@ -2860,10 +2942,10 @@ function rowHTML(r){
   return '<div class="row'+(armed?' armed':'')+'" data-i="'+r.sym+'">'+
     '<div class="r1">'+logoHTML(r)+'<span class="tkw"><span class="tkr">'+r.tick+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span></span>'+
       '<span class="px">'+num(r.close)+'</span>'+
-      '<span class="chg '+chgCls+'">'+(r.chg==null?'—':pct(r.chg))+'</span>'+
+      chgCell(r)+
       sparkSVG(r)+gaugeHTML(r.score)+'</div>'+
     checklist(r)+
-    (function(){ var c=fvgChip(r)+idxChip(r.tick)+stvChip(r)+bigMoveChip(r)+probChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
+    (function(){ var c=fvgChip(r)+idxChip(r.tick)+bigMoveChip(r)+probChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
     '<button class="detBtn" type="button">التفاصيل</button>'+
     '<div class="det">'+
       '<div class="blk probblk"><h3>احتمال حركة 2% الجلسة الجاية</h3>'+mineBtn(r)+'<div class="b">'+probHTML(r)+'</div></div>'+
@@ -3072,7 +3154,7 @@ function rowChips(r){
   if(!votesOn()) return '';
   var s=strengthOf(r);
   if(!s) return '<span class="wc">مفيش سلسلة كافية</span>';
-  return stvPill(s)+'<span class="stl">مع: '+esc(s.ag.join('، ')||'مفيش')+' · ضد: '+esc(s.an.join('، ')||'مفيش')+'</span>'+
+  return '<span class="stl">مع: '+esc(s.ag.join('، ')||'مفيش')+' · ضد: '+esc(s.an.join('، ')||'مفيش')+'</span>'+
     (adxLine(r)?('<span class="stl adxl">'+esc(adxLine(r))+'</span>'):'');
 }
 function cciOf(t){ var v=sigOf(t); return (v&&v.cci!=null)?v.cci:null; }
@@ -3133,6 +3215,7 @@ function renderInd(){
         h+='<div class="ipick'+(can?' tap':'')+'"'+(can?(' data-open="'+esc2(p.t)+'"'):'')+'>'+
            logoHTML(rr||{tick:p.t})+
            '<span class="tk">'+esc2(p.t)+'</span>'+
+           (can&&rr&&votesOn()?(function(){ var ss=strengthOf(rr); return ss?stvPill(ss):''; })():'')+
            '<span class="nm">'+esc2(p.n||((nameOf(p.t)||{}).ar)||'')+'</span>'+
            (can?'':'<span class="nowhere">مش في المسح</span>')+
            '<span class="wy">'+esc2(p.why||'')+'</span></div>';
@@ -3235,7 +3318,7 @@ function renderTop(){
     rowsHTML+='<div class="t10r'+(ix<3?' top':'')+'" data-open="'+esc(r.tick)+'" data-i="'+esc(r.sym)+'" data-t="'+esc(r.tick)+'" role="button" tabindex="0">'+
       '<div class="l1"><span class="rk">'+(ix+1)+'</span>'+logoHTML({sector:r.sector,logo:r.logo,tick:r.tick})+'<span class="tkw"><span class="tk">'+esc(r.tick)+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span></span>'+
       '<span class="px">'+num(r.close)+'</span>'+
-      '<span class="chg '+chgCls+'">'+pct(r.chg)+'</span>'+
+      chgCell(r)+
       '<span class="sc">'+r.score+'</span></div>'+
       '<div class="wy">'+rowChips(r)+'</div></div>';
   });
@@ -3369,6 +3452,62 @@ function renderThin(){
   bidiSigns(el);
 }
 
+
+/* ---------- separate views: one page per tab (2026-12-22) ---------- */
+var VIEWS=['list','ind','va','fib'];
+var VIEW_EL={list:'v-list',ind:'v-ind',va:'v-va',fib:'v-fib'};
+var VIEW_SCROLL={list:0,ind:0,va:0,fib:0};
+function viewFromHash(){
+  var h=String(location.hash||'').replace(/^#\/?/,'').replace(/\/+$/,'').toLowerCase();
+  if(h==='ind'||h==='indicators') return 'ind';
+  if(h==='va'||h==='breakout') return 'va';
+  if(h==='fib'||h==='fibonacci') return 'fib';
+  return 'list';
+}
+function goView(name){
+  if(VIEWS.indexOf(name)<0) name='list';
+  if(location.hash!=='#/'+name){ location.hash='#/'+name; return; }
+  applyView(name);
+}
+function applyView(name){
+  if(VIEWS.indexOf(name)<0) name='list';
+  var cur=STATE.view||'list';
+  if(cur!==name) VIEW_SCROLL[cur]=window.scrollY||window.pageYOffset||0;
+  STATE.view=name;
+  VIEWS.forEach(function(k){
+    var el=$(VIEW_EL[k]); if(!el) return;
+    if(k===name){ el.classList.add('on'); } else { el.classList.remove('on'); }
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.sectab'),function(x){
+    var v=x.getAttribute('data-view'); if(!v) return;
+    if(v===name){ x.classList.add('on'); x.setAttribute('aria-current','page'); }
+    else { x.classList.remove('on'); x.removeAttribute('aria-current'); }
+  });
+  document.documentElement.setAttribute('data-view',name);
+  try{
+    if(name==='ind'){ STATE.indOpen=true; renderInd(); }
+    else if(name==='va'){ renderVA(); }
+    else if(name==='fib'){
+      var ft=FIB.tick;
+      if(!ft){
+        var OC=(STATE.ohlc&&STATE.ohlc.tickers)||{};
+        var hasS=function(t){ var o=OC[t]; return !!(o&&o.c&&o.c.length>=120); };
+        var pool=(STATE.uni&&STATE.uni.length?STATE.uni:STATE.rows)||[];
+        for(var fi=0;fi<pool.length;fi++){ if(pool[fi]&&hasS(pool[fi].tick)){ ft=pool[fi].tick; break; } }
+        if(!ft){ for(var kk in OC){ if(hasS(kk)){ ft=kk; break; } } }
+      }
+      fibDraw(ft||'',FIB.n||120);
+    }
+    else { renderList(); }
+  }catch(e){}
+  var y=(cur===name)?(window.scrollY||0):(VIEW_SCROLL[name]||0);
+  requestAnimationFrame(function(){
+    window.scrollTo(0,y);
+    try{ bidiSigns(document.body); }catch(e){}
+  });
+}
+window.addEventListener('hashchange',function(){ applyView(viewFromHash()); });
+
 function render(){
   var f=STATE.fetched?cairoParts(STATE.fetched):null;
   renderStale();
@@ -3381,19 +3520,16 @@ function render(){
   $('stages').style.display='';
   if(!render._cl){ render._cl=1; document.addEventListener('click',function(e){
     var tab=e.target.closest&&e.target.closest('.sectab');
-    if(tab){ var href=tab.getAttribute('href')||'';
-      if(href.charAt(0)==='#'){
-        e.preventDefault();
-        if(tab.getAttribute('data-ind')){ STATE.indOpen=true; renderInd(); }
-        var tgt=document.querySelector(href); if(tgt){ tgt.scrollIntoView({behavior:'smooth',block:'start'}); }
-        Array.prototype.forEach.call(document.querySelectorAll('.sectab'),function(x){ x.classList.remove('on'); });
-        tab.classList.add('on');
-        return;
-      }
+    if(tab){
+      var dv=tab.getAttribute('data-view');
+      if(dv){ e.preventDefault(); goView(dv); return; }
     }
+    var bk=e.target.closest&&e.target.closest('.backBtn');
+    if(bk){ e.preventDefault(); goView('list'); return; }
     var b=e.target.closest&&e.target.closest('#idxT'); if(b){ e.preventDefault(); toggleOnlyIdx(); return; } var u=e.target.closest&&e.target.closest('#ikT'); if(u){ e.preventDefault(); STATE.onlyUp=!STATE.onlyUp; renderTop(); return; } var c=e.target.closest&&e.target.closest('#indBtn'); if(c){ e.preventDefault(); toggleInd(); return; } var k=e.target.closest&&e.target.closest('.icard'); if(k){ k.classList.toggle('open'); } }); }
   renderRegime(); renderStages(); renderTop(); renderList(); loadSignals(); loadOHLC(); loadMembers(); loadIndicators(); bidiSigns(document.body);
   setTimeout(function(){ bidiSigns(document.body); },80);
+  if(STATE.view&&STATE.view!=='list'){ try{ applyView(STATE.view); }catch(e){} }
 }
 
 function renderHero(f){
@@ -3948,6 +4084,7 @@ function fibBind(){
   });
 }
 fibDraw('',120);
+applyView(viewFromHash());
 load(false);
 setInterval(autoTick,30000);
 
