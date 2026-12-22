@@ -2158,6 +2158,14 @@ function ohlcFor(r){
   if(!O||!O.c||!O.c.length) return null;
   return O;
 }
+function adjNote(r){
+  var G=STATE.guard; if(!G||!G.adjustments) return '';
+  var a=G.adjustments[r.tick]; if(!a||!a.length) return '';
+  return a.map(function(x){
+    return '<div class="anNote">السلسلة معدّلة بعامل <span class="n">\u2066'+x.factor+'\u2069</span> بتاريخ <span class="nw">\u2066'
+      +esc(x.date)+'\u2069</span> ('+esc(x.action)+') — '+x.sessions_adjusted+' جلسة قبل الإجراء اتقسمت على العامل ده، فالرسم متصل بسعره الحالي.</div>';
+  }).join('');
+}
 function chartGuard(r){
   var G=STATE.guard; if(!G||!G.names) return null;
   return G.names[r.tick]||null;
@@ -2363,7 +2371,7 @@ function rowHTML(r){
         (ikTxt(r.tick)?('<div class="ikline">'+esc(ikTxt(r.tick))+'</div>'):'')+
         (r.stageWhy?'<div class="why">خرج هنا: <b>'+r.stageWhy+'</b></div>':'')+'</div></div>'+
       (tags?('<div class="blk tagblk"><div class="b">'+tags+'</div></div>'):'')+
-      '<div class="blk"><h3>الشكل</h3><div class="b">'+chartSVG(r)+chartCap(r)+'</div></div>'+
+      '<div class="blk"><h3>الشكل</h3><div class="b">'+chartSVG(r)+chartCap(r)+adjNote(r)+'</div></div>'+
       '<div class="blk"><h3>السعر والمدى</h3><div class="b">'+rangeHTML(r)+'</div></div>'+
       '<div class="blk"><h3>الترند</h3><div class="b">'+trendHTML(r)+'</div></div>'+
       '<div class="blk"><h3>الدعوم والمقاومة</h3><div class="b">'+srHTML(r)+'</div></div>'+

@@ -2,20 +2,8 @@
  "schema": "chart-guard-v1",
  "built_from": "charts.json",
  "charts_asof": "2026-12-20",
- "rule": "A single session moving 30% or more in one name is either a corporate action or a bad splice. The series carries no corporate-action record, so the chart is not drawn and the reason is printed instead.",
+ "rule": "A single session moving 30% or more is either a recorded corporate action or a bad splice. Where the EGX corporate-action record gives a factor, the series is back-adjusted by it and drawn; where it does not, the chart is not drawn and the reason is printed.",
  "names": {
-  "AMES": {
-   "action": "stop",
-   "date": "2026-04-15",
-   "ratio": 0.5126,
-   "nearest_split": "1:2",
-   "split_error_pct": 2.5,
-   "from": 53.0,
-   "to": 27.17,
-   "move_pct": -48.7,
-   "index_move_pct": 1.51,
-   "sessions_before_asof": 164
-  },
   "BIOC": {
    "action": "stop",
    "date": "2026-08-11",
@@ -27,42 +15,6 @@
    "move_pct": 30.7,
    "index_move_pct": -0.09,
    "sessions_before_asof": 91
-  },
-  "CANA": {
-   "action": "stop",
-   "date": "2026-04-02",
-   "ratio": 0.6364,
-   "nearest_split": "2:3",
-   "split_error_pct": 4.5,
-   "from": 48.52,
-   "to": 30.88,
-   "move_pct": -36.4,
-   "index_move_pct": -0.71,
-   "sessions_before_asof": 171
-  },
-  "DTPP": {
-   "action": "stop",
-   "date": "2026-10-14",
-   "ratio": 0.2344,
-   "nearest_split": "1:4",
-   "split_error_pct": 6.3,
-   "from": 278.0,
-   "to": 65.15,
-   "move_pct": -76.6,
-   "index_move_pct": 0.44,
-   "sessions_before_asof": 47
-  },
-  "EFID": {
-   "action": "stop",
-   "date": "2026-09-21",
-   "ratio": 0.6731,
-   "nearest_split": "2:3",
-   "split_error_pct": 1.0,
-   "from": 31.2,
-   "to": 21.0,
-   "move_pct": -32.7,
-   "index_move_pct": -0.68,
-   "sessions_before_asof": 63
   },
   "EGREF": {
    "action": "stop",
@@ -76,54 +28,6 @@
    "index_move_pct": 0.38,
    "sessions_before_asof": 90
   },
-  "GGCC": {
-   "action": "stop",
-   "date": "2026-03-17",
-   "ratio": 0.6491,
-   "nearest_split": "2:3",
-   "split_error_pct": 2.6,
-   "from": 0.57,
-   "to": 0.37,
-   "move_pct": -35.1,
-   "index_move_pct": 1.92,
-   "sessions_before_asof": 180
-  },
-  "GTWL": {
-   "action": "stop",
-   "date": "2026-11-29",
-   "ratio": 0.3369,
-   "nearest_split": "1:3",
-   "split_error_pct": 1.1,
-   "from": 124.0,
-   "to": 41.77,
-   "move_pct": -66.3,
-   "index_move_pct": 0.87,
-   "sessions_before_asof": 15
-  },
-  "HDBK": {
-   "action": "stop",
-   "date": "2026-06-25",
-   "ratio": 0.5035,
-   "nearest_split": "1:2",
-   "split_error_pct": 0.7,
-   "from": 154.02,
-   "to": 77.55,
-   "move_pct": -49.6,
-   "index_move_pct": -0.52,
-   "sessions_before_asof": 119
-  },
-  "ICLE": {
-   "action": "stop",
-   "date": "2026-02-19",
-   "ratio": 0.3844,
-   "nearest_split": "1:3",
-   "split_error_pct": 15.3,
-   "from": 41.0,
-   "to": 15.76,
-   "move_pct": -61.6,
-   "index_move_pct": -2.98,
-   "sessions_before_asof": 198
-  },
   "INEG": {
    "action": "stop",
    "date": "2026-11-15",
@@ -135,66 +39,6 @@
    "move_pct": -38.7,
    "index_move_pct": 0.31,
    "sessions_before_asof": 25
-  },
-  "LUTS": {
-   "action": "stop",
-   "date": "2026-08-24",
-   "ratio": 0.574,
-   "nearest_split": "2:3",
-   "split_error_pct": 13.9,
-   "from": 1.69,
-   "to": 0.97,
-   "move_pct": -42.6,
-   "index_move_pct": -0.34,
-   "sessions_before_asof": 82
-  },
-  "MHOT": {
-   "action": "stop",
-   "date": "2026-06-25",
-   "ratio": 0.5136,
-   "nearest_split": "1:2",
-   "split_error_pct": 2.7,
-   "from": 33.1,
-   "to": 17.0,
-   "move_pct": -48.6,
-   "index_move_pct": -0.52,
-   "sessions_before_asof": 119
-  },
-  "OCPH": {
-   "action": "stop",
-   "date": "2026-07-29",
-   "ratio": 0.5075,
-   "nearest_split": "1:2",
-   "split_error_pct": 1.5,
-   "from": 477.7,
-   "to": 242.41,
-   "move_pct": -49.3,
-   "index_move_pct": -0.19,
-   "sessions_before_asof": 100
-  },
-  "ORHD": {
-   "action": "stop",
-   "date": "2026-09-29",
-   "ratio": 0.3035,
-   "nearest_split": "1:3",
-   "split_error_pct": 8.9,
-   "from": 39.5,
-   "to": 11.99,
-   "move_pct": -69.6,
-   "index_move_pct": -0.33,
-   "sessions_before_asof": 57
-  },
-  "POUL": {
-   "action": "stop",
-   "date": "2026-09-29",
-   "ratio": 0.2542,
-   "nearest_split": "1:4",
-   "split_error_pct": 1.7,
-   "from": 38.2,
-   "to": 9.71,
-   "move_pct": -74.6,
-   "index_move_pct": -0.33,
-   "sessions_before_asof": 57
   },
   "RUBX": {
    "action": "stop",
@@ -220,17 +64,121 @@
    "index_move_pct": 1.09,
    "sessions_before_asof": 88
   },
-  "WKOL": {
+  "CANA": {
    "action": "stop",
-   "date": "2026-10-27",
-   "ratio": 0.6089,
-   "nearest_split": "2:3",
-   "split_error_pct": 8.7,
-   "from": 243.35,
-   "to": 148.17,
-   "move_pct": -39.1,
-   "index_move_pct": 3.49,
-   "sessions_before_asof": 38
+   "date": null,
+   "move_pct": null,
+   "note": "recorded action does not match the cliff"
+  },
+  "LUTS": {
+   "action": "stop",
+   "date": null,
+   "move_pct": null,
+   "note": "recorded action does not match the cliff"
+  },
+  "ICLE": {
+   "action": "stop",
+   "date": null,
+   "move_pct": null,
+   "note": "series is flat: two distinct values across 200 sessions"
   }
+ },
+ "adjustments": {
+  "POUL": [
+   {
+    "date": "2026-09-28",
+    "factor": 4.0,
+    "action": "unlisted_splice",
+    "sessions_adjusted": 142
+   }
+  ],
+  "GTWL": [
+   {
+    "date": "2026-11-29",
+    "factor": 3.0,
+    "action": "unlisted_splice",
+    "sessions_adjusted": 184
+   }
+  ],
+  "EFID": [
+   {
+    "date": "2026-09-20",
+    "factor": 1.485714,
+    "action": "listed_split_spliced",
+    "sessions_adjusted": 136
+   }
+  ],
+  "HDBK": [
+   {
+    "date": "2026-06-29",
+    "factor": 1.986073,
+    "action": "listed_split_spliced",
+    "sessions_adjusted": 80
+   }
+  ],
+  "OCPH": [
+   {
+    "date": "2026-07-28",
+    "factor": 1.970588,
+    "action": "listed_split_spliced",
+    "sessions_adjusted": 99
+   }
+  ],
+  "AMES": [
+   {
+    "date": "2026-04-19",
+    "factor": 2.0,
+    "action": "unlisted_splice",
+    "sessions_adjusted": 35
+   }
+  ],
+  "MHOT": [
+   {
+    "date": "2026-06-29",
+    "factor": 1.947631,
+    "action": "listed_split_spliced",
+    "sessions_adjusted": 80
+   }
+  ],
+  "GGCC": [
+   {
+    "date": "2026-03-24",
+    "factor": 1.537912,
+    "action": "listed_split_spliced",
+    "sessions_adjusted": 19
+   }
+  ],
+  "DTPP": [
+   {
+    "date": "2026-10-13",
+    "factor": 4.266912,
+    "action": "listed_split_spliced",
+    "sessions_adjusted": 152
+   }
+  ],
+  "WKOL": [
+   {
+    "date": "2026-10-26",
+    "factor": 1.642407,
+    "action": "listed_split_spliced",
+    "sessions_adjusted": 161
+   }
+  ],
+  "ORHD": [
+   {
+    "date": "2026-09-28",
+    "factor": 3.295597,
+    "action": "listed_split_spliced",
+    "sessions_adjusted": 142
+   }
+  ],
+  "ICLE": [
+   {
+    "date": "2026-02-23",
+    "factor": 2.601186,
+    "action": "listed_split_spliced",
+    "sessions_adjusted": 1
+   }
+  ]
  }
 }
