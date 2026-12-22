@@ -361,7 +361,8 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .hot .ar{font-size:12px;color:var(--dim);line-height:1.95;margin-top:6px}
 .hotrows{margin-top:8px}
 .probblk .b{line-height:1.9}
-.qres{display:none;position:absolute;z-index:40;background:#161b22;border:1px solid rgba(255,255,255,.12);border-radius:8px;min-width:300px;max-width:420px;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.ctl{position:relative}
+.qres{display:none;position:absolute;top:100%;inset-inline-start:0;z-index:40;background:#161b22;border:1px solid rgba(255,255,255,.12);border-radius:8px;min-width:300px;max-width:420px;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .qres.on{display:block}
 .qhit{display:flex;gap:8px;align-items:center;padding:7px 10px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px}
 .qhit:hover{background:rgba(88,166,255,.12)}
@@ -2009,6 +2010,10 @@ function searchText(r){
   var n=nameOf(r.tick);
   return arNorm([r.tick,(r.desc||''),n?n.ar:'',n?n.en:'',n?n.sector_ar:''].join(' | '));
 }
+function rowMatchesQ(r,q){
+  var s=arNorm(q); if(!s) return true;
+  return searchText(r).indexOf(s)>=0;
+}
 function searchHits(q){
   var s=arNorm(q); if(!s) return [];
   var out=[], pool=STATE.uni||[], i, r, t, sc;
@@ -2536,7 +2541,7 @@ function renderStageView(){
   rows=rows.slice();
   rows.sort(function(a,b){ return (b.score||0)-(a.score||0); });
   var q=STATE.q.trim().toUpperCase();
-  if(q) rows=rows.filter(function(r){return r.tick.toUpperCase().indexOf(q)>=0||(r.desc||'').toUpperCase().indexOf(q)>=0;});
+  if(q) rows=rows.filter(function(r){ return rowMatchesQ(r,q); });
   var h='';
   rows.forEach(function(r){
     r.armedNow=STATE.armed.indexOf(r)>=0;
@@ -2867,7 +2872,7 @@ function renderList(){
     rows=rows.slice(0,400);
   }
   if(aids.length) rows=rows.filter(alertsMatch);
-  if(q) rows=rows.filter(function(r){return r.tick.toUpperCase().indexOf(q)>=0||(r.desc||'').toUpperCase().indexOf(q)>=0;});
+  if(q) rows=rows.filter(function(r){ return rowMatchesQ(r,q); });
   if((q||aids.length) && rows.length>140) rows=rows.slice(0,140);
   var openSyms=[];
   Array.prototype.forEach.call(document.querySelectorAll('.row.open'),function(el){
