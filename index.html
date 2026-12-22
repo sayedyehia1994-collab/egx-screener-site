@@ -1900,7 +1900,7 @@ function probChip(r){
 function probHTML(r){
   var P=STATE.prob; if(!P) return '<div class="anNote">ملف الاحتمال لسه مش محمّل.</div>';
   var x=probOf(r.tick);
-  var head='<div class="anNote">ده بيقيس <b>الحركة</b> مش الاتجاه: احتمال إن السهم يقفل فوق سعره بـ 2% أو أكتر في الجلسة اللي بعدها. '
+  var head='<div class="anNote"><b>مقيس</b> · النسبة دي مش قياس للاتجاه: احتمال إن السهم يقفل فوق سعره بـ 2% أو أكتر في الجلسة اللي بعدها. '
     +'أعلى شريحة بتطلع <span class="n">'+P.lookup[P.lookup.length-1].observed_pct+'%</span> مقابل '
     +'<span class="n">'+P.lookup[0].observed_pct+'%</span> لأقل شريحة — مفيش رقم على الصفحة بيقول إن سهم هيطلع.</div>';
   var sess='<div class="anNote">الجلسة: <b>'+esc(P.session)+'</b> — الفيد بيسيب جلسة، فالرقم ده بتاع الجلسة دي مش النهاردة.</div>';
@@ -2540,7 +2540,7 @@ function renderTop(){
   var C=idxCounts();
   var nq=0,nm=0,nd=0,nn=0;
   rows.forEach(function(r){ var s=strengthOf(r); if(!s){nn++;return;} if(s.lvl==='قوي')nq++; else if(s.lvl==='متوسط')nm++; else nd++; });
-  var h='<div class="t10h"><b>أقوى الأسهم في الجلسة</b><span>'+
+  var h='<div class="t10h"><b>أقوى الأسهم في الجلسة</b><span>مرتبة باحتمال الحركة · '+
     (rows.length? (rows.length+' سهم · قوي '+nq+' · متوسط '+nm+' · ضعيف '+nd+(nn?(' · بدون قراية '+nn):'')) : ('مفيش سهم فوق الحد '+SCORE_CUT))+'</span></div>'+
     '<div class="idxbar">'+
       '<button type="button" id="idxT" class="idxT'+(STATE.onlyIdx?' on':'')+'" aria-pressed="'+(STATE.onlyIdx?'true':'false')+'">المؤشرات بس</button>'+
