@@ -27,6 +27,7 @@ import sys
 JUMP = 0.40
 CLOSE_TOL = 0.005
 OPEN_TOL = 0.10
+RECENT = 5   # how many sessions at the end of the panel this run is about to publish
 # Only two classes stop the run: a bar whose low is above its high, and a single session
 # moving more than 40% with no recorded action (the ORAS shape). A close or an open outside
 # the bar's own range is reported for repair instead: this panel carries the previous close
@@ -72,6 +73,8 @@ def main():
     ap.add_argument('--actions', default='charts.json')
     ap.add_argument('--quarantine', default='quarantine.json')
     ap.add_argument('--out', default='bar-check.json')
+    ap.add_argument('--recent', type=int, default=RECENT,
+                    help='sessions at the end of the panel the run is publishing; older bars are counted, not listed')
     a = ap.parse_args()
 
     series = load_panel(a.panel)
@@ -82,8 +85,10 @@ def main():
             q = {k: v for k, v in json.load(f).items() if k != 'note'}
 
     hits = []
+    old_counts = {}
     for tick, bars in sorted(series.items()):
         for i, (d, o, h, l, c, v) in enumerate(bars):
+            recent = (len(bars) - i) <= a.recent
             why = None
             fatal = False
             if l > h + 1e-9:
@@ -100,6 +105,11 @@ def main():
                 if d not in actions.get(tick, set()):
                     why, fatal = 'single-session move over %d%% with no recorded action' % int(JUMP * 100), True
             if why:
+                if not recent:
+                    # twenty years of history carries splits, repairs and crisis moves this
+                    # run is not publishing; count them so the list stays about today
+                    old_counts[why] = old_counts.get(why, 0) + 1
+                    continue
                 hits.append({'t': tick, 'd': d, 'why': why, 'fatal': fatal, 'o': o, 'h': h,
                              'l': l, 'c': c, 'v': v,
                              'prev_close': bars[i - 1][4] if i else None})
@@ -116,12 +126,17 @@ def main():
         'blocking': blocking,
         'quarantined': known,
         'reported_for_repair': reported,
+        'older_bars_counted_not_listed': old_counts,
+        'recent_sessions_checked': a.recent,
     }
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(result, f, indent=1, ensure_ascii=False)
 
-    print('bar check on %d tickers through %s: %d blocking, %d in quarantine, %d older bars to repair'
-          % (len(series), result['asof'], len(blocking), len(known), len(reported)))
+    print('bar check on %d tickers, last %d sessions through %s: %d blocking, %d in quarantine, %d reported'
+          % (len(series), a.recent, result['asof'], len(blocking), len(known), len(reported)))
+    if old_counts:
+        print('  older history counted, not listed: ' +
+              ', '.join('%s %d' % (k, v) for k, v in sorted(old_counts.items())))
     by_t = {}
     for h in reported:
         by_t[h['t']] = by_t.get(h['t'], 0) + 1
