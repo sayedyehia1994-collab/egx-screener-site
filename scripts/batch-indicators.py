@@ -297,3 +297,102 @@ EVENTS.update({
     'lJ9b9Rcy': rvol_spike_up,
     'MzQ33Ghn': nadaraya_watson_break,
 })
+
+
+# ---- batch four: five more, same adaptation note ----
+
+# kmz41apn - CHoCH | BOS (written for US index futures and BTC)
+# Change of character: price breaks the last swing high after a run of lower highs.
+# The event is the close that clears that swing high.
+def choch_bos(o, h, l, c, v, width=3):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    highs = [i for i in range(width, n-width) if h[i] == h[i-width:i+width+1].max()]
+    for i in range(1, n):
+        cand = [p for p in highs if p < i - 1]
+        if len(cand) < 2: continue
+        last, prev = cand[-1], cand[-2]
+        if not (h[last] < h[prev]): continue      # needs a lower high to change character from
+        if c[i] > h[last] and c[i-1] <= h[last]:
+            out[i] = True
+    return out
+
+# jmG3XXNR - Williams %R Trend Signals (written for crypto and US stocks)
+# Williams %R turning up out of the oversold zone while price is above its 50-session mean.
+def williams_trend(o, h, l, c, v, n=14, level=-80.0):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    s50 = _sma(c, 50)
+    for i in range(n + 1, m):
+        hh = h[i-n+1:i+1].max(); ll = l[i-n+1:i+1].min()
+        if not (hh > ll): continue
+        wr = -100.0 * (hh - c[i]) / (hh - ll)
+        hh1 = h[i-n:i].max(); ll1 = l[i-n:i].min()
+        if not (hh1 > ll1): continue
+        wr1 = -100.0 * (hh1 - c[i-1]) / (hh1 - ll1)
+        if np.isfinite(s50[i]) and c[i] > s50[i] and wr1 < level <= wr:
+            out[i] = True
+    return out
+
+# QBgnbe4b - ADX Adaptive Baseline (written for US futures)
+# An event is ADX crossing up through 20 with +DI above -DI: the adaptive baseline the
+# script uses to switch between trend and range behaviour.
+def adx_baseline(o, h, l, c, v, n=14, thr=20.0):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    if m < n * 2: return out
+    tr = np.zeros(m); pdm = np.zeros(m); ndm = np.zeros(m)
+    for i in range(1, m):
+        tr[i] = max(h[i]-l[i], abs(h[i]-c[i-1]), abs(l[i]-c[i-1]))
+        up = h[i]-h[i-1]; dn = l[i-1]-l[i]
+        pdm[i] = up if (up > dn and up > 0) else 0.0
+        ndm[i] = dn if (dn > up and dn > 0) else 0.0
+    def wilder(x):
+        a = np.full(m, np.nan)
+        if m <= n: return a
+        a[n] = x[1:n+1].sum()
+        for i in range(n+1, m): a[i] = a[i-1] - a[i-1]/n + x[i]
+        return a
+    atr = wilder(tr); p = wilder(pdm); q = wilder(ndm)
+    with np.errstate(all='ignore'):
+        pdi = 100.0 * p / atr; ndi = 100.0 * q / atr
+        dx = 100.0 * np.abs(pdi - ndi) / (pdi + ndi)
+    adx = np.full(m, np.nan)
+    first = 2 * n
+    if m > first:
+        adx[first] = np.nanmean(dx[n+1:first+1])
+        for i in range(first+1, m):
+            adx[i] = (adx[i-1]*(n-1) + dx[i]) / n
+    for i in range(first+1, m):
+        if np.isfinite(adx[i]) and np.isfinite(adx[i-1]) and np.isfinite(pdi[i]) and np.isfinite(ndi[i]):
+            out[i] = adx[i-1] < thr <= adx[i] and pdi[i] > ndi[i]
+    return out
+
+# HmapRbaj - TamilMan Swing Completion (written for Indian indices)
+# A swing completes when price takes out the last pivot high and closes back above it:
+# the event is the close that reclaims the broken pivot.
+def swing_completion(o, h, l, c, v, width=4):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    highs = [i for i in range(width, n-width) if h[i] == h[i-width:i+width+1].max()]
+    for i in range(1, n):
+        cand = [p for p in highs if p <= i - 2]
+        if not cand: continue
+        pv = cand[-1]
+        if c[i] > h[pv] and c[i-1] <= h[pv]:
+            out[i] = True
+    return out
+
+# iyNAS66o - Stair Reversal Ladder (written for US small caps)
+# A ladder of higher lows after a fall: three consecutive higher lows, then a close
+# above the high of the last stair.
+def stair_reversal(o, h, l, c, v):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    for i in range(4, n):
+        if l[i-3] < l[i-2] < l[i-1] < l[i] and c[i] > h[i-1]:
+            out[i] = True
+    return out
+
+EVENTS.update({
+    'kmz41apn': choch_bos,
+    'jmG3XXNR': williams_trend,
+    'QBgnbe4b': adx_baseline,
+    'HmapRbaj': swing_completion,
+    'iyNAS66o': stair_reversal,
+})
