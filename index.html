@@ -1717,13 +1717,13 @@ function marketHTML(r){
   if(!a) return '<div class="anNote">مقابل السوق: <b>مش متاح</b> — السلسلة المنشورة مفيهاش جلسات كفاية.</div>';
   if(r.p3m==null) return '<div class="anNote">مقابل السوق: <b>مش متاح</b> — مفيش أداء 3 شهور للسهم في بيانات الصفحة. '+esc(I.label)+' لوحده '+((a.pct>=0?'+':'')+a.pct.toFixed(1))+'% في نفس المدة.</div>';
   var sp=r.p3m, d=sp-a.pct;
-  var h='<div class="anNote">مقابل السوق (3 شهور، '+esc(a.start)+' → '+esc(a.end)+'): السهم <span class="n">\u2066'
+  var h='<div class="anNote">مقابل السوق (3 شهور، \u2066'+esc(a.start)+'\u2069 → \u2066'+esc(a.end)+'\u2069): السهم <span class="n">\u2066'
     +(sp>=0?'+':'')+sp.toFixed(1)+'%\u2069</span> · '+esc(I.label)+' <span class="n">\u2066'
     +(a.pct>=0?'+':'')+a.pct.toFixed(1)+'%\u2069</span> · الفرق <span class="n">\u2066'
     +(d>=0?'+':'')+d.toFixed(1)+'\u2069</span> نقطة</div>';
-  h+='<div class="anNote">'+esc(I.label)+' من الفيد بالساعة (بارات 60 دقيقة)، '+esc(I.window.from)+' لحد '+esc(I.window.to)
+  h+='<div class="anNote">'+esc(I.label)+' من الفيد بالساعة (بارات 60 دقيقة)، \u2066'+esc(I.window.from)+'\u2069 لحد \u2066'+esc(I.window.to)+'\u2069'
     +' — '+(I.window.sessions)+' جلسة. الجلسات الرقيقة (بار واحد أو اتنين) مستبعدة: '
-    +(I.thin_sessions||[]).join(' · ')+'. أداء السهم هو نفس رقم «أداء 3ش» اللي في كارت الأرقام، مش محسوب تاني.</div>';
+    +(I.thin_sessions||[]).map(function(d){ return '\u2066'+esc(d)+'\u2069'; }).join(' · ')+'. أداء السهم هو نفس رقم «أداء 3ش» اللي في كارت الأرقام، مش محسوب تاني.</div>';
   return h;
 }
 
