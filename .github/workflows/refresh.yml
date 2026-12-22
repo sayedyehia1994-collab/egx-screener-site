@@ -65,7 +65,11 @@ jobs:
           PY
 
       - name: Build the panel
-        run: python3 scripts/build-panel.py --tickers-file /tmp/tickers.txt --out /tmp/panel.csv.gz --cache-dir /tmp/raw
+        run: |
+          # --previous: a name that carried a series last run and comes back empty now is
+          # a fetch failure, not a delisting (GTWL left the panel exactly this way).
+          python3 scripts/build-panel.py --tickers-file /tmp/tickers.txt --out /tmp/panel.csv.gz \
+            --cache-dir /tmp/raw --previous ohlc.json
 
       - name: Fetch the session tape from the scanner
         run: python3 scripts/fetch_scan.py --out /tmp/scan.json
