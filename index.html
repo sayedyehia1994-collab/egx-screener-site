@@ -1689,6 +1689,31 @@ function seriesOf(r){
   if(STATE.charts.asof && STATE.lastSession && STATE.lastSession.key>STATE.charts.asof && r.traded && r.close!=null) s.push(r.close);
   return s;
 }
+function liveSeries(r){
+  var c=(STATE.charts&&STATE.charts.tickers)?STATE.charts.tickers[r.tick]:null;
+  if(!c||!c.length) return null;
+  var s=c.slice();
+  if(STATE.charts.asof && STATE.lastSession && STATE.lastSession.key>STATE.charts.asof && r.traded && r.close!=null) s.push(r.close);
+  return s;
+}
+function weeklyRead(r){
+  var s=liveSeries(r); if(!s||s.length<55) return null;
+  var w=[], i;
+  for(i=s.length;i>0;i-=5){ w.unshift(s.slice(Math.max(0,i-5),i)); }
+  var wc=w.map(function(g){ return g[g.length-1]; });
+  if(wc.length<11) return null;
+  var sma=0; for(i=wc.length-10;i<wc.length;i++) sma+=wc[i]; sma/=10;
+  var last=wc[wc.length-1], up4=0;
+  for(i=wc.length-4;i<wc.length;i++){ if(i>0 && wc[i]>wc[i-1]) up4++; }
+  return {up:last>sma, last:last, sma:sma, up4:up4, weeks:wc.length};
+}
+function weeklyHTML(r){
+  var x=weeklyRead(r);
+  if(!x) return '<div class="anNote">الأسبوعي: مفيش سلسلة حية كافية (محتاج 55 جلسة على الأقل).</div>';
+  return '<div class="anNote">الأسبوعي: <b>'+(x.up?'صاعد':'هابط')+'</b> — إغلاق آخر أسبوع <span class="n">'
+    +x.last.toFixed(2)+'</span> '+(x.up?'فوق':'تحت')+' متوسط 10 أسابيع <span class="n">'+x.sma.toFixed(2)
+    +'</span>، و<span class="n">'+x.up4+'</span> من آخر 4 أسابيع صاعدة. الأسبوع هنا 5 جلسات تداول، مش أسبوع تقويمي.</div>';
+}
 function smaAt(s,n,end){ if(end+1<n) return null; var sum=0; for(var i=end-n+1;i<=end;i++) sum+=s[i]; return sum/n; }
 function sparkSVG(r){
   var s=seriesOf(r); if(!s||s.length<8) return '';
@@ -2276,7 +2301,7 @@ function rowHTML(r){
       '<div class="blk probblk"><h3>احتمال حركة 2% الجلسة الجاية</h3><div class="b">'+probHTML(r)+'</div></div>'+
       '<div class="blk strblk"><h3>قراية القوة</h3><div class="b">'+strengthHTML(r)+'</div></div>'+
       '<div class="blk"><h3>آخر طلعة ١٠٪</h3><div class="b">'+bigMoveLine(r)+'</div></div>'+
-      '<div class="blk"><h3>الترند والمرحلة</h3><div class="b">'+trendLine(r)+
+      '<div class="blk"><h3>الترند والمرحلة</h3><div class="b">'+trendLine(r)+weeklyHTML(r)+
         (ikTxt(r.tick)?('<div class="ikline">'+esc(ikTxt(r.tick))+'</div>'):'')+
         (r.stageWhy?'<div class="why">خرج هنا: <b>'+r.stageWhy+'</b></div>':'')+'</div></div>'+
       (tags?('<div class="blk tagblk"><div class="b">'+tags+'</div></div>'):'')+
