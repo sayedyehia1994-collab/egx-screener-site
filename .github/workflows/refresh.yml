@@ -76,6 +76,26 @@ jobs:
       - name: Refresh the data files and correct the session record
         run: python3 scripts/refresh-signals.py --panel /tmp/panel.csv.gz --names scripts/ticker-names.csv --out . --archive-dir .
 
+      # levels.json used to arrive from outside the chain, built from a twenty-year panel
+      # nothing here could reach. It is now computed from the panel this run built: the same
+      # method the shipped file documents (2-bar fractal pivots, 180-session lookback, 1.5%
+      # clustering, SMA50/SMA200 trend duration), unchanged. The script refuses to write a
+      # file whose last bar is not this run's session, and the check below repeats that so a
+      # mismatched file can never be published quietly.
+      - name: Build the support/resistance levels from this panel
+        run: |
+          python3 scripts/build-levels.py --panel /tmp/panel.csv.gz --out levels.json --signals signals.json
+          python3 - <<'PY'
+          import json, sys
+          want = str(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')
+          got = str(json.load(open('levels.json', encoding='utf-8')).get('asof') or '')
+          if not want:
+              sys.exit('levels asof check: no session for this run')
+          if got != want:
+              sys.exit('levels asof check: levels.json is on %s but this run is %s' % (got or 'nothing', want))
+          print('levels asof check: %s matches the run session' % got)
+          PY
+
       # charts.json is extended, never rebuilt: back-adjustment is a factor on the bars
       # before an action date, so bars after the last action are raw and a new session's
       # close can simply be appended. extend-charts.py refuses to write if any old value
@@ -173,7 +193,7 @@ jobs:
         run: |
           git config user.name "egx-screener-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add signals.json indicators.json ohlc.json status.json freshness.json charts.json
+          git add signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json
           for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
             [ -f "$f" ] && git add "$f"
           done
