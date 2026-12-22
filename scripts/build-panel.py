@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+"""
+build-panel.py - build the corporate-action-corrected EGX daily panel.
+
+SOURCE
+  Yahoo Finance chart API, one request per ticker:
+      https://query1.finance.yahoo.com/v8/finance/chart/<TICKER>.CA
+          ?range=20y&interval=1d&events=div%2Csplits
+  range=20y is the maximum daily history Yahoo serves for EGX (about 4,970
+  sessions from 2006-12-21). NEVER use range=max: it silently returns MONTHLY
+  bars (about 250 rows dated at month end), which would poison every indicator.
+
+CORRECTION RULES (exactly the logic validated on 2026-12-22)
+  Yahoo's EGX closes are NOT adjusted for EGX bonus issues, and Yahoo's split
+  list is incomplete and sometimes dated after the actual price gap. The rules,
+  in this order:
+
+  1. Listed splits. For every split Yahoo records (ratio r, date d), look for an
+     actual price gap within 25 sessions of d: a day where close[t-1]/close[t]
+     is within 25% of r. If such a gap exists, splice at the gap (divide the
+     OHLC of every earlier bar by the observed factor, multiply volume by it).
+     If no gap exists, Yahoo already applied the split to its prices: do
+     nothing. This is the case for roughly 270 of the 340 recorded splits.
+
+  2. Unlisted corporate actions. A single-day drop whose implied factor is
+     >= 1.40 and within 2.5% of a simple bonus ratio (k/(k-1) for k=2..21, or
+     2,3,4,5,6,8,10) is spliced, but only if the next day's move is within
+     +/-15% (a bonus gap is followed by a flat day; a genuine crash tends to
+     continue). This catches bonus issues Yahoo never listed.
+
+  3. Reverse splits / capital reductions. A single-day jump >= 1.40 that
+     matches a simple ratio within 2.5%, with a flat next day, is spliced
+     upward (multiply earlier bars by the factor, divide volume).
+
+  Nothing is applied twice, and nothing is applied where Yahoo already did it.
+
+OUTPUT FORMAT (documented contract)
+  CSV, header row, columns: ticker,date,open,high,low,close,volume
+  date as YYYY-MM-DD, prices in EGP to 6 decimals, corporate actions already
+  repaired, volume as share count. Only sessions the ticker actually traded:
+  no forward fill, no dividend adjustment. Gzipped automatically when the
+  output path ends in .gz. Deterministic: same inputs, byte-identical output.
+
+KNOWN RESIDUAL NOISE (measured on the 210-ticker panel, 2006-2026)
+  - 397 single-day drops beyond -20% and 149 jumps beyond +35% remain dated
+    before 2017, versus 66 and 25 after. Roughly six times the density. Some
+    are genuine resumptions after long suspensions (the old EGX suspended
+    names for months); some are corporate actions that could not be identified
+    from the ratio test. Pre-2012 data is usable for trend and structure work,
+    noisier for volume and momentum.
+  - A few individual series carry extreme moves that are not corporate actions
+    and are left as they are, e.g. AIFI (+632% on 2024-08-22), COSG (+373% on
+    2025-08-31), ACGC (-47% on 2018-06-14). The script reports every remaining
+    move beyond the residual threshold so they are never silent.
+
+USAGE
+  python3 build-panel.py --tickers-file tickers.txt --out panel.csv.gz
+  python3 build-panel.py --tickers-json archive/2026-12-21.json --out panel.csv.gz
+  python3 build-panel.py --tickers-file tickers.txt --out panel.csv --cache-dir raw --strict
+
+EXIT CODES
+  0 success, 1 build failure (named PanelBuildError), 2 bad arguments.
+"""
+
+import argparse
+import csv
+import gzip
+import json
+import os
+import random
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+BONUS_FACTORS = sorted({k / (k - 1) for k in range(2, 22)} | {2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0})
+UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+      '(KHTML, like Gecko) Chrome/131.0 Safari/537.36')
+
+
+class PanelBuildError(Exception):
+    """Named, loud failure. The message always starts with a machine-readable code."""
+
+
+def nearest_ratio(factor, tol):
+    best = None
+    for f in BONUS_FACTORS:
+        if abs(factor / f - 1) <= tol and (best is None or abs(factor / f - 1) < abs(factor / best - 1)):
+            best = f
+    return best
+
+
+def fetch_raw(ticker, cache_dir, retries=4, timeout=25):
+    """Return the parsed Yahoo payload for one ticker, using the cache when present."""
+    if cache_dir:
+        path = os.path.join(cache_dir, '%s.json' % ticker)
+        if os.path.exists(path) and os.path.getsize(path) > 200:
+            try:
+                with open(path, 'rb') as fh:
+                    return json.loads(fh.read())
+            except ValueError:
+                raise PanelBuildError('CACHE_CORRUPT: %s is not valid JSON' % path)
+    url = ('https://query1.finance.yahoo.com/v8/finance/chart/%s.CA'
+           '?range=20y&interval=1d&events=div%%2Csplits' % ticker)
+    last = None
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json'})
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                body = resp.read()
+            payload = json.loads(body)
+            if cache_dir:
+                os.makedirs(cache_dir, exist_ok=True)
+                tmp = os.path.join(cache_dir, '.%s.tmp' % ticker)
+                with open(tmp, 'wb') as fh:
+                    fh.write(body)
+                os.replace(tmp, os.path.join(cache_dir, '%s.json' % ticker))
+            return payload
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                raise PanelBuildError('NO_SERIES: %s has no Yahoo series (404)' % ticker)
+            last = 'HTTP %s' % exc.code
+        except Exception as exc:                      # noqa: BLE001 - retried below
+            last = repr(exc)[:120]
+        time.sleep(1.5 + attempt * 1.5 + random.random())
+    raise PanelBuildError('FETCH_FAILED: %s after %d attempts (%s)' % (ticker, retries, last))
+
+
+def extract(payload, ticker):
+    chart = payload.get('chart') or {}
+    result = chart.get('result')
+    if not result:
+        raise PanelBuildError('NO_SERIES: %s returned no data (%s)' % (ticker, chart.get('error')))
+    block = result[0]
+    stamps = block.get('timestamp') or []
+    quote = (block.get('indicators') or {}).get('quote') or [{}]
+    q = quote[0]
+    rows = []
+    for i, ts in enumerate(stamps):
+        close = q.get('close', [None] * len(stamps))[i]
+        if close is None:
+            continue
+        rows.append([ts,
+                     q['open'][i] if q.get('open') else close,
+                     q['high'][i] if q.get('high') else close,
+                     q['low'][i] if q.get('low') else close,
+                     close,
+                     q['volume'][i] or 0 if q.get('volume') else 0])
+    rows.sort(key=lambda r: r[0])
+    splits = sorted((block.get('events') or {}).get('splits', {}).values(), key=lambda s: s['date'])
+    return rows, splits
+
+
+def splice(rows, idx, factor):
+    for row in rows[:idx]:
+        for k in (1, 2, 3, 4):
+            if row[k] is not None:
+                row[k] = row[k] / factor
+        row[5] = row[5] * factor
+
+
+def repair(rows, splits, ticker):
+    """Apply the three correction rules. Returns the action log for this ticker."""
+    log = []
+
+    def gaps():
+        out = []
+        for i in range(1, len(rows)):
+            if rows[i - 1][4] > 0 and rows[i][4] > 0:
+                factor = rows[i - 1][4] / rows[i][4]
+                if factor >= 1.15:
+                    out.append((i, factor))
+        return out
+
+    for split in splits:
+        ratio = split['numerator'] / split['denominator']
+        date = split['date']
+        candidates = [(i, f) for i, f in gaps()
+                      if abs(rows[i][0] - date) <= 25 * 86400 and abs(f / ratio - 1) <= 0.25]
+        if candidates:
+            i, factor = min(candidates, key=lambda x: abs(rows[x[0]][0] - date))
+            splice(rows, i, factor)
+            log.append((ticker, rows[i][0], 'listed_split_spliced', round(factor, 6)))
+        else:
+            log.append((ticker, date, 'listed_split_already_applied', round(ratio, 6)))
+
+    for i, factor in gaps():
+        ratio = nearest_ratio(factor, 0.025)
+        if factor < 1.40 or ratio is None:
+            continue
+        nxt = rows[i + 1][4] / rows[i][4] - 1 if i + 1 < len(rows) else 0.0
+        if abs(nxt) > 0.15:
+            continue
+        splice(rows, i, ratio)
+        log.append((ticker, rows[i][0], 'unlisted_splice', round(ratio, 6)))
+
+    for i in range(1, len(rows)):
+        if rows[i - 1][4] <= 0 or rows[i][4] <= 0:
+            continue
+        jump = rows[i][4] / rows[i - 1][4]
+        if jump < 1.40:
+            continue
+        ratio = nearest_ratio(jump, 0.025)
+        if ratio is None:
+            continue
+        nxt = rows[i + 1][4] / rows[i][4] - 1 if i + 1 < len(rows) else 0.0
+        if abs(nxt) > 0.15:
+            continue
+        for row in rows[:i]:
+            for k in (1, 2, 3, 4):
+                if row[k] is not None:
+                    row[k] = row[k] * ratio
+            row[5] = row[5] / ratio
+        log.append((ticker, rows[i][0], 'reverse_split_spliced', round(ratio, 6)))
+    return log
+
+
+def residual_moves(rows, threshold):
+    """Every remaining single-day move beyond +/-threshold.
+
+    Returns (ts, move, kind): kind is 'spike' when the next bar reverses at
+    least 90% of the move (a single bad print, e.g. EEII 2011-01-09: +4123%
+    then -97.5%), otherwise 'gap'.
+    """
+    out = []
+    for i in range(1, len(rows)):
+        if rows[i - 1][4] > 0 and rows[i][4] > 0:
+            move = rows[i][4] / rows[i - 1][4] - 1
+            if abs(move) > threshold:
+                kind = 'gap'
+                if i + 1 < len(rows) and rows[i][4] > 0:
+                    nxt = rows[i + 1][4] / rows[i][4] - 1
+                    if abs(nxt) > 0.9 * abs(move) and (nxt > 0) != (move > 0):
+                        kind = 'spike'
+                out.append((rows[i][0], move, kind))
+    return out
+
+
+def read_tickers(args):
+    if args.tickers_json:
+        with open(args.tickers_json) as fh:
+            data = json.load(fh)
+        stocks = data.get('stocks') or data.get('rows') or []
+        tickers = [s['ticker'] for s in stocks if s.get('ticker')]
+    else:
+        with open(args.tickers_file) as fh:
+            tickers = [line.strip() for line in fh if line.strip()]
+    if not tickers:
+        raise PanelBuildError('NO_TICKERS: the ticker list is empty')
+    return sorted(set(tickers))
+
+
+def write_panel(path, data):
+    """Write atomically: a failed run never leaves a half-written panel behind."""
+    directory = os.path.dirname(os.path.abspath(path)) or '.'
+    os.makedirs(directory, exist_ok=True)
+    gz = path.endswith('.gz')
+    fd, tmp = tempfile.mkstemp(dir=directory, prefix='.panel-', suffix='.tmp')
+    os.close(fd)
+    try:
+        if gz:
+            _gz = gzip.GzipFile(filename='', mode='wb', fileobj=open(tmp, 'wb'), mtime=0)
+            fh = __import__('io').TextIOWrapper(_gz, encoding='utf-8', newline='')
+        else:
+            fh = open(tmp, 'w', newline='')
+        with fh:
+            writer = csv.writer(fh)
+            writer.writerow(['ticker', 'date', 'open', 'high', 'low', 'close', 'volume'])
+            for ticker in sorted(data):
+                for row in sorted(data[ticker], key=lambda r: r[0]):
+                    day = time.strftime('%Y-%m-%d', time.gmtime(row[0]))
+                    writer.writerow([ticker, day,
+                                     '%.6f' % row[1], '%.6f' % row[2], '%.6f' % row[3], '%.6f' % row[4],
+                                     int(row[5])])
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description='Build the corrected EGX daily panel from Yahoo.')
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument('--tickers-file', help='one ticker per line')
+    src.add_argument('--tickers-json', help='platform session JSON with stocks[].ticker')
+    ap.add_argument('--out', required=True, help='output path; .gz suffix gzips it')
+    ap.add_argument('--cache-dir', default=None, help='reuse/store raw Yahoo payloads here')
+    ap.add_argument('--workers', type=int, default=6)
+    ap.add_argument('--residual-threshold', type=float, default=0.20,
+                    help='report any remaining single-day move beyond this (default 0.20)')
+    ap.add_argument('--strict', action='store_true',
+                    help='fail instead of reporting when a residual move is found')
+    ap.add_argument('--allow-partial', action='store_true',
+                    help='write the panel even if some tickers failed to fetch')
+    args = ap.parse_args(argv)
+
+    tickers = read_tickers(args)
+    data, failures, skipped, log = {}, [], [], []
+
+    def work(ticker):
+        try:
+            payload = fetch_raw(ticker, args.cache_dir)
+            rows, splits = extract(payload, ticker)
+            if len(rows) < 60:
+                raise PanelBuildError('SHORT_SERIES: %s has only %d bars' % (ticker, len(rows)))
+            return ticker, rows, splits, None
+        except PanelBuildError as exc:
+            return ticker, None, None, str(exc)
+
+    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        for ticker, rows, splits, err in pool.map(work, tickers):
+            if err:
+                if err.startswith('NO_SERIES') or err.startswith('SHORT_SERIES'):
+                    skipped.append(err)
+                else:
+                    failures.append(err)
+                continue
+            log.extend(repair(rows, splits, ticker))
+            data[ticker] = rows
+
+    hard = failures
+    if hard and not args.allow_partial:
+        raise PanelBuildError('PARTIAL_PULL: %d tickers failed to build, refusing to write. First: %s'
+                              % (len(hard), hard[0]))
+    if not data:
+        raise PanelBuildError('EMPTY_PANEL: no ticker produced a series')
+
+    residual, spikes = [], []
+    for ticker in sorted(data):
+        for ts, move, kind in residual_moves(data[ticker], args.residual_threshold):
+            rec = (ticker, time.strftime('%Y-%m-%d', time.gmtime(ts)), round(move * 100, 1))
+            (spikes if kind == 'spike' else residual).append(rec)
+
+    if args.strict and skipped:
+        raise PanelBuildError('UNUSABLE_SERIES: %d tickers have no usable series, first %s'
+                              % (len(skipped), skipped[0]))
+    if args.strict and (residual or spikes):
+        raise PanelBuildError('RESIDUAL_MOVE: %d single-day moves beyond %.0f%% remain, first %s %s %.1f%%'
+                              % (len(residual), args.residual_threshold * 100, *residual[0]))
+
+    write_panel(args.out, data)
+
+    rows_total = sum(len(v) for v in data.values())
+    print('panel: %d tickers, %d rows -> %s' % (len(data), rows_total, args.out))
+    print('actions: %d logged (%d spliced, %d already applied by Yahoo)'
+          % (len(log), sum(1 for a in log if a[2] != 'listed_split_already_applied'),
+             sum(1 for a in log if a[2] == 'listed_split_already_applied')))
+    if skipped:
+        print('unusable: %d tickers (no series or under 60 bars), first: %s' % (len(skipped), skipped[0]))
+    if residual:
+        print('residual gaps beyond %.0f%%: %d, largest %s %s %.1f%%'
+              % (args.residual_threshold * 100, len(residual),
+                 *max(residual, key=lambda r: abs(r[2]))))
+    if spikes:
+        print('single-bar spikes (bad prints, left untouched): %d, largest %s %s %.1f%%'
+              % (len(spikes), *max(spikes, key=lambda r: abs(r[2]))))
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except PanelBuildError as exc:
+        print('BUILD FAILED: %s' % exc, file=sys.stderr)
+        sys.exit(1)
