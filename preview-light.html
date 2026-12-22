@@ -753,6 +753,16 @@ html{scroll-padding-top:64px}
 /* fib pass 5 */
 .fibtbl td.lv{white-space:nowrap}
 .fibtbl td:nth-child(3){white-space:nowrap}
+
+/* tabs + no-boost pass 7 */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.sectabs{flex-wrap:nowrap !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sectabs::-webkit-scrollbar{display:none}
+.sectab{flex:0 0 auto !important;white-space:nowrap !important;min-width:max-content}
+@media (max-width:430px){
+  .sectabs{gap:5px !important;padding:7px 10px !important;margin:8px -10px 0 !important}
+  .sectab{font-size:10.5px !important;padding:4px 9px !important;letter-spacing:0}
+}
 </style>
 </head>
 <body>
@@ -801,9 +811,6 @@ html{scroll-padding-top:64px}
 </div>
 
 <div class="ctl">
-  <input type="search" id="q" placeholder="دوّر على سهم…" autocomplete="off">
-  <div id="qres" class="qres"></div>
-  <input type="number" id="cap" class="cap" inputmode="numeric" min="0" step="1000" placeholder="رأس المال (جنيه)">
   <button class="chip" id="onlyPass">المؤهلين بس</button>
   <button class="chip" id="reload">تحديث</button>
   <button class="chip" id="snap">نزّل لقطة الجلسة</button>
@@ -1416,7 +1423,7 @@ function planHTML(r){
   var p3=(risk!=null)?(r.close+3*risk):null;
   function pctFrom(v){ return (v!=null&&r.close)?('+'+((v/r.close-1)*100).toFixed(1)+'%'):'—'; }
   var sharesNote=held?'معلّقة لحد ما التفعيل يفتح'
-    :(shares==null?(cap>0?'الوقف قريب أوي':'اكتب رأس المال فوق'):
+    :(shares==null?(cap>0?'الوقف قريب أوي':'محتاج رأس مال لحساب عدد الأسهم'):
       ('بمخاطرة '+Math.round(atRisk).toLocaleString('en-US')+' جنيه'));
   var tiles2='<div class="plan2">'+
       '<div><span class="k">عدد الأسهم (خسارة 1%)</span><span class="v">'+
@@ -3529,9 +3536,9 @@ document.querySelectorAll('.univ .chip').forEach(function(b){
     renderList();
   });
 });
-$('q').addEventListener('input',function(){STATE.q=this.value;renderList();});
+var _qEl=$('q'); if(_qEl) _qEl.addEventListener('input',function(){STATE.q=this.value;renderList();});
 var CAP_KEY='egxcap.v1';
-$('cap').addEventListener('input',function(){
+var _capEl=$('cap'); if(_capEl) _capEl.addEventListener('input',function(){
   var v=parseFloat(this.value);
   STATE.cap=(isFinite(v)&&v>0)?v:0;
   try{ localStorage.setItem(CAP_KEY,STATE.cap?String(STATE.cap):''); }catch(e){}
@@ -3539,7 +3546,9 @@ $('cap').addEventListener('input',function(){
 });
 try{
   var savedCap=parseFloat(localStorage.getItem(CAP_KEY)||'0');
-  if(isFinite(savedCap)&&savedCap>0){ $('cap').value=savedCap; STATE.cap=savedCap; }
+  var _capSet=$('cap');
+  if(_capSet&&isFinite(savedCap)&&savedCap>0){ _capSet.value=savedCap; STATE.cap=savedCap; }
+  else if(isFinite(savedCap)&&savedCap>0){ STATE.cap=savedCap; }
 }catch(e){}
 $('onlyPass').addEventListener('click',function(){
   STATE.onlyPass=!STATE.onlyPass; this.classList.toggle('on',STATE.onlyPass); renderList();
