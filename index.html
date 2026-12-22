@@ -1981,11 +1981,11 @@ function chartSVG(r){
   if(useC){
     var cw=Math.max(1.4, iw/n*0.62);
     for(i=0;i<n;i++){
-      var oo=O.o[off+i], hh=O.h[off+i], ll=O.l[off+i], cc=O.c[off+i];
-      var up=cc>=oo, col=up?'#2ea043':'#f85149', x=X(i);
-      h+='<line x1="'+x.toFixed(1)+'" y1="'+Y(hh).toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+Y(ll).toFixed(1)+'" stroke="'+col+'" stroke-width="0.9"/>';
-      var yTop=Y(Math.max(oo,cc)), yBot=Y(Math.min(oo,cc));
-      h+='<rect x="'+(x-cw/2).toFixed(1)+'" y="'+yTop.toFixed(1)+'" width="'+cw.toFixed(1)+'" height="'+Math.max(1,(yBot-yTop)).toFixed(1)+'" fill="'+col+'"/>';
+      var hh=O.h[off+i], ll=O.l[off+i], cc=O.c[off+i];
+      var prev=(i>0)?O.c[off+i-1]:cc;
+      var col=(cc>=prev)?'#2ea043':'#f85149', x=X(i);
+      h+='<line x1="'+x.toFixed(1)+'" y1="'+Y(hh).toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+Y(ll).toFixed(1)+'" stroke="'+col+'" stroke-width="1.1"/>';
+      h+='<line x1="'+x.toFixed(1)+'" y1="'+Y(cc).toFixed(1)+'" x2="'+(x+cw*0.7).toFixed(1)+'" y2="'+Y(cc).toFixed(1)+'" stroke="'+col+'" stroke-width="1.5"/>';
     }
   } else {
     h+='<path d="'+pathOf(closes)+'" fill="none" stroke="#e6edf3" stroke-width="1.6"/>';
@@ -2003,7 +2003,7 @@ function chartSVG(r){
       h+='<line x1="'+x0.toFixed(1)+'" y1="'+(vTop-1).toFixed(1)+'" x2="'+x1.toFixed(1)+'" y2="'+(vTop-1).toFixed(1)+'" stroke="#2b3a52" stroke-width="0.7"/>';
       var vw=Math.max(1.2, iw/n*0.62);
       for(i=0;i<n;i++){
-        var vv=O.v[off+i], upv=O.c[off+i]>=O.o[off+i];
+        var vv=O.v[off+i], upv=(i>0)?(O.c[off+i]>=O.c[off+i-1]):true;
         var vh=Math.max(0.6,(vv/vMax)*vH), xv=X(i);
         h+='<rect x="'+(xv-vw/2).toFixed(1)+'" y="'+(vTop+vH-vh).toFixed(1)+'" width="'+vw.toFixed(1)+'" height="'+vh.toFixed(1)+'" fill="'+(upv?'#2ea043':'#f85149')+'" opacity="0.55"/>';
       }
@@ -2061,7 +2061,7 @@ function chartCap(r){
   if(bf){
     var lastD=(bf.dates&&bf.dates.length)?bf.dates[bf.dates.length-1]:'—';
     var bits='الرسم ده من <b>طبقة الأرشيف</b>، مش من الفيد المباشر: سلسلة تاريخية من '+
-      esc(LIC_LABEL[bf.src]||bf.src||'مصدر تاريخي')+'، عدد الشموع <span class="n">'+bf.n+'</span> وآخر شمعة <b>'+esc(lastD)+'</b> — يعني الرسم بيقف عند التاريخ ده ومش بيوصف الجلسة الحالية. الشموع والعمود اللي تحتها (الفوليوم) من نفس السلسلة دي.';
+      esc(LIC_LABEL[bf.src]||bf.src||'مصدر تاريخي')+'، عدد الشموع <span class="n">'+bf.n+'</span> وآخر شمعة <b>'+esc(lastD)+'</b> — يعني الرسم بيقف عند التاريخ ده ومش بيوصف الجلسة الحالية. الأعمدة دي HLC — أعلى وأدنى وإغلاق، مفيش جسم شمعة — والعمود اللي تحتها الفوليوم، وكلهم من نفس السلسلة دي.';
     if(bf.licence==='unknown') bits+=' ترخيص المصدر ده مش واضح، فالسلسلة معلّمة كده ومش بتتحسب كتاريخ نضيف.';
     if(bf.excluded_conflict_days>0) bits+=' <span class="n">'+bf.excluded_conflict_days+'</span> يوم مستبعد لتعارض أكبر من 2% بين المصادر.';
     if(!bf.corroborated) bits+=' مفيش مصدر تاني بيأكد السلسلة دي.';
