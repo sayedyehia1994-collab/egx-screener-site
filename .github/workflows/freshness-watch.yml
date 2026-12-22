@@ -1,0 +1,91 @@
+name: Freshness watchdog
+
+# The data run stays green when it computed correctly. This is the job that goes red when a
+# layer the page reads is behind, and it names the layer and the session it carries, so the
+# failure that reaches him is the one that matters and never plumbing he did not touch.
+#
+# It runs twice for a reason: after every data refresh, and again whenever one of those
+# layers is uploaded. The second trigger is what turns status.json back to ok the moment a
+# producer lands a current file, instead of leaving the page marked stale until the next
+# cron six hours later.
+on:
+  workflow_run:
+    workflows: ["Daily data refresh"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - charts.json
+      - chart_guard.json
+      - levels.json
+      - mcdx.json
+      - state.json
+      - probability.json
+      - market_summary.json
+  workflow_dispatch:
+
+
+permissions:
+  contents: write
+
+
+concurrency:
+  group: freshness-watch
+  cancel-in-progress: false
+
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check every layer against the session the data covers
+        id: check
+        continue-on-error: true
+        run: python3 scripts/check_freshness.py --root . --out freshness.json --status status.json
+
+      # status.json is what the page reads, so it is updated on both outcomes: stale_layers
+      # when a layer is behind, ok (and last_success_at) when they all agree. It touches
+      # status.json only, which is not one of the paths above, so this cannot trigger itself.
+      - name: Record the result in status.json
+        run: |
+          git config user.name "egx-screener-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add status.json
+          if [ -f freshness.json ]; then git add freshness.json; fi
+          if git diff --cached --quiet; then
+            echo "status.json already says this"
+            exit 0
+          fi
+          EXPECTED=unknown
+          if [ -f freshness.json ]; then
+            EXPECTED=$(python3 -c "import json;print(json.load(open('freshness.json'))['expected'])")
+          fi
+          git commit -m "status: freshness check for $EXPECTED"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main || true
+            if git push; then echo "pushed on attempt $i"; break; fi
+            sleep 5
+          done
+
+      - name: Name the lagging layer and fail
+        if: steps.check.outcome != 'success'
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          try:
+              f = json.load(open('freshness.json', encoding='utf-8'))
+          except Exception:
+              sys.exit('freshness.json was not written: cannot show which layer is behind')
+          print('STALE LAYERS behind %s: %s' % (f.get('expected'), ', '.join(f.get('stale') or []) or 'unknown'))
+          for name, v in (f.get('files') or {}).items():
+              if v.get('state') != 'fresh':
+                  print('  %-22s %-8s carries %s' % (name, v.get('state'), v.get('session')))
+          sys.exit(1)
+          PY

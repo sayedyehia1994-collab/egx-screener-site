@@ -81,8 +81,10 @@ jobs:
       # of them can stamp a fresh generated_at over a stale panel, which is how a file
       # looks current while carrying an older session. So this reads the session each file
       # carries inside it and compares it with the session this run produced. It does not
-      # block the commit: fresh data is still worth publishing. The last step of the job
-      # fails the run when any layer is behind, so green now means every layer agrees.
+      # block the commit: fresh data is still worth publishing, and this job is green when
+      # it computed correctly. A layer that is behind is named here, marked in status.json,
+      # and turned red by the freshness watchdog, never by this run: a red data run would
+      # train him to ignore the one failure that matters.
       - name: Check every file the page reads is on this session
         id: freshness
         continue-on-error: true
@@ -165,25 +167,3 @@ jobs:
               sleep 5
             done
           fi
-
-      # A run is only green when every layer the card reads carries this session. The
-      # commit above has already landed, so a red run here still leaves the page with the
-      # freshest data it has, and status.json says which layer is behind.
-      - name: Fail the run when a layer the page reads is behind
-        if: always()
-        run: |
-          python3 - <<'PY'
-          import json, sys
-          try:
-              f = json.load(open('freshness.json', encoding='utf-8'))
-          except Exception:
-              sys.exit('freshness.json was not written: cannot show that the layers agree')
-          stale = f.get('stale') or []
-          if f.get('ok') is not True:
-              print('STALE LAYERS behind %s: %s' % (f.get('expected'), ', '.join(stale) or 'unknown'))
-              for name, v in (f.get('files') or {}).items():
-                  if v.get('state') != 'fresh':
-                      print('  %-22s %-8s carries %s' % (name, v.get('state'), v.get('session')))
-              sys.exit(1)
-          print('every layer on %s' % f.get('expected'))
-          PY
