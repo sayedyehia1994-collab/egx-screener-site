@@ -679,7 +679,57 @@ def main():
         for pk in (c.get('picks') or []):
             t=pk.get('t')
             if t: _votes[t].append(c['name'])
-    _cons_rows=[{'t':t,'n':len(v),'nm':nm.get(t,''),'inds':v} for t,v in _votes.items()]
+    def _trade_plan(t):
+        """Entry, stop, target and size from the ticker's own bars. No opinion, no levels
+        from an outside file. Refuses to print anything when the last bars are not
+        internally consistent (a low above the open, a close outside its own range, or a
+        single-bar jump beyond 40%): a wrong level is worse than no level."""
+        ss=P.get(t) or []
+        if len(ss)<60: return None
+        o=np.array([x[1] for x in ss]); h=np.array([x[2] for x in ss])
+        l=np.array([x[3] for x in ss]); c=np.array([x[4] for x in ss]); v=np.array([x[5] for x in ss])
+        for k in range(max(0,len(c)-5), len(c)):
+            if l[k]>c[k]+1e-9 or h[k]<c[k]-1e-9 or l[k]>h[k]+1e-9:
+                return {'suspect':'البيانات مش متسقة في آخر جلسة (الإغلاق بره مدى الجلسة)'}
+        if len(c)>1 and abs(c[-1]/c[-2]-1)>0.40:
+            return {'suspect':'قفزة أكبر من 40% في جلسة واحدة، غالباً إجراء على رأس المال مش متصلح'}
+        hh20=float(h[-21:-1].max()) if len(h)>21 else None
+        # previous week high, 5-session buckets ending at the last bar
+        wk=min(5,len(c)-1)
+        pw=float(h[-wk-1:-1].max()) if len(h)>wk+1 else None
+        cands=[]
+        if hh20: cands.append((hh20,'قمة 20 جلسة'))
+        if pw: cands.append((pw,'قمة الأسبوع اللي فات'))
+        if not cands: return None
+        entry,label=max(cands,key=lambda x:x[0])
+        # ATR14
+        tr=np.zeros(len(c))
+        for i in range(1,len(c)):
+            tr[i]=max(h[i]-l[i],abs(h[i]-c[i-1]),abs(l[i]-c[i-1]))
+        atr=float(tr[-14:].mean()) if len(c)>15 else None
+        swing=None
+        for i in range(len(c)-3,max(2,len(c)-25),-1):
+            if l[i]==l[i-3:i+4].min(): swing=float(l[i]); break
+        stops=[]
+        if swing and swing<entry: stops.append(swing)
+        if atr: stops.append(entry-2.0*atr)
+        if not stops: return None
+        stop=max(stops) if len(stops)>1 else stops[0]   # nearest invalidation
+        if stop>=entry: stop=entry-1.5*atr if atr else entry*0.95
+        risk=entry-stop
+        if risk<=0: return None
+        # first resistance above the entry from the same bars, else a 2R measured move
+        res=None
+        for i in range(len(c)-3,max(2,len(c)-60),-1):
+            if h[i]==h[i-3:i+4].max() and h[i]>entry*1.005: res=float(h[i]); break
+        target=res if (res and res<=entry+3*risk) else entry+2*risk
+        rr=(target-entry)/risk
+        shares=int(1000.0/risk) if risk>0 else None
+        return {'entry':round(entry,2),'entry_label':label,'stop':round(stop,2),
+                'stop_pct':round((entry-stop)/entry*100,1),'target':round(target,2),
+                'target_pct':round((target-entry)/entry*100,1),'rr':round(rr,1),
+                'shares_100k':shares,'atr':round(atr,2) if atr else None}
+    _cons_rows=[{'t':t,'n':len(v),'nm':nm.get(t,''),'inds':v,'plan':_trade_plan(t)} for t,v in _votes.items()]
     _cons_rows.sort(key=lambda r:(-r['n'], r['t']))
     consensus={'asof':asof,'voters':len(_voters),'catalogue_total':(len(_cat['rows']) if _cat else None),
                'rule':('كل مؤشر متقاس وبيقدر يشتغل على الجلسة دي بيصوّت لسهم واحد بس لو إشارته اشتغلت على قفلة الجلسة. '
