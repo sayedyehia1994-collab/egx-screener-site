@@ -1,0 +1,119 @@
+name: Daily data refresh
+
+# The chain that computes the data lives in the same repo that serves the page, so the
+# built-in GITHUB_TOKEN does the committing and Pages serves what this run produced.
+# Nothing here needs a secret and nothing reaches outside this repo.
+#
+# 16:45 UTC = 18:45 Cairo in winter (19:45 in summer), after the EGX close (14:30 Cairo).
+#
+# Inputs are the session files already at the repo root (<YYYY-MM-DD>.json): the newest
+# one supplies the universe. The panel is built in /tmp and never committed. The three
+# data files are byte-stable for a session, and the session record is patched in place
+# only when it does not already carry this asof, so a second run on the same session
+# commits nothing. A failing step fails the job; status.json is written either way so
+# the page can say the data is not current instead of showing a stale session as fresh.
+on:
+  schedule:
+    - cron: '45 16 * * 0-4'
+  workflow_dispatch:
+
+
+permissions:
+  contents: write
+
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install --quiet numpy
+
+      - name: Universe from the newest session file
+        run: |
+          python3 - <<'PY'
+          import glob, json, re, sys
+          files = sorted(f for f in glob.glob('*.json') if re.fullmatch(r'\d{4}-\d{2}-\d{2}\.json', f))
+          if not files:
+              sys.exit('no session files at the repo root')
+          newest = files[-1]
+          rec = json.load(open(newest, encoding='utf-8'))
+          ticks = [s.get('ticker') or s.get('symbol') for s in (rec.get('stocks') or [])]
+          ticks = [t for t in ticks if t]
+          if not ticks:
+              sys.exit('no tickers in ' + newest)
+          open('/tmp/tickers.txt', 'w').write('\n'.join(ticks) + '\n')
+          open('/tmp/session.txt', 'w').write(rec.get('session_date') or newest[:-5])
+          print('universe', len(ticks), 'from', newest)
+          PY
+
+      - name: Build the panel
+        run: python3 scripts/build-panel.py --tickers-file /tmp/tickers.txt --out /tmp/panel.csv.gz --cache-dir /tmp/raw
+
+      - name: Refresh the data files and correct the session record
+        run: python3 scripts/refresh-signals.py --panel /tmp/panel.csv.gz --names scripts/ticker-names.csv --out . --archive-dir .
+
+      - name: Write the run status
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os
+          now = datetime.datetime.now(datetime.timezone.utc)
+          asof = None
+          try:
+              asof = json.load(open('signals.json', encoding='utf-8')).get('asof')
+          except Exception:
+              pass
+          try:
+              session = open('/tmp/session.txt', encoding='utf-8').read().strip() or None
+          except Exception:
+              session = None
+          prev = {}
+          if os.path.exists('status.json'):
+              try:
+                  prev = json.load(open('status.json', encoding='utf-8'))
+              except Exception:
+                  prev = {}
+          ok = os.environ.get('REFRESH_OK') == '1'
+          cairo = now.astimezone(datetime.timezone(datetime.timedelta(hours=2)))
+          st = {
+              'last_attempt_at': now.isoformat(timespec='seconds'),
+              'last_attempt_status': 'ok' if ok else 'failed',
+              'last_success_at': now.isoformat(timespec='seconds') if ok else prev.get('last_success_at'),
+              'session': session,
+              'session_closed': (cairo.hour * 60 + cairo.minute) >= (14 * 60 + 30),
+              'signals_asof': asof,
+              'workflow_run': os.environ.get('GITHUB_RUN_ID'),
+          }
+          json.dump(st, open('status.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+          print(st)
+          PY
+        env:
+          REFRESH_OK: ${{ job.status == 'success' && '1' || '0' }}
+
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "egx-screener-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add signals.json indicators.json ohlc.json status.json
+          for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          if git diff --cached --quiet; then
+            echo "Nothing new for this session."
+          else
+            git commit -m "data: session $(cat /tmp/session.txt 2>/dev/null || date -u +%F)"
+            git push
+          fi
