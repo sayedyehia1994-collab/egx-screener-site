@@ -177,12 +177,18 @@ jobs:
             echo "Nothing new for this session."
           else
             git commit -m "data: session $(cat /tmp/session.txt 2>/dev/null || date -u +%F)"
-            # The page builder pushes to this same repo. Rebase onto whatever landed
-            # while we were computing, then push; three attempts is enough for a race
-            # that only lasts a second.
-            for i in 1 2 3; do
+            # The page builder pushes to this same repo, often several times a minute,
+            # so a push can lose the race. Retry on top of whatever landed. A commit that
+            # never reaches origin is a run that published nothing: fail loudly instead of
+            # leaving a green run whose data nobody can see (run 9 did exactly that).
+            pushed=0
+            for i in 1 2 3 4 5; do
               git pull --rebase --autostash origin main || true
-              if git push; then echo "pushed on attempt $i"; break; fi
+              if git push; then echo "pushed on attempt $i"; pushed=1; break; fi
               sleep 5
             done
+            if [ "$pushed" != "1" ]; then
+              echo "PUSH FAILED: the commit stayed in the runner and was never published" >&2
+              exit 1
+            fi
           fi
