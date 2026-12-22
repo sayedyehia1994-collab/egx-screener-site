@@ -1021,6 +1021,8 @@ svg text{fill:#5b6472}
 .icrow .au{font-size:10.5px;color:var(--dim);grid-column:2}
 .icrow .ln{grid-column:2/4;font-size:10.5px;color:var(--dim)}
 .icrow .cc{font-size:10px;color:#115882;background:#f1f6f9;border-radius:6px;padding:1px 6px;align-self:start}
+.icrow .ci{font-size:10px;color:#1e614e;background:#f1f9f2;border-radius:6px;padding:1px 6px;align-self:start}
+.icrow .ci.ni{color:#8a6d1f;background:#fbf6e9}
 .icrow.s-measured .ln{color:#1e614e;font-weight:600}
 .icrow.s-cannot .ln{color:#a51c33}
 .icrow.s-wait .ln,.icrow.s-waiti .ln{color:#8a6d1f}
@@ -3265,7 +3267,7 @@ function renderCat(){
       var cls=r.state==='measured'?'s-measured':(r.state==='cannot'?'s-cannot':(r.state==='waiting_intraday'?'s-waiti':'s-wait'));
       h+='<div class="icrow '+cls+'"><span class="n">'+r.n+'</span>'+
          '<span class="nm"><a href="'+esc2(r.href)+'" target="_blank" rel="noopener">'+esc2(r.name)+'</a></span>'+
-         '<span class="cc">ص'+(r.page||'')+'</span>'+
+         '<span class="cc">ص'+(r.page||'')+'</span>'+ (function(){var L={'gold':'ذهب','crypto':'كريبتو','forex':'فوركس','futures':'عقود آجلة','options':'أوبشنز','foreign index/ticker':'سوق أجنبي'};var lab=L[r.inst]||'أسهم';return '<span class="ci'+(L[r.inst]?' ni':'')+'">'+lab+'</span>';})()+
          (r.author?'<span class="au">'+esc2(r.author)+'</span>':'')+
          '<span class="ln">'+esc2(r.line||'')+'</span></div>';
     });
