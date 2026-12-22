@@ -5,7 +5,9 @@
   "since": "2026-12-22",
   "reason": "Ten-fold re-basing with no recorded corporate action: the 2026-12-22 bulletin prints 710.50 on 234,162 shares (167,014,432 EGP turnover) while every prior session sits flat at 71.05 on zero volume. Support levels or votes computed across that jump would be fiction.",
   "evidence": "hlc_sessions.json 2026-12-22 ORAS h=720.01 l=709.06 c=710.50 v=234162 t=167014432; Yahoo ORAS.CA carries no split event and still reports 71.05, so the exchange record is the only side that moved",
-  "unblock": "confirm the nominal-value change with the exchange, then record it as a corporate action with factor 0.1 on 2026-12-22 so the history is back-adjusted and this entry can go"
+  "unblock": "confirm the nominal-value change with the exchange, then record it as a corporate action with factor 0.1 on 2026-12-22 so the history is back-adjusted and this entry can go",
+  "checked": "No filing supports a re-basing. The EGX disclosures archive for ORAS (70 documents, 24 Mar to 16 Dec 2026), the EGX news centre, Orascom Construction's own releases and the market press show one capital event: the OCI merger, capital raised from 110.24M to 207.44M USD by issuing 97,201,359 new shares, admitted 30 Nov 2026 and distributed 8 Dec 2026. That is a share issuance, not a nominal-value change, and it does not move the price by ten. Nothing is filed for 22 Dec 2026.",
+  "revisit": "only if a filing appears; do not re-open on the turnover arithmetic"
  },
  "LUTS": {
   "exclude": false,
