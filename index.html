@@ -2177,6 +2177,7 @@ function chartGuardHTML(r){
     + '(من ' + g.from + ' لـ ' + g.to + ')، والمؤشر يومها اتحرك <span class="n">\u2066'
     + (g.index_move_pct==null?'—':((g.index_move_pct>=0?'+':'')+g.index_move_pct+'%')) + '\u2069</span>. '
     + 'الحركة دي أقرب لتجزئة ' + esc(g.nearest_split) + ' (فرق ' + g.split_error_pct + '%) من هبوط حقيقي، ومفيش عندنا سجل إجراءات شركات يثبت أي واحد فيهم. '
+    + (g.record? esc(g.record)+' ' : '')
     + 'رسم السلسلة زي ما هي هيخلي السهم يبان هابط ' + Math.abs(g.move_pct) + '% في جلسة واحدة، وده مش حصل — فمش بنرسمها.</div>';
 }
 function chartSVG(r){
