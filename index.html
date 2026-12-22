@@ -3275,7 +3275,7 @@ function catRow(r,CATAR,showGrade){
     '<span class="cc">ص'+(r.page||'')+'</span>'+
     '<span class="ci'+(L[r.inst]?' ni':'')+'">'+inst+'</span>'+
     (r.author?'<span class="au">'+esc2(r.author)+'</span>':'')+
-    '<span class="ln">'+esc2(r.line||'')+gh+'</span></div>';
+    '<span class="ln">'+(function(){var L2=(r.line||'');if(!g) return esc2(L2);var parts=L2.split(' · ');return esc2(parts[0])+gh+(parts.length>1?(' · '+esc2(parts.slice(1).join(' · '))):'');})()+'</span></div>';
 }
 function renderCat(){
   var el=$('indCat'); if(!el) return;
