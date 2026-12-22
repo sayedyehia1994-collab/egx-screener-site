@@ -1,6 +1,6 @@
 {
  "expected": "2026-12-22",
- "checked_at": "2026-12-22T20:52:05Z",
+ "checked_at": "2026-12-22T20:52:26Z",
  "ok": false,
  "stale": [
   "probability.json",
