@@ -385,6 +385,8 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .tnm{font-size:11px;color:#9aa4b2;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
 @media (max-width:560px){
   .tnm{max-width:132px}
+  .top10 .tnm{max-width:104px}
+  .top10 .l1 .lg{width:20px;height:20px}
   .row .r1{gap:6px}
   .row svg.spk{display:none}
   .row .gauge{transform:scale(.92)}
@@ -482,6 +484,10 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
   font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 .top10 .t10r.top .rk{color:#e3b341}
 .top10 .tk{font-weight:700;letter-spacing:.2px;direction:ltr;unicode-bidi:isolate}
+.top10 .tk{white-space:nowrap}
+.top10 .tkw{display:inline-flex;flex-direction:column;line-height:1.12;min-width:0;flex:0 0 auto;max-width:min(40vw,220px)}
+.top10 .tnm{font-size:10px;color:#8b95a5;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.top10 .l1 .lg{width:22px;height:22px;border-radius:6px;align-self:center;margin-inline-end:2px}
 .top10 .px{margin-inline-start:auto;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 .top10 .chg{font-size:var(--fs-s);min-width:58px;text-align:left;font-variant-numeric:tabular-nums}
 .top10 .sc{flex:0 0 auto;font-size:11px;font-weight:700;color:#79b8ff;font-variant-numeric:tabular-nums;
@@ -1961,7 +1967,7 @@ function renderHot(){
   rows.forEach(function(r){
     var k=hotOf(r);
     h+='<div class="t10r" data-i="'+esc(r.sym)+'" data-t="'+esc(r.tick)+'" role="button" tabindex="0">'+
-       '<div class="l1"><span class="tk">'+esc(r.tick)+'</span>'+
+       '<div class="l1">'+logoHTML({sector:r.sector,logo:r.logo})+'<span class="tkw"><span class="tk">'+esc(r.tick)+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span></span>'+
        '<span class="px">'+num(r.close)+'</span>'+
        '<span class="sc">'+r.score+'</span></div>'+
        '<div class="wy">فوليوم <span class="n">'+k.vr.toFixed(2)+'×</span> متوسطه · فوق 50 بـ <span class="n">'+k.above.toFixed(1)+'%</span> · 3 شهور <span class="n">'+k.p3.toFixed(1)+'%</span> · آخر طلعة ١٠٪ قبل <span class="n">'+k.big.n+'</span> جلسة</div>'+
@@ -2911,7 +2917,7 @@ function renderTop(){
   rows.forEach(function(r,ix){
     var chgCls=(r.chg==null)?'fl':(r.chg>0?'up':(r.chg<0?'dn':'fl'));
     h+='<div class="t10r'+(ix<3?' top':'')+'" data-i="'+esc(r.sym)+'" data-t="'+esc(r.tick)+'" role="button" tabindex="0">'+
-      '<div class="l1"><span class="rk">'+(ix+1)+'</span><span class="tk">'+esc(r.tick)+'</span>'+
+      '<div class="l1"><span class="rk">'+(ix+1)+'</span>'+logoHTML({sector:r.sector,logo:r.logo})+'<span class="tkw"><span class="tk">'+esc(r.tick)+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span></span>'+
       '<span class="px">'+num(r.close)+'</span>'+
       '<span class="chg '+chgCls+'">'+pct(r.chg)+'</span>'+
       '<span class="sc">'+r.score+'</span></div>'+
