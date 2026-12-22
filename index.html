@@ -1962,30 +1962,31 @@ function probChip(r){
 function probHTML(r){
   var P=STATE.prob; if(!P) return '<div class="anNote">ملف الاحتمال لسه مش محمّل.</div>';
   var x=probOf(r.tick);
-  var head='<div class="anNote"><b>مقيس</b> · النسبة دي مش قياس للاتجاه: احتمال إن السهم يقفل فوق سعره بـ 2% أو أكتر في الجلسة اللي بعدها. '
-    +'أعلى شريحة بتطلع <span class="n">⁦'+P.lookup[P.lookup.length-1].observed_pct+'%⁩</span> مقابل '
-    +'<span class="n">⁦'+P.lookup[0].observed_pct+'%⁩</span> لأقل شريحة — مفيش رقم على الصفحة بيقول إن سهم هيطلع.</div>';
   var sess='<div class="anNote">الجلسة: <b>'+esc(P.session)+'</b> — الفيد بيسيب جلسة، فالرقم ده بتاع الجلسة دي مش النهاردة.</div>';
-  if(!x) return head+sess+'<div class="anNote">السهم مش في ملف الاحتمال.</div>';
+  var hi=P.lookup[P.lookup.length-1].observed_pct, lo=P.lookup[0].observed_pct;
+  if(!x) return '<div class="anNote"><b>مش مقيس</b> — السهم مش في ملف الاحتمال.</div>'+sess;
   if(!x.ok){
     var miss=(x.row.missing||[]).map(function(m){ return esc(PROB_LABEL[m]||m); }).join(' · ');
-    return head+sess+'<div class="anNote"><b>مش مقيس</b> — ناقصه: '+miss+'. مش بنحط صفر ومش بنستبدل المستوى.</div>';
+    return '<div class="anNote"><b>مش مقيس</b> — ناقصه: '+miss+'. مش بنحط صفر ومش بنستبدل المستوى.</div>'+sess;
   }
-  var row=x.row;
-  var bN=null, i2;
+  var row=x.row, bN=null, i2;
   for(i2=0;i2<(P.lookup||[]).length;i2++){ if(P.lookup[i2].band===row.band){ bN=P.lookup[i2].n; break; } }
-  var h='<div class="probBig">'+row.band_observed_pct.toFixed(1)+'%</div>'+
-    '<div class="probSub">شريحة <span class="n">'+row.band+'/10</span> · دي النسبة اللي اتحققت فعلاً في الشريحة دي على <span class="n">'+(bN!=null?bN.toLocaleString('en-US'):'—')+'</span> حالة مختبرة</div>';
-  h+='<div class="anNote">الاحتمال الخام للنموذج <span class="n">'+row.probability_pct.toFixed(1)+'%</span>، والرقم الكبير هو المعدل المتحقق في الشريحة.</div>';
-  h+='<div class="anNote">أكبر ٣ أسباب: '+(row.contributors||[]).map(function(c){
-      var nm=PROB_LABEL[c[0]]||c[0]; var sg=c[1]>0?'+':'−';
-      return esc(nm)+' <span class="n">⁦'+sg+Math.abs(c[1]).toFixed(2)+'⁩</span>';
-    }).join(' · ')+'</div>';
+  var h='<div class="anNote"><b>مقيس</b> · النسبة دي مش قياس للاتجاه: احتمال إن السهم يقفل فوق سعره بـ 2% أو أكتر في الجلسة اللي بعدها. '
+    +'أعلى شريحة بتطلع <span class="n">\u2066'+hi+'%\u2069</span> مقابل <span class="n">\u2066'+lo+'%\u2069</span> لأقل شريحة — مفيش رقم على الصفحة بيقول إن سهم هيطلع.</div>'
+    +sess
+    +'<div class="probBig">'+row.band_observed_pct.toFixed(1)+'%</div>'
+    +'<div class="probSub">شريحة <span class="n">'+row.band+'/10</span> · دي النسبة اللي اتحققت فعلاً في الشريحة دي على <span class="n">'+(bN!=null?bN.toLocaleString('en-US'):'—')+'</span> حالة مختبرة</div>'
+    +'<div class="anNote">الاحتمال الخام للنموذج <span class="n">'+row.probability_pct.toFixed(1)+'%</span>، والرقم الكبير هو المعدل المتحقق في الشريحة.</div>'
+    +'<div class="anNote">أكبر ٣ أسباب: '+(row.contributors||[]).map(function(c){
+        var nm=PROB_LABEL[c[0]]||c[0]; var sg=c[1]>0?'+':'\u2212';
+        return esc(nm)+' <span class="n">\u2066'+sg+Math.abs(c[1]).toFixed(2)+'\u2069</span>';
+      }).join(' · ')+'</div>';
   if(row.room_to_resistance_pct!=null){
     h+='<div class="anNote">أقرب مقاومة فوقه بـ <span class="n">'+row.room_to_resistance_pct.toFixed(1)+'%</span>، اتلمست <span class="n">'+row.touches_of_resistance+'</span> مرة في آخر 60 جلسة.</div>';
   }
-  return head+sess+h;
+  return h;
 }
+
 function renderUnscored(){
   var P=STATE.prob; if(!P||!P.unscored||!P.unscored.length) return;
   var host=document.getElementById('unscored');
