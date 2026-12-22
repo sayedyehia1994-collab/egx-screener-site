@@ -67,7 +67,7 @@ var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){r
 var FUNNEL=[['universe','كل الأسهم'],['liquidity','سيولة'],['regime','حالة السوق'],['trend','ترند'],['setup','تجهيز'],['trigger','تفعيل'],['armed','جاهز']];
 function card(rec,data){
   var s=data||{};
-  var verdict=(s.regime&&s.regime.verdict)||'—';
+  var verdict=(s.regime&&s.regime.verdict)||((rec.regime&&rec.regime.state)?(rec.regime.state==='on'?'يوم شراء':'يوم قعود'):'—');
   var cls=/شراء|صعود/.test(verdict)?'up':(/قعود|هبوط/.test(verdict)?'dn':'neu');
   var sym=/قعود|هبوط/.test(verdict)?'▼':'▲';
   var f=(rec.funnel||s.funnel||{});
