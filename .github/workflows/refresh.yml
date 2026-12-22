@@ -85,7 +85,11 @@ jobs:
           python3 extend-charts.py --root .
           python3 - <<'PY'
           import json, sys
-          want = open('/tmp/session.txt', encoding='utf-8').read().strip()
+          # the session the data covers, not the newest session file at the root: that
+          # file can be a day older than the data, which made this check fail a run whose
+          # charts had already been extended correctly (run 10)
+          want = (json.load(open('signals.json', encoding='utf-8')).get('asof')
+                  or open('/tmp/session.txt', encoding='utf-8').read().strip())
           got = str(json.load(open('charts.json', encoding='utf-8')).get('asof') or '')
           if not want:
               sys.exit('charts asof check: no session for this run')
