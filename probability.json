@@ -1,2 +1,4699 @@
-{"schema_version":1,"target":"close up 2% or more next session","model":"six-feature logistic, fitted on the early years, tested out of sample","built_at":"2026-12-22T14:25:19.101Z","asof":"2026-11-20","base_pct":18.64,"top_band_actual_pct":30.94,"top_band_pred_pct":30.89,"auc":0.608,"note":"measures motion, not direction: the number is the calibrated chance of a 2%+ move, not a promise that the name rises","turnover":{"from_column":0,"from_close_x_volume":51},"coverage":{"scored":51,"skipped":188},"skipped":[{"ticker":"AALR","why":"1 bars"},{"ticker":"ABUK","why":"1 bars"},{"ticker":"ACAMD","why":"1 bars"},{"ticker":"ACGC","why":"1 bars"},{"ticker":"ADCI","why":"1 bars"},{"ticker":"ADIB","why":"1 bars"},{"ticker":"ADPC","why":"1 bars"},{"ticker":"AFDI","why":"1 bars"},{"ticker":"AFMC","why":"1 bars"},{"ticker":"AIFI","why":"1 bars"},{"ticker":"AJWA","why":"1 bars"},{"ticker":"ALCN","why":"1 bars"},{"ticker":"ALUM","why":"1 bars"},{"ticker":"AMER","why":"1 bars"},{"ticker":"AMES","why":"1 bars"},{"ticker":"AMIA","why":"1 bars"},{"ticker":"AMOC","why":"1 bars"},{"ticker":"ARCC","why":"1 bars"},{"ticker":"AREH","why":"1 bars"},{"ticker":"ASCM","why":"1 bars"},{"ticker":"ASPI","why":"1 bars"},{"ticker":"ATLC","why":"1 bars"},{"ticker":"ATQA","why":"1 bars"},{"ticker":"AXPH","why":"1 bars"},{"ticker":"BIGP","why":"1 bars"},{"ticker":"BINV","why":"1 bars"},{"ticker":"BIOC","why":"1 bars"},{"ticker":"BTFH","why":"1 bars"},{"ticker":"CAED","why":"1 bars"},{"ticker":"CANA","why":"1 bars"},{"ticker":"CCAP","why":"1 bars"},{"ticker":"CCRS","why":"1 bars"},{"ticker":"CEFM","why":"1 bars"},{"ticker":"CERA","why":"1 bars"},{"ticker":"CICH","why":"1 bars"},{"ticker":"CIEB","why":"1 bars"},{"ticker":"CIRA","why":"1 bars"},{"ticker":"CLHO","why":"1 bars"},{"ticker":"CNFN","why":"1 bars"},{"ticker":"COMI","why":"1 bars"},{"ticker":"COPR","why":"1 bars"},{"ticker":"COSG","why":"1 bars"},{"ticker":"CPCI","why":"1 bars"},{"ticker":"CSAG","why":"1 bars"},{"ticker":"DAPH","why":"1 bars"},{"ticker":"DOMT","why":"1 bars"},{"ticker":"DSCW","why":"1 bars"},{"ticker":"DTPP","why":"1 bars"},{"ticker":"EALR","why":"1 bars"},{"ticker":"EASB","why":"1 bars"},{"ticker":"EAST","why":"1 bars"},{"ticker":"EBSC","why":"1 bars"},{"ticker":"EDFM","why":"1 bars"},{"ticker":"EEII","why":"1 bars"},{"ticker":"EFIC","why":"1 bars"},{"ticker":"EFID","why":"1 bars"},{"ticker":"EFIH","why":"1 bars"},{"ticker":"EGAL","why":"1 bars"},{"ticker":"EGAS","why":"1 bars"},{"ticker":"EGBE","why":"1 bars"},{"ticker":"EGCH","why":"1 bars"},{"ticker":"EGREF","why":"1 bars"},{"ticker":"EGTS","why":"1 bars"},{"ticker":"EHDR","why":"1 bars"},{"ticker":"ELEC","why":"1 bars"},{"ticker":"ELKA","why":"1 bars"},{"ticker":"ELSH","why":"1 bars"},{"ticker":"ELWA","why":"1 bars"},{"ticker":"EMFD","why":"1 bars"},{"ticker":"ENGC","why":"1 bars"},{"ticker":"EPCO","why":"1 bars"},{"ticker":"ETEL","why":"1 bars"},{"ticker":"ETRS","why":"1 bars"},{"ticker":"EXPA","why":"1 bars"},{"ticker":"FAIT","why":"1 bars"},{"ticker":"FAITA","why":"1 bars"},{"ticker":"FERC","why":"1 bars"},{"ticker":"FIRE","why":"1 bars"},{"ticker":"FNAR","why":"1 bars"},{"ticker":"FTNS","why":"1 bars"},{"ticker":"FWRY","why":"1 bars"},{"ticker":"GBCO","why":"1 bars"},{"ticker":"GDWA","why":"1 bars"},{"ticker":"GGCC","why":"1 bars"},{"ticker":"GIHD","why":"1 bars"},{"ticker":"GMCI","why":"1 bars"},{"ticker":"GRCA","why":"1 bars"},{"ticker":"GSSC","why":"1 bars"},{"ticker":"GTWL","why":"1 bars"},{"ticker":"HDBK","why":"1 bars"},{"ticker":"HELI","why":"1 bars"},{"ticker":"HRHO","why":"1 bars"},{"ticker":"ICFC","why":"1 bars"},{"ticker":"ICID","why":"1 bars"},{"ticker":"IDRE","why":"1 bars"},{"ticker":"IEEC","why":"1 bars"},{"ticker":"IFAP","why":"1 bars"},{"ticker":"INEG","why":"1 bars"},{"ticker":"INFI","why":"1 bars"},{"ticker":"IRON","why":"1 bars"},{"ticker":"ISMA","why":"1 bars"},{"ticker":"ISMQ","why":"1 bars"},{"ticker":"ISPH","why":"1 bars"},{"ticker":"JUFO","why":"1 bars"},{"ticker":"KABO","why":"1 bars"},{"ticker":"KWIN","why":"1 bars"},{"ticker":"KZPC","why":"1 bars"},{"ticker":"LCSW","why":"1 bars"},{"ticker":"LUTS","why":"1 bars"},{"ticker":"MAAL","why":"1 bars"},{"ticker":"MASR","why":"1 bars"},{"ticker":"MBEG","why":"1 bars"},{"ticker":"MBSC","why":"1 bars"},{"ticker":"MCQE","why":"1 bars"},{"ticker":"MCRO","why":"1 bars"},{"ticker":"MENA","why":"1 bars"},{"ticker":"MEPA","why":"1 bars"},{"ticker":"MFPC","why":"1 bars"},{"ticker":"MFSC","why":"1 bars"},{"ticker":"MHOT","why":"1 bars"},{"ticker":"MICH","why":"1 bars"},{"ticker":"MILS","why":"1 bars"},{"ticker":"MIPH","why":"1 bars"},{"ticker":"MMAT","why":"1 bars"},{"ticker":"MOED","why":"1 bars"},{"ticker":"MOIL","why":"1 bars"},{"ticker":"MOIN","why":"1 bars"},{"ticker":"MOSC","why":"1 bars"},{"ticker":"MPCI","why":"1 bars"},{"ticker":"MPCO","why":"1 bars"},{"ticker":"MPRC","why":"1 bars"},{"ticker":"MTIE","why":"1 bars"},{"ticker":"NAPR","why":"1 bars"},{"ticker":"NCCW","why":"1 bars"},{"ticker":"NHPS","why":"1 bars"},{"ticker":"NINH","why":"1 bars"},{"ticker":"NIPH","why":"1 bars"},{"ticker":"OBRI","why":"1 bars"},{"ticker":"OCDI","why":"1 bars"},{"ticker":"OCPH","why":"1 bars"},{"ticker":"ODIN","why":"1 bars"},{"ticker":"OFH","why":"1 bars"},{"ticker":"OIH","why":"1 bars"},{"ticker":"OLFI","why":"1 bars"},{"ticker":"ORAS","why":"1 bars"},{"ticker":"ORHD","why":"1 bars"},{"ticker":"ORWE","why":"1 bars"},{"ticker":"PHAR","why":"1 bars"},{"ticker":"PHDC","why":"1 bars"},{"ticker":"PHTV","why":"1 bars"},{"ticker":"POUL","why":"1 bars"},{"ticker":"PRCL","why":"1 bars"},{"ticker":"PRDC","why":"1 bars"},{"ticker":"PRMH","why":"1 bars"},{"ticker":"RACC","why":"1 bars"},{"ticker":"RAYA","why":"1 bars"},{"ticker":"RKAZ","why":"1 bars"},{"ticker":"RMDA","why":"1 bars"},{"ticker":"ROTO","why":"1 bars"},{"ticker":"RREI","why":"1 bars"},{"ticker":"RTVC","why":"1 bars"},{"ticker":"RUBX","why":"1 bars"},{"ticker":"SAUD","why":"1 bars"},{"ticker":"SCEM","why":"1 bars"},{"ticker":"SCFM","why":"1 bars"},{"ticker":"SCTS","why":"1 bars"},{"ticker":"SDTI","why":"1 bars"},{"ticker":"SEIG","why":"1 bars"},{"ticker":"SIPC","why":"1 bars"},{"ticker":"SKPC","why":"1 bars"},{"ticker":"SMFR","why":"1 bars"},{"ticker":"SNFC","why":"1 bars"},{"ticker":"SPIN","why":"1 bars"},{"ticker":"SPMD","why":"1 bars"},{"ticker":"SUGR","why":"1 bars"},{"ticker":"SVCE","why":"1 bars"},{"ticker":"SWDY","why":"1 bars"},{"ticker":"TALM","why":"1 bars"},{"ticker":"TMGH","why":"1 bars"},{"ticker":"TRTO","why":"1 bars"},{"ticker":"UEFM","why":"1 bars"},{"ticker":"UEGC","why":"1 bars"},{"ticker":"UNIP","why":"1 bars"},{"ticker":"UNIT","why":"1 bars"},{"ticker":"VLMRA","why":"1 bars"},{"ticker":"WKOL","why":"1 bars"},{"ticker":"ZEOT","why":"1 bars"},{"ticker":"ZMID","why":"1 bars"}],"tickers":{"ACAP":{"p":19.72,"band":8,"calibrated":22.71,"predicted":18.35,"n_band":12403,"top":[{"f":"ATR10/السعر","w":0.1405},{"f":"مدى 10 جلسات/السعر","w":0.1372},{"f":"ATR10/ATR50","w":-0.0926}],"bars":261,"partial252":false},"ACTF":{"p":11.82,"band":4,"calibrated":15.28,"predicted":11.94,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.4168},{"f":"ATR10/ATR50","w":-0.1345},{"f":"تدوير 5/30","w":0.0986}],"bars":261,"partial252":false},"ADRI":{"p":18.89,"band":8,"calibrated":22.71,"predicted":18.35,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.4309},{"f":"ATR10/السعر","w":0.3117},{"f":"مدى 10 جلسات/السعر","w":0.2245}],"bars":261,"partial252":false},"AIDC":{"p":14.35,"band":6,"calibrated":18.53,"predicted":14.56,"n_band":12403,"top":[{"f":"ATR10/ATR50","w":-0.1243},{"f":"فوليوم مقابل 30 جلسة","w":-0.1206},{"f":"ATR10/السعر","w":0.0433}],"bars":260,"partial252":false},"AIH":{"p":14.1,"band":6,"calibrated":18.53,"predicted":14.56,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.1401},{"f":"ATR10/ATR50","w":-0.1067},{"f":"تدوير 5/30","w":0.0374}],"bars":261,"partial252":false},"ALEX":{"p":32.42,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"ATR10/السعر","w":0.7566},{"f":"مدى 10 جلسات/السعر","w":0.2527},{"f":"ATR10/ATR50","w":-0.1344}],"bars":260,"partial252":false},"AMII":{"p":26.23,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"ATR10/السعر","w":0.5394},{"f":"مدى 10 جلسات/السعر","w":0.2117},{"f":"فوليوم مقابل 30 جلسة","w":-0.1077}],"bars":261,"partial252":false},"APPC":{"p":29.69,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"ATR10/السعر","w":0.6369},{"f":"مدى 10 جلسات/السعر","w":0.2977},{"f":"ATR10/ATR50","w":-0.0636}],"bars":260,"partial252":false},"BONY":{"p":9.81,"band":2,"calibrated":12.67,"predicted":9.45,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.4477},{"f":"ATR10/ATR50","w":-0.0873},{"f":"ATR10/السعر","w":-0.0728}],"bars":260,"partial252":false},"BQDC":{"p":18.7,"band":8,"calibrated":22.71,"predicted":18.35,"n_band":12403,"top":[{"f":"ATR10/ATR50","w":0.4957},{"f":"فوليوم مقابل 30 جلسة","w":-0.3642},{"f":"ATR10/السعر","w":-0.0773}],"bars":261,"partial252":false},"CPME":{"p":20.5,"band":9,"calibrated":26.01,"predicted":21.7,"n_band":12403,"top":[{"f":"ATR10/السعر","w":0.2931},{"f":"ATR10/ATR50","w":-0.0767},{"f":"تدوير 5/30","w":-0.049}],"bars":176,"partial252":true},"CRST":{"p":99.01,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"مدى 10 جلسات/السعر","w":3.1387},{"f":"ATR10/السعر","w":3.0464},{"f":"تدوير 5/30","w":-0.0703}],"bars":261,"partial252":false},"DCRC":{"p":91.14,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"ATR10/السعر","w":2.5442},{"f":"مدى 10 جلسات/السعر","w":1.2162},{"f":"فوليوم مقابل 30 جلسة","w":-0.8873}],"bars":260,"partial252":false},"DGTZ":{"p":27.02,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"مدى 10 جلسات/السعر","w":0.2779},{"f":"فوليوم مقابل 30 جلسة","w":0.2316},{"f":"تدوير 5/30","w":-0.1584}],"bars":260,"partial252":false},"EGS30AJ1C016-EGP":{"p":32.71,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"ATR10/السعر","w":0.8888},{"f":"فوليوم مقابل 30 جلسة","w":-0.3332},{"f":"مدى 10 جلسات/السعر","w":0.2403}],"bars":260,"partial252":false},"EGS3I0S1C019":{"p":9.05,"band":2,"calibrated":12.67,"predicted":9.45,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.8736},{"f":"تدوير 5/30","w":0.0666},{"f":"ATR10/السعر","w":0.0539}],"bars":261,"partial252":false},"EGS48271C018-EGP":{"p":30.67,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":0.4469},{"f":"ATR10/السعر","w":0.4337},{"f":"ATR10/ATR50","w":-0.1213}],"bars":261,"partial252":false},"EGS659O1C015":{"p":9.63,"band":2,"calibrated":12.67,"predicted":9.45,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.4865},{"f":"ATR10/ATR50","w":-0.3114},{"f":"ATR10/السعر","w":0.0953}],"bars":260,"partial252":false},"EITP":{"p":99.98,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"ATR10/السعر","w":7.2496},{"f":"مدى 10 جلسات/السعر","w":3.4545},{"f":"فوليوم مقابل 30 جلسة","w":-0.5251}],"bars":260,"partial252":false},"GGRN":{"p":16.45,"band":7,"calibrated":20.42,"predicted":16.19,"n_band":12403,"top":[{"f":"مدى 10 جلسات/السعر","w":0.1268},{"f":"فوليوم مقابل 30 جلسة","w":-0.1118},{"f":"ATR10/ATR50","w":-0.0582}],"bars":261,"partial252":false},"GOUR":{"p":13.63,"band":5,"calibrated":16.74,"predicted":13.18,"n_band":12402,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.3407},{"f":"مدى 10 جلسات/السعر","w":0.1357},{"f":"ATR10/ATR50","w":-0.1301}],"bars":189,"partial252":true},"GPIM":{"p":11.86,"band":4,"calibrated":15.28,"predicted":11.94,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.3592},{"f":"ATR10/ATR50","w":-0.0989},{"f":"تدوير 5/30","w":0.0537}],"bars":261,"partial252":false},"GTEX":{"p":5.11,"band":1,"calibrated":10.31,"predicted":7.39,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-1.1456},{"f":"ATR10/السعر","w":-0.1313},{"f":"تدوير 5/30","w":0.1214}],"bars":261,"partial252":false},"GTHE":{"p":68.09,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"ATR10/السعر","w":1.4856},{"f":"مدى 10 جلسات/السعر","w":0.5613},{"f":"ATR10/ATR50","w":0.2259}],"bars":260,"partial252":false},"HBCO":{"p":17.18,"band":8,"calibrated":22.71,"predicted":18.35,"n_band":12403,"top":[{"f":"ATR10/ATR50","w":-0.1634},{"f":"ATR10/السعر","w":0.1066},{"f":"تدوير 5/30","w":0.0786}],"bars":260,"partial252":false},"IRAX":{"p":4.95,"band":1,"calibrated":10.31,"predicted":7.39,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.5881},{"f":"ATR10/ATR50","w":-0.4329},{"f":"ATR10/السعر","w":-0.3456}],"bars":260,"partial252":false},"KORA":{"p":14.14,"band":6,"calibrated":18.53,"predicted":14.56,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.6806},{"f":"ATR10/السعر","w":0.378},{"f":"مدى 10 جلسات/السعر","w":0.2255}],"bars":112,"partial252":true},"KRDI":{"p":14.76,"band":6,"calibrated":18.53,"predicted":14.56,"n_band":12403,"top":[{"f":"ATR10/ATR50","w":-0.1337},{"f":"فوليوم مقابل 30 جلسة","w":-0.1042},{"f":"تدوير 5/30","w":0.0532}],"bars":261,"partial252":false},"LKGP":{"p":25.36,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"ATR10/السعر","w":0.557},{"f":"فوليوم مقابل 30 جلسة","w":-0.2593},{"f":"مدى 10 جلسات/السعر","w":0.1949}],"bars":260,"partial252":false},"NARE":{"p":21.12,"band":9,"calibrated":26.01,"predicted":21.7,"n_band":12403,"top":[{"f":"ATR10/السعر","w":0.207},{"f":"مدى 10 جلسات/السعر","w":0.1311},{"f":"تدوير 5/30","w":-0.1084}],"bars":261,"partial252":false},"NBKE":{"p":27.46,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"مدى 10 جلسات/السعر","w":0.5576},{"f":"ATR10/السعر","w":0.4153},{"f":"فوليوم مقابل 30 جلسة","w":-0.2128}],"bars":260,"partial252":false},"NCGC":{"p":22.55,"band":9,"calibrated":26.01,"predicted":21.7,"n_band":12403,"top":[{"f":"ATR10/السعر","w":0.5036},{"f":"ATR10/ATR50","w":-0.1422},{"f":"مدى 10 جلسات/السعر","w":0.1098}],"bars":260,"partial252":false},"PACH":{"p":37.66,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"مدى 10 جلسات/السعر","w":0.6395},{"f":"ATR10/السعر","w":0.4725},{"f":"ATR10/ATR50","w":0.046}],"bars":260,"partial252":false},"PHGC":{"p":13.09,"band":5,"calibrated":16.74,"predicted":13.18,"n_band":12402,"top":[{"f":"ATR10/السعر","w":-0.1215},{"f":"مدى 10 جلسات/السعر","w":-0.1115},{"f":"ATR10/ATR50","w":-0.0951}],"bars":261,"partial252":false},"QNBE":{"p":9.93,"band":2,"calibrated":12.67,"predicted":9.45,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.4345},{"f":"تدوير 5/30","w":0.1301},{"f":"ATR10/السعر","w":-0.1208}],"bars":261,"partial252":false},"SMPP":{"p":65.72,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"ATR10/السعر","w":1.9986},{"f":"مدى 10 جلسات/السعر","w":0.8125},{"f":"فوليوم مقابل 30 جلسة","w":-0.5552}],"bars":260,"partial252":false},"SNFI":{"p":20.77,"band":9,"calibrated":26.01,"predicted":21.7,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.4855},{"f":"ATR10/السعر","w":0.4277},{"f":"مدى 10 جلسات/السعر","w":0.1814}],"bars":260,"partial252":false},"SUCE":{"p":20.52,"band":9,"calibrated":26.01,"predicted":21.7,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.5525},{"f":"ATR10/السعر","w":0.4309},{"f":"ATR10/ATR50","w":0.1442}],"bars":260,"partial252":false},"TANM":{"p":19.4,"band":8,"calibrated":22.71,"predicted":18.35,"n_band":12403,"top":[{"f":"ATR10/ATR50","w":-0.1293},{"f":"ATR10/السعر","w":0.124},{"f":"فوليوم مقابل 30 جلسة","w":0.0834}],"bars":261,"partial252":false},"TAQA":{"p":12.76,"band":5,"calibrated":16.74,"predicted":13.18,"n_band":12402,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.3007},{"f":"ATR10/ATR50","w":-0.092},{"f":"تدوير 5/30","w":0.0833}],"bars":261,"partial252":false},"TORA":{"p":20.94,"band":9,"calibrated":26.01,"predicted":21.7,"n_band":12403,"top":[{"f":"ATR10/السعر","w":0.2587},{"f":"مدى 10 جلسات/السعر","w":0.1894},{"f":"فوليوم مقابل 30 جلسة","w":-0.1718}],"bars":260,"partial252":false},"TOUR":{"p":7.04,"band":1,"calibrated":10.31,"predicted":7.39,"n_band":12403,"top":[{"f":"ATR10/ATR50","w":-0.4329},{"f":"ATR10/السعر","w":-0.3456},{"f":"مدى 10 جلسات/السعر","w":-0.1844}],"bars":260,"partial252":false},"TWSA":{"p":11.93,"band":4,"calibrated":15.28,"predicted":11.94,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.3072},{"f":"ATR10/ATR50","w":-0.2389},{"f":"تدوير 5/30","w":0.195}],"bars":248,"partial252":true},"TYCN":{"p":31.09,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"ATR10/السعر","w":0.4318},{"f":"مدى 10 جلسات/السعر","w":0.2281},{"f":"فوليوم مقابل 30 جلسة","w":0.1058}],"bars":261,"partial252":false},"UBEE":{"p":10.86,"band":3,"calibrated":14.52,"predicted":10.74,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.4008},{"f":"تدوير 5/30","w":0.1089},{"f":"ATR10/ATR50","w":-0.0981}],"bars":260,"partial252":false},"UPMS":{"p":5.61,"band":1,"calibrated":10.31,"predicted":7.39,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-1.031},{"f":"ATR10/ATR50","w":-0.2064},{"f":"تدوير 5/30","w":0.1658}],"bars":261,"partial252":false},"UTOP":{"p":19.09,"band":8,"calibrated":22.71,"predicted":18.35,"n_band":12403,"top":[{"f":"ATR10/السعر","w":0.3323},{"f":"فوليوم مقابل 30 جلسة","w":-0.304},{"f":"مدى 10 جلسات/السعر","w":0.1234}],"bars":261,"partial252":false},"VALU":{"p":96.1,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"ATR10/السعر","w":4.3599},{"f":"مدى 10 جلسات/السعر","w":0.6729},{"f":"فوليوم مقابل 30 جلسة","w":-0.4916}],"bars":261,"partial252":false},"VERT":{"p":24.17,"band":9,"calibrated":26.01,"predicted":21.7,"n_band":12403,"top":[{"f":"ATR10/السعر","w":0.4229},{"f":"مدى 10 جلسات/السعر","w":0.1532},{"f":"ATR10/ATR50","w":-0.0767}],"bars":261,"partial252":false},"VLMR":{"p":6.29,"band":1,"calibrated":10.31,"predicted":7.39,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-0.6661},{"f":"ATR10/السعر","w":-0.259},{"f":"مدى 10 جلسات/السعر","w":-0.14}],"bars":261,"partial252":false},"WATP":{"p":42.33,"band":10,"calibrated":29.23,"predicted":31.39,"n_band":12403,"top":[{"f":"فوليوم مقابل 30 جلسة","w":-1.2884},{"f":"ATR10/السعر","w":1.1245},{"f":"مدى 10 جلسات/السعر","w":1.0725}],"bars":260,"partial252":false}}}
-
+{
+ "session": "2026-12-21",
+ "model": "six volatility features plus ten support/resistance features, fitted on the first 60% of sessions, 2% target",
+ "lookup": [
+  {
+   "band": 1,
+   "lo": 0.014081,
+   "hi": 0.077906,
+   "n": 10739,
+   "observed_pct": 8.52
+  },
+  {
+   "band": 2,
+   "lo": 0.077906,
+   "hi": 0.092697,
+   "n": 10738,
+   "observed_pct": 12.17
+  },
+  {
+   "band": 3,
+   "lo": 0.092697,
+   "hi": 0.105321,
+   "n": 10739,
+   "observed_pct": 13.97
+  },
+  {
+   "band": 4,
+   "lo": 0.105321,
+   "hi": 0.117548,
+   "n": 10738,
+   "observed_pct": 14.84
+  },
+  {
+   "band": 5,
+   "lo": 0.117548,
+   "hi": 0.130508,
+   "n": 10738,
+   "observed_pct": 15.84
+  },
+  {
+   "band": 6,
+   "lo": 0.130508,
+   "hi": 0.14535,
+   "n": 10739,
+   "observed_pct": 17.31
+  },
+  {
+   "band": 7,
+   "lo": 0.14535,
+   "hi": 0.163206,
+   "n": 10738,
+   "observed_pct": 19.85
+  },
+  {
+   "band": 8,
+   "lo": 0.163206,
+   "hi": 0.187186,
+   "n": 10739,
+   "observed_pct": 21.77
+  },
+  {
+   "band": 9,
+   "lo": 0.187186,
+   "hi": 0.226991,
+   "n": 10738,
+   "observed_pct": 23.77
+  },
+  {
+   "band": 10,
+   "lo": 0.226991,
+   "hi": 0.776536,
+   "n": 10739,
+   "observed_pct": 27.5
+  }
+ ],
+ "weights": {
+  "ATR10 / close": 0.26905,
+  "log relative volume vs 30d": 0.37662,
+  "10d range / close": 0.03165,
+  "ATR10 / ATR50": 0.16444,
+  "log turnover trend 5/30": -0.14575,
+  "distance from 52w high": -0.07942,
+  "distance to resistance": -0.09066,
+  "distance to support": -0.01723,
+  "position between levels": 0.07557,
+  "room between levels": 0.09797,
+  "touches of resistance": -0.10157,
+  "touches of support": -0.03652,
+  "sessions since last resistance touch": 0.07628,
+  "sessions since last support touch": -0.02628,
+  "broke above a level recently": -0.001,
+  "failed at a level recently": 0.01231
+ },
+ "intercept": -1.82973,
+ "mean": {
+  "ATR10 / close": 0.043745,
+  "log relative volume vs 30d": 0.020687,
+  "10d range / close": 0.14711,
+  "ATR10 / ATR50": 1.01494,
+  "log turnover trend 5/30": -0.060423,
+  "distance from 52w high": -0.288473,
+  "distance to resistance": 0.050078,
+  "distance to support": 0.041854,
+  "position between levels": 0.488446,
+  "room between levels": 0.08969,
+  "touches of resistance": 7.034572,
+  "touches of support": 7.425994,
+  "sessions since last resistance touch": 6.784247,
+  "sessions since last support touch": 6.955124,
+  "broke above a level recently": 0.077052,
+  "failed at a level recently": 0.080692
+ },
+ "sd": {
+  "ATR10 / close": 0.041437,
+  "log relative volume vs 30d": 0.905189,
+  "10d range / close": 0.255165,
+  "ATR10 / ATR50": 0.273414,
+  "log turnover trend 5/30": 0.610196,
+  "distance from 52w high": 0.2003,
+  "distance to resistance": 0.183524,
+  "distance to support": 0.04992,
+  "position between levels": 0.278778,
+  "room between levels": 0.099867,
+  "touches of resistance": 5.59893,
+  "touches of support": 6.062051,
+  "sessions since last resistance touch": 10.427301,
+  "sessions since last support touch": 10.870856,
+  "broke above a level recently": 0.266674,
+  "failed at a level recently": 0.272361
+ },
+ "scores": [
+  {
+   "ticker": "RKAZ",
+   "close": 3.49,
+   "probability_pct": 30.05,
+   "band": 10,
+   "band_observed_pct": 27.5,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.384
+    ],
+    [
+     "ATR10 / close",
+     0.266
+    ],
+    [
+     "sessions since last resistance touch",
+     0.199
+    ]
+   ],
+   "room_to_resistance_pct": 23.21,
+   "touches_of_resistance": 3
+  },
+  {
+   "ticker": "LCSW",
+   "close": 32.27,
+   "probability_pct": 27.34,
+   "band": 10,
+   "band_observed_pct": 27.5,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.575
+    ],
+    [
+     "sessions since last resistance touch",
+     0.243
+    ],
+    [
+     "log turnover trend 5/30",
+     -0.14
+    ]
+   ],
+   "room_to_resistance_pct": 5.02,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "FERC",
+   "close": 57.3,
+   "probability_pct": 26.19,
+   "band": 10,
+   "band_observed_pct": 27.5,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.547
+    ],
+    [
+     "ATR10 / close",
+     0.146
+    ],
+    [
+     "position between levels",
+     -0.119
+    ]
+   ],
+   "room_to_resistance_pct": 9.95,
+   "touches_of_resistance": 4
+  },
+  {
+   "ticker": "MENA",
+   "close": 6.15,
+   "probability_pct": 25.32,
+   "band": 10,
+   "band_observed_pct": 27.5,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.678
+    ],
+    [
+     "room between levels",
+     0.095
+    ],
+    [
+     "position between levels",
+     -0.073
+    ]
+   ],
+   "room_to_resistance_pct": 14.63,
+   "touches_of_resistance": 4
+  },
+  {
+   "ticker": "RUBX",
+   "close": 7.84,
+   "probability_pct": 24.38,
+   "band": 10,
+   "band_observed_pct": 27.5,
+   "contributors": [
+    [
+     "ATR10 / close",
+     0.447
+    ],
+    [
+     "log relative volume vs 30d",
+     0.2
+    ],
+    [
+     "room between levels",
+     0.193
+    ]
+   ],
+   "room_to_resistance_pct": 26.15,
+   "touches_of_resistance": 1
+  },
+  {
+   "ticker": "OBRI",
+   "close": 21.93,
+   "probability_pct": 22.68,
+   "band": 9,
+   "band_observed_pct": 23.77,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.357
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.12
+    ],
+    [
+     "touches of resistance",
+     0.109
+    ]
+   ],
+   "room_to_resistance_pct": 3.42,
+   "touches_of_resistance": 1
+  },
+  {
+   "ticker": "DAPH",
+   "close": 78.11,
+   "probability_pct": 22.49,
+   "band": 9,
+   "band_observed_pct": 23.77,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.413
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.157
+    ],
+    [
+     "distance from 52w high",
+     0.085
+    ]
+   ],
+   "room_to_resistance_pct": 7.52,
+   "touches_of_resistance": 4
+  },
+  {
+   "ticker": "ELSH",
+   "close": 10.67,
+   "probability_pct": 21.64,
+   "band": 9,
+   "band_observed_pct": 23.77,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.736
+    ],
+    [
+     "log turnover trend 5/30",
+     -0.187
+    ],
+    [
+     "ATR10 / close",
+     0.066
+    ]
+   ],
+   "room_to_resistance_pct": 3.94,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "FNAR",
+   "close": 9.61,
+   "probability_pct": 20.67,
+   "band": 9,
+   "band_observed_pct": 23.77,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.549
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.146
+    ],
+    [
+     "ATR10 / close",
+     0.051
+    ]
+   ],
+   "room_to_resistance_pct": 3.75,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "UNIT",
+   "close": 16.75,
+   "probability_pct": 20.64,
+   "band": 9,
+   "band_observed_pct": 23.77,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.714
+    ],
+    [
+     "touches of resistance",
+     -0.144
+    ],
+    [
+     "room between levels",
+     -0.08
+    ]
+   ],
+   "room_to_resistance_pct": 0.24,
+   "touches_of_resistance": 15
+  },
+  {
+   "ticker": "ASCM",
+   "close": 48.6,
+   "probability_pct": 20.08,
+   "band": 9,
+   "band_observed_pct": 23.77,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.22
+    ],
+    [
+     "sessions since last resistance touch",
+     0.126
+    ],
+    [
+     "ATR10 / close",
+     0.113
+    ]
+   ],
+   "room_to_resistance_pct": 3.7,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "ETRS",
+   "close": 11.64,
+   "probability_pct": 19.87,
+   "band": 9,
+   "band_observed_pct": 23.77,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.795
+    ],
+    [
+     "log turnover trend 5/30",
+     -0.215
+    ],
+    [
+     "distance from 52w high",
+     -0.109
+    ]
+   ],
+   "room_to_resistance_pct": 0.95,
+   "touches_of_resistance": 4
+  },
+  {
+   "ticker": "EASB",
+   "close": 4.66,
+   "probability_pct": 19.4,
+   "band": 9,
+   "band_observed_pct": 23.77,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.191
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.121
+    ],
+    [
+     "ATR10 / close",
+     0.11
+    ]
+   ],
+   "room_to_resistance_pct": 0.68,
+   "touches_of_resistance": 3
+  },
+  {
+   "ticker": "EGREF",
+   "close": 22.23,
+   "probability_pct": 19.32,
+   "band": 9,
+   "band_observed_pct": 23.77,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.484
+    ],
+    [
+     "ATR10 / close",
+     0.176
+    ],
+    [
+     "log turnover trend 5/30",
+     -0.127
+    ]
+   ],
+   "room_to_resistance_pct": 2.74,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "UEFM",
+   "close": 436.76,
+   "probability_pct": 19.2,
+   "band": 9,
+   "band_observed_pct": 23.77,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.846
+    ],
+    [
+     "log turnover trend 5/30",
+     -0.16
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.12
+    ]
+   ],
+   "room_to_resistance_pct": 8.68,
+   "touches_of_resistance": 10
+  },
+  {
+   "ticker": "KZPC",
+   "close": 9.15,
+   "probability_pct": 18.58,
+   "band": 8,
+   "band_observed_pct": 21.77,
+   "contributors": [
+    [
+     "room between levels",
+     0.245
+    ],
+    [
+     "log turnover trend 5/30",
+     0.175
+    ],
+    [
+     "distance to resistance",
+     -0.127
+    ]
+   ],
+   "room_to_resistance_pct": 30.71,
+   "touches_of_resistance": 1
+  },
+  {
+   "ticker": "SEIG",
+   "close": 208.93,
+   "probability_pct": 18.24,
+   "band": 8,
+   "band_observed_pct": 21.77,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.214
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.123
+    ],
+    [
+     "log turnover trend 5/30",
+     0.106
+    ]
+   ],
+   "room_to_resistance_pct": 7.69,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "INEG",
+   "close": 0.313,
+   "probability_pct": 18.02,
+   "band": 8,
+   "band_observed_pct": 21.77,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     0.362
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.258
+    ],
+    [
+     "distance from 52w high",
+     0.133
+    ]
+   ],
+   "room_to_resistance_pct": 15.97,
+   "touches_of_resistance": 3
+  },
+  {
+   "ticker": "NIPH",
+   "close": 224.9,
+   "probability_pct": 17.84,
+   "band": 8,
+   "band_observed_pct": 21.77,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.195
+    ],
+    [
+     "log turnover trend 5/30",
+     0.101
+    ],
+    [
+     "touches of resistance",
+     0.091
+    ]
+   ],
+   "room_to_resistance_pct": 3.16,
+   "touches_of_resistance": 2
+  },
+  {
+   "ticker": "CAED",
+   "close": 91.95,
+   "probability_pct": 16.79,
+   "band": 8,
+   "band_observed_pct": 21.77,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     0.24
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.194
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.142
+    ]
+   ],
+   "room_to_resistance_pct": 0.05,
+   "touches_of_resistance": 4
+  },
+  {
+   "ticker": "MPRC",
+   "close": 29.85,
+   "probability_pct": 16.64,
+   "band": 8,
+   "band_observed_pct": 21.77,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.33
+    ],
+    [
+     "touches of resistance",
+     -0.181
+    ],
+    [
+     "position between levels",
+     -0.127
+    ]
+   ],
+   "room_to_resistance_pct": 10.64,
+   "touches_of_resistance": 17
+  },
+  {
+   "ticker": "OIH",
+   "close": 1.49,
+   "probability_pct": 16.51,
+   "band": 8,
+   "band_observed_pct": 21.77,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.323
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.071
+    ],
+    [
+     "position between levels",
+     -0.065
+    ]
+   ],
+   "room_to_resistance_pct": 6.04,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "ALUM",
+   "close": 18.83,
+   "probability_pct": 15.62,
+   "band": 7,
+   "band_observed_pct": 19.85,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.194
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.125
+    ],
+    [
+     "log turnover trend 5/30",
+     0.112
+    ]
+   ],
+   "room_to_resistance_pct": 0.58,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "ICFC",
+   "close": 28.02,
+   "probability_pct": 15.56,
+   "band": 7,
+   "band_observed_pct": 19.85,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.18
+    ],
+    [
+     "log turnover trend 5/30",
+     0.102
+    ],
+    [
+     "ATR10 / ATR50",
+     0.083
+    ]
+   ],
+   "room_to_resistance_pct": 2.68,
+   "touches_of_resistance": 4
+  },
+  {
+   "ticker": "KABO",
+   "close": 7.54,
+   "probability_pct": 15.35,
+   "band": 7,
+   "band_observed_pct": 19.85,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.145
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.076
+    ],
+    [
+     "log turnover trend 5/30",
+     0.048
+    ]
+   ],
+   "room_to_resistance_pct": 2.65,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "EFIC",
+   "close": 141.34,
+   "probability_pct": 15.34,
+   "band": 7,
+   "band_observed_pct": 19.85,
+   "contributors": [
+    [
+     "sessions since last resistance touch",
+     0.214
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.203
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.153
+    ]
+   ],
+   "room_to_resistance_pct": 2.59,
+   "touches_of_resistance": 1
+  },
+  {
+   "ticker": "GMCI",
+   "close": 1.49,
+   "probability_pct": 15.17,
+   "band": 7,
+   "band_observed_pct": 19.85,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     0.142
+    ],
+    [
+     "ATR10 / close",
+     0.063
+    ],
+    [
+     "room between levels",
+     -0.048
+    ]
+   ],
+   "room_to_resistance_pct": 2.68,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "AIFI",
+   "close": 2.8,
+   "probability_pct": 15.07,
+   "band": 7,
+   "band_observed_pct": 19.85,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     0.123
+    ],
+    [
+     "touches of resistance",
+     0.091
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.085
+    ]
+   ],
+   "room_to_resistance_pct": 2.14,
+   "touches_of_resistance": 2
+  },
+  {
+   "ticker": "AFDI",
+   "close": 48.0,
+   "probability_pct": 14.91,
+   "band": 7,
+   "band_observed_pct": 19.85,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     0.176
+    ],
+    [
+     "position between levels",
+     -0.118
+    ],
+    [
+     "sessions since last support touch",
+     -0.105
+    ]
+   ],
+   "room_to_resistance_pct": 11.46,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "MPCI",
+   "close": 304.0,
+   "probability_pct": 14.78,
+   "band": 7,
+   "band_observed_pct": 19.85,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.236
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.165
+    ],
+    [
+     "sessions since last support touch",
+     -0.061
+    ]
+   ],
+   "room_to_resistance_pct": 7.24,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "EGCH",
+   "close": 9.42,
+   "probability_pct": 14.56,
+   "band": 7,
+   "band_observed_pct": 19.85,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     0.133
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.123
+    ],
+    [
+     "position between levels",
+     -0.075
+    ]
+   ],
+   "room_to_resistance_pct": 12.74,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "ATLC",
+   "close": 4.92,
+   "probability_pct": 14.55,
+   "band": 7,
+   "band_observed_pct": 19.85,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.124
+    ],
+    [
+     "log turnover trend 5/30",
+     0.106
+    ],
+    [
+     "position between levels",
+     -0.078
+    ]
+   ],
+   "room_to_resistance_pct": 1.63,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "OCDI",
+   "close": 23.06,
+   "probability_pct": 14.47,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "position between levels",
+     -0.12
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.083
+    ],
+    [
+     "log relative volume vs 30d",
+     0.077
+    ]
+   ],
+   "room_to_resistance_pct": 7.55,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "SCTS",
+   "close": 483.25,
+   "probability_pct": 14.28,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.213
+    ],
+    [
+     "log turnover trend 5/30",
+     0.194
+    ],
+    [
+     "position between levels",
+     -0.1
+    ]
+   ],
+   "room_to_resistance_pct": 12.57,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "MCQE",
+   "close": 165.0,
+   "probability_pct": 14.26,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.251
+    ],
+    [
+     "log turnover trend 5/30",
+     0.185
+    ],
+    [
+     "sessions since last resistance touch",
+     0.163
+    ]
+   ],
+   "room_to_resistance_pct": 4.78,
+   "touches_of_resistance": 4
+  },
+  {
+   "ticker": "DTPP",
+   "close": 52.33,
+   "probability_pct": 14.23,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.211
+    ],
+    [
+     "log turnover trend 5/30",
+     0.195
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.171
+    ]
+   ],
+   "room_to_resistance_pct": 1.01,
+   "touches_of_resistance": 3
+  },
+  {
+   "ticker": "ACAMD",
+   "close": 1.61,
+   "probability_pct": 14.21,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "room between levels",
+     0.144
+    ],
+    [
+     "position between levels",
+     -0.118
+    ],
+    [
+     "log turnover trend 5/30",
+     -0.094
+    ]
+   ],
+   "room_to_resistance_pct": 22.36,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "SCFM",
+   "close": 181.79,
+   "probability_pct": 14.01,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.222
+    ],
+    [
+     "room between levels",
+     0.165
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.11
+    ]
+   ],
+   "room_to_resistance_pct": 21.02,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "EBSC",
+   "close": 1.61,
+   "probability_pct": 14.0,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     0.186
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.168
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.088
+    ]
+   ],
+   "room_to_resistance_pct": 4.35,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "MBEG",
+   "close": 5.72,
+   "probability_pct": 13.99,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.475
+    ],
+    [
+     "ATR10 / close",
+     0.209
+    ],
+    [
+     "position between levels",
+     0.105
+    ]
+   ],
+   "room_to_resistance_pct": 0.17,
+   "touches_of_resistance": 4
+  },
+  {
+   "ticker": "GRCA",
+   "close": 31.0,
+   "probability_pct": 13.95,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.257
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.197
+    ],
+    [
+     "distance from 52w high",
+     0.118
+    ]
+   ],
+   "room_to_resistance_pct": 0.9,
+   "touches_of_resistance": 2
+  },
+  {
+   "ticker": "ICID",
+   "close": 19.15,
+   "probability_pct": 13.92,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     -0.19
+    ],
+    [
+     "log relative volume vs 30d",
+     0.175
+    ],
+    [
+     "position between levels",
+     0.123
+    ]
+   ],
+   "room_to_resistance_pct": 0.63,
+   "touches_of_resistance": 3
+  },
+  {
+   "ticker": "MHOT",
+   "close": 15.38,
+   "probability_pct": 13.88,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.373
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.178
+    ],
+    [
+     "position between levels",
+     -0.112
+    ]
+   ],
+   "room_to_resistance_pct": 2.41,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "RREI",
+   "close": 2.46,
+   "probability_pct": 13.76,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "ATR10 / close",
+     0.175
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.143
+    ],
+    [
+     "distance from 52w high",
+     0.09
+    ]
+   ],
+   "room_to_resistance_pct": 10.16,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "MMAT",
+   "close": 5.56,
+   "probability_pct": 13.67,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.381
+    ],
+    [
+     "sessions since last resistance touch",
+     0.305
+    ],
+    [
+     "touches of resistance",
+     0.109
+    ]
+   ],
+   "room_to_resistance_pct": 7.37,
+   "touches_of_resistance": 1
+  },
+  {
+   "ticker": "AMIA",
+   "close": 14.33,
+   "probability_pct": 13.59,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     0.183
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.12
+    ],
+    [
+     "position between levels",
+     -0.119
+    ]
+   ],
+   "room_to_resistance_pct": 10.96,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "CPCI",
+   "close": 462.75,
+   "probability_pct": 13.57,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.18
+    ],
+    [
+     "log turnover trend 5/30",
+     -0.171
+    ],
+    [
+     "ATR10 / ATR50",
+     0.152
+    ]
+   ],
+   "room_to_resistance_pct": 10.21,
+   "touches_of_resistance": 2
+  },
+  {
+   "ticker": "MPCO",
+   "close": 2.11,
+   "probability_pct": 13.57,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.244
+    ],
+    [
+     "log turnover trend 5/30",
+     0.162
+    ],
+    [
+     "position between levels",
+     0.116
+    ]
+   ],
+   "room_to_resistance_pct": 0.47,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "IEEC",
+   "close": 0.614,
+   "probability_pct": 13.54,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.129
+    ],
+    [
+     "position between levels",
+     -0.116
+    ],
+    [
+     "ATR10 / close",
+     0.109
+    ]
+   ],
+   "room_to_resistance_pct": 18.24,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "COSG",
+   "close": 1.35,
+   "probability_pct": 13.51,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     0.181
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.11
+    ],
+    [
+     "room between levels",
+     -0.073
+    ]
+   ],
+   "room_to_resistance_pct": 0.74,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "INFI",
+   "close": 142.72,
+   "probability_pct": 13.3,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.265
+    ],
+    [
+     "log turnover trend 5/30",
+     0.089
+    ],
+    [
+     "touches of resistance",
+     0.073
+    ]
+   ],
+   "room_to_resistance_pct": 5.73,
+   "touches_of_resistance": 3
+  },
+  {
+   "ticker": "ENGC",
+   "close": 34.24,
+   "probability_pct": 13.25,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     0.253
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.172
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.137
+    ]
+   ],
+   "room_to_resistance_pct": 5.14,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "ATQA",
+   "close": 9.05,
+   "probability_pct": 13.19,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     0.257
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.23
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.119
+    ]
+   ],
+   "room_to_resistance_pct": 14.36,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "IBCT",
+   "close": 10.25,
+   "probability_pct": 13.18,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     0.202
+    ],
+    [
+     "touches of resistance",
+     -0.181
+    ],
+    [
+     "position between levels",
+     0.112
+    ]
+   ],
+   "room_to_resistance_pct": 0.49,
+   "touches_of_resistance": 17
+  },
+  {
+   "ticker": "PRCL",
+   "close": 17.09,
+   "probability_pct": 13.15,
+   "band": 6,
+   "band_observed_pct": 17.31,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.219
+    ],
+    [
+     "log turnover trend 5/30",
+     0.164
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.138
+    ]
+   ],
+   "room_to_resistance_pct": 5.32,
+   "touches_of_resistance": 3
+  },
+  {
+   "ticker": "CCAP",
+   "close": 5.78,
+   "probability_pct": 12.92,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.145
+    ],
+    [
+     "position between levels",
+     -0.078
+    ],
+    [
+     "room between levels",
+     -0.063
+    ]
+   ],
+   "room_to_resistance_pct": 2.08,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "KWIN",
+   "close": 65.28,
+   "probability_pct": 12.82,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.19
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.157
+    ],
+    [
+     "ATR10 / close",
+     0.129
+    ]
+   ],
+   "room_to_resistance_pct": 4.01,
+   "touches_of_resistance": 4
+  },
+  {
+   "ticker": "LUTS",
+   "close": 0.51,
+   "probability_pct": 12.7,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.297
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.283
+    ],
+    [
+     "distance from 52w high",
+     0.179
+    ]
+   ],
+   "room_to_resistance_pct": 14.51,
+   "touches_of_resistance": 2
+  },
+  {
+   "ticker": "SAUD",
+   "close": 23.0,
+   "probability_pct": 12.68,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "position between levels",
+     0.114
+    ],
+    [
+     "touches of resistance",
+     -0.072
+    ],
+    [
+     "room between levels",
+     -0.065
+    ]
+   ],
+   "room_to_resistance_pct": 0.22,
+   "touches_of_resistance": 11
+  },
+  {
+   "ticker": "BIOC",
+   "close": 324.36,
+   "probability_pct": 12.63,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.52
+    ],
+    [
+     "log turnover trend 5/30",
+     0.183
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.14
+    ]
+   ],
+   "room_to_resistance_pct": 4.2,
+   "touches_of_resistance": 3
+  },
+  {
+   "ticker": "COPR",
+   "close": 0.444,
+   "probability_pct": 12.52,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.248
+    ],
+    [
+     "ATR10 / close",
+     0.112
+    ],
+    [
+     "room between levels",
+     -0.057
+    ]
+   ],
+   "room_to_resistance_pct": 1.13,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "SIPC",
+   "close": 4.2,
+   "probability_pct": 12.52,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.333
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.193
+    ],
+    [
+     "log turnover trend 5/30",
+     0.153
+    ]
+   ],
+   "room_to_resistance_pct": 5.24,
+   "touches_of_resistance": 1
+  },
+  {
+   "ticker": "UNIP",
+   "close": 0.302,
+   "probability_pct": 12.51,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.125
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.106
+    ],
+    [
+     "log turnover trend 5/30",
+     0.068
+    ]
+   ],
+   "room_to_resistance_pct": 3.31,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "AMES",
+   "close": 32.9,
+   "probability_pct": 12.36,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.395
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.328
+    ],
+    [
+     "log turnover trend 5/30",
+     0.268
+    ]
+   ],
+   "room_to_resistance_pct": 6.35,
+   "touches_of_resistance": 3
+  },
+  {
+   "ticker": "JUFO",
+   "close": 19.71,
+   "probability_pct": 12.36,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "position between levels",
+     -0.114
+    ],
+    [
+     "log relative volume vs 30d",
+     0.109
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.096
+    ]
+   ],
+   "room_to_resistance_pct": 12.13,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "TRTO",
+   "close": 0.06,
+   "probability_pct": 12.36,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.332
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.23
+    ],
+    [
+     "log turnover trend 5/30",
+     -0.174
+    ]
+   ],
+   "room_to_resistance_pct": 1.67,
+   "touches_of_resistance": 3
+  },
+  {
+   "ticker": "MOIN",
+   "close": 25.36,
+   "probability_pct": 12.3,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.43
+    ],
+    [
+     "log turnover trend 5/30",
+     0.233
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.154
+    ]
+   ],
+   "room_to_resistance_pct": 15.46,
+   "touches_of_resistance": 4
+  },
+  {
+   "ticker": "CCRS",
+   "close": 2.27,
+   "probability_pct": 12.26,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.225
+    ],
+    [
+     "ATR10 / close",
+     0.124
+    ],
+    [
+     "position between levels",
+     -0.121
+    ]
+   ],
+   "room_to_resistance_pct": 9.69,
+   "touches_of_resistance": 4
+  },
+  {
+   "ticker": "AMER",
+   "close": 3.47,
+   "probability_pct": 12.25,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.247
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.185
+    ],
+    [
+     "distance from 52w high",
+     0.12
+    ]
+   ],
+   "room_to_resistance_pct": 6.63,
+   "touches_of_resistance": 4
+  },
+  {
+   "ticker": "MFSC",
+   "close": 32.46,
+   "probability_pct": 12.15,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.245
+    ],
+    [
+     "log turnover trend 5/30",
+     0.192
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.149
+    ]
+   ],
+   "room_to_resistance_pct": 8.44,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "MEPA",
+   "close": 1.22,
+   "probability_pct": 12.06,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.222
+    ],
+    [
+     "log turnover trend 5/30",
+     0.132
+    ],
+    [
+     "position between levels",
+     -0.078
+    ]
+   ],
+   "room_to_resistance_pct": 3.28,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "EXPA",
+   "close": 12.9,
+   "probability_pct": 12.05,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.176
+    ],
+    [
+     "ATR10 / close",
+     -0.128
+    ],
+    [
+     "log relative volume vs 30d",
+     0.091
+    ]
+   ],
+   "room_to_resistance_pct": 2.48,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "GTWL",
+   "close": 41.56,
+   "probability_pct": 11.98,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.809
+    ],
+    [
+     "log turnover trend 5/30",
+     0.374
+    ],
+    [
+     "ATR10 / close",
+     0.319
+    ]
+   ],
+   "room_to_resistance_pct": 9.04,
+   "touches_of_resistance": 3
+  },
+  {
+   "ticker": "ISMQ",
+   "close": 6.32,
+   "probability_pct": 11.95,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.189
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.13
+    ],
+    [
+     "position between levels",
+     -0.094
+    ]
+   ],
+   "room_to_resistance_pct": 13.45,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "DSCW",
+   "close": 1.34,
+   "probability_pct": 11.94,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.148
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.12
+    ],
+    [
+     "ATR10 / close",
+     -0.087
+    ]
+   ],
+   "room_to_resistance_pct": 5.97,
+   "touches_of_resistance": 4
+  },
+  {
+   "ticker": "OFH",
+   "close": 0.645,
+   "probability_pct": 11.88,
+   "band": 5,
+   "band_observed_pct": 15.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.171
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.146
+    ],
+    [
+     "position between levels",
+     -0.07
+    ]
+   ],
+   "room_to_resistance_pct": 11.94,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "BTFH",
+   "close": 2.07,
+   "probability_pct": 11.65,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.124
+    ],
+    [
+     "position between levels",
+     -0.101
+    ],
+    [
+     "ATR10 / close",
+     -0.071
+    ]
+   ],
+   "room_to_resistance_pct": 7.25,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "ELKA",
+   "close": 1.33,
+   "probability_pct": 11.61,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.262
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.142
+    ],
+    [
+     "log turnover trend 5/30",
+     0.139
+    ]
+   ],
+   "room_to_resistance_pct": 11.28,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "EGTS",
+   "close": 12.02,
+   "probability_pct": 11.6,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "position between levels",
+     -0.11
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.101
+    ],
+    [
+     "ATR10 / close",
+     0.081
+    ]
+   ],
+   "room_to_resistance_pct": 6.49,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "GIHD",
+   "close": 49.4,
+   "probability_pct": 11.57,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.332
+    ],
+    [
+     "ATR10 / close",
+     0.159
+    ],
+    [
+     "position between levels",
+     -0.077
+    ]
+   ],
+   "room_to_resistance_pct": 6.28,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "GBCO",
+   "close": 18.51,
+   "probability_pct": 11.52,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.227
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.148
+    ],
+    [
+     "room between levels",
+     0.144
+    ]
+   ],
+   "room_to_resistance_pct": 20.04,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "MCRO",
+   "close": 1.2,
+   "probability_pct": 11.49,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.23
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.145
+    ],
+    [
+     "log turnover trend 5/30",
+     0.089
+    ]
+   ],
+   "room_to_resistance_pct": 9.17,
+   "touches_of_resistance": 10
+  },
+  {
+   "ticker": "ASPI",
+   "close": 0.308,
+   "probability_pct": 11.43,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.312
+    ],
+    [
+     "log turnover trend 5/30",
+     0.239
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.145
+    ]
+   ],
+   "room_to_resistance_pct": 5.84,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "ZMID",
+   "close": 6.11,
+   "probability_pct": 11.38,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.14
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.087
+    ],
+    [
+     "position between levels",
+     -0.066
+    ]
+   ],
+   "room_to_resistance_pct": 5.07,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "ETEL",
+   "close": 145.85,
+   "probability_pct": 11.37,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.115
+    ],
+    [
+     "log turnover trend 5/30",
+     0.094
+    ],
+    [
+     "ATR10 / close",
+     -0.091
+    ]
+   ],
+   "room_to_resistance_pct": 0.79,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "EEII",
+   "close": 1.92,
+   "probability_pct": 11.31,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.227
+    ],
+    [
+     "log turnover trend 5/30",
+     0.163
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.118
+    ]
+   ],
+   "room_to_resistance_pct": 6.77,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "MBSC",
+   "close": 315.01,
+   "probability_pct": 11.26,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.263
+    ],
+    [
+     "log turnover trend 5/30",
+     0.198
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.192
+    ]
+   ],
+   "room_to_resistance_pct": 12.38,
+   "touches_of_resistance": 3
+  },
+  {
+   "ticker": "MTIE",
+   "close": 6.45,
+   "probability_pct": 11.26,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.436
+    ],
+    [
+     "log turnover trend 5/30",
+     0.241
+    ],
+    [
+     "position between levels",
+     -0.109
+    ]
+   ],
+   "room_to_resistance_pct": 6.67,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "NHPS",
+   "close": 55.67,
+   "probability_pct": 11.05,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.16
+    ],
+    [
+     "position between levels",
+     -0.099
+    ],
+    [
+     "distance from 52w high",
+     0.059
+    ]
+   ],
+   "room_to_resistance_pct": 4.01,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "NEDA",
+   "close": 2.46,
+   "probability_pct": 10.98,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.427
+    ],
+    [
+     "log turnover trend 5/30",
+     0.19
+    ],
+    [
+     "touches of resistance",
+     -0.126
+    ]
+   ],
+   "room_to_resistance_pct": 0.41,
+   "touches_of_resistance": 14
+  },
+  {
+   "ticker": "IDRE",
+   "close": 38.1,
+   "probability_pct": 10.92,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.316
+    ],
+    [
+     "log turnover trend 5/30",
+     0.286
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.151
+    ]
+   ],
+   "room_to_resistance_pct": 2.31,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "SVCE",
+   "close": 8.33,
+   "probability_pct": 10.91,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.199
+    ],
+    [
+     "log turnover trend 5/30",
+     0.155
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.145
+    ]
+   ],
+   "room_to_resistance_pct": 5.04,
+   "touches_of_resistance": 12
+  },
+  {
+   "ticker": "UEGC",
+   "close": 1.34,
+   "probability_pct": 10.87,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.227
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.167
+    ],
+    [
+     "distance from 52w high",
+     0.097
+    ]
+   ],
+   "room_to_resistance_pct": 8.96,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "IFAP",
+   "close": 15.71,
+   "probability_pct": 10.86,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.157
+    ],
+    [
+     "log turnover trend 5/30",
+     0.154
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.101
+    ]
+   ],
+   "room_to_resistance_pct": 6.62,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "RACC",
+   "close": 7.89,
+   "probability_pct": 10.83,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.34
+    ],
+    [
+     "log turnover trend 5/30",
+     0.182
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.09
+    ]
+   ],
+   "room_to_resistance_pct": 3.68,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "PRMH",
+   "close": 2.04,
+   "probability_pct": 10.69,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     0.167
+    ],
+    [
+     "touches of resistance",
+     -0.144
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.144
+    ]
+   ],
+   "room_to_resistance_pct": 1.96,
+   "touches_of_resistance": 15
+  },
+  {
+   "ticker": "DOMT",
+   "close": 22.14,
+   "probability_pct": 10.68,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.455
+    ],
+    [
+     "log turnover trend 5/30",
+     0.186
+    ],
+    [
+     "sessions since last support touch",
+     -0.075
+    ]
+   ],
+   "room_to_resistance_pct": 5.24,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "ISPH",
+   "close": 9.4,
+   "probability_pct": 10.68,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.141
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.128
+    ],
+    [
+     "touches of resistance",
+     -0.108
+    ]
+   ],
+   "room_to_resistance_pct": 8.4,
+   "touches_of_resistance": 13
+  },
+  {
+   "ticker": "WKOL",
+   "close": 159.8,
+   "probability_pct": 10.54,
+   "band": 4,
+   "band_observed_pct": 14.84,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.329
+    ],
+    [
+     "log turnover trend 5/30",
+     0.192
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.151
+    ]
+   ],
+   "room_to_resistance_pct": 7.01,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "AFMC",
+   "close": 120.91,
+   "probability_pct": 10.52,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.435
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.189
+    ],
+    [
+     "distance from 52w high",
+     0.122
+    ]
+   ],
+   "room_to_resistance_pct": 7.52,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "RTVC",
+   "close": 2.96,
+   "probability_pct": 10.5,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     0.3
+    ],
+    [
+     "touches of resistance",
+     -0.271
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.211
+    ]
+   ],
+   "room_to_resistance_pct": 5.07,
+   "touches_of_resistance": 22
+  },
+  {
+   "ticker": "MOED",
+   "close": 0.441,
+   "probability_pct": 10.45,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.261
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.206
+    ],
+    [
+     "log turnover trend 5/30",
+     0.163
+    ]
+   ],
+   "room_to_resistance_pct": 9.98,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "FAIT",
+   "close": 46.62,
+   "probability_pct": 10.42,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.117
+    ],
+    [
+     "ATR10 / close",
+     -0.108
+    ],
+    [
+     "distance from 52w high",
+     -0.081
+    ]
+   ],
+   "room_to_resistance_pct": 1.8,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "ODIN",
+   "close": 1.94,
+   "probability_pct": 10.42,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.231
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.151
+    ],
+    [
+     "touches of resistance",
+     -0.108
+    ]
+   ],
+   "room_to_resistance_pct": 9.79,
+   "touches_of_resistance": 13
+  },
+  {
+   "ticker": "GDWA",
+   "close": 0.491,
+   "probability_pct": 10.39,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.381
+    ],
+    [
+     "log turnover trend 5/30",
+     0.177
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.166
+    ]
+   ],
+   "room_to_resistance_pct": 13.65,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "SMFR",
+   "close": 207.66,
+   "probability_pct": 10.39,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.372
+    ],
+    [
+     "log turnover trend 5/30",
+     0.222
+    ],
+    [
+     "position between levels",
+     -0.116
+    ]
+   ],
+   "room_to_resistance_pct": 12.2,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "FIRE",
+   "close": 3.94,
+   "probability_pct": 10.35,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.471
+    ],
+    [
+     "log turnover trend 5/30",
+     0.328
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.127
+    ]
+   ],
+   "room_to_resistance_pct": 6.35,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "SPMD",
+   "close": 0.307,
+   "probability_pct": 10.22,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.308
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.183
+    ],
+    [
+     "distance from 52w high",
+     0.086
+    ]
+   ],
+   "room_to_resistance_pct": 6.84,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "HELI",
+   "close": 6.01,
+   "probability_pct": 10.16,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.287
+    ],
+    [
+     "log turnover trend 5/30",
+     0.13
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.114
+    ]
+   ],
+   "room_to_resistance_pct": 9.32,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "EGBE",
+   "close": 0.5,
+   "probability_pct": 10.13,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.517
+    ],
+    [
+     "touches of resistance",
+     -0.398
+    ],
+    [
+     "ATR10 / close",
+     -0.179
+    ]
+   ],
+   "room_to_resistance_pct": 0.2,
+   "touches_of_resistance": 29
+  },
+  {
+   "ticker": "MICH",
+   "close": 41.49,
+   "probability_pct": 10.08,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.466
+    ],
+    [
+     "log turnover trend 5/30",
+     0.198
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.058
+    ]
+   ],
+   "room_to_resistance_pct": 1.18,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "NINH",
+   "close": 13.1,
+   "probability_pct": 10.08,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.261
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.202
+    ],
+    [
+     "position between levels",
+     -0.109
+    ]
+   ],
+   "room_to_resistance_pct": 15.34,
+   "touches_of_resistance": 10
+  },
+  {
+   "ticker": "ELEC",
+   "close": 1.51,
+   "probability_pct": 10.07,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.131
+    ],
+    [
+     "position between levels",
+     -0.105
+    ],
+    [
+     "distance from 52w high",
+     0.104
+    ]
+   ],
+   "room_to_resistance_pct": 5.96,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "ROTO",
+   "close": 29.99,
+   "probability_pct": 10.02,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.213
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.148
+    ],
+    [
+     "log turnover trend 5/30",
+     0.124
+    ]
+   ],
+   "room_to_resistance_pct": 3.07,
+   "touches_of_resistance": 10
+  },
+  {
+   "ticker": "EGAS",
+   "close": 46.04,
+   "probability_pct": 10.01,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.381
+    ],
+    [
+     "log turnover trend 5/30",
+     0.14
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.126
+    ]
+   ],
+   "room_to_resistance_pct": 4.04,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "PHAR",
+   "close": 94.64,
+   "probability_pct": 10.0,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.41
+    ],
+    [
+     "log turnover trend 5/30",
+     0.269
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.205
+    ]
+   ],
+   "room_to_resistance_pct": 10.79,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "AMOC",
+   "close": 10.87,
+   "probability_pct": 9.97,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.439
+    ],
+    [
+     "log turnover trend 5/30",
+     0.188
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.127
+    ]
+   ],
+   "room_to_resistance_pct": 11.13,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "POUL",
+   "close": 6.11,
+   "probability_pct": 9.94,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.52
+    ],
+    [
+     "log turnover trend 5/30",
+     0.206
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.2
+    ]
+   ],
+   "room_to_resistance_pct": 18.17,
+   "touches_of_resistance": 3
+  },
+  {
+   "ticker": "MAAL",
+   "close": 5.77,
+   "probability_pct": 9.9,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.316
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.242
+    ],
+    [
+     "log turnover trend 5/30",
+     0.131
+    ]
+   ],
+   "room_to_resistance_pct": 8.84,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "AALR",
+   "close": 209.72,
+   "probability_pct": 9.89,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.363
+    ],
+    [
+     "log turnover trend 5/30",
+     0.197
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.179
+    ]
+   ],
+   "room_to_resistance_pct": 6.8,
+   "touches_of_resistance": 10
+  },
+  {
+   "ticker": "CANA",
+   "close": 30.5,
+   "probability_pct": 9.84,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log turnover trend 5/30",
+     -0.127
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.117
+    ],
+    [
+     "ATR10 / close",
+     -0.087
+    ]
+   ],
+   "room_to_resistance_pct": 1.26,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "ECAP",
+   "close": 26.32,
+   "probability_pct": 9.84,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.651
+    ],
+    [
+     "log turnover trend 5/30",
+     0.228
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.058
+    ]
+   ],
+   "room_to_resistance_pct": 5.24,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "EHDR",
+   "close": 1.92,
+   "probability_pct": 9.72,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.154
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.125
+    ],
+    [
+     "position between levels",
+     -0.099
+    ]
+   ],
+   "room_to_resistance_pct": 7.29,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "SDTI",
+   "close": 85.2,
+   "probability_pct": 9.72,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "touches of resistance",
+     -0.126
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.121
+    ],
+    [
+     "log turnover trend 5/30",
+     0.091
+    ]
+   ],
+   "room_to_resistance_pct": 3.11,
+   "touches_of_resistance": 14
+  },
+  {
+   "ticker": "MILS",
+   "close": 124.94,
+   "probability_pct": 9.71,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.463
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.184
+    ],
+    [
+     "log turnover trend 5/30",
+     0.152
+    ]
+   ],
+   "room_to_resistance_pct": 5.65,
+   "touches_of_resistance": 6
+  },
+  {
+   "ticker": "AREH",
+   "close": 1.01,
+   "probability_pct": 9.68,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.492
+    ],
+    [
+     "log turnover trend 5/30",
+     0.199
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.098
+    ]
+   ],
+   "room_to_resistance_pct": 2.97,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "MASR",
+   "close": 6.09,
+   "probability_pct": 9.56,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.265
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.142
+    ],
+    [
+     "position between levels",
+     -0.076
+    ]
+   ],
+   "room_to_resistance_pct": 5.58,
+   "touches_of_resistance": 3
+  },
+  {
+   "ticker": "EGAL",
+   "close": 279.0,
+   "probability_pct": 9.54,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.156
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.152
+    ],
+    [
+     "ATR10 / close",
+     -0.116
+    ]
+   ],
+   "room_to_resistance_pct": 9.75,
+   "touches_of_resistance": 12
+  },
+  {
+   "ticker": "ORHD",
+   "close": 10.03,
+   "probability_pct": 9.31,
+   "band": 3,
+   "band_observed_pct": 13.97,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.396
+    ],
+    [
+     "log turnover trend 5/30",
+     0.166
+    ],
+    [
+     "room between levels",
+     -0.082
+    ]
+   ],
+   "room_to_resistance_pct": 0.4,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "CLHO",
+   "close": 12.28,
+   "probability_pct": 9.24,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.408
+    ],
+    [
+     "room between levels",
+     0.095
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.094
+    ]
+   ],
+   "room_to_resistance_pct": 14.5,
+   "touches_of_resistance": 11
+  },
+  {
+   "ticker": "ABUK",
+   "close": 69.0,
+   "probability_pct": 9.21,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.622
+    ],
+    [
+     "log turnover trend 5/30",
+     0.276
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.151
+    ]
+   ],
+   "room_to_resistance_pct": 15.14,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "MFPC",
+   "close": 35.3,
+   "probability_pct": 8.97,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.621
+    ],
+    [
+     "log turnover trend 5/30",
+     0.278
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.102
+    ]
+   ],
+   "room_to_resistance_pct": 5.86,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "IRON",
+   "close": 23.35,
+   "probability_pct": 8.96,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.336
+    ],
+    [
+     "log turnover trend 5/30",
+     0.154
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.149
+    ]
+   ],
+   "room_to_resistance_pct": 6.64,
+   "touches_of_resistance": 12
+  },
+  {
+   "ticker": "GSSC",
+   "close": 226.13,
+   "probability_pct": 8.92,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.701
+    ],
+    [
+     "log turnover trend 5/30",
+     0.414
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.235
+    ]
+   ],
+   "room_to_resistance_pct": 6.07,
+   "touches_of_resistance": 1
+  },
+  {
+   "ticker": "GGCC",
+   "close": 0.49,
+   "probability_pct": 8.89,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.651
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.257
+    ],
+    [
+     "log turnover trend 5/30",
+     0.184
+    ]
+   ],
+   "room_to_resistance_pct": 12.65,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "RAYA",
+   "close": 5.75,
+   "probability_pct": 8.88,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.488
+    ],
+    [
+     "log turnover trend 5/30",
+     0.106
+    ],
+    [
+     "position between levels",
+     -0.103
+    ]
+   ],
+   "room_to_resistance_pct": 4.35,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "FAITA",
+   "close": 1.01,
+   "probability_pct": 8.8,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     0.323
+    ],
+    [
+     "touches of resistance",
+     -0.253
+    ],
+    [
+     "ATR10 / close",
+     -0.213
+    ]
+   ],
+   "room_to_resistance_pct": 0.99,
+   "touches_of_resistance": 21
+  },
+  {
+   "ticker": "COMI",
+   "close": 126.49,
+   "probability_pct": 8.77,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "touches of resistance",
+     -0.308
+    ],
+    [
+     "log relative volume vs 30d",
+     0.226
+    ],
+    [
+     "ATR10 / close",
+     -0.172
+    ]
+   ],
+   "room_to_resistance_pct": 0.72,
+   "touches_of_resistance": 24
+  },
+  {
+   "ticker": "PRDC",
+   "close": 6.31,
+   "probability_pct": 8.72,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.417
+    ],
+    [
+     "log turnover trend 5/30",
+     0.218
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.173
+    ]
+   ],
+   "room_to_resistance_pct": 1.58,
+   "touches_of_resistance": 10
+  },
+  {
+   "ticker": "CIRA",
+   "close": 36.95,
+   "probability_pct": 8.64,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.291
+    ],
+    [
+     "log turnover trend 5/30",
+     0.164
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.098
+    ]
+   ],
+   "room_to_resistance_pct": 3.76,
+   "touches_of_resistance": 11
+  },
+  {
+   "ticker": "CIEB",
+   "close": 22.91,
+   "probability_pct": 8.58,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.45
+    ],
+    [
+     "log turnover trend 5/30",
+     0.299
+    ],
+    [
+     "touches of resistance",
+     -0.144
+    ]
+   ],
+   "room_to_resistance_pct": 0.35,
+   "touches_of_resistance": 15
+  },
+  {
+   "ticker": "CEFM",
+   "close": 113.8,
+   "probability_pct": 8.57,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.515
+    ],
+    [
+     "log turnover trend 5/30",
+     0.146
+    ],
+    [
+     "position between levels",
+     -0.112
+    ]
+   ],
+   "room_to_resistance_pct": 5.47,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "NCCW",
+   "close": 5.27,
+   "probability_pct": 8.57,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.365
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.158
+    ],
+    [
+     "log turnover trend 5/30",
+     0.101
+    ]
+   ],
+   "room_to_resistance_pct": 4.36,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "PHDC",
+   "close": 11.08,
+   "probability_pct": 8.55,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.36
+    ],
+    [
+     "log turnover trend 5/30",
+     0.143
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.122
+    ]
+   ],
+   "room_to_resistance_pct": 5.42,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "EPCO",
+   "close": 8.11,
+   "probability_pct": 8.53,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.485
+    ],
+    [
+     "log turnover trend 5/30",
+     0.174
+    ],
+    [
+     "position between levels",
+     -0.123
+    ]
+   ],
+   "room_to_resistance_pct": 6.54,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "EALR",
+   "close": 280.14,
+   "probability_pct": 8.49,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.625
+    ],
+    [
+     "log turnover trend 5/30",
+     0.215
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.172
+    ]
+   ],
+   "room_to_resistance_pct": 8.16,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "TALM",
+   "close": 19.23,
+   "probability_pct": 8.43,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "ATR10 / ATR50",
+     -0.241
+    ],
+    [
+     "log turnover trend 5/30",
+     0.164
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.131
+    ]
+   ],
+   "room_to_resistance_pct": 4.06,
+   "touches_of_resistance": 12
+  },
+  {
+   "ticker": "ISMA",
+   "close": 19.03,
+   "probability_pct": 8.28,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.73
+    ],
+    [
+     "log turnover trend 5/30",
+     0.295
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.176
+    ]
+   ],
+   "room_to_resistance_pct": 4.26,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "ADPC",
+   "close": 2.78,
+   "probability_pct": 8.23,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.524
+    ],
+    [
+     "log turnover trend 5/30",
+     0.225
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.168
+    ]
+   ],
+   "room_to_resistance_pct": 8.63,
+   "touches_of_resistance": 11
+  },
+  {
+   "ticker": "MOIL",
+   "close": 0.673,
+   "probability_pct": 8.12,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "touches of resistance",
+     -0.235
+    ],
+    [
+     "ATR10 / close",
+     -0.17
+    ],
+    [
+     "log relative volume vs 30d",
+     0.119
+    ]
+   ],
+   "room_to_resistance_pct": 1.04,
+   "touches_of_resistance": 20
+  },
+  {
+   "ticker": "AJWA",
+   "close": 303.5,
+   "probability_pct": 7.99,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.737
+    ],
+    [
+     "log turnover trend 5/30",
+     0.297
+    ],
+    [
+     "distance from 52w high",
+     -0.085
+    ]
+   ],
+   "room_to_resistance_pct": 5.11,
+   "touches_of_resistance": 5
+  },
+  {
+   "ticker": "TMGH",
+   "close": 84.99,
+   "probability_pct": 7.98,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.446
+    ],
+    [
+     "log turnover trend 5/30",
+     0.12
+    ],
+    [
+     "ATR10 / close",
+     -0.087
+    ]
+   ],
+   "room_to_resistance_pct": 1.75,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "CNFN",
+   "close": 3.82,
+   "probability_pct": 7.92,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.37
+    ],
+    [
+     "log turnover trend 5/30",
+     0.133
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.124
+    ]
+   ],
+   "room_to_resistance_pct": 1.57,
+   "touches_of_resistance": 10
+  },
+  {
+   "ticker": "OCPH",
+   "close": 178.7,
+   "probability_pct": 7.9,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.527
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.176
+    ],
+    [
+     "distance from 52w high",
+     0.075
+    ]
+   ],
+   "room_to_resistance_pct": 5.37,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "ALCN",
+   "close": 29.34,
+   "probability_pct": 7.87,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.701
+    ],
+    [
+     "log turnover trend 5/30",
+     0.228
+    ],
+    [
+     "touches of resistance",
+     -0.072
+    ]
+   ],
+   "room_to_resistance_pct": 9.07,
+   "touches_of_resistance": 11
+  },
+  {
+   "ticker": "OLFI",
+   "close": 18.8,
+   "probability_pct": 7.8,
+   "band": 2,
+   "band_observed_pct": 12.17,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.44
+    ],
+    [
+     "log turnover trend 5/30",
+     0.162
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.14
+    ]
+   ],
+   "room_to_resistance_pct": 6.06,
+   "touches_of_resistance": 10
+  },
+  {
+   "ticker": "RMDA",
+   "close": 4.93,
+   "probability_pct": 7.78,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.258
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.175
+    ],
+    [
+     "position between levels",
+     -0.124
+    ]
+   ],
+   "room_to_resistance_pct": 6.09,
+   "touches_of_resistance": 11
+  },
+  {
+   "ticker": "SUGR",
+   "close": 53.0,
+   "probability_pct": 7.58,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.689
+    ],
+    [
+     "log turnover trend 5/30",
+     0.244
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.049
+    ]
+   ],
+   "room_to_resistance_pct": 5.47,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "ORWE",
+   "close": 22.72,
+   "probability_pct": 7.57,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.47
+    ],
+    [
+     "position between levels",
+     -0.121
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.099
+    ]
+   ],
+   "room_to_resistance_pct": 9.73,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "EFID",
+   "close": 21.29,
+   "probability_pct": 7.48,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.599
+    ],
+    [
+     "log turnover trend 5/30",
+     0.222
+    ],
+    [
+     "position between levels",
+     0.109
+    ]
+   ],
+   "room_to_resistance_pct": 0.28,
+   "touches_of_resistance": 12
+  },
+  {
+   "ticker": "ACGC",
+   "close": 13.21,
+   "probability_pct": 7.43,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.769
+    ],
+    [
+     "log turnover trend 5/30",
+     0.319
+    ],
+    [
+     "sessions since last resistance touch",
+     0.163
+    ]
+   ],
+   "room_to_resistance_pct": 0.68,
+   "touches_of_resistance": 9
+  },
+  {
+   "ticker": "CSAG",
+   "close": 33.68,
+   "probability_pct": 7.29,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.71
+    ],
+    [
+     "log turnover trend 5/30",
+     0.258
+    ],
+    [
+     "position between levels",
+     -0.094
+    ]
+   ],
+   "room_to_resistance_pct": 6.8,
+   "touches_of_resistance": 12
+  },
+  {
+   "ticker": "ZEOT",
+   "close": 12.84,
+   "probability_pct": 7.08,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.566
+    ],
+    [
+     "log turnover trend 5/30",
+     0.166
+    ],
+    [
+     "touches of resistance",
+     -0.108
+    ]
+   ],
+   "room_to_resistance_pct": 2.8,
+   "touches_of_resistance": 13
+  },
+  {
+   "ticker": "PHTV",
+   "close": 335.0,
+   "probability_pct": 7.06,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.283
+    ],
+    [
+     "log turnover trend 5/30",
+     0.277
+    ],
+    [
+     "touches of resistance",
+     -0.235
+    ]
+   ],
+   "room_to_resistance_pct": 0.89,
+   "touches_of_resistance": 20
+  },
+  {
+   "ticker": "ELWA",
+   "close": 0.97,
+   "probability_pct": 7.04,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -1.048
+    ],
+    [
+     "log turnover trend 5/30",
+     0.272
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.202
+    ]
+   ],
+   "room_to_resistance_pct": 13.4,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "HRHO",
+   "close": 24.9,
+   "probability_pct": 6.73,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.761
+    ],
+    [
+     "log turnover trend 5/30",
+     0.282
+    ],
+    [
+     "position between levels",
+     -0.094
+    ]
+   ],
+   "room_to_resistance_pct": 1.97,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "CICH",
+   "close": 9.81,
+   "probability_pct": 6.5,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.745
+    ],
+    [
+     "log turnover trend 5/30",
+     0.204
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.152
+    ]
+   ],
+   "room_to_resistance_pct": 2.96,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "EFIH",
+   "close": 24.01,
+   "probability_pct": 6.31,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.715
+    ],
+    [
+     "log turnover trend 5/30",
+     0.24
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.095
+    ]
+   ],
+   "room_to_resistance_pct": 1.04,
+   "touches_of_resistance": 12
+  },
+  {
+   "ticker": "BIGP",
+   "close": 0.2,
+   "probability_pct": 6.14,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.698
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.273
+    ],
+    [
+     "log turnover trend 5/30",
+     0.229
+    ]
+   ],
+   "room_to_resistance_pct": 4.0,
+   "touches_of_resistance": 11
+  },
+  {
+   "ticker": "FWRY",
+   "close": 17.92,
+   "probability_pct": 6.08,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.789
+    ],
+    [
+     "log turnover trend 5/30",
+     0.147
+    ],
+    [
+     "position between levels",
+     -0.089
+    ]
+   ],
+   "room_to_resistance_pct": 3.24,
+   "touches_of_resistance": 11
+  },
+  {
+   "ticker": "HDBK",
+   "close": 94.05,
+   "probability_pct": 6.0,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.751
+    ],
+    [
+     "log turnover trend 5/30",
+     0.208
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.157
+    ]
+   ],
+   "room_to_resistance_pct": 6.07,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "MIPH",
+   "close": 741.15,
+   "probability_pct": 5.95,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.765
+    ],
+    [
+     "log turnover trend 5/30",
+     0.26
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.17
+    ]
+   ],
+   "room_to_resistance_pct": 5.92,
+   "touches_of_resistance": 10
+  },
+  {
+   "ticker": "AXPH",
+   "close": 1215.82,
+   "probability_pct": 5.75,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.669
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.233
+    ],
+    [
+     "log turnover trend 5/30",
+     0.148
+    ]
+   ],
+   "room_to_resistance_pct": 8.57,
+   "touches_of_resistance": 12
+  },
+  {
+   "ticker": "CFGH",
+   "close": 0.102,
+   "probability_pct": 5.65,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "touches of resistance",
+     -0.235
+    ],
+    [
+     "log relative volume vs 30d",
+     -0.212
+    ],
+    [
+     "ATR10 / close",
+     -0.185
+    ]
+   ],
+   "room_to_resistance_pct": 2.94,
+   "touches_of_resistance": 20
+  },
+  {
+   "ticker": "SKPC",
+   "close": 14.46,
+   "probability_pct": 5.38,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.729
+    ],
+    [
+     "log turnover trend 5/30",
+     0.28
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.156
+    ]
+   ],
+   "room_to_resistance_pct": 3.11,
+   "touches_of_resistance": 13
+  },
+  {
+   "ticker": "ADIB",
+   "close": 45.77,
+   "probability_pct": 5.3,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.55
+    ],
+    [
+     "touches of resistance",
+     -0.144
+    ],
+    [
+     "ATR10 / close",
+     -0.119
+    ]
+   ],
+   "room_to_resistance_pct": 2.47,
+   "touches_of_resistance": 15
+  },
+  {
+   "ticker": "SCEM",
+   "close": 83.27,
+   "probability_pct": 5.29,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.822
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.09
+    ],
+    [
+     "touches of resistance",
+     -0.072
+    ]
+   ],
+   "room_to_resistance_pct": 6.22,
+   "touches_of_resistance": 11
+  },
+  {
+   "ticker": "NAHO",
+   "close": 0.121,
+   "probability_pct": 5.27,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.818
+    ],
+    [
+     "log turnover trend 5/30",
+     0.306
+    ],
+    [
+     "ATR10 / close",
+     -0.191
+    ]
+   ],
+   "room_to_resistance_pct": 1.65,
+   "touches_of_resistance": 8
+  },
+  {
+   "ticker": "SWDY",
+   "close": 110.0,
+   "probability_pct": 5.22,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.531
+    ],
+    [
+     "log turnover trend 5/30",
+     -0.409
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.067
+    ]
+   ],
+   "room_to_resistance_pct": 2.51,
+   "touches_of_resistance": 7
+  },
+  {
+   "ticker": "EAST",
+   "close": 33.5,
+   "probability_pct": 5.21,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -1.22
+    ],
+    [
+     "log turnover trend 5/30",
+     0.54
+    ],
+    [
+     "ATR10 / close",
+     -0.122
+    ]
+   ],
+   "room_to_resistance_pct": 1.49,
+   "touches_of_resistance": 10
+  },
+  {
+   "ticker": "APSW",
+   "close": 7.33,
+   "probability_pct": 4.87,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.344
+    ],
+    [
+     "touches of resistance",
+     -0.199
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.184
+    ]
+   ],
+   "room_to_resistance_pct": 1.64,
+   "touches_of_resistance": 18
+  },
+  {
+   "ticker": "SPIN",
+   "close": 14.18,
+   "probability_pct": 4.54,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -1.281
+    ],
+    [
+     "log turnover trend 5/30",
+     0.329
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.124
+    ]
+   ],
+   "room_to_resistance_pct": 2.26,
+   "touches_of_resistance": 10
+  },
+  {
+   "ticker": "ELNA",
+   "close": 41.28,
+   "probability_pct": 4.17,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -1.506
+    ],
+    [
+     "log turnover trend 5/30",
+     0.583
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.146
+    ]
+   ],
+   "room_to_resistance_pct": 0.75,
+   "touches_of_resistance": 12
+  },
+  {
+   "ticker": "EOSB",
+   "close": 1.61,
+   "probability_pct": 4.11,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.757
+    ],
+    [
+     "touches of resistance",
+     -0.308
+    ],
+    [
+     "log turnover trend 5/30",
+     0.246
+    ]
+   ],
+   "room_to_resistance_pct": 1.86,
+   "touches_of_resistance": 24
+  },
+  {
+   "ticker": "EMFD",
+   "close": 12.05,
+   "probability_pct": 4.02,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -1.062
+    ],
+    [
+     "log turnover trend 5/30",
+     0.263
+    ],
+    [
+     "touches of resistance",
+     -0.144
+    ]
+   ],
+   "room_to_resistance_pct": 2.49,
+   "touches_of_resistance": 15
+  },
+  {
+   "ticker": "MOSC",
+   "close": 278.23,
+   "probability_pct": 3.52,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -1.421
+    ],
+    [
+     "log turnover trend 5/30",
+     0.371
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.167
+    ]
+   ],
+   "room_to_resistance_pct": 2.07,
+   "touches_of_resistance": 13
+  },
+  {
+   "ticker": "EDFM",
+   "close": 356.54,
+   "probability_pct": 3.5,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -1.027
+    ],
+    [
+     "touches of resistance",
+     -0.181
+    ],
+    [
+     "log turnover trend 5/30",
+     0.178
+    ]
+   ],
+   "room_to_resistance_pct": 0.97,
+   "touches_of_resistance": 17
+  },
+  {
+   "ticker": "WCDF",
+   "close": 495.2,
+   "probability_pct": 3.46,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.67
+    ],
+    [
+     "ATR10 / ATR50",
+     -0.246
+    ],
+    [
+     "touches of resistance",
+     -0.199
+    ]
+   ],
+   "room_to_resistance_pct": 0.97,
+   "touches_of_resistance": 18
+  },
+  {
+   "ticker": "RAKT",
+   "close": 22.35,
+   "probability_pct": 3.37,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -1.506
+    ],
+    [
+     "touches of resistance",
+     -0.29
+    ],
+    [
+     "log turnover trend 5/30",
+     0.277
+    ]
+   ],
+   "room_to_resistance_pct": 0.54,
+   "touches_of_resistance": 23
+  },
+  {
+   "ticker": "EGSA",
+   "close": 8.92,
+   "probability_pct": 3.19,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -0.877
+    ],
+    [
+     "log turnover trend 5/30",
+     0.451
+    ],
+    [
+     "touches of resistance",
+     -0.406
+    ]
+   ],
+   "room_to_resistance_pct": 0.56,
+   "touches_of_resistance": 43
+  },
+  {
+   "ticker": "DEIN",
+   "close": 8.66,
+   "probability_pct": 1.92,
+   "band": 1,
+   "band_observed_pct": 8.52,
+   "contributors": [
+    [
+     "log relative volume vs 30d",
+     -1.506
+    ],
+    [
+     "log turnover trend 5/30",
+     -0.425
+    ],
+    [
+     "touches of resistance",
+     -0.406
+    ]
+   ],
+   "room_to_resistance_pct": 19.52,
+   "touches_of_resistance": 47
+  }
+ ],
+ "unscored": [
+  {
+   "ticker": "ADCI",
+   "missing": [
+    "distance to support",
+    "position between levels",
+    "room between levels"
+   ],
+   "sessions": 4970
+  },
+  {
+   "ticker": "AMPI",
+   "missing": [
+    "distance to resistance",
+    "position between levels",
+    "room between levels"
+   ],
+   "sessions": 4075
+  },
+  {
+   "ticker": "ARAB",
+   "missing": [
+    "distance to resistance",
+    "position between levels",
+    "room between levels"
+   ],
+   "sessions": 2487
+  },
+  {
+   "ticker": "ARCC",
+   "missing": [
+    "distance to support",
+    "position between levels",
+    "room between levels"
+   ],
+   "sessions": 3109
+  },
+  {
+   "ticker": "BIDI",
+   "missing": [
+    "log relative volume vs 30d",
+    "log turnover trend 5/30",
+    "distance to resistance"
+   ],
+   "sessions": 2032
+  },
+  {
+   "ticker": "BINV",
+   "missing": [
+    "distance to support",
+    "position between levels",
+    "room between levels"
+   ],
+   "sessions": 2144
+  },
+  {
+   "ticker": "CERA",
+   "missing": [
+    "distance to support",
+    "position between levels",
+    "room between levels"
+   ],
+   "sessions": 4970
+  },
+  {
+   "ticker": "DCCC",
+   "missing": [
+    "log relative volume vs 30d",
+    "log turnover trend 5/30",
+    "distance to resistance"
+   ],
+   "sessions": 966
+  },
+  {
+   "ticker": "EPPK",
+   "missing": [
+    "log relative volume vs 30d",
+    "log turnover trend 5/30",
+    "distance to resistance"
+   ],
+   "sessions": 4970
+  },
+  {
+   "ticker": "FTNS",
+   "missing": [
+    "distance to support",
+    "position between levels",
+    "room between levels"
+   ],
+   "sessions": 600
+  },
+  {
+   "ticker": "GPPL",
+   "missing": [
+    "distance to resistance",
+    "position between levels",
+    "room between levels"
+   ],
+   "sessions": 4970
+  },
+  {
+   "ticker": "ICLE",
+   "missing": [
+    "distance to support",
+    "position between levels",
+    "room between levels"
+   ],
+   "sessions": 4970
+  },
+  {
+   "ticker": "MEGM",
+   "missing": [
+    "log relative volume vs 30d",
+    "log turnover trend 5/30",
+    "distance to resistance"
+   ],
+   "sessions": 3444
+  },
+  {
+   "ticker": "MISR",
+   "missing": [
+    "log relative volume vs 30d",
+    "log turnover trend 5/30",
+    "distance to resistance"
+   ],
+   "sessions": 2004
+  },
+  {
+   "ticker": "NDRL",
+   "missing": [
+    "log relative volume vs 30d",
+    "log turnover trend 5/30",
+    "distance to resistance"
+   ],
+   "sessions": 2944
+  },
+  {
+   "ticker": "ORAS",
+   "missing": [
+    "log relative volume vs 30d",
+    "log turnover trend 5/30",
+    "distance to resistance"
+   ],
+   "sessions": 1302
+  },
+  {
+   "ticker": "SAIB",
+   "missing": [
+    "distance to support",
+    "position between levels",
+    "room between levels"
+   ],
+   "sessions": 4970
+  },
+  {
+   "ticker": "SNFC",
+   "missing": [
+    "distance to resistance",
+    "position between levels",
+    "room between levels"
+   ],
+   "sessions": 4970
+  },
+  {
+   "ticker": "SPHT",
+   "missing": [
+    "log relative volume vs 30d",
+    "log turnover trend 5/30",
+    "distance to resistance"
+   ],
+   "sessions": 2908
+  }
+ ]
+}
