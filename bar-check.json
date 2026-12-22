@@ -505,6 +505,133 @@
    "prev_close": 0.059
   }
  ],
+ "weak": {
+  "BIDI": {
+   "since": "2026-12-21",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume"
+  },
+  "CFGH": {
+   "since": "2026-12-21",
+   "sessions": 3,
+   "why": "close outside its own range"
+  },
+  "DCCC": {
+   "since": "2026-12-21",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume"
+  },
+  "DEIN": {
+   "since": "2026-12-21",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume"
+  },
+  "EGBE": {
+   "since": "2026-12-20",
+   "sessions": 1,
+   "why": "close outside its own range"
+  },
+  "EGSA": {
+   "since": "2026-12-21",
+   "sessions": 4,
+   "why": "close outside its own range"
+  },
+  "ELNA": {
+   "since": "2026-12-21",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume"
+  },
+  "EOSB": {
+   "since": "2026-12-21",
+   "sessions": 1,
+   "why": "close outside its own range"
+  },
+  "EPPK": {
+   "since": "2026-12-21",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume"
+  },
+  "GMCI": {
+   "since": "2026-12-20",
+   "sessions": 2,
+   "why": "close outside its own range"
+  },
+  "GPPL": {
+   "since": "2026-12-21",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume"
+  },
+  "IBCT": {
+   "since": "2026-12-20",
+   "sessions": 2,
+   "why": "close outside its own range"
+  },
+  "ICLE": {
+   "since": "2026-12-21",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume"
+  },
+  "MEGM": {
+   "since": "2026-12-21",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume"
+  },
+  "MIPH": {
+   "since": "2026-12-17",
+   "sessions": 1,
+   "why": "close outside its own range"
+  },
+  "MISR": {
+   "since": "2026-12-21",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume"
+  },
+  "NAHO": {
+   "since": "2026-12-17",
+   "sessions": 1,
+   "why": "close outside its own range"
+  },
+  "NDRL": {
+   "since": "2026-12-21",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume"
+  },
+  "NEDA": {
+   "since": "2026-12-21",
+   "sessions": 3,
+   "why": "close outside its own range"
+  },
+  "ORAS": {
+   "since": "2026-12-21",
+   "sessions": 3,
+   "why": "carried forward: no trade, close repeated at zero volume"
+  },
+  "RAKT": {
+   "since": "2026-12-21",
+   "sessions": 3,
+   "why": "close outside its own range"
+  },
+  "RTVC": {
+   "since": "2026-12-20",
+   "sessions": 2,
+   "why": "close outside its own range"
+  },
+  "SAIB": {
+   "since": "2026-12-21",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume"
+  },
+  "SPHT": {
+   "since": "2026-12-21",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume"
+  },
+  "TRTO": {
+   "since": "2026-12-20",
+   "sessions": 1,
+   "why": "close outside its own range"
+  }
+ },
  "older_bars_counted_not_listed": {
   "close outside its own range": 49085,
   "open more than 10% outside its own range": 1154,
