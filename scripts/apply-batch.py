@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""apply-batch.py - write measured figures back onto the catalogue rows.
+
+Input is what indicator-backtest.py writes (--out). For every catalogue id in it:
+  state -> measured
+  verdict -> daily (the rule ran on our daily bars)
+  line -> the figure, the t, the event count and the window, in the same wording the
+          other measured rows use, plus the note that the rule was adapted when it was
+          written for another market.
+
+Also appends the same numbers to indicator-results.csv so the record and the page never
+disagree.
+
+USAGE
+  python3 scripts/apply-batch.py --results res_batch2.json \
+      --catalogue indicators.json --out indicators.json \
+      --csv scripts/indicator-results.csv --asof 2026-12-22 \
+      --note "مكتوب لسوق تاني واتظبط على اليومي هنا"
+"""
+import argparse, csv, json, os
+
+COLS = ['indicator', 'window', 'window_start', 'window_end', 'sessions', 'events',
+        'ex5', 't5', 'h1_5', 'h2_5', 'ex10', 't10', 'h1_10', 'h2_10',
+        'ex20', 't20', 'h1_20', 'h2_20', 'n5', 'n10', 'n20', 'med5', 'hit5',
+        'clip', 'note', 'share', 't1', 't2', 't3', 'stopped', 'windows', 'measured_at']
+
+
+def fmt_line(r, note, meta):
+    s5 = r['stats']['5']
+    ex = s5['ex']
+    sign = '+' if (ex or 0) >= 0 else ''
+    head = 'متقاس: %s%.2f نقطة بعد 5 جلسات · t %s · %s إشارة · %s إلى %s' % (
+        sign, ex, s5['t'], '{:,}'.format(s5['n']), meta.get('window_start',''), meta.get('window_end',''))
+    return head + (' · ' + note if note else '')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--results', required=True)
+    ap.add_argument('--catalogue', required=True)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--csv', default='')
+    ap.add_argument('--asof', default='')
+    ap.add_argument('--note', default='')
+    a = ap.parse_args()
+
+    R = json.load(open(a.results, encoding='utf-8'))
+    doc = json.load(open(a.catalogue, encoding='utf-8'))
+    cat = doc['catalogue']
+    by_id = {r['id']: r for r in cat['rows']}
+    meta = R.get('_meta') or {}
+
+    done = []
+    for key, val in R.items():
+        if key.startswith('_') or not isinstance(val, dict) or val.get('kind') != 'signal':
+            continue
+        row = by_id.get(key)
+        if not row:
+            continue
+        row['state'] = 'measured'
+        row['verdict'] = 'daily'
+        row['line'] = fmt_line(val, a.note, meta)
+        done.append((key, row['name'], val['stats']['5']))
+
+    # counts, kept in the shape the page reads
+    from collections import Counter
+    c = Counter(r['state'] for r in cat['rows'])
+    cat['counts'] = [[k, c[k]] for k in ('waiting', 'waiting_intraday', 'cannot', 'measured') if k in c]
+    v = Counter(r['verdict'] for r in cat['rows'])
+    cat['verdict_counts'] = [[k, v[k]] for k in ('daily', 'intraday', 'cannot') if k in v]
+
+    json.dump(doc, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+    if a.csv:
+        rows = []
+        exists = os.path.exists(a.csv)
+        if exists:
+            with open(a.csv, encoding='utf-8') as f:
+                rows = list(csv.DictReader(f))
+        have = {r['indicator'] for r in rows}
+        for key, name, s5 in done:
+            if name in have:
+                continue
+            st = R[key]['stats']
+            rec = {k: '' for k in COLS}
+            rec.update({'indicator': name, 'window': '20y',
+                        'window_start': meta.get('window_start', ''), 'window_end': meta.get('window_end', ''),
+                        'sessions': meta.get('sessions', ''), 'events': s5['n'],
+                        'ex5': s5['ex'], 't5': s5['t'], 'h1_5': s5['h1'], 'h2_5': s5['h2'],
+                        'ex10': st['10']['ex'], 't10': st['10']['t'], 'h1_10': st['10']['h1'], 'h2_10': st['10']['h2'],
+                        'ex20': st['20']['ex'], 't20': st['20']['t'], 'h1_20': st['20']['h1'], 'h2_20': st['20']['h2'],
+                        'n5': s5['n'], 'n10': st['10']['n'], 'n20': st['20']['n'],
+                        'med5': s5['med'], 'hit5': s5['hit'], 'clip': meta.get('clip', ''),
+                        'note': a.note, 'measured_at': a.asof})
+            rows.append(rec)
+        with open(a.csv, 'w', encoding='utf-8', newline='') as f:
+            w = csv.DictWriter(f, fieldnames=COLS)
+            w.writeheader()
+            for r in rows:
+                w.writerow({k: r.get(k, '') for k in COLS})
+        print('csv rows', len(rows))
+
+    print('rows updated', len(done), '| counts', cat['counts'], '| verdicts', cat['verdict_counts'])
+    for key, name, s5 in done:
+        print('  %-10s %-42s ex5 %+.2f t %s n %d' % (key, name[:42], s5['ex'], s5['t'], s5['n']))
+
+
+if __name__ == '__main__':
+    main()
