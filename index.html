@@ -772,6 +772,8 @@ html{scroll-padding-top:64px}
 .stv.m{color:#e8c477;border-color:#5c4318;background:#1a1508}
 .stv.d{color:#ff9d97;border-color:#5a2222;background:#1d1113}
 .stv .n{font-size:10px;font-weight:600;opacity:.85;direction:ltr;unicode-bidi:isolate}
+.stvx{display:inline-block;font-size:10px;font-weight:600;color:#c9a35a;background:#1a1508;border:1px solid #4a3a16;
+  border-radius:999px;padding:1px 7px;margin-inline-start:5px;white-space:nowrap;vertical-align:middle;line-height:1.6}
 .stl{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.65}
 .stl b{color:var(--ink);font-weight:600}
 .strblk .strow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -2683,6 +2685,7 @@ function openStage(i){
 
 /* ---------- strongest list for the session (top of page) ---------- */
 var SIG=null;
+var SHOW_SCORE=true; /* one-line switch: set false to hide the strength score badge everywhere */
 STATE.ohlc=null;
 function sigOf(t){ return (SIG&&SIG.tickers)?(SIG.tickers[t]||null):null; }
 
@@ -2703,25 +2706,35 @@ function adxLine(r){
   return t;
 }
 /* ---------- strength reading: confluence of the validated readings ---------- */
+function sigAsof(){ return (SIG&&SIG.asof)?String(SIG.asof).slice(0,10):null; }
+function rowSessionKey(){ return (STATE&&STATE.lastSession&&STATE.lastSession.key)?String(STATE.lastSession.key).slice(0,10):null; }
+function dTag(d){ return d?('\u2066'+d.slice(8,10)+'/'+d.slice(5,7)+'\u2069'):''; }
+function sigStale(){ var a=sigAsof(), k=rowSessionKey(); return !!(a&&k&&a!==k); }
 function strengthOf(r){
   var v=sigOf(r&&r.tick); if(!v) return null;
-  var ag=[], an=[];
+  var ag=[], an=[], staleN=0;
+  var stale=sigStale(), sfx=stale?(' '+dTag(sigAsof())):'';
   function add(lab,s){ if(s===1) ag.push(lab); else if(s===-1) an.push(lab); }
+  function addS(lab,s){ if(s===1||s===-1){ add(lab+sfx,s); if(stale) staleN++; } }
   var st=v.st||{}, ik=v.ik||{};
-  add('سوبر ترند', st.d===1?1:(st.d===-1?-1:0));
-  add('إيشيموكو', ik.s==='up'?1:(ik.s==='down'?-1:0));
+  addS('سوبر ترند', st.d===1?1:(st.d===-1?-1:0));
+  addS('إيشيموكو', ik.s==='up'?1:(ik.s==='down'?-1:0));
   var c=v.cci;
-  add('CCI', (c!=null&&c>100)?1:((c!=null&&c<-100)?-1:0));
+  addS('CCI', (c!=null&&c>100)?1:((c!=null&&c<-100)?-1:0));
   add('متوسط 50', (r&&r.sma50&&r.close!=null)?(r.close>r.sma50?1:-1):0);
-  if(v.va) ag.push('منطقة القيمة');
+  if(v.va){ ag.push('منطقة القيمة'+sfx); if(stale) staleN++; }
   var A=adxOf(r); if(A && A.state!==0) add('ADX', A.state);
-  if(v.div) an.push('دايفرجنس');
+  if(v.div){ an.push('دايفرجنس'+sfx); if(stale) staleN++; }
   var n=ag.length, x=an.length;
   var lvl=(n>=3&&x===0)?'قوي':((n>=2&&x<=1)?'متوسط':'ضعيف');
-  return {n:n,x:x,ag:ag,an:an,lvl:lvl,cls:(lvl==='قوي'?'q':(lvl==='متوسط'?'m':'d')),total:6};
+  return {n:n,x:x,ag:ag,an:an,lvl:lvl,cls:(lvl==='قوي'?'q':(lvl==='متوسط'?'m':'d')),total:6,
+          staleN:staleN, staleAsof:stale?sigAsof():null};
 }
 function stvPill(s){
-  return '<span class="stv '+s.cls+'">'+s.lvl+' <span class="n">'+s.n+'/'+s.total+'</span></span>';
+  if(!SHOW_SCORE) return '';
+  var h='<span class="stv '+s.cls+'">'+s.lvl+' <span class="n">'+s.n+'/'+s.total+'</span></span>';
+  if(s.staleN>0) h+='<span class="stvx">'+s.staleN+' قراءات من '+dTag(s.staleAsof)+'</span>';
+  return h;
 }
 function stvChip(r){ var s=strengthOf(r); return s?stvPill(s):''; }
 function strengthHTML(r){
