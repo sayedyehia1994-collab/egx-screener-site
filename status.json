@@ -8,7 +8,7 @@
  "workflow_run": "51196840506",
  "freshness": {
   "expected": "2026-12-22",
-  "checked_at": "2026-12-22T23:25:43Z",
+  "checked_at": "2026-12-22T23:27:48Z",
   "ok": false,
   "stale": [
    "probability.json",
