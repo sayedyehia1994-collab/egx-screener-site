@@ -963,6 +963,7 @@ function build(json){
     });
   });
   STATE.lastSession=maxT?sessionFromSec(maxT):null;
+  try{ renderSessLine(); }catch(e){}
   var lastKey=STATE.lastSession?STATE.lastSession.key:null;
 
   // universe = traded in the last session and has the daily indicators we screen on
