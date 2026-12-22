@@ -2621,10 +2621,14 @@ function renderSecond(){
   var rows=(D.rows||[]).slice(0,12);
   if(!rows.length){ body.innerHTML='<div class="secNote">السكانر التاني ما رجّعش أسهم في آخر تشغيل.</div>'; return; }
   var when=D.generated_at?String(D.generated_at).slice(0,10):'—';
+  var nRows=(D.rows||[]).length;
+  var staleSec=(D.generated_at && STATE.lastSession && STATE.lastSession.key && String(D.generated_at).slice(0,10) < STATE.lastSession.key);
   var h='<div class="secNote">دي مش بديل للقايمة فوق، دي رأي تاني على نفس الأسهم: سكانر مستقل من أداة '+
     'ai-trading-agent (نسخة EGX) على بريسِت '+esc(D.preset||'momentum')+'، بترتيب مختلف تماماً '+
     '(الارتباط بين الترتيبين حوالي 0.75) وبتقرا أسعار معدّلة وفوليوم على 30 يوم. آخر تشغيل: '+esc(when)+
-    ' — والأداة بتقرا من فيد متأخر عن الجلسة بحوالي يوم.</div>';
+    ' — والأداة بتقرا من فيد متأخر عن الجلسة بحوالي يوم.</div>'+
+    '<div class="secNote">الملف ده فيه <b>'+nRows+'</b> سهم · آخر تشغيل <b>'+esc(when)+'</b>'+
+    (staleSec?(' · <b>أقدم من آخر جلسة ('+esc(STATE.lastSession.key)+')</b> — يعني الرأي التاني مش متحدّث لسه'):'')+'.</div>';
   rows.forEach(function(r,ix){
     var cls=(r.change_1d==null)?'':(r.change_1d>0?'up':(r.change_1d<0?'dn':''));
     h+='<div class="secRow"><span class="rk">'+(ix+1)+'</span><span class="tk">'+esc(r.symbol)+'</span>'+
