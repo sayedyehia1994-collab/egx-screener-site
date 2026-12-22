@@ -286,6 +286,7 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .r2 .c.ok{color:#7ee2a8;border-color:#1f6f3a}
 .r2 .c.no{color:#ff9d97;border-color:#5a2222}
 .r2 .c.hold{color:var(--dim);border-style:dashed}
+.row{cursor:pointer}
 .detBtn{display:block;margin:18px 12px 18px;background:none;border:0;color:#79b8ff;font-family:inherit;font-size:var(--fs-s);padding:0;cursor:pointer}
 .det{display:none;border-top:0;padding:0 12px 22px;background:none}
 .det .blk{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
@@ -3381,6 +3382,13 @@ document.addEventListener('click',function(e){
   var btn=e.target.closest?e.target.closest('.detBtn'):null;
   if(btn){ e.preventDefault(); var r0=btn.closest('.row'); if(r0) r0.classList.toggle('open');
     btn.textContent=r0.classList.contains('open')?'إخفاء التفاصيل':'التفاصيل'; return; }
+  var rw=e.target.closest?e.target.closest('.row'):null;
+  if(rw && !(e.target.closest&&e.target.closest('a,button,.chip,.head,.mineBtn,.qhit'))){
+    e.preventDefault(); rw.classList.toggle('open');
+    var db2=rw.querySelector('.detBtn');
+    if(db2) db2.textContent=rw.classList.contains('open')?'إخفاء التفاصيل':'التفاصيل';
+    return;
+  }
   var head=e.target.closest?e.target.closest('.head'):null;
   if(head){
     var sym=head.parentNode.getAttribute('data-i');
