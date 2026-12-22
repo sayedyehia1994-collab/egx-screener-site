@@ -2342,11 +2342,12 @@ function stTime(iso){
 function stDate(iso){ return iso?String(iso).slice(0,10):null; }
 function renderSessLine(){
   var el=document.getElementById('sessLine'); if(!el) return;
+  function fdd(x){ x=String(x||''); return x.length>=10?(x.slice(8,10)+'/'+x.slice(5,7)):x; }
   var k=(STATE.lastSession&&STATE.lastSession.key)?String(STATE.lastSession.key).slice(0,10):null;
-  var a=sigAsof();
+  var a=(SIG&&SIG.asof)?String(SIG.asof).slice(0,10):null;
   if(!k){ el.textContent=''; return; }
-  var h='الصفوف على جلسة \u2066'+dTag(k)+'\u2069';
-  if(a) h+=' \u00b7 القراءات محفوظة على جلسة \u2066'+dTag(a)+'\u2069'+(a===k?'':' \u2014 مش نفس الجلسة، فالقراءات مخفية');
+  var h='الصفوف على جلسة \u2066'+fdd(k)+'\u2069';
+  if(a) h+=' \u00b7 القراءات محفوظة على جلسة \u2066'+fdd(a)+'\u2069'+(a===k?'':' \u2014 مش نفس الجلسة، فالقراءات مخفية');
   el.innerHTML=h;
 }
 function renderStatus(){
@@ -2429,6 +2430,7 @@ function renderMO(){
     }).catch(function(){ el.style.display='none'; });
 }
 renderMO();
+try{ setTimeout(renderSessLine, 2500); setTimeout(renderSessLine, 6000); }catch(e){}
   fetch('logos_local.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){ STATE.logoLocal=j||{}; try{ renderTop(); renderList(); renderQRes(); renderMine(); }catch(e){} })
     .catch(function(){});
