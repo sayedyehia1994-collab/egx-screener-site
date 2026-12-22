@@ -1947,7 +1947,7 @@ function loadProbability(){
   (function next(i){
     if(i>=paths.length) return;
     fetch(paths[i],{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(j){ if(!j||!j.scores) throw 0; STATE.prob=j; try{ renderTop(); renderList(); renderUnscored(); }catch(e){} })
+      .then(function(j){ if(!j||!j.scores) throw 0; STATE.prob=j; try{ renderTop(); }catch(e){} try{ renderList(); }catch(e){} try{ renderUnscored(); }catch(e){} })
       .catch(function(){ next(i+1); });
   })(0);
 }
@@ -2624,6 +2624,7 @@ function renderList(){
   rows.forEach(function(r){ r.armedNow=STATE.armed.indexOf(r)>=0; h+=rowHTML(r); });
   if(!h) h='<div class="err">مفيش أسهم مطابقة.</div>';
   $('list').innerHTML=h;
+  try{ renderUnscored(); }catch(e){}
   STATE.shownRows=rows;
   renderMktNote(rows);
   openSyms.forEach(function(sym){
