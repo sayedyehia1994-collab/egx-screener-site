@@ -76,6 +76,14 @@ def session_of(doc, marker):
     return v if isinstance(v, str) else None
 
 
+def _ts(v):
+    """Parse the timestamps this repo writes, so they compare as instants."""
+    try:
+        return datetime.datetime.fromisoformat(str(v).replace('Z', '+00:00'))
+    except Exception:
+        return datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--root', default='.')
@@ -160,10 +168,15 @@ def main():
                                                   'stale', 'missing')}
         st['freshness']['files'] = {n: {'session': v['session'], 'state': v['state']}
                                     for n, v in files.items()}
-        if not ok and st.get('last_attempt_status') == 'ok':
+        if ok:
+            # every layer agrees, so this is the moment the data was last known good
+            st['last_attempt_status'] = 'ok'
+            prev = st.get('last_success_at')
+            if prev is None or _ts(prev) < _ts(result['checked_at']):
+                st['last_success_at'] = result['checked_at']
+        elif st.get('last_attempt_status') == 'ok':
             # the chain computed fine, but the page would still show a stale layer
             st['last_attempt_status'] = 'stale_layers'
-            st['last_success_at'] = st.get('last_success_at')
         with open(a.status, 'w', encoding='utf-8') as f:
             json.dump(st, f, indent=1, ensure_ascii=False)
         print('status.json patched with the freshness block')
