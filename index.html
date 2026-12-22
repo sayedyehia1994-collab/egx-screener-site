@@ -787,6 +787,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .nhbody{display:none}
 .nhgroup.open .nhbody{display:block}
 .nhrow .px,.nhrow .chg,.nhrow .sc{color:#64748b}
+.nhrow .r1{gap:8px;padding-bottom:0}
+.nhrow .nhb{margin-inline-start:auto}
+.nhwhy{font-size:11px;color:#4b5563;padding:2px 12px 10px}
+.nhrow{padding-bottom:2px}
 /* ---------- separate views: one page per tab (2026-12-22) ---------- */
 .view{display:none}
 .view.on{display:block}
@@ -3306,8 +3310,8 @@ function noHistGroup(q){
   keys.forEach(function(t){
     h+='<div class="row nhrow" data-i="'+esc(t)+'"><div class="r1">'+logoHTML({tick:t})+
       '<span class="tkw"><span class="tkr">'+esc(t)+'</span><span class="tnm">'+esc(((nameOf(t)||{}).ar)||'')+'</span></span>'+
-      '<span class="px">—</span><span class="chg fl">—</span>'+gaugeHTML(null)+'</div>'+
-      '<div class="fchips">'+nhBadge(t)+'</div></div>';
+      '<span class="nhb">'+nhBadge(t)+'</span></div>'+
+      '<div class="nhwhy">'+esc('مفيش له بارات في البانل، فمفيش سعر ولا قراية')+'</div></div>';
   });
   h+='</div></div>'; return h;
 }
