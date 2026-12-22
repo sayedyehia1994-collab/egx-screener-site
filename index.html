@@ -1950,7 +1950,7 @@ function chartSVG(r){
   }
   var labs=[];
   function lab(v,t,c,bold){ if(v==null||!isFinite(v)) return; labs.push({y:Y(v),t:t,c:c,bold:bold}); }
-  lv.forEach(function(x){ if(x.v!=null) lab(x.v, x.t+' '+num(x.v), x.c, false); });
+  lv.forEach(function(x){ if(x.v!=null) lab(x.v, x.t+' '+plainNum(x.v), x.c, false); });
   lab(last50,'متوسط 50 '+plainNum(last50),'#2f81f7',false);
   lab(last200,'متوسط 200 '+plainNum(last200),'#d29922',false);
   lab(r.close,'إغلاق '+plainNum(r.close),'#e6edf3',true);
