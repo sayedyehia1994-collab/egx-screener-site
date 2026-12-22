@@ -2656,7 +2656,7 @@ function chartSVG(r){
   }
   h+='<path d="'+pathOf(s200)+'" fill="none" stroke="#d29922" stroke-width="1.2" opacity="0.85"/>';
   h+='<path d="'+pathOf(s50)+'" fill="none" stroke="#2f81f7" stroke-width="1.2" opacity="0.95"/>';
-  if(useC){
+  if(useC && O.v){
     var vTop=HP+gapV, vH=volH-2, vMax=0;
     for(i=0;i<n;i++){ if(O.v[off+i]>vMax) vMax=O.v[off+i]; }
     if(vMax>0){
