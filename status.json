@@ -8,11 +8,10 @@
  "workflow_run": "51167308548",
  "freshness": {
   "expected": "2026-12-22",
-  "checked_at": "2026-12-22T20:55:58Z",
+  "checked_at": "2026-12-22T20:56:50Z",
   "ok": false,
   "stale": [
    "probability.json",
-   "charts.json",
    "levels.json",
    "mcdx.json",
    "state.json"
@@ -36,8 +35,8 @@
     "state": "behind"
    },
    "charts.json": {
-    "session": "2026-12-20",
-    "state": "behind"
+    "session": "2026-12-22",
+    "state": "fresh"
    },
    "levels.json": {
     "session": "2026-12-20",
