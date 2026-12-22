@@ -100,6 +100,12 @@ jobs:
       - name: Fundamentals block (own file, never part of the technical score)
         run: python3 scripts/fetch-fundamentals.py --out fundamentals.json || echo "fundamentals fetch failed; keeping the previous file"
 
+      # The snapshot above is overwritten every run, so a test of whether a fundamental
+      # predicts anything would have nothing to look back at. This keeps one compact
+      # point-in-time line per session; a second run on the same session adds nothing.
+      - name: Archive the fundamentals snapshot (point-in-time history)
+        run: python3 scripts/archive-fundamentals.py --in fundamentals.json --history fundamentals-history.jsonl --date "$(cat /tmp/session.txt 2>/dev/null || date -u +%F)"
+
       # levels.json used to arrive from outside the chain, built from a twenty-year panel
       # nothing here could reach. It is now computed from the panel this run built: the same
       # method the shipped file documents (2-bar fractal pivots, 180-session lookback, 1.5%
@@ -151,6 +157,24 @@ jobs:
       # it computed correctly. A layer that is behind is named here, marked in status.json,
       # and turned red by the freshness watchdog, never by this run: a red data run would
       # train him to ignore the one failure that matters.
+      # The probability model is rebuilt from this run's panel and this run's ohlc.json, then
+      # checked against the run session: a file from an older session is never published, the
+      # run fails instead. The recipe is in the file it writes (scripts/build-probability.py).
+      - name: Rebuild the probability model for this session
+        run: |
+          python3 scripts/build-probability.py --panel /tmp/panel.csv.gz --ohlc ohlc.json \
+            --out probability.json --step 5 --iters 300 --horizon 1
+          python3 - <<'PY'
+          import json, sys
+          want = str(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')
+          got = str(json.load(open('probability.json', encoding='utf-8')).get('session') or '')
+          if not want:
+              sys.exit('probability asof check: no session for this run')
+          if got != want:
+              sys.exit('probability asof check: probability.json is on %s but this run is %s' % (got or 'nothing', want))
+          print('probability asof check: %s matches the run session' % got)
+          PY
+
       - name: Check every file the page reads is on this session
         id: freshness
         continue-on-error: true
@@ -217,7 +241,7 @@ jobs:
         run: |
           git config user.name "egx-screener-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json fundamentals.json
+          git add signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json fundamentals.json fundamentals-history.jsonl probability.json
           for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
             [ -f "$f" ] && git add "$f"
           done
