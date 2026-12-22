@@ -1716,7 +1716,7 @@ function marketHTML(r){
   var a=idxReturnMonths(3);
   if(!a) return '<div class="anNote">مقابل السوق: <b>مش متاح</b> — السلسلة المنشورة مفيهاش جلسات كفاية.</div>';
   if(r.p3m==null) return '<div class="anNote">مقابل السوق: <b>مش متاح</b> — مفيش أداء 3 شهور للسهم في بيانات الصفحة. '+esc(I.label)+' لوحده '+((a.pct>=0?'+':'')+a.pct.toFixed(1))+'% في نفس المدة.</div>';
-  var sp=r.p3m*100, d=sp-a.pct;
+  var sp=r.p3m, d=sp-a.pct;
   var h='<div class="anNote">مقابل السوق (3 شهور، '+esc(a.start)+' → '+esc(a.end)+'): السهم <span class="n">\u2066'
     +(sp>=0?'+':'')+sp.toFixed(1)+'%\u2069</span> · '+esc(I.label)+' <span class="n">\u2066'
     +(a.pct>=0?'+':'')+a.pct.toFixed(1)+'%\u2069</span> · الفرق <span class="n">\u2066'
