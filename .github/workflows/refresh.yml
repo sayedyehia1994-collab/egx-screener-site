@@ -6,231 +6,230 @@ name: Daily data refresh
 #
 # 16:45 UTC = 18:45 Cairo in winter (19:45 in summer), after the EGX close (14:30 Cairo).
 #
-# Inputs are the session files already at the repo root (.json): the newest
+# Inputs are the session files already at the repo root (<YYYY-MM-DD>.json): the newest
 # one supplies the universe. The panel is built in /tmp and never committed. The three
 # data files are byte-stable for a session, and the session record is patched in place
 # only when it does not already carry this asof, so a second run on the same session
 # commits nothing. A failing step fails the job; status.json is written either way so
 # the page can say the data is not current instead of showing a stale session as fresh.
 on:
- schedule:
- # after the exchange publishes the session (report ~16:06 Cairo) and after the
- # bulletin carries every listed stock's close: this is the run that must leave the
- # signals on the same session as the page.
- - cron: '45 16 * * 0-4'
- # before the session opens (05:30 Cairo), so the day starts on the previous close
- # with everything refreshed.
- - cron: '30 3 * * 0-4'
- workflow_dispatch:
+  schedule:
+    # after the exchange publishes the session (report ~16:06 Cairo) and after the
+    # bulletin carries every listed stock's close: this is the run that must leave the
+    # signals on the same session as the page.
+    - cron: '45 16 * * 0-4'
+    # before the session opens (05:30 Cairo), so the day starts on the previous close
+    # with everything refreshed.
+    - cron: '30 3 * * 0-4'
+  workflow_dispatch:
+
 
 permissions:
- contents: write
+  contents: write
+
 
 concurrency:
- group: refresh
- cancel-in-progress: false
+  group: refresh
+  cancel-in-progress: false
+
 
 jobs:
- refresh:
- runs-on: ubuntu-latest
- steps:
- - uses: actions/checkout@v4
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
- - uses: actions/setup-python@v5
- with:
- python-version: '3.12'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
- - name: Install dependencies
- run: pip install --quiet numpy
+      - name: Install dependencies
+        run: pip install --quiet numpy
 
- - name: Universe from the newest session file
- run: |
- python3 - <<'PY'
- import glob, json, re, sys
- files = sorted(f for f in glob.glob('*.json') if re.fullmatch(r'\d{4}-\d{2}-\d{2}\.json', f))
- if not files:
- sys.exit('no session files at the repo root')
- newest = files[-1]
- rec = json.load(open(newest, encoding='utf-8'))
- ticks = [s.get('ticker') or s.get('symbol') for s in (rec.get('stocks') or [])]
- ticks = [t for t in ticks if t]
- if not ticks:
- sys.exit('no tickers in ' + newest)
- open('/tmp/tickers.txt', 'w').write('\n'.join(ticks) + '\n')
- open('/tmp/session.txt', 'w').write(rec.get('session_date') or newest[:-5])
- print('universe', len(ticks), 'from', newest)
- PY
+      - name: Universe from the newest session file
+        run: |
+          python3 - <<'PY'
+          import glob, json, re, sys
+          files = sorted(f for f in glob.glob('*.json') if re.fullmatch(r'\d{4}-\d{2}-\d{2}\.json', f))
+          if not files:
+              sys.exit('no session files at the repo root')
+          newest = files[-1]
+          rec = json.load(open(newest, encoding='utf-8'))
+          ticks = [s.get('ticker') or s.get('symbol') for s in (rec.get('stocks') or [])]
+          ticks = [t for t in ticks if t]
+          if not ticks:
+              sys.exit('no tickers in ' + newest)
+          open('/tmp/tickers.txt', 'w').write('\n'.join(ticks) + '\n')
+          open('/tmp/session.txt', 'w').write(rec.get('session_date') or newest[:-5])
+          print('universe', len(ticks), 'from', newest)
+          PY
 
- - name: Build the panel
- run: python3 scripts/build-panel.py --tickers-file /tmp/tickers.txt --out /tmp/panel.csv.gz --cache-dir /tmp/raw
+      - name: Build the panel
+        run: |
+          # --previous: a name that carried a series last run and comes back empty now is a
+          # fetch failure, not a delisting (GTWL dropped out of the panel this way).
+          python3 scripts/build-panel.py --tickers-file /tmp/tickers.txt --out /tmp/panel.csv.gz \\
+            --cache-dir /tmp/raw --previous ohlc.json
 
- - name: Fetch the session tape from the scanner
- run: python3 scripts/fetch_scan.py --out /tmp/scan.json
+      - name: Fetch the session tape from the scanner
+        run: python3 scripts/fetch_scan.py --out /tmp/scan.json
 
- - name: Put the closed session into the panel (bulletin first, scanner for the rest)
- run: python3 scripts/append_session.py --panel /tmp/panel.csv.gz --hlc hlc_sessions.json --scan /tmp/scan.json
+      - name: Put the closed session into the panel (bulletin first, scanner for the rest)
+        run: python3 scripts/append_session.py --panel /tmp/panel.csv.gz --hlc hlc_sessions.json --scan /tmp/scan.json
 
- # A bar no price series could produce stops the run here, before levels or votes are
- # computed from it: a support level taken across a ten-fold jump is a number someone
- # could trade from. quarantine.json lists the names whose cause is recorded; every
- # other inconsistent bar is written to bar-check.json and reported, not published.
- - name: Refuse a panel with an impossible bar
- run: |
- python3 scripts/check-bars.py --panel /tmp/panel.csv.gz --actions charts.json \
- --quarantine quarantine.json --out bar-check.json --weak-out weak-data.json \
- --universe /tmp/tickers.txt
- # weak-data.json is the per-name flag the page shows as بيانات ضعيفة: a name whose
- # recent bars were filled with a carried-forward close, or whose close sat outside
- # its own range. It is shown, not hidden, and not presented as a clean reading.
+      # A bar no price series could produce stops the run here, before levels or votes are
+      # computed from it: a support level taken across a ten-fold jump is a number someone
+      # could trade from. quarantine.json lists the names whose cause is recorded; every
+      # other inconsistent bar is written to bar-check.json and reported, not published.
+      - name: Refuse a panel with an impossible bar
+        run: |
+          python3 scripts/check-bars.py --panel /tmp/panel.csv.gz --actions charts.json \
+            --quarantine quarantine.json --out bar-check.json --weak-out weak-data.json \
+            --universe /tmp/tickers.txt
+          # weak-data.json is the per-name flag the page shows as بيانات ضعيفة: a name whose
+          # recent bars were filled with a carried-forward close, or whose close sat outside
+          # its own range. It is shown, not hidden, and not presented as a clean reading.
 
- - name: Refresh the data files and correct the session record
- run: python3 scripts/refresh-signals.py --panel /tmp/panel.csv.gz --names scripts/ticker-names.csv --out . --archive-dir .
+      - name: Refresh the data files and correct the session record
+        run: python3 scripts/refresh-signals.py --panel /tmp/panel.csv.gz --names scripts/ticker-names.csv --out . --archive-dir .
 
- # The fundamentals block is fetched from the source and written to its own file. It is
- # never read by refresh-signals.py: the technical score stays technical and the card
- # shows the fundamentals beside it. A failed fetch keeps the previous file rather than
- # blanking a block that changes at quarterly speed.
- - name: Fundamentals block (own file, never part of the technical score)
- run: python3 scripts/fetch-fundamentals.py --out fundamentals.json || echo "fundamentals fetch failed; keeping the previous file"
+      # levels.json used to arrive from outside the chain, built from a twenty-year panel
+      # nothing here could reach. It is now computed from the panel this run built: the same
+      # method the shipped file documents (2-bar fractal pivots, 180-session lookback, 1.5%
+      # clustering, SMA50/SMA200 trend duration), unchanged. The script refuses to write a
+      # file whose last bar is not this run's session, and the check below repeats that so a
+      # mismatched file can never be published quietly.
+      - name: Build the support/resistance levels from this panel
+        run: |
+          python3 scripts/build-levels.py --panel /tmp/panel.csv.gz --out levels.json --signals signals.json
+          python3 - <<'PY'
+          import json, sys
+          want = str(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')
+          got = str(json.load(open('levels.json', encoding='utf-8')).get('asof') or '')
+          if not want:
+              sys.exit('levels asof check: no session for this run')
+          if got != want:
+              sys.exit('levels asof check: levels.json is on %s but this run is %s' % (got or 'nothing', want))
+          print('levels asof check: %s matches the run session' % got)
+          PY
 
- # levels.json used to arrive from outside the chain, built from a twenty-year panel
- # nothing here could reach. It is now computed from the panel this run built: the same
- # method the shipped file documents (2-bar fractal pivots, 180-session lookback, 1.5%
- # clustering, SMA50/SMA200 trend duration), unchanged. The script refuses to write a
- # file whose last bar is not this run's session, and the check below repeats that so a
- # mismatched file can never be published quietly.
- - name: Build the support/resistance levels from this panel
- run: |
- python3 scripts/build-levels.py --panel /tmp/panel.csv.gz --out levels.json --signals signals.json
- python3 - <<'PY'
- import json, sys
- want = str(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')
- got = str(json.load(open('levels.json', encoding='utf-8')).get('asof') or '')
- if not want:
- sys.exit('levels asof check: no session for this run')
- if got != want:
- sys.exit('levels asof check: levels.json is on %s but this run is %s' % (got or 'nothing', want))
- print('levels asof check: %s matches the run session' % got)
- PY
+      # charts.json is extended, never rebuilt: back-adjustment is a factor on the bars
+      # before an action date, so bars after the last action are raw and a new session's
+      # close can simply be appended. extend-charts.py refuses to write if any old value
+      # moves. The asof check below fails the run rather than let the series sit behind.
+      - name: Extend the chart series to this session (append-only)
+        run: |
+          python3 extend-charts.py --root .
+          python3 - <<'PY'
+          import json, sys
+          # the session the data covers, not the newest session file at the root: that
+          # file can be a day older than the data, which made this check fail a run whose
+          # charts had already been extended correctly (run 10)
+          want = (json.load(open('signals.json', encoding='utf-8')).get('asof')
+                  or open('/tmp/session.txt', encoding='utf-8').read().strip())
+          got = str(json.load(open('charts.json', encoding='utf-8')).get('asof') or '')
+          if not want:
+              sys.exit('charts asof check: no session for this run')
+          if got != want:
+              sys.exit('charts asof check: charts.json is on %s but this run is %s' % (got or 'nothing', want))
+          print('charts asof check: %s matches the run session' % got)
+          PY
 
- # charts.json is extended, never rebuilt: back-adjustment is a factor on the bars
- # before an action date, so bars after the last action are raw and a new session's
- # close can simply be appended. extend-charts.py refuses to write if any old value
- # moves. The asof check below fails the run rather than let the series sit behind.
- - name: Extend the chart series to this session (append-only)
- run: |
- python3 extend-charts.py --root .
- python3 - <<'PY'
- import json, sys
- # the session the data covers, not the newest session file at the root: that
- # file can be a day older than the data, which made this check fail a run whose
- # charts had already been extended correctly (run 10)
- want = (json.load(open('signals.json', encoding='utf-8')).get('asof')
- or open('/tmp/session.txt', encoding='utf-8').read().strip())
- got = str(json.load(open('charts.json', encoding='utf-8')).get('asof') or '')
- if not want:
- sys.exit('charts asof check: no session for this run')
- if got != want:
- sys.exit('charts asof check: charts.json is on %s but this run is %s' % (got or 'nothing', want))
- print('charts asof check: %s matches the run session' % got)
- PY
+      # The chain itself writes four of the files the page reads. The rest - charts,
+      # probability, levels, mcdx, state - come from producers outside this repo, and one
+      # of them can stamp a fresh generated_at over a stale panel, which is how a file
+      # looks current while carrying an older session. So this reads the session each file
+      # carries inside it and compares it with the session this run produced. It does not
+      # block the commit: fresh data is still worth publishing, and this job is green when
+      # it computed correctly. A layer that is behind is named here, marked in status.json,
+      # and turned red by the freshness watchdog, never by this run: a red data run would
+      # train him to ignore the one failure that matters.
+      - name: Check every file the page reads is on this session
+        id: freshness
+        continue-on-error: true
+        run: python3 scripts/check_freshness.py --root . --out freshness.json
 
- # The chain itself writes four of the files the page reads. The rest - charts,
- # probability, levels, mcdx, state - come from producers outside this repo, and one
- # of them can stamp a fresh generated_at over a stale panel, which is how a file
- # looks current while carrying an older session. So this reads the session each file
- # carries inside it and compares it with the session this run produced. It does not
- # block the commit: fresh data is still worth publishing, and this job is green when
- # it computed correctly. A layer that is behind is named here, marked in status.json,
- # and turned red by the freshness watchdog, never by this run: a red data run would
- # train him to ignore the one failure that matters.
- - name: Check every file the page reads is on this session
- id: freshness
- continue-on-error: true
- run: python3 scripts/check_freshness.py --root . --out freshness.json
+      - name: Write the run status
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os
+          now = datetime.datetime.now(datetime.timezone.utc)
+          asof = None
+          try:
+              asof = json.load(open('signals.json', encoding='utf-8')).get('asof')
+          except Exception:
+              pass
+          try:
+              session = open('/tmp/session.txt', encoding='utf-8').read().strip() or None
+          except Exception:
+              session = None
+          prev = {}
+          if os.path.exists('status.json'):
+              try:
+                  prev = json.load(open('status.json', encoding='utf-8'))
+              except Exception:
+                  prev = {}
+          ok = os.environ.get('REFRESH_OK') == '1'
+          try:
+              fresh = json.load(open('freshness.json', encoding='utf-8'))
+          except Exception:
+              fresh = {}
+          stale = fresh.get('stale') or []
+          agree = ok and bool(fresh) and fresh.get('ok') is True
+          cairo = now.astimezone(datetime.timezone(datetime.timedelta(hours=2)))
+          # the session the data actually covers is the signals asof; the session file
+          # at the root can be a day older, which would misreport what the page serves
+          session = asof or session
+          st = {
+              'last_attempt_at': now.isoformat(timespec='seconds'),
+              'last_attempt_status': ('ok' if agree else
+                                      ('stale_layers' if ok else 'failed')),
+              'last_success_at': now.isoformat(timespec='seconds') if agree else prev.get('last_success_at'),
+              'session': session,
+              'session_closed': (cairo.hour * 60 + cairo.minute) >= (14 * 60 + 30),
+              'signals_asof': asof,
+              'workflow_run': os.environ.get('GITHUB_RUN_ID'),
+              'freshness': {
+                  'expected': fresh.get('expected'),
+                  'checked_at': fresh.get('checked_at'),
+                  'ok': fresh.get('ok'),
+                  'stale': stale,
+                  'files': {k: {'session': v.get('session'), 'state': v.get('state')}
+                            for k, v in (fresh.get('files') or {}).items()},
+              },
+          }
+          json.dump(st, open('status.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+          print(st)
+          PY
+        env:
+          REFRESH_OK: ${{ job.status == 'success' && '1' || '0' }}
 
- - name: Write the run status
- if: always()
- run: |
- python3 - <<'PY'
- import datetime, json, os
- now = datetime.datetime.now(datetime.timezone.utc)
- asof = None
- try:
- asof = json.load(open('signals.json', encoding='utf-8')).get('asof')
- except Exception:
- pass
- try:
- session = open('/tmp/session.txt', encoding='utf-8').read().strip() or None
- except Exception:
- session = None
- prev = {}
- if os.path.exists('status.json'):
- try:
- prev = json.load(open('status.json', encoding='utf-8'))
- except Exception:
- prev = {}
- ok = os.environ.get('REFRESH_OK') == '1'
- try:
- fresh = json.load(open('freshness.json', encoding='utf-8'))
- except Exception:
- fresh = {}
- stale = fresh.get('stale') or []
- agree = ok and bool(fresh) and fresh.get('ok') is True
- cairo = now.astimezone(datetime.timezone(datetime.timedelta(hours=2)))
- # the session the data actually covers is the signals asof; the session file
- # at the root can be a day older, which would misreport what the page serves
- session = asof or session
- st = {
- 'last_attempt_at': now.isoformat(timespec='seconds'),
- 'last_attempt_status': ('ok' if agree else
- ('stale_layers' if ok else 'failed')),
- 'last_success_at': now.isoformat(timespec='seconds') if agree else prev.get('last_success_at'),
- 'session': session,
- 'session_closed': (cairo.hour * 60 + cairo.minute) >= (14 * 60 + 30),
- 'signals_asof': asof,
- 'workflow_run': os.environ.get('GITHUB_RUN_ID'),
- 'freshness': {
- 'expected': fresh.get('expected'),
- 'checked_at': fresh.get('checked_at'),
- 'ok': fresh.get('ok'),
- 'stale': stale,
- 'files': {k: {'session': v.get('session'), 'state': v.get('state')}
- for k, v in (fresh.get('files') or {}).items()},
- },
- }
- json.dump(st, open('status.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
- print(st)
- PY
- env:
- REFRESH_OK: ${{ job.status == 'success' && '1' || '0' }}
-
- - name: Commit
- if: always()
- run: |
- git config user.name "egx-screener-bot"
- git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
- git add signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json fundamentals.json
- for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
- [ -f "$f" ] && git add "$f"
- done
- if git diff --cached --quiet; then
- echo "Nothing new for this session."
- else
- git commit -m "data: session $(cat /tmp/session.txt 2>/dev/null || date -u +%F)"
- # The page builder pushes to this same repo, often several times a minute,
- # so a push can lose the race. Retry on top of whatever landed. A commit that
- # never reaches origin is a run that published nothing: fail loudly instead of
- # leaving a green run whose data nobody can see (run 9 did exactly that).
- pushed=0
- for i in 1 2 3 4 5; do
- git pull --rebase --autostash origin main || true
- if git push; then echo "pushed on attempt $i"; pushed=1; break; fi
- sleep 5
- done
- if [ "$pushed" != "1" ]; then
- echo "PUSH FAILED: the commit stayed in the runner and was never published" >&2
- exit 1
- fi
- fi
-
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "egx-screener-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json
+          for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          if git diff --cached --quiet; then
+            echo "Nothing new for this session."
+          else
+            git commit -m "data: session $(cat /tmp/session.txt 2>/dev/null || date -u +%F)"
+            # The page builder pushes to this same repo, often several times a minute,
+            # so a push can lose the race. Retry on top of whatever landed. A commit that
+            # never reaches origin is a run that published nothing: fail loudly instead of
+            # leaving a green run whose data nobody can see (run 9 did exactly that).
+            pushed=0
+            for i in 1 2 3 4 5; do
+              git pull --rebase --autostash origin main || true
+              if git push; then echo "pushed on attempt $i"; pushed=1; break; fi
+              sleep 5
+            done
+            if [ "$pushed" != "1" ]; then
+              echo "PUSH FAILED: the commit stayed in the runner and was never published" >&2
+              exit 1
+            fi
+          fi
