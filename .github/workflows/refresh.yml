@@ -136,7 +136,8 @@ jobs:
                   'checked_at': fresh.get('checked_at'),
                   'ok': fresh.get('ok'),
                   'stale': stale,
-                  'files': {k: v.get('session') for k, v in (fresh.get('files') or {}).items()},
+                  'files': {k: {'session': v.get('session'), 'state': v.get('state')}
+                            for k, v in (fresh.get('files') or {}).items()},
               },
           }
           json.dump(st, open('status.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
