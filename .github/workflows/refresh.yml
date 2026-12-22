@@ -96,6 +96,9 @@ jobs:
                   prev = {}
           ok = os.environ.get('REFRESH_OK') == '1'
           cairo = now.astimezone(datetime.timezone(datetime.timedelta(hours=2)))
+          # the session the data actually covers is the signals asof; the session file
+          # at the root can be a day older, which would misreport what the page serves
+          session = asof or session
           st = {
               'last_attempt_at': now.isoformat(timespec='seconds'),
               'last_attempt_status': 'ok' if ok else 'failed',
