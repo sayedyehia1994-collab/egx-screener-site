@@ -19,6 +19,7 @@ stops rather than publishes it.
 """
 import argparse
 import csv
+import re
 import gzip
 import json
 import os
@@ -73,6 +74,8 @@ def main():
     ap.add_argument('--actions', default='charts.json')
     ap.add_argument('--quarantine', default='quarantine.json')
     ap.add_argument('--out', default='bar-check.json')
+    ap.add_argument('--universe', default=None,
+                    help='one ticker per line: names here with no panel history are reported, not hidden')
     ap.add_argument('--weak-out', default=None,
                     help='write a per-name weak-data flag for the sessions being published')
     ap.add_argument('--recent', type=int, default=RECENT,
@@ -151,12 +154,29 @@ def main():
     with open(a.out, 'w', encoding='utf-8') as f:
         json.dump(result, f, indent=1, ensure_ascii=False)
 
+    # a name that is in the session file but has no bars in the panel is a third state: it
+    # exists, it is shown, and there is nothing to compute from. Keeping it separate from a
+    # weak series matters - one is bad data, the other is no data.
+    no_history = {}
+    if a.universe and os.path.exists(a.universe):
+        tick = re.compile(r'^[A-Z]{3,6}$')
+        with open(a.universe, encoding='utf-8') as f:
+            universe = [line.strip() for line in f if line.strip()]
+        for t in sorted(set(universe)):
+            if tick.match(t) and t not in series:
+                no_history[t] = {'state': 'no_history',
+                                 'why': 'in the session file, no bars in the panel'}
+
     if a.weak_out:
+        doc = {'schema': 'weak-data-v2', 'asof': result['asof'],
+               'note': 'two states the page shows beside a name: names whose last sessions carry a '
+                       'carried-forward close or a close outside its own range (weak), and names '
+                       'in the session with no panel history at all (no_history)',
+               'names': {k: dict(v, state='weak') for k, v in weak.items()},
+               'no_history': no_history}
         with open(a.weak_out, 'w', encoding='utf-8') as f:
-            json.dump({'schema': 'weak-data-v1', 'asof': result['asof'], 'note': 'names whose last sessions carry a '
-                       'carried-forward close or a close outside its own range; shown, not '
-                       'presented as a clean reading', 'names': weak}, f, indent=1, ensure_ascii=False)
-        print('wrote %s with %d weak names' % (a.weak_out, len(weak)))
+            json.dump(doc, f, indent=1, ensure_ascii=False)
+        print('wrote %s: %d weak, %d with no history' % (a.weak_out, len(weak), len(no_history)))
     print('bar check on %d tickers, last %d sessions through %s: %d blocking, %d in quarantine, %d reported'
           % (len(series), a.recent, result['asof'], len(blocking), len(known), len(reported)))
     if old_counts:
