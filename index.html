@@ -361,9 +361,11 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .hot .ar{font-size:12px;color:var(--dim);line-height:1.95;margin-top:6px}
 .hotrows{margin-top:8px}
 .probblk .b{line-height:1.9}
-.ulrow{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px}
+.ulrow{display:flex;flex-wrap:wrap;gap:2px 10px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px}
 .ulrow b{min-width:58px;color:#e6edf3;direction:ltr}
-.ulrow span{color:var(--dim)}
+.ulrow span{color:var(--dim);flex:1 1 140px;min-width:0;white-space:normal;word-break:break-word}
+#unscored{max-width:100%;overflow-x:hidden}
+#unscored .b{overflow-wrap:anywhere}
 .probBig{font-size:30px;font-weight:700;color:#e6edf3;direction:ltr;text-align:right;line-height:1.2}
 .probSub{font-size:11.5px;color:var(--dim);margin-top:2px}
 .tvv{display:inline-block;margin-inline-end:8px}
