@@ -75,7 +75,7 @@
    "move_pct": -36.4,
    "index_move_pct": -0.71,
    "sessions_before_asof": 182,
-   "record": "The corporate-action record has CANA on 2026-11-03 (factor 1.489409), six weeks after this cliff, so it does not explain it."
+   "record": "سجل إجراءات الشركات فيه CANA بتاريخ 2026-11-03 بعامل 1.489409، وده بعد الحركة دي بحوالي ست أسابيع، فمش بيفسرها."
   },
   "LUTS": {
    "action": "stop",
@@ -88,7 +88,7 @@
    "move_pct": -42.6,
    "index_move_pct": -0.34,
    "sessions_before_asof": 82,
-   "record": "The corporate-action record has LUTS on 2026-07-19 (factor 1.282115), five weeks before this cliff, so it does not explain it."
+   "record": "السجل فيه LUTS بتاريخ 2026-07-19 بعامل 1.282115، وده قبل الحركة دي بحوالي خمس أسابيع، فمش بيفسرها."
   },
   "ICLE": {
    "action": "stop",
@@ -101,7 +101,7 @@
    "move_pct": -61.6,
    "index_move_pct": -2.98,
    "sessions_before_asof": 198,
-   "record": "The record has ICLE on 2026-02-23 (factor 2.601186), close to this cliff, but the rest of the series is one repeated value (15.76 for 199 sessions), so there is nothing to draw either way."
+   "record": "السجل فيه ICLE بتاريخ 2026-02-23 بعامل 2.601186 قريب من الحركة دي، لكن باقي السلسلة رقم واحد مكرر (15.76 لمدة 199 جلسة)، فمفيش حاجة ترسم أصلاً."
   }
  },
  "adjustments": {
