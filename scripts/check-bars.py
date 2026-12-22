@@ -76,6 +76,8 @@ def main():
     ap.add_argument('--out', default='bar-check.json')
     ap.add_argument('--universe', default=None,
                     help='one ticker per line: names here with no panel history are reported, not hidden')
+    ap.add_argument('--no-history-out', default=None,
+                    help='write the names in the session file with no panel history as their own file')
     ap.add_argument('--weak-out', default=None,
                     help='write a per-name weak-data flag for the sessions being published')
     ap.add_argument('--recent', type=int, default=RECENT,
@@ -169,14 +171,20 @@ def main():
 
     if a.weak_out:
         doc = {'schema': 'weak-data-v2', 'asof': result['asof'],
-               'note': 'two states the page shows beside a name: names whose last sessions carry a '
-                       'carried-forward close or a close outside its own range (weak), and names '
-                       'in the session with no panel history at all (no_history)',
-               'names': {k: dict(v, state='weak') for k, v in weak.items()},
-               'no_history': no_history}
+               'note': 'names whose last sessions carry a carried-forward close or a close outside '
+                       'its own range; shown, not presented as a clean reading',
+               'names': {k: dict(v, state='weak') for k, v in weak.items()}}
         with open(a.weak_out, 'w', encoding='utf-8') as f:
             json.dump(doc, f, indent=1, ensure_ascii=False)
-        print('wrote %s: %d weak, %d with no history' % (a.weak_out, len(weak), len(no_history)))
+        print('wrote %s with %d weak names' % (a.weak_out, len(weak)))
+    if a.no_history_out:
+        doc = {'schema': 'no-history-v1', 'asof': result['asof'],
+               'note': 'names the session file lists that have no bars in the panel, so there is '
+                       'nothing to compute from: they are shown with this state, not hidden',
+               'names': no_history}
+        with open(a.no_history_out, 'w', encoding='utf-8') as f:
+            json.dump(doc, f, indent=1, ensure_ascii=False)
+        print('wrote %s with %d names that have no history' % (a.no_history_out, len(no_history)))
     print('bar check on %d tickers, last %d sessions through %s: %d blocking, %d in quarantine, %d reported'
           % (len(series), a.recent, result['asof'], len(blocking), len(known), len(reported)))
     if old_counts:
