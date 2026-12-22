@@ -682,6 +682,25 @@ html{scroll-padding-top:64px}
 .row .lg{width:40px;height:40px;border-radius:10px}
 .row .lg img{inset:2px;width:calc(100% - 4px);height:calc(100% - 4px)}
 @media (max-width:560px){.row .lg{width:36px;height:36px;border-radius:9px}}
+
+.fibbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.fibbar input{background:#0d1117;border:1px solid rgba(255,255,255,.14);color:#e6edf3;border-radius:8px;padding:7px 10px;font-family:inherit;font-size:13px;direction:ltr;width:120px}
+.fibn{display:flex;gap:6px}
+.fibn button{background:#0d1219;border:1px solid #232d3d;color:#9fb2c9;font-family:inherit;font-size:12px;padding:6px 12px;border-radius:999px;cursor:pointer}
+.fibn button.on{background:#132a3a;border-color:#24506b;color:#8ecbf0}
+.fibwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:12px}
+@media (max-width:760px){.fibwrap{grid-template-columns:1fr}}
+.fibchart{background:#0d1219;border:1px solid var(--line);border-radius:10px;padding:6px}
+.fibtbl table{width:100%;border-collapse:collapse;font-size:11.5px}
+.fibtbl th,.fibtbl td{padding:5px 6px;border-top:1px solid var(--line);text-align:start}
+.fibtbl th{color:var(--dim);font-size:10.5px;font-weight:600}
+.fibtbl tr.near td{background:rgba(88,166,255,.12)}
+.fibtbl td.pos{color:#7fd7bd;font-weight:700}
+.fibtbl td.neg{color:#f0a8b4;font-weight:700}
+.fibtbl .lv{font-weight:700}
+.fibmeta{font-size:11px;color:var(--dim);line-height:1.9;margin-top:8px}
+
+.explain{display:none}
 </style>
 </head>
 <body>
@@ -708,6 +727,7 @@ html{scroll-padding-top:64px}
   <a class="sectab on" href="#top10">القايمة</a>
   <a class="sectab" href="#indSec" data-ind="1">المؤشرات</a>
   <a class="sectab" href="#vaSec">الاختراق</a>
+  <a class="sectab" href="#fibSec">فيبوناتشي</a>
   <a class="sectab" href="archive.html">الأرشيف</a>
 </nav>
 
@@ -760,6 +780,9 @@ html{scroll-padding-top:64px}
 <div class="sechead" id="vaSec"><b>الاختراق</b><span>الإغلاق فوق منطقة القيمة وفوق قمة 20 جلسة</span></div>
 <div id="vaBox"></div>
 
+<div class="sechead" id="fibSec"><b>فيبوناتشي</b><span>مستويات التصحيح على آخر 120 أو 60 أو 20 جلسة</span></div>
+<div id="fibBox" class="fibbox"></div>
+
 <div class="sechead" id="mktSec"><b>شرط السوق</b><span>قراءة واحدة لكل الأسهم</span></div>
 <div class="mktNote" id="mktNote"></div>
 
@@ -782,6 +805,7 @@ html{scroll-padding-top:64px}
     <li><b>6 الترتيب:</b> سكور من 100 = 0.35 ترتيب القوة + 0.25 القرب من القمة + 0.20 درجة الفوليوم + 0.10 السيولة + 0.10 عكس التقلب.</li>
   </ul>
 
+  <div class="explain" hidden>
   <h2>الترند والدعم والمقاومة والقوة النسبية (على كل سهم)</h2>
   <ul>
     <li><b>كلمة الترند:</b> صاعد = السعر فوق متوسط 50 والمتوسط 50 فوق 200 · هابط = العكس · عرضي = أي حالة تانية. الكلمة دي من المتوسطات اللي في الفيد نفسه، مش من سلسلة أسعار.</li>
@@ -849,6 +873,7 @@ html{scroll-padding-top:64px}
   <p>شرطين من ترند مينرفيني مش ممكن نحسبهم من الفيد لأنهم محتاجين سلسلة أسعار: متوسط 150/200 صاعد، وتقاطع حصل في الماضي. البديل المستخدم: السعر فوق متوسط 50 وفوق متوسط 200، وأداء 6 شهور موجب.</p>
   <p><b>حالة السوق:</b> EGX30 نفسه مقروء من نفس الفيد (سعره ومتوسطه 200 يوم)، والاتساع محسوب من أسهم اللقطة. مفيش عندنا سلسلة تاريخية للمؤشر في الريبو، فالحكم بيوصف اللحظة اللي الصفحة جابت فيها البيانات، مش يوم مقفول — والساعة مكتوبة فوق.</p>
   <p><b>حدود:</b> مفيش عندنا بيانات كفاية لحاجات كتير من اللي بتتقال في التحليل الفني: مفيش شموع تاريخية (فمفيش أنماط شموع ولا كسر قمم محدد ولا دعم مرسوم بالعين)، ومفيش فوليوم داخل اليوم. اللي اتحسب فوق كله من حقول الفيد الحقيقية، وأي حاجة ناقصة بتتكتب ناقصة مش بتتخم.</p>
+  </div>
 
   <div class="foot">أداة فلترة، مش توصية. الفلتر بيرتب ويقلل القايمة، والقرار قرارك.<br><span class="ver">نسخة 2026-12-21 · 16:19 بتوقيت القاهرة</span></div>
 </div>
@@ -3740,6 +3765,90 @@ document.addEventListener('click',function(e){
   e.preventDefault(); e.stopPropagation();
   if(VIEW.depth>0){ history.back(); } else { viewBack(); }
 },true);
+/* ---- فيبوناتشي ---- */
+var FIB={tick:null,n:120};
+var FIB_LEVELS=[0,23.6,38.2,50,61.8,78.6,100];
+var FIB_EXT=[127.2,161.8];
+function fibCalc(t,n){
+  var O=(STATE.ohlc&&STATE.ohlc.tickers)?STATE.ohlc.tickers[t]:null;
+  if(!O||!O.c||!O.c.length) return {err:'مفيش شموع محفوظة للسهم ده، فمفيش رسم.'};
+  var len=O.c.length;
+  if(len<n) return {err:'السهم عنده '+len+' جلسة بس، والمدى المطلوب '+n+' جلسة — مش هنرسم مدى ناقص.'};
+  var off=len-n, hi=-Infinity, lo=Infinity, hiI=-1, loI=-1, i, h, l;
+  for(i=off;i<len;i++){
+    h=(O.h&&O.h[i]!=null)?O.h[i]:O.c[i];
+    l=(O.l&&O.l[i]!=null)?O.l[i]:O.c[i];
+    if(h>hi){ hi=h; hiI=i; }
+    if(l<lo){ lo=l; loI=i; }
+  }
+  var close=O.c[len-1], d=(O.d&&O.d.length)?O.d:null;
+  return {O:O,off:off,len:len,hi:hi,lo:lo,hiI:hiI,loI:loI,close:close,
+    hiDate:d?d[hiI]:null,loDate:d?d[loI]:null,startsFrom:hiI>loI?'high':'low'};
+}
+function fibPx(f,p){ return f.hi-(f.hi-f.lo)*(p/100); }
+function fibChartSVG(f){
+  var O=f.O,n=f.len-f.off,W=640,H=280,padL=8,axisW=52,padR=10,padT=14,padB=18;
+  var x0=padL+axisW,x1=W-padR,y0=padT,y1=H-padB;
+  var lo=Math.min(f.lo,f.close),hi=Math.max(f.hi,f.close),span=(hi-lo)||1;
+  var Y=function(v){ return y1-((v-lo)/span)*(y1-y0); };
+  var X=function(i){ return x0+(n<=1?0:(i/(n-1))*(x1-x0)); };
+  var pts=[],i;
+  for(i=0;i<n;i++) pts.push(X(i).toFixed(1)+','+Y(O.c[f.off+i]).toFixed(1));
+  var h='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" preserveAspectRatio="none">';
+  FIB_LEVELS.concat(FIB_EXT).forEach(function(p){
+    var v=fibPx(f,p),y=Y(v); if(y<y0-2||y>y1+2) return;
+    var ext=FIB_EXT.indexOf(p)>=0;
+    h+='<line x1="'+x0+'" y1="'+y.toFixed(1)+'" x2="'+x1+'" y2="'+y.toFixed(1)+'" stroke="'+(ext?'#d29922':'#2b3a52')+'" stroke-width="0.9" stroke-dasharray="'+(ext?'2 4':'1 3')+'"/>';
+    h+='<text x="'+(x0+2)+'" y="'+(y-2).toFixed(1)+'" direction="ltr" fill="'+(ext?'#d29922':'#8b949e')+'" font-size="9">'+p+'% · '+num(v)+'</text>';
+  });
+  h+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#e6edf3" stroke-width="1.4"/>';
+  h+='<circle cx="'+X(f.hiI-f.off).toFixed(1)+'" cy="'+Y(f.hi).toFixed(1)+'" r="3" fill="#f85149"/>';
+  h+='<circle cx="'+X(f.loI-f.off).toFixed(1)+'" cy="'+Y(f.lo).toFixed(1)+'" r="3" fill="#2ea043"/>';
+  h+='</svg>';
+  return h;
+}
+function fibTableHTML(f){
+  var rows=FIB_LEVELS.map(function(p){return {p:p,v:fibPx(f,p),ext:false};})
+    .concat(FIB_EXT.map(function(p){return {p:p,v:fibPx(f,p),ext:true};}));
+  var near=null,nd=Infinity;
+  rows.forEach(function(r){ var d=Math.abs(r.v-f.close); if(d<nd){nd=d;near=r;} });
+  var h='<table><thead><tr><th>المستوى</th><th>السعر</th><th>البعد عن السعر</th><th>النوع</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var dist=((r.v-f.close)/f.close)*100;
+    var cls=(r.p===100?'القمة':(r.p===0?'القاع':(r.v>f.close?'مقاومة':'دعم')));
+    var nm=(r.ext?'امتداد ':'')+r.p+'%';
+    h+='<tr'+(r===near?' class="near"':'')+'><td class="lv">'+nm+(r===near?' · الأقرب':'')+'</td>'+
+       '<td class="n">\u2066'+num(r.v)+'\u2069</td>'+
+       '<td class="n '+(dist>0?'pos':'neg')+'">\u2066'+(dist>0?'+':'')+dist.toFixed(1)+'%\u2069</td>'+
+       '<td>'+cls+'</td></tr>';
+  });
+  return h+'</tbody></table>';
+}
+function fibDraw(t,n){
+  var box=document.getElementById('fibBox'); if(!box) return;
+  FIB.tick=t; FIB.n=n;
+  var head='<div class="fibbar"><input id="fibT" list="fibList" placeholder="كود السهم" value="'+esc(t||'')+'">'+
+    '<datalist id="fibList">'+((STATE.rows||[]).map(function(r){return '<option value="'+esc(r.tick)+'">';}).join(''))+'</datalist>'+
+    '<div class="fibn">'+[120,60,20].map(function(k){ return '<button type="button" data-fibn="'+k+'" class="'+(k===n?'on':'')+'">'+k+'</button>'; }).join('')+'</div></div>';
+  if(!t){ box.innerHTML=head+'<div class="anNote">اكتب كود السهم وهيرسم لوحده.</div>'; fibBind(); return; }
+  var f=fibCalc(t,n);
+  if(f.err){ box.innerHTML=head+'<div class="anNote">'+esc(f.err)+'</div>'; fibBind(); return; }
+  var body='<div class="fibwrap"><div class="fibchart">'+fibChartSVG(f)+'</div>'+
+    '<div class="fibtbl">'+fibTableHTML(f)+'</div></div>'+
+    '<div class="fibmeta">الجلسات: <span class="n">'+n+'</span> · من <span class="nw">\u2066'+esc(f.O.d?f.O.d[f.off]:'')+'\u2069</span> لـ <span class="nw">\u2066'+esc(f.O.d?f.O.d[f.len-1]:'')+'\u2069</span><br>'+
+    'القمة <span class="n">'+num(f.hi)+'</span> بتاريخ <span class="nw">\u2066'+esc(f.hiDate||'—')+'\u2069</span> · القاع <span class="n">'+num(f.lo)+'</span> بتاريخ <span class="nw">\u2066'+esc(f.loDate||'—')+'\u2069</span><br>'+
+    'الرسم بيبدأ من '+(f.startsFrom==='high'?'القمة (اتجاه هابط)':'القاع (اتجاه صاعد)')+' · السعر الحالي <span class="n">'+num(f.close)+'</span></div>';
+  box.innerHTML=head+body;
+  fibBind();
+}
+function fibBind(){
+  var i=document.getElementById('fibT');
+  if(i) i.addEventListener('change',function(){ var v=this.value.trim().toUpperCase(); if(v) fibDraw(v,FIB.n); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-fibn]'),function(b){
+    b.addEventListener('click',function(){ fibDraw(FIB.tick||'',Number(b.getAttribute('data-fibn'))); });
+  });
+}
+fibDraw('',120);
 load(false);
 setInterval(autoTick,30000);
 
