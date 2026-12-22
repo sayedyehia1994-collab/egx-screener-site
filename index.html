@@ -264,6 +264,17 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .gmeta{display:flex;flex-direction:column;line-height:1.2;text-align:start}
 .gmeta i{font-style:normal;font-size:9px;color:var(--dim)}
 .gmeta em{font-style:normal;font-size:9px;color:var(--dim)}
+.g100{font-style:normal;font-size:.52em;font-weight:600;opacity:.7;margin-inline-start:1px}
+.scoreLeg{font-size:11px;line-height:1.85;color:#8fa3bd;background:#0d1219;border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin:10px 0 0}
+.scoreLeg b{color:#cfe0f4;font-weight:700}
+.scoreLeg .n{color:#cfe0f4}
+.row .r1{gap:6px}
+.row .tkw{flex:0 1 auto;max-width:none}
+.t10c{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border:1px solid var(--cardline);border-radius:var(--r);background:var(--panel)}
+.t10c b{font-size:13px}
+.t10c .t10s{font-size:11px;color:var(--dim)}
+.t10c .moBtn{margin-inline-start:auto}
+.top10 .t10h{display:none}
 .gauge svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .gauge circle{fill:none;stroke-width:3}
 .gauge .bg{stroke:#20242b}
@@ -719,6 +730,12 @@ html{scroll-padding-top:64px}
 <div id="err"></div>
 <div class="watch" id="watchNote"></div>
 <div class="stageBar" id="stageBar"></div>
+<div class="scoreLeg" id="scoreLeg">
+  <b>السكور من ١٠٠</b> — مش نسبة مئوية ومش توقّع. بيتحسب من خمس حاجات بأوزان ثابتة:
+  قوة السهم مقابل السوق <span class="n">٣٥٪</span>، قربه من قمة ٥٢ أسبوع <span class="n">٢٥٪</span>،
+  الفوليوم النسبي مقابل السوق <span class="n">٢٠٪</span>، السيولة <span class="n">١٠٪</span>،
+  واستقرار التذبذب <span class="n">١٠٪</span>. القايمة مرتبة بالأعلى سكور الأول.
+</div>
 <div class="list" id="list"></div>
 <div id="thin"></div>
 
@@ -1659,7 +1676,7 @@ function structHTML(r){
   return h;
 }
 function gaugeHTML(v){
-  if(v==null) return '<span class="scoreWrap"><span class="gauge b-none"><b>—</b></span><span class="gmeta"><i>/100</i><em>السكور</em></span></span>';
+  if(v==null) return '<span class="scoreWrap"><span class="gauge b-none"><b>—</b></span><span class="gmeta"><em>السكور</em></span></span>';
   var band=v>=75?'high':(v>=50?'mid':'low');
   var C=2*Math.PI*15.5;
   var off=C*(1-Math.max(0,Math.min(100,v))/100);
@@ -1667,8 +1684,8 @@ function gaugeHTML(v){
     '<span class="gauge b-'+band+'">'+
       '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="15.5"/>'+
       '<circle class="fg" cx="18" cy="18" r="15.5" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>'+
-      '<b>'+v+'</b></span>'+
-    '<span class="gmeta"><i>/100</i><em>السكور</em></span></span>';
+      '<b>'+v+'<i class="g100">/100</i></b></span>'+
+    '<span class="gmeta"><em>السكور</em></span></span>';
 }
 
 
@@ -2111,6 +2128,8 @@ function fMatch(r){
   return true;
 }
 function renderFields(){
+  var _fh=document.getElementById('fields'); if(_fh){ _fh.innerHTML=''; _fh.style.display='none'; }
+  return;
   var host=document.getElementById('fields');
   if(!host){ var l=document.getElementById('list'); if(!l||!l.parentNode) return;
     host=document.createElement('div'); host.id='fields';
@@ -2246,6 +2265,8 @@ function mineBtn(r){
   return '<button type="button" class="minebtn'+(on?' on':'')+'" data-mine="'+r.tick+'">'+(on?'★ في أسهمي':'☆ أضف لأسهمي')+'</button>';
 }
 function cmpProb(a,b){
+  var sa0=(a.score==null?-1:a.score), sb0=(b.score==null?-1:b.score);
+  if(sb0!==sa0) return sb0-sa0;
   var pa=probNum(a.tick), pb=probNum(b.tick);
   if(pa!=null||pb!=null){ if(pa==null) return 1; if(pb==null) return -1; if(pb!==pa) return pb-pa;
     var ra=(probOf(a.tick)||{}).row||{}, rb=(probOf(b.tick)||{}).row||{};
@@ -3131,18 +3152,25 @@ function renderTop(){
       '<button type="button" id="ikT" class="idxT'+(STATE.onlyUp?' on':'')+'" aria-pressed="'+(STATE.onlyUp?'true':'false')+'">اتجاه صاعد بس</button>'+
       '<span class="idxc">داخل المؤشرات: <b>'+C.inIdx+'</b> · مش في أي مؤشر منشور: <b>'+C.out+'</b></span>'+
     '</div>';
-  if(rows.length) h+='<div class="t10rows">';
+  var compact='<div class="t10c"><b>أقوى الأسهم: '+rows.length+' سهم</b>'+
+    '<span class="t10s">'+(rows.length?('قوي '+nq+' · متوسط '+nm+' · ضعيف '+nd):'مفيش سهم فوق الحد '+SCORE_CUT)+'</span>'+
+    '<button type="button" id="topOpen" class="moBtn">افتح القايمة \u2039</button></div>';
+  var rowsHTML='';
+  if(rows.length) rowsHTML+='<div class="t10rows">';
   rows.forEach(function(r,ix){
     var chgCls=(r.chg==null)?'fl':(r.chg>0?'up':(r.chg<0?'dn':'fl'));
-    h+='<div class="t10r'+(ix<3?' top':'')+'" data-i="'+esc(r.sym)+'" data-t="'+esc(r.tick)+'" role="button" tabindex="0">'+
+    rowsHTML+='<div class="t10r'+(ix<3?' top':'')+'" data-open="'+esc(r.tick)+'" data-i="'+esc(r.sym)+'" data-t="'+esc(r.tick)+'" role="button" tabindex="0">'+
       '<div class="l1"><span class="rk">'+(ix+1)+'</span>'+logoHTML({sector:r.sector,logo:r.logo,tick:r.tick})+'<span class="tkw"><span class="tk">'+esc(r.tick)+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span></span>'+
       '<span class="px">'+num(r.close)+'</span>'+
       '<span class="chg '+chgCls+'">'+pct(r.chg)+'</span>'+
       '<span class="sc">'+r.score+'</span></div>'+
       '<div class="wy">'+rowChips(r)+'</div></div>';
   });
-  if(rows.length) h+='</div>';
-  el.className='top10 show'; el.innerHTML=h;
+  if(rows.length) rowsHTML+='</div>';
+  TOP_HTML=rowsHTML;
+  el.className='top10 show'; el.innerHTML=compact+h;
+  var tb=document.getElementById('topOpen');
+  if(tb) tb.addEventListener('click',function(){ viewPush('أقوى الأسهم: '+rows.length+' سهم',TOP_HTML); });
   try{ renderHot(); }catch(e){}
   }catch(e){}
 }
@@ -3635,29 +3663,49 @@ document.addEventListener('click',function(e){
   openTick(t);
 },true);
 var MO_FULL='';
-var VIEW={open:false,y:0,pushed:false};
-function openView(title,html){
-  var w=document.getElementById('viewWrap'), b=document.getElementById('viewBody');
-  if(!w||!b) return;
-  if(!VIEW.open) VIEW.y=window.scrollY||0;
+var VIEW={open:false,y:0,stack:[],depth:0};
+function viewRender(title,html,top){
+  var b=document.getElementById('viewBody'); if(!b) return;
   var tt=document.getElementById('vTitle'); if(tt) tt.textContent=title||'';
-  b.innerHTML=html; b.scrollTop=0;
-  w.hidden=false; document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden';
-  VIEW.open=true;
-  if(!VIEW.pushed){ try{ history.pushState({egxView:1},''); VIEW.pushed=true; }catch(e){} }
+  b.innerHTML=html||''; b.scrollTop=top||0;
 }
-function closeView(){
-  var w=document.getElementById('viewWrap');
-  if(!w||!VIEW.open) return;
+function viewShow(){
+  var w=document.getElementById('viewWrap'); if(!w) return;
+  w.hidden=false;
+  document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden';
+  VIEW.open=true;
+}
+function viewHide(){
+  var w=document.getElementById('viewWrap'); if(!w) return;
   w.hidden=true;
   var b=document.getElementById('viewBody'); if(b) b.innerHTML='';
   document.documentElement.style.overflow=''; document.body.style.overflow='';
-  VIEW.open=false; VIEW.pushed=false;
+  VIEW.open=false; VIEW.stack=[]; VIEW.depth=0;
   window.scrollTo(0,VIEW.y);
 }
+function viewPush(title,html){
+  var b=document.getElementById('viewBody');
+  if(VIEW.open && b){
+    VIEW.stack.push({t:(document.getElementById('vTitle')||{}).textContent,h:b.innerHTML,s:b.scrollTop});
+  } else {
+    VIEW.y=window.scrollY||0;
+  }
+  viewRender(title,html,0); viewShow();
+  try{ history.pushState({egxView:VIEW.stack.length+1},''); VIEW.depth++; }catch(e){}
+}
+function viewBack(){
+  if(VIEW.stack.length){
+    var v=VIEW.stack.pop();
+    viewRender(v.t,v.h,v.s);
+    return;
+  }
+  viewHide();
+}
+function openView(title,html){ viewPush(title,html); }
+function closeView(){ viewBack(); }
 function openOverview(){
   if(!MO_FULL) return;
-  openView('نظرة على السوق','<section class="mo">'+MO_FULL+'</section>');
+  viewPush('نظرة على السوق','<section class="mo">'+MO_FULL+'</section>');
 }
 function openCard(t){
   var r=rowOf(t); if(!r) return false;
@@ -3667,15 +3715,15 @@ function openCard(t){
   if(row) row.classList.add('open');
   var db=tmp.querySelector('.detBtn'); if(db) db.style.display='none';
   var nm=nameOf(t);
-  openView(t+' · '+((nm&&nm.ar)||r.desc||''),tmp.innerHTML);
+  viewPush(t+' · '+((nm&&nm.ar)||r.desc||''),tmp.innerHTML);
   return true;
 }
-window.addEventListener('popstate',function(){ if(VIEW.open) closeView(); });
+window.addEventListener('popstate',function(){ if(VIEW.open){ if(VIEW.depth>0) VIEW.depth--; viewBack(); } });
 document.addEventListener('click',function(e){
   var b=e.target.closest?e.target.closest('#vBack'):null;
   if(!b) return;
   e.preventDefault(); e.stopPropagation();
-  if(VIEW.pushed){ history.back(); } else { closeView(); }
+  if(VIEW.depth>0){ history.back(); } else { viewBack(); }
 },true);
 load(false);
 setInterval(autoTick,30000);
