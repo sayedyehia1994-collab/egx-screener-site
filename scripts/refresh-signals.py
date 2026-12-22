@@ -668,12 +668,30 @@ def main():
             _cat=json.load(open(_catp,encoding='utf-8'))
         except Exception:
             _cat=None
+    # ---- consensus: which stocks the implemented indicators flagged on this session ----
+    # Only indicators that actually ran on this session vote. A card that cannot run, or has
+    # no signal, is not a voter; the count of voters is printed so a 3-of-4 is never read as
+    # a 3-of-16. Long side only, which is what he trades.
+    _NOVOTE={'div','chop','tvcost','tvsltp','tvsteve','tveoc','tvrush','tvny'}
+    _voters=[c for c in cards if c['id'] not in _NOVOTE]
+    _votes=defaultdict(list)
+    for c in _voters:
+        for pk in (c.get('picks') or []):
+            t=pk.get('t')
+            if t: _votes[t].append(c['name'])
+    _cons_rows=[{'t':t,'n':len(v),'nm':nm.get(t,''),'inds':v} for t,v in _votes.items()]
+    _cons_rows.sort(key=lambda r:(-r['n'], r['t']))
+    consensus={'asof':asof,'voters':len(_voters),'catalogue_total':(len(_cat['rows']) if _cat else None),
+               'rule':('كل مؤشر متقاس وبيقدر يشتغل على الجلسة دي بيصوّت لسهم واحد بس لو إشارته اشتغلت على قفلة الجلسة. '
+                       'الترتيب بعدد المؤشرات المتفقة، والأرقام كلها من نفس اللوحة المصححة. ده اتفاق مؤشرات، مش توصية.'),
+               'rows':_cons_rows[:60]}
     guard_write('indicators.json', {'asof':asof,'bt_label':'رقم باك تست','sel_note':'الاختيار تحت لجلسة %s، آخر جلسة مقفولة'%asof,
         'state':mkt,
         'basis':('corrected daily panel, excess over the equal-weighted liquid universe (names passing the liquidity gate that session), '
                  'entry at the next open, no look-ahead, no shorting. Figures are the measured backtest results from scripts/indicator-results.csv.'),
         'indicators':cards,
-        'catalogue':_cat})
+        'catalogue':_cat,
+        'consensus':consensus})
     print('asof %s · tickers %d · va %d · div %d · skipped %d'%(asof,len(sig),va_hits,div_hits,len(skipped)))
     patch_archive(a.archive_dir, asof)
 
