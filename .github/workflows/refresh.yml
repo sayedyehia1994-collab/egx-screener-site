@@ -73,6 +73,13 @@ jobs:
       - name: Put the closed session into the panel (bulletin first, scanner for the rest)
         run: python3 scripts/append_session.py --panel /tmp/panel.csv.gz --hlc hlc_sessions.json --scan /tmp/scan.json
 
+      # A bar no price series could produce stops the run here, before levels or votes are
+      # computed from it: a support level taken across a ten-fold jump is a number someone
+      # could trade from. quarantine.json lists the names whose cause is recorded; every
+      # other inconsistent bar is written to bar-check.json and reported, not published.
+      - name: Refuse a panel with an impossible bar
+        run: python3 scripts/check-bars.py --panel /tmp/panel.csv.gz --actions charts.json --quarantine quarantine.json --out bar-check.json
+
       - name: Refresh the data files and correct the session record
         run: python3 scripts/refresh-signals.py --panel /tmp/panel.csv.gz --names scripts/ticker-names.csv --out . --archive-dir .
 
@@ -193,7 +200,7 @@ jobs:
         run: |
           git config user.name "egx-screener-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json
+          git add signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json
           for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
             [ -f "$f" ] && git add "$f"
           done
