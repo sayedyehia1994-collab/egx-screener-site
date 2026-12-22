@@ -28,8 +28,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLIP = 0.25
 
-def load_tv():
-    spec = importlib.util.spec_from_file_location('tv', os.path.join(HERE, 'tv-indicators.py'))
+def load_tv(module='tv-indicators.py'):
+    spec = importlib.util.spec_from_file_location('tv', os.path.join(HERE, module))
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 
 def load_panel(path, min_bars=200):
@@ -155,12 +155,15 @@ def main():
     ap.add_argument('--only', default='')
     ap.add_argument('--out', default='')
     ap.add_argument('--from', dest='start', default='2007-12-10')
+    ap.add_argument('--module', default='tv-indicators.py')
+    ap.add_argument('--to', dest='end', default='')
     a = ap.parse_args()
-    tv = load_tv()
+    tv = load_tv(a.module)
     pn = load_panel(a.panel)
     m = pn['m']
     lo = pn['didx'].get(a.start, 0)
-    window = np.zeros(m, dtype=bool); window[lo:] = True
+    hi = pn['didx'].get(a.end, m-1) if a.end else m-1
+    window = np.zeros(m, dtype=bool); window[lo:hi+1] = True
     names = [x.strip() for x in a.only.split(',') if x.strip()] or list(tv.EVENTS)
     res = {}
     if a.out and os.path.exists(a.out):
@@ -173,7 +176,7 @@ def main():
             s5 = st[5]
             print('%-38s events %6d  ex5 %s  t5 %s  med5 %s  hit5 %s' % (
                 name, s5['n'], s5['ex'], s5['t'], s5['med'], s5['hit']))
-    if not a.only:
+    if not a.only and hasattr(tv, 'mcost_state'):
         res.update({k: dict(kind='descriptive', **v) for k, v in descriptive(pn, tv, window).items()})
         for k, v in res.items():
             if v.get('kind') == 'descriptive':
