@@ -1039,14 +1039,18 @@ svg text{fill:#5b6472}
 .cons .ch b{font-size:12.5px;color:#115882}
 .cons .ch span{font-size:10.5px;color:var(--dim)}
 .cons .cw{padding:7px 11px;font-size:10.5px;color:#8a6d1f;background:#fbf6e9;border-top:1px solid #f3ecd9;line-height:1.45}
-.cons .cr{display:grid;grid-template-columns:22px 58px auto 1fr;gap:3px 8px;padding:7px 11px;border-top:1px solid #f0f3f7;font-size:12px;cursor:pointer}
+.cons .cr{display:grid;grid-template-columns:16px 22px auto auto auto;align-items:center;gap:3px 7px;padding:7px 11px;border-top:1px solid #f0f3f7;font-size:12px;cursor:pointer}
 .cons .cr:hover{background:#fafcfe}
 .cons .cr .rk{color:var(--grey,#9aa4b2);font-size:11px;font-variant-numeric:tabular-nums}
 .cons .cr .tk{font-weight:700;direction:ltr;text-align:right}
 .cons .cr .nv{font-size:11px;font-weight:700;color:#115882;background:#eaf2f8;border-radius:6px;padding:1px 7px;justify-self:start;white-space:nowrap}
-.cons .cr .il{grid-column:2/5;font-size:10.5px;color:var(--dim);line-height:1.4}
+.cons .cr .il{grid-column:1/6;font-size:10.5px;color:var(--dim);line-height:1.4;margin-top:2px}
+.cons .cr .vd{font-size:10px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.cons .cr .vd.q{background:#e8f5ec;color:#136b3a}.cons .cr .vd.m{background:#fdf7e3;color:#8a6d1f}.cons .cr .vd.d{background:#fbecec;color:#a51c33}
+.cons .cr .lg{width:20px;height:20px;border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cons .cr .lg img{width:100%;height:100%;object-fit:contain}
 .cons .ce{padding:9px 11px;font-size:11px;color:var(--dim)}
-@media (max-width:560px){.cons .cr{grid-template-columns:18px 52px auto;font-size:11.5px}.cons .cr .il{grid-column:1/4}}
+@media (max-width:560px){.cons .cr{grid-template-columns:14px 20px auto auto auto;font-size:11.5px;gap:3px 5px}.cons .cr .il{grid-column:1/6;font-size:10px}}
 </style>
 <script>
 (function(){
@@ -3347,8 +3351,11 @@ function renderCons(){
   h+='<div class="cw">'+esc2((C.voters||0)+' مؤشر صوّتوا على الجلسة دي'+(tot?(' من '+tot+' مؤشر في القائمة'):'')+' · المؤشرات اللي مش متقاس أو مش بتشتغل مش بتصوّت. ده اتفاق مؤشرات على إشاراتها، مش توصية شراء أو بيع.')+'</div>';
   var max=C.rows[0].n||1;
   C.rows.forEach(function(r,i){
+    var rr=rowOf(r.t); var sg=rr?strengthOf(rr):null;
     h+='<div class="cr" data-open="'+esc2(r.t)+'"><span class="rk">'+(i+1)+'</span>'+
+       '<span class="lg">'+logoHTML(rr||{tick:r.t})+'</span>'+
        '<span class="tk">'+esc2(r.t)+'</span>'+
+       (sg?'<span class="vd '+sg.cls+'">'+sg.lvl+'</span>':'')+
        '<span class="nv">'+r.n+' مؤشر</span>'+
        '<span class="il">'+esc2((r.inds||[]).join(' · '))+'</span></div>';
   });
