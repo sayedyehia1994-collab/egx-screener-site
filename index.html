@@ -906,7 +906,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div id="fibBox" class="fibbox"></div>
 </div>
 
-<div class="foot">أداة فلترة، مش توصية. الفلتر بيرتب ويقلل القايمة، والقرار قرارك.<br><span class="ver">نسخة 2026-12-21 · 16:19 بتوقيت القاهرة</span></div>
+<div class="foot">أداة فلترة، مش توصية. الفلتر بيرتب ويقلل القايمة، والقرار قرارك.<br><span class="ver" id="verLine"></span></div>
 </div>
 
 </div>
@@ -2511,6 +2511,14 @@ function stTime(iso){
   return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 }
 function stDate(iso){ return iso?String(iso).slice(0,10):null; }
+function renderVer(){
+  var el=document.getElementById('verLine'); if(!el) return;
+  var k=(STATE.lastSession&&STATE.lastSession.key)?String(STATE.lastSession.key).slice(0,10):null;
+  if(!k){ el.textContent=''; return; }
+  var lab=(STATE.lastSession&&STATE.lastSession.label)?STATE.lastSession.label:arDate(k);
+  var f=STATE.fetched?cairoParts(STATE.fetched):null;
+  el.textContent='نسخة جلسة '+lab+(f?(' · تحديث '+f.hour+':'+f.minute+' بتوقيت القاهرة'):'');
+}
 function renderSessLine(){
   var el=document.getElementById('sessLine'); if(!el) return;
   function fdd(x){ x=String(x||''); return x.length>=10?(x.slice(8,10)+'/'+x.slice(5,7)):x; }
@@ -3463,6 +3471,7 @@ function render(){
   var f=STATE.fetched?cairoParts(STATE.fetched):null;
   renderStale();
   renderSessLine();
+  renderVer();
   renderStatus();
   renderHero(f);
   $('meta').innerHTML=STATE.rows.length+' سهم في القيد · '+STATE.uni.length+' متداول عليهم بيانات كاملة'+
