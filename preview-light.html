@@ -742,6 +742,13 @@ html{scroll-padding-top:64px}
 .fibtbl td.n,.fibtbl th:nth-child(2),.fibtbl th:nth-child(3){font-variant-numeric:tabular-nums;text-align:end;font-weight:600}
 .fibwrap{gap:20px}
 .fibsay{margin-top:10px}
+
+/* fib pass 4 */
+.fibwrap{align-items:start}
+.fibtbl td:nth-child(4),.fibtbl th:nth-child(4){white-space:nowrap}
+.fiblabs .flab.px{border-color:#1d4ed8;background:rgba(238,246,255,.96);color:#1d4ed8}
+.fiblabs .flab.px b{color:#1d4ed8}
+.fibcv{position:relative}
 </style>
 </head>
 <body>
@@ -3808,17 +3815,13 @@ function fibNear(f){
 }
 function fibDate(iso){
   if(!iso) return '—';
+  var M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   var p=String(iso).slice(0,10).split('-');
   if(p.length<3) return String(iso);
-  var M=(typeof months!=='undefined'&&months)?months:null;
-  var m=M?(M[Number(p[1])-1]||p[1]):p[1];
+  var m=M[Number(p[1])-1]||p[1];
   return Number(p[2])+' '+m+' '+p[0];
 }
-function fibDir(f){
-  var tk=f.tick||FIB.tick, rows=(STATE.rows||[]), i;
-  for(i=0;i<rows.length;i++){ if(rows[i].tick===tk){ var v=rows[i].verdict; if(v==='صاعد'||v==='هابط'||v==='متضارب') return v; break; } }
-  return (f.zeroEnd==='high')?'هابط':'صاعد';
-}
+function fibDir(f){ return (f.zeroEnd==='high')?'صاعد':'هابط'; }
 function fibChips(f){
   var d=fibDir(f), cls=(d==='صاعد'?'up':(d==='هابط'?'dn':'mix')), sym=(d==='صاعد'?'▲':(d==='هابط'?'▼':'↔'));
   return '<div class="fibchips">'+
@@ -3854,19 +3857,28 @@ function fibChartSVG(f){
     marks.push({p:p,v:v,y:y,ext:ext});
     h+='<line x1="'+x0+'" y1="'+y.toFixed(1)+'" x2="'+x1+'" y2="'+y.toFixed(1)+'" stroke="'+(ext?'#9a6700':'#94a3b8')+'" stroke-width="1.2" stroke-dasharray="'+(ext?'3 4':'2 3')+'"/>';
   });
+  var yc=Y(f.close);
+  h+='<line x1="'+x0+'" y1="'+yc.toFixed(1)+'" x2="'+x1+'" y2="'+yc.toFixed(1)+'" stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="4 3" opacity="0.75"/>';
   h+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#111418" stroke-width="1.4"/>';
+  marks.push({p:null,v:f.close,y:yc,ext:false,kind:'close'});
   h+='<circle cx="'+X(f.hiI-f.off).toFixed(1)+'" cy="'+Y(f.hi).toFixed(1)+'" r="3" fill="#b42318"/>';
   h+='<circle cx="'+X(f.loI-f.off).toFixed(1)+'" cy="'+Y(f.lo).toFixed(1)+'" r="3" fill="#1a7f37"/>';
   return {svg:(h+'</svg>').replace(/<text[^>]*>[^<]*<\/text>/g,''),marks:marks};
 }
 function fibBlock(f){
-  var r=fibChartSVG(f), near=fibNear(f), out='', lastY=-999;
-  var ms=r.marks.slice().sort(function(a,b){return a.y-b.y;});
-  ms.forEach(function(m){
-    var isNear=(near&&m.p===near.p&&!m.ext);
-    if(!isNear && Math.abs(m.y-lastY)<11) return;
-    lastY=m.y;
-    out+='<span class="flab'+(m.ext?' ext':'')+(isNear?' near':'')+'" style="top:'+m.y.toFixed(1)+'px"><b>'+m.p+'%</b><i>'+num(m.v)+'</i></span>';
+  var r=fibChartSVG(f), near=fibNear(f), out='';
+  var items=r.marks.map(function(m){
+    var isNear=(m.kind!=='close'&&near&&m.p===near.p&&!m.ext);
+    var cls='flab'+(m.ext?' ext':'')+(m.kind==='close'?' px':'')+(isNear?' near':'');
+    var inner=(m.kind==='close')?'<b>'+num(m.v)+'</b>':'<b>'+m.p+'%</b><i>'+num(m.v)+'</i>';
+    return {y0:m.y, pri:(m.kind==='close'?0:(isNear?1:2)),
+      html:'<span class="'+cls+'" style="top:'+m.y.toFixed(1)+'px">'+inner+'</span>'};
+  });
+  items.sort(function(a,b){ return (a.pri-b.pri)||(a.y0-b.y0); });
+  var placed=[];
+  items.forEach(function(it){
+    for(var k=0;k<placed.length;k++){ if(Math.abs(placed[k]-it.y0)<13) return; }
+    placed.push(it.y0); out+=it.html;
   });
   return '<div class="fibcv">'+r.svg+'<div class="fiblabs">'+out+'</div></div>';
 }
@@ -3881,10 +3893,9 @@ function fibTableHTML(f){
   var rows=fibRows(f), near=fibNear(f);
   var h='<table><thead><tr><th>المستوى</th><th>السعر</th><th>البعد عن السعر</th><th>النوع</th></tr></thead><tbody>';
   rows.filter(function(r){return !r.ext;}).forEach(function(r){
-    var dist=((r.v-f.close)/f.close)*100, cls;
-    if(Math.abs(r.v-f.hi)<0.005) cls='دعم (القمة)';
-    else if(Math.abs(r.v-f.lo)<0.005) cls='دعم (القاع)';
-    else cls=(r.v>f.close?'مقاومة':'دعم');
+    var dist=((r.v-f.close)/f.close)*100;
+    var end=(Math.abs(r.v-f.hi)<0.005)?'القمة':((Math.abs(r.v-f.lo)<0.005)?'القاع':null);
+    var cls=(r.v>f.close?'مقاومة':'دعم')+(end?' ('+end+')':'');
     h+=fibRowHTML(r,dist,cls,(near&&r.p===near.p));
   });
   h+='</tbody></table>';
