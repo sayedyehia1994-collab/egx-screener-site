@@ -3621,6 +3621,7 @@ document.addEventListener('click',function(e){
   e.preventDefault(); e.stopPropagation();
   openTick(t);
 },true);
+window.__dbg=function(t){var u=STATE.uni||[],rw=STATE.rows||[];var f=function(a){for(var i=0;i<a.length;i++){if(a[i]&&a[i].tick===t)return a[i];}return null;};var x=f(u);return {inUni:!!x,traded:x?!!x.traded:null,hasData:x?!!x.hasData:null,uniLen:u.length,rowsLen:rw.length,inRows:!!f(rw),universe:STATE.universe,armed:(STATE.armed||[]).length,alerts:(function(){try{return alertIds().length}catch(e){return 'err'}})()};};
 load(false);
 setInterval(autoTick,30000);
 
