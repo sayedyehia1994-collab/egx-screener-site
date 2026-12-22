@@ -873,10 +873,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   الكلمة اللي جنب الحلقة هي حكم الصف: <b>قوي</b> 75 وأكتر · <b>متوسط</b> 50–74 · <b>ضعيف</b> أقل من 50.
 </div>
 <div class="list" id="list"></div>
-<div id="thin"></div>
 
-<div class="sechead" id="mktSec"><b>شرط السوق</b><span>قراءة واحدة لكل الأسهم</span></div>
-<div class="mktNote" id="mktNote"></div>
 
 <div class="second" id="second">
   <button class="secHead" id="secHead" type="button" aria-expanded="false"><b>رأي تاني</b><span>سكانر مستقل على نفس الأسهم</span></button>
@@ -1775,25 +1772,14 @@ function trendLine(r){
          '<div class="tline"><span class="tl">الأرقام:</span>'+parts.join('<span class="sep">·</span>')+'</div>';
 }
 function checklist(r){
-  var g=STATE.regime||{}, idx=STATE.idx;
-  var c1=(idx&&idx.close!=null&&idx.sma200!=null&&g.breadth200!=null)?!!(g.idxAbove&&g.breadth200>=55):null;
   var c2=(r.sma50!=null&&r.sma200!=null&&r.close!=null)?!!(r.close>r.sma50&&r.sma50>r.sma200):null;
   var c3=(r.rs3!=null&&r.rs6!=null)?!!(r.rs3>0&&r.rs6>0):null;
   var c4=STATE.held?null:((r.turnPace!=null&&r.relRvol!=null)?!!(r.turnPace>=1.5&&r.relRvol>1):null);
   var stock=[['الاتجاه',c2],['القوة',c3],['السيولة',c4]];
   var met=stock.filter(function(x){return x[1]===true;}).length;
   var held=stock.filter(function(x){return x[1]===null;}).length;
-  var all=(met===3&&c1===true);
-  var got=met+(c1===true?1:0);              /* the market gate is the fourth condition */
-  var vd;
-  if(all){ vd='<span class="vd buy">فرصة شراء</span>'; }
-  else{
-    var why='';
-    if(c1===false) why=(met===3?' · السوق بس ناقص':' · السوق ناقص');
-    else if(c1===null) why=' · السوق مش مقروء';
-    if(held) why+=' ('+held+' معلّقة)';
-    vd='<span class="vd wait">'+got+' من 4'+why+'</span>';
-  }
+  var vd=(met===3)?'<span class="vd buy">فرصة شراء</span>'
+    :('<span class="vd wait">'+met+' من 3'+(held?(' ('+held+' معلّقة)'):'')+'</span>');
   var chips=stock.map(function(x){
     var cls=x[1]===true?'ok':(x[1]===false?'no':'hold');
     var m=x[1]===true?'✓':(x[1]===false?'✗':'—');
@@ -3016,8 +3002,6 @@ function renderStageView(){
   }
   $('list').innerHTML=h;
   STATE.shownRows=rows;
-  renderMktNote(rows);
-  renderThin();
   var wn=$('watchNote'); if(wn) wn.className='watch';
 }
 
@@ -3387,11 +3371,9 @@ function renderList(){
   $('list').innerHTML=h;
   try{ renderAlerts(); }catch(e){} try{ renderUnscored(); }catch(e){} try{ renderQRes(); }catch(e){} try{ renderMine(); }catch(e){} try{ renderFields(); }catch(e){}
   STATE.shownRows=rows;
-  renderMktNote(rows);
   openSyms.forEach(function(sym){
     var el=document.querySelector('.row[data-i="'+sym+'"]'); if(el) el.classList.add('open');
   });
-  renderThin();
   var wn=$('watchNote');
   if(wn){
     if(STATE.armed.length===0 && !STATE.onlyPass && STATE.uni.length){
@@ -3401,23 +3383,6 @@ function renderList(){
         :'مفيش سهم عدّى مرحلة التفعيل في الجلسة دي، فالصفحة بتوريك <b>أقوى 25 سهم</b> من اللي عدّوا السيولة، مرتبين بالسكور. الدعم والمقاومة والقوة النسبية ووقف أي مرحلة كلهم جوه «التفاصيل» بتاعة كل سهم. دي قايمة متابعة، مش توصية دخول.');
     } else wn.className='watch';
   }
-}
-
-function renderMktNote(rows){
-  var el=$('mktNote'); if(!el) return;
-  var g=STATE.regime||{}, idx=STATE.idx;
-  if(!(idx&&idx.close!=null&&idx.sma200!=null&&g.breadth200!=null)){ el.className='mktNote'; el.innerHTML=''; return; }
-  var ok=!!(g.idxAbove&&g.breadth200>=55);
-  var f=STATE.fetched?cairoParts(STATE.fetched):null;
-  el.className='mktNote show';
-  el.innerHTML='<b>شرط السوق ('+(ok?'✓ متحقق':'✗ مش متحقق')+'):</b> '+
-    (ok?'يوم شراء — EGX30 فوق متوسط 200 يوم، و':'يوم قعود — ')+
-    'EGX30 عند <b>'+num(idx.close,0)+'</b> مقابل متوسط 200 يوم <b>'+num(idx.sma200,0)+'</b>، و'+
-    '<b>'+Math.round(g.breadth200)+'%</b> من الأسهم فوق متوسطها 200 يوم. '+
-    'ده شرط السوق: واحد لكل الأسهم، مش لكل سهم على حدة. عشان كده عدّاد الصف بيعد التلات شروط الخاصة بالسهم بس («X من 3»)، '+
-    'وحالة السوق بتتعرض جنبه كعلامة هادية «والسوق ✓/✗». وجوده هنا معناه إنه '+
-    (ok?'متحقق للجميع.':'مش متحقق لأي سهم النهاردة، مهما كانت شطارة السهم نفسه.')+
-    trendCoverageNote();
 }
 
 function trendCoverageNote(){
@@ -3436,22 +3401,6 @@ function trendCoverageNote(){
   return out;
 }
 
-function renderThin(){
-  var el=$('thin'); if(!el) return;
-  var thin=STATE.rows.filter(function(r){return r.traded&&!r.hasData;});
-  var notTraded=STATE.rows.filter(function(r){return !r.traded;});
-  if(!thin.length&&!notTraded.length){ el.innerHTML=''; return; }
-  var h='<div class="thinBox"><div class="h"><b>أسهم مش كفاية بياناتها ('+thin.length+')</b> — '+
-    'مستبعدين من الترتيب، ومبنحسبش لهم ترند ولا مستويات ولا وقف، وبنقول السبب بدل ما نطلع إشارة.</div>';
-  thin.slice(0,25).forEach(function(r){
-    h+='<div class="r"><b>'+r.tick+'</b><span>'+missingWhy(r)+'</span></div>';
-  });
-  if(thin.length>25) h+='<div class="more">و'+(thin.length-25)+' سهم كمان بنفس الحالة.</div>';
-  if(notTraded.length) h+='<div class="more">و'+notTraded.length+' سهم ما اتداولوش خالص في الجلسة الأخيرة — مستبعدين من الأول.</div>';
-  h+='</div>';
-  el.innerHTML=h;
-  bidiSigns(el);
-}
 
 
 /* ---------- separate views: one page per tab (2026-12-22) ---------- */
