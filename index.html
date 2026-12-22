@@ -1882,6 +1882,16 @@ function probNum(t){
   var x=probOf(t); if(!x) return null;
   return x.ok ? x.row.band_observed_pct : null;
 }
+function cmpProb(a,b){
+  var pa=probNum(a.tick), pb=probNum(b.tick);
+  if(pa!=null||pb!=null){ if(pa==null) return 1; if(pb==null) return -1; if(pb!==pa) return pb-pa;
+    var ra=(probOf(a.tick)||{}).row||{}, rb=(probOf(b.tick)||{}).row||{};
+    if((rb.probability_pct||0)!==(ra.probability_pct||0)) return (rb.probability_pct||0)-(ra.probability_pct||0); }
+  var sa=strengthOf(a), sb=strengthOf(b);
+  var na=sa?sa.n:-1, nb=sb?sb.n:-1;
+  if(nb!==na) return nb-na;
+  return (b.score||0)-(a.score||0);
+}
 function probChip(r){
   var x=probOf(r.tick); if(!x) return '';
   if(!x.ok) return '<span class="fchip">احتمال: مش مقيس</span>';
@@ -1919,7 +1929,7 @@ function loadProbability(){
   (function next(i){
     if(i>=paths.length) return;
     fetch(paths[i],{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(j){ STATE.prob=j; try{ renderTop(); renderList(); }catch(e){} })
+      .then(function(j){ if(!j||!j.scores) throw 0; STATE.prob=j; try{ renderTop(); renderList(); }catch(e){} })
       .catch(function(){ next(i+1); });
   })(0);
 }
@@ -2526,15 +2536,7 @@ function renderTop(){
   var rows=(STATE.uni||[]).filter(function(r){ return r.score!=null && r.score>=SCORE_CUT; });
   if(STATE.onlyIdx) rows=rows.filter(function(r){ var m=memOf(r.tick); return m && m.tier!=='outside' && m.tier!=='unsettled'; });
   if(STATE.onlyUp) rows=rows.filter(function(r){ return trendVerdict(r).state==='up'; });
-  rows.sort(function(a,b){
-    var pa=probNum(a.tick), pb=probNum(b.tick);
-    if(pa!=null||pb!=null){ if(pa==null) return 1; if(pb==null) return -1; if(pb!==pa) return pb-pa;
-      var ra=(probOf(a.tick)||{}).row||{}, rb=(probOf(b.tick)||{}).row||{};
-      if((rb.probability_pct||0)!==(ra.probability_pct||0)) return (rb.probability_pct||0)-(ra.probability_pct||0); }
-    var sa=strengthOf(a), sb=strengthOf(b);
-    var na=sa?sa.n:-1, nb=sb?sb.n:-1;
-    if(nb!==na) return nb-na;
-    return (b.score||0)-(a.score||0); });
+  rows.sort(cmpProb);
   var C=idxCounts();
   var nq=0,nm=0,nd=0,nn=0;
   rows.forEach(function(r){ var s=strengthOf(r); if(!s){nn++;return;} if(s.lvl==='قوي')nq++; else if(s.lvl==='متوسط')nm++; else nd++; });
@@ -2568,13 +2570,13 @@ function renderList(){
   else {
     rows=STATE.uni.slice();
     if(STATE.universe!=='ALL') rows=rows.filter(inUniverse);
-    rows.sort(function(a,b){ return (b.score||0)-(a.score||0); });
+    rows.sort(cmpProb);
     if(STATE.armed.length===0){                          // nothing armed: ranked watchlist
       var pool=STATE.uni.filter(function(r){return STATE.s1.indexOf(r)>=0;});
       if(!pool.length) pool=STATE.uni.slice();
       rows=pool;
       if(STATE.universe!=='ALL') rows=rows.filter(inUniverse);
-      rows.sort(function(a,b){ return (b.score||0)-(a.score||0); });
+      rows.sort(cmpProb);
       rows=rows.slice(0,25);
     } else rows=rows.slice(0,80);
   }
