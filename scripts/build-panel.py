@@ -154,6 +154,16 @@ def extract(payload, ticker):
                      q['volume'][i] or 0 if q.get('volume') else 0])
     rows.sort(key=lambda r: r[0])
     splits = sorted((block.get('events') or {}).get('splits', {}).values(), key=lambda s: s['date'])
+    # A name that has traded for years cannot have a handful of bars: a payload like that is
+    # a truncated fetch, not a new listing, and it must fail loudly instead of sliding under
+    # the 60-bar floor and disappearing from levels without a word (GTWL, 2026-12-22).
+    meta = block.get('meta') or {}
+    first_trade = meta.get('firstTradeDate')
+    if first_trade:
+        age_years = (time.time() - first_trade) / (365.25 * 86400)
+        if age_years > 2 and len(rows) < 200:
+            raise PanelBuildError('FETCH_SHORT: %s first traded %s but the payload carries only %d bars'
+                                  % (ticker, time.strftime('%Y-%m-%d', time.gmtime(first_trade)), len(rows)))
     return rows, splits
 
 
