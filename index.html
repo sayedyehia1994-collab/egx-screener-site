@@ -888,6 +888,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div class="sechead" id="indSec"><b>المؤشرات</b><span>أرقام باك تست لكل مؤشر، واختيار آخر جلسة</span></div>
 <div class="secnav" id="secnav"><button type="button" class="secbtn" id="indBtn" aria-expanded="false"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>افتح الكروت</span></button></div>
 <div class="indbox" id="indBox"></div>
+<div class="catbar"><input id="catQ" type="search" placeholder="فلتر بالاسم أو النوع أو المؤلف" autocomplete="off"><span class="catn" id="catN"></span></div>
+<div class="icat" id="indCat"></div>
 
 
 </div>
@@ -1004,6 +1006,25 @@ svg text{fill:#5b6472}
   .sectab svg{width:11px;height:11px;display:none}
   .sectab[data-view="list"] svg{display:inline-block}
 }
+
+/* catalogue: every TradingView script we know of, measured or not */
+.catbar{display:flex;align-items:center;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
+.catbar input{flex:1 1 180px;min-width:140px;font:inherit;font-size:12px;padding:6px 9px;border:1px solid var(--line,#e3e7ee);border-radius:8px;background:#fff;color:inherit}
+.catbar .catn{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.icat{border:1px solid var(--cardline,#e8ecf2);border-radius:10px;background:#fff;overflow:hidden}
+.icat .cath{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#f5f7fa;font-size:11.5px;font-weight:700;color:#115882}
+.icat .cath span{font-weight:600;color:var(--dim)}
+.icrow{display:grid;grid-template-columns:34px 1fr auto;gap:2px 8px;padding:6px 10px;border-top:1px solid #f0f3f7;font-size:12px}
+.icrow .n{color:var(--grey,#9aa4b2);font-variant-numeric:tabular-nums;font-size:11px}
+.icrow .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icrow .nm a{color:inherit;text-decoration:none}
+.icrow .au{font-size:10.5px;color:var(--dim);grid-column:2}
+.icrow .ln{grid-column:2/4;font-size:10.5px;color:var(--dim)}
+.icrow .cc{font-size:10px;color:#115882;background:#f1f6f9;border-radius:6px;padding:1px 6px;align-self:start}
+.icrow.s-measured .ln{color:#1e614e;font-weight:600}
+.icrow.s-cannot .ln{color:#a51c33}
+.icrow.s-wait .ln,.icrow.s-waiti .ln{color:#8a6d1f}
+@media (max-width:560px){.icrow{grid-template-columns:26px 1fr;font-size:11.5px}.icrow .cc{display:none}}
 </style>
 <script>
 (function(){
@@ -3221,7 +3242,40 @@ function renderInd(){
   });
   el.innerHTML=h;
   el.className='indbox'+(STATE.indOpen?' open':'');
+  try{ bindCat(); renderCat(); }catch(e){}
 }
+
+var CATOPEN={};
+function renderCat(){
+  var el=$('indCat'); if(!el) return;
+  var D=STATE.ind; var rows=(D&&D.catalogue&&D.catalogue.rows)||[];
+  if(!rows.length){ el.innerHTML=''; return; }
+  var q=(($('catQ')&&$('catQ').value)||'').trim().toLowerCase();
+  var cats=['Liquidity','Support and resistance','Moving averages','Oscillators','Momentum','Volume','Volatility','Trend and structure','Market internals','Uncategorised'];
+  var CATAR={'Liquidity':'سيولة','Support and resistance':'دعم ومقاومة','Moving averages':'متوسطات','Oscillators':'مذبذبات','Momentum':'زخم','Volume':'فوليوم','Volatility':'تقلب','Trend and structure':'اتجاه وهيكل','Market internals':'مؤشرات سوق','Uncategorised':'غير مصنّف'};
+  var byCat={}; rows.forEach(function(r){ (byCat[r.cat]=byCat[r.cat]||[]).push(r); });
+  var h=''; var shown=0;
+  cats.forEach(function(c){
+    var list=byCat[c]||[];
+    if(q) list=list.filter(function(r){ return ((r.name||'')+' '+(r.author||'')+' '+(CATAR[c]||c)).toLowerCase().indexOf(q)>=0; });
+    if(!list.length) return;
+    shown+=list.length;
+    h+='<div class="cath"><b>'+(CATAR[c]||c)+'</b><span>'+list.length+' مؤشر</span></div>';
+    list.forEach(function(r){
+      var cls=r.state==='measured'?'s-measured':(r.state==='cannot'?'s-cannot':(r.state==='waiting_intraday'?'s-waiti':'s-wait'));
+      h+='<div class="icrow '+cls+'"><span class="n">'+r.n+'</span>'+
+         '<span class="nm"><a href="'+esc2(r.href)+'" target="_blank" rel="noopener">'+esc2(r.name)+'</a></span>'+
+         '<span class="cc">ص'+(r.page||'')+'</span>'+
+         (r.author?'<span class="au">'+esc2(r.author)+'</span>':'')+
+         '<span class="ln">'+esc2(r.line||'')+'</span></div>';
+    });
+  });
+  el.innerHTML=h||'<div class="cath"><b>مفيش نتايج للفلتر ده</b></div>';
+  var n=$('catN'); if(n){ var c=(D.catalogue&&D.catalogue.counts)||[]; var tot=rows.length;
+    n.textContent=tot+' مؤشر · ظاهر '+shown+(q?'':' · '+(function(){var o={};c.forEach(function(x){o[x[0]]=x[1];});return 'متقاس '+(o.measured||0)+' · مستني '+((o.waiting||0))+' · داخل الجلسة '+((o.waiting_intraday||0))+' · مش بيشتغل '+((o.cannot||0));})()); }
+}
+function bindCat(){ var q=$('catQ'); if(q&&!q._b){ q._b=1; q.addEventListener('input',function(){ renderCat(); }); } }
+
 function toggleInd(){
   STATE.indOpen=!STATE.indOpen;
   var b=$('indBtn'); if(b) b.setAttribute('aria-expanded', STATE.indOpen?'true':'false');
