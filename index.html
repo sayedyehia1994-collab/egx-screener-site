@@ -383,7 +383,12 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .tkw{display:inline-flex;flex-direction:column;line-height:1.12;min-width:0;flex:0 0 auto;max-width:min(46vw,260px)}
 .tkr{white-space:nowrap}
 .tnm{font-size:11px;color:#9aa4b2;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
-@media (max-width:520px){ .tnm{max-width:150px} }
+@media (max-width:560px){
+  .tnm{max-width:132px}
+  .row .r1{gap:6px}
+  .row svg.spk{display:none}
+  .row .gauge{transform:scale(.92)}
+}
 .row .lg{width:30px;height:30px;border-radius:8px;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06)}
 .mchip .lg{transform:scale(.8)}
 .mopen i{font-style:normal;font-size:10.5px;color:var(--dim);margin-inline-start:4px}
