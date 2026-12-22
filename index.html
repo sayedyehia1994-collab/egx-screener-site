@@ -361,6 +361,21 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .hot .ar{font-size:12px;color:var(--dim);line-height:1.95;margin-top:6px}
 .hotrows{margin-top:8px}
 .probblk .b{line-height:1.9}
+.qres{display:none;position:absolute;z-index:40;background:#161b22;border:1px solid rgba(255,255,255,.12);border-radius:8px;min-width:300px;max-width:420px;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.qres.on{display:block}
+.qhit{display:flex;gap:8px;align-items:center;padding:7px 10px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px}
+.qhit:hover{background:rgba(88,166,255,.12)}
+.qk{font-weight:700;color:#e6edf3;direction:ltr;min-width:52px}
+.qn{flex:1;color:#c9d1d9}
+.qp{color:var(--dim);direction:ltr}
+.qempty{padding:8px 10px;color:var(--dim);font-size:12px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.mchip{display:inline-flex;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden}
+.mopen{background:none;border:0;color:#e6edf3;font-size:12px;padding:4px 8px;cursor:pointer;font-family:inherit}
+.mopen b{direction:ltr}
+.mdel{background:none;border:0;color:var(--dim);font-size:14px;padding:2px 8px;cursor:pointer}
+.minebtn{display:block;margin:0 0 6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:#c9d1d9;border-radius:12px;padding:4px 10px;font-size:11.5px;cursor:pointer;font-family:inherit}
+.minebtn.on{border-color:rgba(240,180,41,.6);color:#f0b429}
 .achips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
 .achip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#c9d1d9;border-radius:14px;padding:4px 10px;font-size:11.5px;cursor:pointer;font-family:inherit}
 .achip.on{background:rgba(88,166,255,.18);border-color:rgba(88,166,255,.55);color:#e6edf3}
@@ -579,6 +594,7 @@ html{scroll-padding-top:64px}
 
 <div class="ctl">
   <input type="search" id="q" placeholder="دوّر على سهم…" autocomplete="off">
+  <div id="qres" class="qres"></div>
   <input type="number" id="cap" class="cap" inputmode="numeric" min="0" step="1000" placeholder="رأس المال (جنيه)">
   <button class="chip" id="onlyPass">المؤهلين بس</button>
   <button class="chip" id="reload">تحديث</button>
@@ -734,7 +750,7 @@ var IDX70=IDX100.filter(function(t){return IDX30.indexOf(t)<0;});
 
 var FVG={"asof":"2026-12-20","rule":"3-candle FVG, size>=0.5 ATR(14), displacement candle body>=0.5 ATR, unfilled, max age 120 sessions","tickers":{"ABUK":{"c":69.59,"b":[],"a":[[85.5,87.75,2.79,0.56,"2026-11-02",22.86]]},"ACAMD":{"c":1.64,"b":[],"a":[[1.71,1.78,4.24,0.85,"2026-12-16",4.27]]},"ADCI":{"c":208.99,"b":[],"a":[[247.0,258.62,4.86,0.98,"2026-11-26",18.19]]},"ADPC":{"c":2.8,"b":[],"a":[[3.3,3.47,5.47,1.09,"2026-10-13",17.86],[4.33,4.46,3.18,0.72,"2026-08-19",54.64]]},"AJWA":{"c":306.72,"b":[[269.9,293.0,7.4,1.26,"2026-11-30",4.47]],"a":[]},"ALUM":{"c":18.55,"b":[],"a":[[26.0,26.65,2.55,0.54,"2026-09-22",40.16]]},"AMER":{"c":3.55,"b":[[2.88,2.99,3.48,0.78,"2026-07-12",15.77],[2.52,2.72,7.17,1.68,"2026-07-08",23.38]],"a":[]},"AMES":{"c":33.85,"b":[],"a":[[43.9,47.5,9.11,0.75,"2026-11-18",29.69],[94.5,104.59,11.6,0.77,"2026-09-03",179.17]]},"AMIA":{"c":14.52,"b":[[9.03,9.41,3.82,1.05,"2026-07-19",35.19]],"a":[]},"AMOC":{"c":10.72,"b":[[9.66,10.3,6.21,2.35,"2026-08-16",3.92],[9.1,9.47,3.87,1.44,"2026-08-12",11.66]],"a":[[12.77,13.1,2.64,0.6,"2026-11-23",19.12]]},"AMPI":{"c":2.78,"b":[[2.41,2.54,4.91,1.2,"2026-12-15",8.63],[2.31,2.41,3.95,0.93,"2026-12-14",13.31]],"a":[]},"ARAB":{"c":0.279,"b":[[0.269,0.276,2.51,0.58,"2026-12-17",1.08]],"a":[]},"ASCM":{"c":46.6,"b":[],"a":[[48.0,49.62,3.53,0.53,"2026-12-16",3.0]]},"ASPI":{"c":0.309,"b":[],"a":[[0.411,0.426,3.84,0.54,"2026-09-24",33.01]]},"BIDI":{"c":2.12,"b":[[1.93,2.02,4.25,1.89,"2026-07-20",4.72],[1.76,1.89,6.74,3.26,"2026-07-16",10.85]],"a":[]},"BIGP":{"c":0.2,"b":[],"a":[[0.316,0.354,12.03,1.72,"2026-07-16",58.0]]},"BIOC":{"c":324.0,"b":[[171.36,210.5,16.32,2.72,"2026-07-30",35.03],[142.8,170.0,13.61,2.19,"2026-07-29",47.53]],"a":[]},"CANA":{"c":30.76,"b":[],"a":[[31.4,32.57,3.8,0.91,"2026-12-15",2.08]]},"CERA":{"c":0.917,"b":[],"a":[[0.94,0.961,2.26,0.52,"2026-12-15",2.51],[0.962,0.99,3.07,0.69,"2026-12-14",4.91]]},"CIRA":{"c":37.23,"b":[[29.2,30.55,4.3,1.06,"2026-07-13",17.94]],"a":[]},"COMI":{"c":125.5,"b":[],"a":[[136.5,138.17,1.25,0.71,"2026-09-14",8.76]]},"COSG":{"c":1.29,"b":[],"a":[[1.71,1.77,3.61,0.92,"2026-09-24",32.56]]},"CPCI":{"c":463.24,"b":[[404.0,426.05,5.09,1.3,"2026-07-14",8.03],[377.0,389.0,3.04,0.95,"2026-06-30",16.03]],"a":[[562.95,574.0,1.99,0.82,"2026-11-23",21.52],[579.49,591.0,2.0,0.87,"2026-11-19",25.09]]},"DAPH":{"c":76.65,"b":[],"a":[[115.0,120.03,4.53,0.54,"2026-09-22",50.03]]},"DSCW":{"c":1.36,"b":[],"a":[[1.54,1.58,2.63,0.61,"2026-11-18",13.24],[2.05,2.12,3.52,1.31,"2026-08-18",50.74]]},"EASB":{"c":4.22,"b":[],"a":[[6.29,6.67,6.29,0.72,"2026-11-17",49.05]]},"EFIC":{"c":141.95,"b":[],"a":[[187.2,192.81,3.03,0.53,"2026-09-22",31.88]]},"EFID":{"c":21.6,"b":[[18.28,18.81,2.82,0.61,"2026-11-05",12.92]],"a":[]},"EGAL":{"c":275.0,"b":[],"a":[[310.07,324.7,4.76,1.36,"2026-11-18",12.75]]},"EGBE":{"c":0.483,"b":[[0.446,0.452,1.29,0.55,"2026-07-19",6.42]],"a":[]},"EGCH":{"c":9.27,"b":[],"a":[[12.25,12.71,3.78,1.1,"2026-10-14",32.15]]},"EGTS":{"c":11.9,"b":[],"a":[[15.18,16.0,5.93,0.82,"2026-10-13",27.56]]},"EHDR":{"c":1.9,"b":[],"a":[[2.37,2.44,3.11,0.61,"2026-10-13",24.74]]},"ELEC":{"c":1.55,"b":[[1.5,1.53,1.94,0.54,"2026-12-20",1.29]],"a":[[1.99,2.02,1.52,0.54,"2026-09-22",28.39]]},"ELNA":{"c":41.28,"b":[],"a":[[41.3,42.3,2.42,0.52,"2026-11-17",0.05]]},"ELWA":{"c":0.97,"b":[],"a":[[1.49,1.57,5.59,0.99,"2026-11-02",53.61],[1.5,1.57,4.67,0.86,"2026-11-01",54.64]]},"EMFD":{"c":12.2,"b":[],"a":[[12.47,12.71,1.95,0.61,"2026-12-10",2.21]]},"ENGC":{"c":33.46,"b":[],"a":[[34.54,35.95,4.22,0.83,"2026-12-15",3.23]]},"EPPK":{"c":9.78,"b":[],"a":[[10.29,10.83,5.52,0.88,"2026-09-09",5.21],[12.65,13.07,3.5,0.69,"2026-08-31",29.35]]},"FIRE":{"c":3.94,"b":[],"a":[[4.79,4.98,4.19,0.72,"2026-11-30",21.57]]},"FTNS":{"c":0.793,"b":[],"a":[[0.95,0.98,3.29,0.59,"2026-11-22",19.8],[1.0,1.03,3.16,0.59,"2026-11-19",26.1]]},"GBCO":{"c":18.47,"b":[],"a":[[20.67,21.3,3.08,0.83,"2026-12-10",11.91],[24.8,26.16,5.75,0.87,"2026-10-25",34.27]]},"GDWA":{"c":0.499,"b":[],"a":[[0.655,0.669,2.25,0.56,"2026-10-12",31.26],[0.72,0.737,2.53,0.67,"2026-09-27",44.29]]},"GGCC":{"c":0.494,"b":[[0.438,0.446,1.72,0.56,"2026-06-29",9.72]],"a":[]},"GSSC":{"c":225.32,"b":[],"a":[[245.15,263.0,7.6,1.2,"2026-11-23",8.8]]},"ICID":{"c":19.13,"b":[[9.9,10.6,5.17,0.94,"2026-08-13",44.59],[8.27,9.51,10.53,2.28,"2026-08-12",50.29]],"a":[]},"IEEC":{"c":0.642,"b":[[0.461,0.488,5.03,1.88,"2026-07-06",23.99],[0.448,0.455,1.53,0.71,"2026-07-01",29.13]],"a":[]},"INEG":{"c":0.32,"b":[],"a":[[0.675,0.702,4.46,0.54,"2026-10-12",110.94]]},"INFI":{"c":144.1,"b":[[90.97,93.41,2.6,0.77,"2026-07-05",35.18]],"a":[]},"IRON":{"c":23.51,"b":[],"a":[[29.74,30.72,3.46,0.7,"2026-10-11",26.5]]},"ISMQ":{"c":6.39,"b":[],"a":[[7.9,8.16,3.49,0.81,"2026-10-13",23.63]]},"ISPH":{"c":9.32,"b":[],"a":[[9.6,9.81,2.3,0.62,"2026-12-14",3.0],[9.91,10.16,2.61,0.77,"2026-12-13",6.33]]},"JUFO":{"c":20.0,"b":[],"a":[[21.37,21.75,1.87,0.54,"2026-12-15",6.85]]},"KZPC":{"c":9.01,"b":[],"a":[[12.8,13.6,6.5,1.24,"2026-11-17",42.06],[13.4,13.92,4.11,0.79,"2026-11-16",48.72]]},"LCSW":{"c":30.8,"b":[],"a":[[32.73,34.6,5.97,0.91,"2026-12-15",6.27],[34.95,37.6,8.09,1.32,"2026-12-14",13.47]]},"MASR":{"c":5.97,"b":[],"a":[[8.05,8.21,2.03,0.56,"2026-09-15",34.84]]},"MBEG":{"c":5.79,"b":[[5.1,5.42,5.86,0.91,"2026-12-06",6.39]],"a":[]},"MBSC":{"c":324.74,"b":[[244.89,253.1,3.23,1.45,"2026-08-06",22.06]],"a":[]},"MCQE":{"c":165.19,"b":[],"a":[[170.15,174.0,2.36,0.6,"2026-12-14",3.0]]},"MHOT":{"c":15.14,"b":[],"a":[[18.0,18.81,4.7,0.79,"2026-09-29",18.89]]},"MOED":{"c":0.45,"b":[],"a":[[0.639,0.661,3.67,0.55,"2026-10-13",42.0],[0.748,0.783,4.9,0.9,"2026-09-22",66.22]]},"MOIL":{"c":0.676,"b":[[0.572,0.581,1.53,0.6,"2026-07-22",14.05],[0.553,0.57,2.93,1.12,"2026-07-21",15.68]],"a":[]},"MOIN":{"c":25.96,"b":[[23.45,24.0,2.17,0.68,"2026-08-03",7.55]],"a":[[30.79,32.11,4.4,0.72,"2026-12-06",18.61]]},"MPCI":{"c":289.27,"b":[],"a":[[306.0,315.53,3.34,0.63,"2026-12-14",5.78]]},"MTIE":{"c":6.46,"b":[],"a":[[8.3,8.47,2.08,0.63,"2026-09-22",28.48],[8.99,9.2,2.46,0.52,"2026-08-19",39.16]]},"NAHO":{"c":0.121,"b":[[0.103,0.111,7.21,5.16,"2026-08-16",8.26]],"a":[]},"NCCW":{"c":5.4,"b":[[4.53,4.81,5.61,0.54,"2026-10-28",10.93]],"a":[[6.5,6.83,5.59,0.63,"2026-10-13",20.37]]},"NIPH":{"c":216.0,"b":[[198.49,203.5,2.13,0.54,"2026-07-20",5.79],[184.9,193.0,4.17,1.15,"2026-07-16",10.65]],"a":[]},"ODIN":{"c":1.99,"b":[],"a":[[2.35,2.46,5.0,0.67,"2026-10-13",18.09],[3.08,3.21,4.38,0.62,"2026-09-01",54.77]]},"OFH":{"c":0.66,"b":[],"a":[[0.686,0.706,2.99,0.67,"2026-12-15",3.94]]},"OIH":{"c":1.47,"b":[],"a":[[1.51,1.54,2.0,0.51,"2026-12-15",2.72],[1.69,1.73,2.42,0.54,"2026-11-17",14.97]]},"PHAR":{"c":94.69,"b":[[86.47,88.05,1.78,0.78,"2026-07-16",7.01]],"a":[]},"PHDC":{"c":11.16,"b":[],"a":[[11.89,12.27,3.32,0.71,"2026-11-17",6.54]]},"POUL":{"c":6.1,"b":[],"a":[[7.23,7.55,4.51,0.53,"2026-11-23",18.52],[8.09,10.15,27.21,2.93,"2026-11-17",32.62]]},"PRCL":{"c":17.53,"b":[],"a":[[28.6,29.6,3.72,0.65,"2026-09-28",63.15]]},"PRDC":{"c":6.29,"b":[],"a":[[9.2,9.65,5.07,1.03,"2026-09-03",46.26]]},"PRMH":{"c":2.02,"b":[[1.92,1.98,2.97,0.53,"2026-12-20",1.98]],"a":[]},"RAYA":{"c":5.83,"b":[],"a":[[6.0,6.21,3.65,0.66,"2026-12-15",2.92]]},"ROTO":{"c":30.53,"b":[],"a":[[39.5,41.0,4.03,0.67,"2026-10-13",29.38],[48.49,49.85,2.94,0.68,"2026-08-20",58.83]]},"RREI":{"c":2.54,"b":[],"a":[[3.78,3.89,3.17,0.52,"2026-10-12",48.82]]},"SAUD":{"c":23.15,"b":[[21.0,21.6,2.72,0.65,"2026-11-09",6.7]],"a":[]},"SCEM":{"c":84.4,"b":[[67.55,71.25,4.73,1.38,"2026-07-20",15.58],[62.5,66.75,6.0,2.1,"2026-07-19",20.91]],"a":[]},"SCFM":{"c":187.23,"b":[],"a":[[204.0,210.0,3.14,0.53,"2026-12-08",8.96]]},"SDTI":{"c":86.61,"b":[[53.0,55.1,3.51,1.08,"2026-07-29",36.38],[50.79,51.75,1.81,0.68,"2026-07-27",40.25]],"a":[]},"SEIG":{"c":205.15,"b":[[164.89,192.0,12.12,1.29,"2026-11-01",6.41]],"a":[]},"SIPC":{"c":4.26,"b":[[3.53,3.72,5.0,1.69,"2026-07-16",12.68]],"a":[]},"SKPC":{"c":14.6,"b":[],"a":[[18.2,18.54,1.89,0.62,"2026-09-22",24.66]]},"SNFC":{"c":12.32,"b":[[10.72,10.95,2.06,0.62,"2026-11-08",11.12]],"a":[]},"SPMD":{"c":0.313,"b":[],"a":[[0.477,0.582,22.98,3.28,"2026-09-17",52.4]]},"SWDY":{"c":112.94,"b":[[88.95,90.52,1.72,0.94,"2026-07-16",19.85]],"a":[]},"TALM":{"c":18.93,"b":[[15.89,16.35,2.56,0.78,"2026-07-29",13.63]],"a":[]},"TMGH":{"c":85.5,"b":[[79.5,81.04,1.79,0.6,"2026-11-30",5.22]],"a":[]},"TRTO":{"c":0.059,"b":[[0.035,0.044,18.0,3.54,"2026-08-18",25.42]],"a":[]},"UEGC":{"c":1.36,"b":[],"a":[[2.31,2.42,5.34,0.73,"2026-08-19",69.85]]},"WCDF":{"c":495.2,"b":[],"a":[[566.0,612.1,8.43,1.13,"2026-10-14",14.3]]},"ZMID":{"c":6.2,"b":[],"a":[[6.66,6.8,2.16,0.53,"2026-12-10",7.42],[8.9,9.24,4.05,0.82,"2026-09-21",43.55]]}}};
 var STATE={rows:[],market:'EGX',universe:'ALL',onlyPass:false,q:'',loading:false,fetched:null,lastSession:null,
-  medTurn:null,medRvol:null,regime:null,idx:null,idxErr:null,cap:0,stageOpen:false,stageView:null,charts:null,levels:null,liq:null,trend:null,mcdx:null,backfill:null,ohlcSessions:null,prob:null,alertFilter:null,index:null,guard:null};
+  medTurn:null,medRvol:null,regime:null,idx:null,idxErr:null,cap:0,stageOpen:false,stageView:null,charts:null,levels:null,liq:null,trend:null,mcdx:null,backfill:null,ohlcSessions:null,prob:null,alertFilter:null,index:null,guard:null,names:null};
 
 var $=function(id){return document.getElementById(id);};
 function g(d,k){var v=d[IDX[k]];return (v===undefined)?null:v;}
@@ -1976,6 +1992,93 @@ function renderAlerts(){
   h+='</div><div class="anNote">'+(act.length? ('مطابق للشروط المختارة: <span class="n">'+hit+'</span> سهم · <a href="#" class="aclear">مسح الشروط</a>') : 'مفيش شرط مختار.')+'</div></div></div>';
   host.innerHTML=h;
 }
+function arNorm(x){
+  if(!x) return '';
+  return String(x).toLowerCase()
+    .replace(/[\u0640\u064B-\u0652]/g,'')
+    .replace(/[\u0623\u0625\u0622]/g,'\u0627')
+    .replace(/\u0649/g,'\u064A')
+    .replace(/\u0629/g,'\u0647')
+    .replace(/\s+/g,' ').trim();
+}
+function nameOf(t){
+  var N=STATE.names; if(!N||!N.names) return null;
+  return N.names[t]||null;
+}
+function searchText(r){
+  var n=nameOf(r.tick);
+  return arNorm([r.tick,(r.desc||''),n?n.ar:'',n?n.en:'',n?n.sector_ar:''].join(' | '));
+}
+function searchHits(q){
+  var s=arNorm(q); if(!s) return [];
+  var out=[], pool=STATE.uni||[], i, r, t, sc;
+  for(i=0;i<pool.length;i++){
+    r=pool[i]; t=searchText(r);
+    if(t.indexOf(s)<0) continue;
+    sc = (arNorm(r.tick)===s?0:(arNorm(r.tick).indexOf(s)===0?1:(t.indexOf('| '+s)>=0?2:3)));
+    out.push({r:r,sc:sc});
+  }
+  out.sort(function(a,b){ if(a.sc!==b.sc) return a.sc-b.sc; return (b.r.score||0)-(a.r.score||0); });
+  return out.slice(0,8).map(function(x){ return x.r; });
+}
+function renderQRes(){
+  var box=document.getElementById('qres'); if(!box) return;
+  var q=STATE.q.trim();
+  if(q.length<1){ box.className='qres'; box.innerHTML=''; return; }
+  var hits=searchHits(q);
+  if(!hits.length){ box.className='qres on'; box.innerHTML='<div class="qempty">مفيش سهم بالاسم ده.</div>'; return; }
+  box.className='qres on';
+  box.innerHTML=hits.map(function(r){
+    var n=nameOf(r.tick);
+    return '<div class="qhit" data-open="'+r.tick+'"><span class="qk">'+r.tick+'</span>'
+      +'<span class="qn">'+esc(n?n.ar:(r.desc||''))+'</span>'
+      +'<span class="qp">'+num(r.close)+'</span></div>';
+  }).join('');
+}
+function openTick(t){
+  STATE.q=''; STATE.stageView=null;
+  var qi=document.getElementById('q'); if(qi) qi.value='';
+  var box=document.getElementById('qres'); if(box){ box.className='qres'; box.innerHTML=''; }
+  STATE.forceTick=t; renderList(); STATE.forceTick=null;
+  var row=document.querySelector('.row[data-i="EGX:'+t+'"]');
+  if(!row){ renderMine(); return; }
+  var btn=row.querySelector('.detBtn');
+  if(btn && !row.classList.contains('open')) btn.click();
+  if(row.scrollIntoView) row.scrollIntoView({block:'start'});
+  renderMine();
+}
+function mineList(){
+  try{ var v=JSON.parse(localStorage.getItem('egx_mine')||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; }
+}
+function mineSave(a){ try{ localStorage.setItem('egx_mine', JSON.stringify(a)); }catch(e){} }
+function mineHas(t){ return mineList().indexOf(t)>=0; }
+function mineToggle(t){
+  var a=mineList(); var i=a.indexOf(t);
+  if(i>=0) a.splice(i,1); else a.push(t);
+  mineSave(a); renderMine(); renderList();
+}
+function renderMine(){
+  var host=document.getElementById('mine');
+  if(!host){ var l=document.getElementById('list'); if(!l||!l.parentNode) return;
+    host=document.createElement('div'); host.id='mine';
+    l.parentNode.insertBefore(host, l); }
+  var a=mineList();
+  var h='<div class="blk"><h3>أسهمي</h3><div class="b">';
+  if(!a.length){ h+='<div class="anNote">مفيش أسهم محفوظة. افتح كارت السهم ودوس «أضف لأسهمي» وهتلاقيه هنا في الزيارة الجاية كمان.</div>'; }
+  else{
+    h+='<div class="mchips">'+a.map(function(t){
+      var n=nameOf(t);
+      return '<span class="mchip"><button type="button" class="mopen" data-open="'+t+'"><b>'+t+'</b> '+esc(n?n.ar:'')+'</button>'
+        +'<button type="button" class="mdel" data-del="'+t+'" aria-label="شيل">×</button></span>';
+    }).join('')+'</div>';
+  }
+  h+='</div></div>';
+  host.innerHTML=h;
+}
+function mineBtn(r){
+  var on=mineHas(r.tick);
+  return '<button type="button" class="minebtn'+(on?' on':'')+'" data-mine="'+r.tick+'">'+(on?'★ في أسهمي':'☆ أضف لأسهمي')+'</button>';
+}
 function cmpProb(a,b){
   var pa=probNum(a.tick), pb=probNum(b.tick);
   if(pa!=null||pb!=null){ if(pa==null) return 1; if(pb==null) return -1; if(pb!==pa) return pb-pa;
@@ -2044,6 +2147,12 @@ function loadProbability(){
   })(0);
 }
 document.addEventListener('click', function(e){
+  var op=e.target.closest?e.target.closest('[data-open]'):null;
+  if(op){ e.preventDefault(); openTick(op.getAttribute('data-open')); return; }
+  var dl=e.target.closest?e.target.closest('[data-del]'):null;
+  if(dl){ e.preventDefault(); mineToggle(dl.getAttribute('data-del')); return; }
+  var mb=e.target.closest?e.target.closest('[data-mine]'):null;
+  if(mb){ e.preventDefault(); mineToggle(mb.getAttribute('data-mine')); return; }
   var a=e.target.closest?e.target.closest('[data-alert]'):null;
   if(a){ e.preventDefault(); var k=a.getAttribute('data-alert');
     STATE.alertFilter=STATE.alertFilter||{}; STATE.alertFilter[k]=!STATE.alertFilter[k];
@@ -2051,6 +2160,11 @@ document.addEventListener('click', function(e){
   var c=e.target.closest?e.target.closest('.aclear'):null;
   if(c){ e.preventDefault(); STATE.alertFilter=null; renderAlerts(); renderList(); return; }
 });
+(function loadNames(){
+  fetch('names_ar.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(j){ if(!j||!j.names) throw 0; STATE.names=j; try{ renderList(); renderQRes(); renderMine(); }catch(e){} })
+    .catch(function(){});
+})();
 (function loadGuard(){
   fetch('chart_guard.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){ if(!j||!j.names) throw 0; STATE.guard=j; try{ renderList(); }catch(e){} })
@@ -2366,7 +2480,7 @@ function rowHTML(r){
     (function(){ var c=fvgChip(r)+idxChip(r.tick)+stvChip(r)+bigMoveChip(r)+probChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
     '<button class="detBtn" type="button">التفاصيل</button>'+
     '<div class="det">'+
-      '<div class="blk probblk"><h3>احتمال حركة 2% الجلسة الجاية</h3><div class="b">'+probHTML(r)+'</div></div>'+
+      '<div class="blk probblk"><h3>احتمال حركة 2% الجلسة الجاية</h3>'+mineBtn(r)+'<div<div class="b">'+probHTML(r)+'</div></div>'+
       '<div class="blk strblk"><h3>قراية القوة</h3><div class="b">'+strengthHTML(r)+'</div></div>'+
       '<div class="blk"><h3>آخر طلعة ١٠٪</h3><div class="b">'+bigMoveLine(r)+'</div></div>'+
       '<div class="blk"><h3>الترند والمرحلة</h3><div class="b">'+trendLine(r)+weeklyHTML(r)+marketHTML(r)+
@@ -2760,7 +2874,7 @@ function renderList(){
   rows.forEach(function(r){ r.armedNow=STATE.armed.indexOf(r)>=0; h+=rowHTML(r); });
   if(!h) h='<div class="err">مفيش أسهم مطابقة.</div>';
   $('list').innerHTML=h;
-  try{ renderAlerts(); }catch(e){} try{ renderUnscored(); }catch(e){}
+  try{ renderAlerts(); }catch(e){} try{ renderUnscored(); }catch(e){} try{ renderQRes(); }catch(e){} try{ renderMine(); }catch(e){}
   STATE.shownRows=rows;
   renderMktNote(rows);
   openSyms.forEach(function(sym){
