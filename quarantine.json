@@ -1,0 +1,22 @@
+{
+ "note": "Names the chain must not compute levels or signals for, because their bars are not internally consistent. 'exclude' true drops the name from levels.json and from the signal votes; 'known' records a jump the check accepts but still computes. Every entry needs evidence. Remove an entry when the cause is fixed at the source.",
+ "ORAS": {
+  "exclude": true,
+  "since": "2026-12-22",
+  "reason": "Ten-fold re-basing with no recorded corporate action: the 2026-12-22 bulletin prints 710.50 on 234,162 shares (167,014,432 EGP turnover) while every prior session sits flat at 71.05 on zero volume. Support levels or votes computed across that jump would be fiction.",
+  "evidence": "hlc_sessions.json 2026-12-22 ORAS h=720.01 l=709.06 c=710.50 v=234162 t=167014432; Yahoo ORAS.CA carries no split event and still reports 71.05, so the exchange record is the only side that moved",
+  "unblock": "confirm the nominal-value change with the exchange, then record it as a corporate action with factor 0.1 on 2026-12-22 so the history is back-adjusted and this entry can go"
+ },
+ "LUTS": {
+  "exclude": false,
+  "since": "2026-08-23",
+  "reason": "One session falls 42.6% (1.69 to 0.97) on 343,366,593 shares with no recorded action. Already kept out of the votes by the spike guard; levels are still computed, and this entry only stops the bar check from failing the run on it.",
+  "evidence": "ohlc.json LUTS 2026-08-23"
+ },
+ "AIFI": {
+  "exclude": false,
+  "since": "2025-12-28",
+  "reason": "One session falls 41.9% (3.22 to 1.87) on 9,545,287 shares with no recorded action. Recorded here so the bar check reports it without failing the run; whether it is a real event or a missed action is still open.",
+  "evidence": "ohlc.json AIFI 2025-12-28"
+ }
+}
