@@ -1,6 +1,6 @@
 {
  "asof": "2026-12-22",
- "tickers": 238,
+ "tickers": 209,
  "rules": {
   "low_above_high": "any",
   "close_outside_range_pct": 0.5,

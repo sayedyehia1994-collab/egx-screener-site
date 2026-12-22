@@ -1,21 +1,20 @@
 {
- "last_attempt_at": "2026-12-22T23:20:27+00:00",
+ "last_attempt_at": "2026-12-22T23:25:25+00:00",
  "last_attempt_status": "stale_layers",
  "last_success_at": "2026-12-22T17:48:23+00:00",
  "session": "2026-12-22",
  "session_closed": false,
  "signals_asof": "2026-12-22",
- "workflow_run": "51195985795",
+ "workflow_run": "51196840506",
  "freshness": {
   "expected": "2026-12-22",
-  "checked_at": "2026-12-22T23:20:43Z",
+  "checked_at": "2026-12-22T23:25:25Z",
   "ok": false,
   "stale": [
    "probability.json",
    "mcdx.json",
    "state.json"
   ],
-  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-22",

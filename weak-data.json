@@ -1,4 +1,5 @@
 {
+ "schema": "weak-data-v1",
  "asof": "2026-12-22",
  "note": "names whose last sessions carry a carried-forward close or a close outside its own range; shown, not presented as a clean reading",
  "names": {
