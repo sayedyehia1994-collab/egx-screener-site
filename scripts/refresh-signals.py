@@ -561,6 +561,104 @@ def main():
            int(st_f['events']),len(st_picks),sum(1 for t in sig if (sig.get(t,{}).get('st') or {}).get('d')==1)),
        'stats':{'ex5':f2(st_f['ex5']),'ex20':f2(st_f['ex20']),'events':int(st_f['events'])},'picks':st_picks},
     ]
+    # ---- TradingView community indicators (added 2026-12-22) ----
+    # Rules live in scripts/tv-indicators.py, figures in scripts/indicator-results.csv.
+    # Everything here is our implementation of each script's published description, and
+    # the card says so. Nothing is scored that could not be measured on our own history.
+    import importlib.util as _ilu
+    _spec=_ilu.spec_from_file_location('tvind',os.path.join(os.path.dirname(os.path.abspath(__file__)),'tv-indicators.py'))
+    tv=_ilu.module_from_spec(_spec); _spec.loader.exec_module(tv)
+    _turn=defaultdict(list)
+    for t in P:
+        for d,o,hh,ll,cc,vv in P[t]: _turn[d].append(cc*vv)
+    _med={d:float(np.median(v)) for d,v in _turn.items() if v}
+    def tv_last(fn, min_bars=220):
+        out=[]
+        for t in sorted(P):
+            ss=P[t]
+            if len(ss)<min_bars: continue
+            o=np.array([x[1] for x in ss]);h=np.array([x[2] for x in ss]);l=np.array([x[3] for x in ss])
+            c=np.array([x[4] for x in ss]);v=np.array([x[5] for x in ss])
+            try: e=fn(o,h,l,c,v)
+            except Exception: continue
+            if len(e) and bool(e[-1]) and c[-1]*v[-1]>=_med.get(ss[-1][0],0) and c[-1]>=2.0:
+                out.append({'t':t,'n':nm.get(t,''),'why':''})
+        return out
+    def tvfig(label):
+        return fig(label) or {}
+    def tvcard(cid, label, name, link, why, line2_extra='', picks_fn=None, min_bars=220):
+        r=tvfig(label)
+        ev=r.get('events') or 0
+        ex5=f2(r.get('ex5')); ex20=f2(r.get('ex20')); med=f2(r.get('med5')); hit=f2(r.get('hit5'))
+        pk=tv_last(tv.EVENTS[label], min_bars) if picks_fn is None else picks_fn()
+        for q in pk: q['why']=why
+        line1='%+0.2f نقطة مئوية بعد 5 جلسات و%+0.2f بعد 20 جلسة، مقاسة على %s جلسة من %s'%(
+            ex5 or 0.0, ex20 or 0.0, '{:,}'.format(int(r.get('sessions') or 0)), r.get('window_start') or '')
+        line2=('{:,} إشارة في الاختبار · الوسيط {:+.2f} نقطة · {:.0f}% من الإشارات موجبة · النهاردة {} سهم').format(
+            int(ev), med or 0.0, (hit or 0)*100, len(pk))
+        if line2_extra: line2+=' · '+line2_extra
+        return {'id':cid,'name':name,'link':link,'builtin':False,'line1':line1,'line2':line2,
+                'stats':{'ex5':ex5,'ex20':ex20,'events':int(ev)},'picks':pk}
+    tv_cards=[
+      tvcard('tvttp','Trend Target Probabilities','Trend Target Probabilities (Kaptain6)',
+             'https://www.tradingview.com/script/hkaxq2BB-Trend-Target-Probabilities/',
+             'انقلاب ترند صاعد، وستوب المذبذب تحت السعر'),
+      tvcard('tvsr','Auto Multi-Timeframe S/R Zones','Auto MTF S/R Zones [Pineify]',
+             'https://www.tradingview.com/script/f32tC1JZ-Auto-Multi-Timeframe-S-R-Zones-Pineify/',
+             'الإغلاق كسر أقرب منطقة مقاومة لفوق'),
+      tvcard('tvreg','Regime Switch Desk','Regime Switch Desk [AlgoNexta]',
+             'https://www.tradingview.com/script/9x8zQNEz-Regime-Switch-Desk-Long-When-Calm-Flat-in-Stress-AlgoNexta/',
+             'السوق رجع حالة هدوء، أو قمة 20 جلسة في حالة هدوء'),
+      tvcard('tvsweep','Viprasol Quantum Market X-Ray','Viprasol Quantum Market X-Ray',
+             'https://www.tradingview.com/script/u0igi8zn-Viprasol-Quantum-Market-X-Ray/',
+             'سحب سيولة تحت قاع مؤكد ورجوع فوقه','الفترتين سالبين، فالكارت للتحذير مش للشراء'),
+      tvcard('tvfollow','Candle Follow-Through Reality','Candle Follow-Through Reality [TWC]',
+             'https://www.tradingview.com/script/kMkVYj2N-Candle-Follow-Through-Reality-TWC/',
+             'شمعة صاعدة كبيرة (جسم أكبر من 1.5 ATR)'),
+      tvcard('tvchan','Auto Trend Channels + HTF','Auto Trend Channels + HTF [AFD]',
+             'https://www.tradingview.com/script/idjMKQIF-Auto-Trend-Channels-HTF-AFD/',
+             'كسر سقف قناة القمم المؤكدة'),
+      tvcard('tvehlers','Ehlers Filter Factory','Ehlers Filter Factory [Qx]',
+             'https://www.tradingview.com/script/C4ukhG7B-Ehlers-Filter-Factory-Qx/',
+             'فلتر Ehlers (SuperSmoother 20) لف فوق والسعر فوقه'),
+      tvcard('tvsmooth','Smooth Move XL','Smooth Move XL',
+             'https://www.tradingview.com/script/oRkidaBl-Smooth-Move-XL/',
+             'كفاءة الحركة فوق 0.5 على صعود 20 جلسة'),
+      tvcard('tvlevels','Automated Major Price Levels','Automated Major Price Levels',
+             'https://www.tradingview.com/script/QacHr3zD-Automated-Major-Price-Levels-support-resistance-and-tests/',
+             'الإغلاق فوق قمة الأسبوع اللي فات'),
+    ]
+    # the two that are descriptive: a measured statistic, no entry signal, no strength score
+    mc=tvfig('Movement Cost Reality'); sl=tvfig('Stop Loss & Take Profit Hit Rates')
+    tv_cards+=[
+      {'id':'tvcost','name':'Movement Cost Reality [TWC]','builtin':False,
+       'link':'https://www.tradingview.com/script/QS0AKjMf-Movement-Cost-Reality-TWC/',
+       'line1':('مفيش إشارة دخول فيه، فمفيش رقم قوة: بيقيس حركة السعر مقابل تكلفة. عندنا %.1f%% من نوافذ 20 جلسة حركتها عدّت تكلفة 1.5%% ذهاب وعودة')%((f2(mc.get('share')) or 0)*100),
+       'line2':('{:,} نافذة مقاسة على نفس اللوحة · الأرقام من إعدادنا لقواعده المنشورة').format(int(f2(mc.get('windows')) or 0)),
+       'stats':None,'picks':[]},
+      {'id':'tvsltp','name':'Stop Loss & Take Profit Hit Rates [Signal Pilot]','builtin':False,
+       'link':'https://www.tradingview.com/script/Pz4wgt4P-Stop-Loss-Take-Profit-Hit-Rates-Signal-Pilot/',
+       'line1':('مفيش إشارة دخول فيه، فمفيش رقم قوة: بيقيس خطته. من {:,} دخول عندنا: {:.1f}% وصل 1R قبل الستوب، {:.1f}% وصل 2R، {:.1f}% وصل 3R، و{:.1f}% ضرب الستوب').format(
+           int(f2(sl.get('events')) or 0),(f2(sl.get('t1')) or 0)*100,(f2(sl.get('t2')) or 0)*100,(f2(sl.get('t3')) or 0)*100,(f2(sl.get('stopped')) or 0)*100),
+       'line2':'الستوب عند المستوى اللي 90% من الدخولات الـ250 السابقة ما لمستهوش في 10 جلسات، والأهداف 1R/2R/3R',
+       'stats':None,'picks':[]},
+      {'id':'tvsteve','name':"Steve's Levels (15 دقيقة)",'builtin':False,
+       'link':'https://www.tradingview.com/script/zPci9XyJ-Steve-s-Levels/',
+       'line1':'قاعدته إغلاق شمعة 15 دقيقة فوق قمة اليوم اللي فات، فمحتاج شريط 15 دقيقة مش يومي',
+       'line2':'المصدر بيدي 15 شهر من شموع 15 دقيقة، فالتسجيل بيبدأ من الجلسة الجاية والتاريخ ده بيطول مع كل جلسة',
+       'stats':None,'picks':[]},
+    ]
+    # the three that cannot run here, named with the reason and no number
+    for cid,nm_,link,why in [
+      ('tveoc','EOC Timer','https://www.tradingview.com/script/JLzU7fqr-EOC-Timer/',
+       'مؤقت عدّاد لآخر الشمعة، مفيش إشارة تتحسب'),
+      ('tvrush','Rush Hour - Session Ranges & Asian Box [CUAT]','https://www.tradingview.com/script/mV9UJod8-Rush-Hour-Session-Ranges-Asian-Box-CUAT/',
+       'صناديق جلسات آسيا ولندن ونيويورك، والبورصة المصرية جلسة واحدة 10:00-14:30 بتوقيت القاهرة'),
+      ('tvny','NY Macro Status','https://www.tradingview.com/script/gRWud01E-NY-Macro-Status/',
+       'نوافذ ماكرو نيويورك 20 دقيقة، دي ساعة سوق أمريكي مش مصري')]:
+        tv_cards.append({'id':cid,'name':nm_,'link':link,'builtin':False,'line1':why,
+                         'line2':'مش هيطلع له رقم، والسبب مكتوب فوق','stats':None,'picks':[]})
+    cards=cards+tv_cards
     guard_write('indicators.json', {'asof':asof,'bt_label':'رقم باك تست','sel_note':'الاختيار تحت لجلسة %s، آخر جلسة مقفولة'%asof,
         'state':mkt,
         'basis':('corrected daily panel, excess over the equal-weighted liquid universe (names passing the liquidity gate that session), '
