@@ -2055,7 +2055,10 @@ function mineHas(t){ return mineList().indexOf(t)>=0; }
 function mineToggle(t){
   var a=mineList(); var i=a.indexOf(t);
   if(i>=0) a.splice(i,1); else a.push(t);
-  mineSave(a); renderMine(); renderList();
+  mineSave(a);
+  var btn=document.querySelector('.minebtn[data-mine="'+t+'"]');
+  if(btn){ var on=mineHas(t); btn.className='minebtn'+(on?' on':''); btn.textContent=on?'\u2605 \u0641\u064a \u0623\u0633\u0647\u0645\u064a':'\u2606 \u0623\u0636\u0641 \u0644\u0623\u0633\u0647\u0645\u064a'; }
+  renderMine(); renderList();
 }
 function renderMine(){
   var host=document.getElementById('mine');
