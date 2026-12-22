@@ -317,6 +317,9 @@ def main(argv=None):
                     help='report any remaining single-day move beyond this (default 0.20)')
     ap.add_argument('--strict', action='store_true',
                     help='fail instead of reporting when a residual move is found')
+    ap.add_argument('--previous', default=None,
+                    help='the ohlc.json of the last run: a name that had a series there and returns '
+                         'nothing now is a fetch failure, not a delisting')
     ap.add_argument('--allow-partial', action='store_true',
                     help='write the panel even if some tickers failed to fetch')
     args = ap.parse_args(argv)
@@ -357,6 +360,20 @@ def main(argv=None):
         for ts, move, kind in residual_moves(data[ticker], args.residual_threshold):
             rec = (ticker, time.strftime('%Y-%m-%d', time.gmtime(ts)), round(move * 100, 1))
             (spikes if kind == 'spike' else residual).append(rec)
+
+    if args.previous and os.path.exists(args.previous):
+        # GTWL, 2026-12-22: a name with twenty years of history returned no series at all from
+        # the runner and slid quietly out of the panel and the levels. A name that was in the
+        # last run's ohlc and comes back empty is a fetch problem and must stop the run.
+        try:
+            with open(args.previous, encoding='utf-8') as fh:
+                prev = set((json.load(fh).get('tickers') or {}).keys())
+        except Exception:
+            prev = set()
+        lost = [s for s in skipped if s.split(':')[1].strip().split()[0] in prev] if prev else []
+        if lost and not args.allow_partial:
+            raise PanelBuildError('LOST_SERIES: %d name(s) that carried a series last run returned nothing: %s'
+                                  % (len(lost), '; '.join(lost[:3])))
 
     if args.strict and skipped:
         raise PanelBuildError('UNUSABLE_SERIES: %d tickers have no usable series, first %s'
