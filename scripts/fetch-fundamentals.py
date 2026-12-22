@@ -13,7 +13,7 @@ THREE STATES, never two
   A consumer must not render 'missing' as if it were a bad number, and must not render
   'negative_eps' as if the data were absent.
 """
-import argparse, json, sys, urllib.request
+import argparse, re, json, sys, urllib.request
 
 URL = 'https://scanner.tradingview.com/egypt/scan'
 UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
@@ -44,6 +44,7 @@ def fetch(cols):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default='fundamentals.json')
+    ap.add_argument('--asof', default=None, help='session date this snapshot describes')
     a = ap.parse_args()
     cols = list(FIELDS)
     doc = fetch(cols)
@@ -76,7 +77,19 @@ def main():
     for key in FIELDS.values():
         cov[key] = sum(1 for r in out.values() if r.get(key + '_state') == 'value')
     neg = sum(1 for r in out.values() if r.get('pe_state') == 'negative_eps')
-    json.dump({'source': 'TradingView scanner (egypt)', 'fields': list(FIELDS.values()),
+    asof = a.asof
+    if not asof:
+        # the session this snapshot describes: the newest session file at the repo root,
+        # so the block on the card can say which session its numbers belong to
+        try:
+            import glob
+            files = sorted(f for f in glob.glob('*.json') if re.fullmatch(r'\d{4}-\d{2}-\d{2}\.json', f))
+            if files:
+                asof = str(json.load(open(files[-1], encoding='utf-8')).get('session_date') or files[-1][:-5])
+        except Exception:
+            asof = None
+    json.dump({'source': 'TradingView scanner (egypt)', 'asof': asof,
+               'fields': list(FIELDS.values()),
                'count': len(out), 'coverage': cov, 'pe_negative_eps': neg, 'tickers': out},
               open(a.out, 'w'), ensure_ascii=False, separators=(',', ':'))
     print('fundamentals: %d names, P/E on %d, EPS on %d, dividend yield on %d, loss-making %d'
