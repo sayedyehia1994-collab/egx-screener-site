@@ -147,6 +147,16 @@ def main():
     a = ap.parse_args()
 
     series = load_panel(a.panel)
+    # no support level is computed across a bar the panel cannot justify
+    try:
+        with open(os.path.join(os.path.dirname(a.out) or '.', 'quarantine.json'), encoding='utf-8') as f:
+            _q = json.load(f)
+        for _t, _e in _q.items():
+            if _t != 'note' and isinstance(_e, dict) and _e.get('exclude'):
+                series.pop(_t, None)
+                print('quarantine: %s kept out of levels (%s)' % (_t, _e.get('since')))
+    except FileNotFoundError:
+        pass
     tickers = run(series)
     if not tickers:
         die('no ticker had enough bars to build levels')

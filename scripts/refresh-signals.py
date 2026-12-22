@@ -461,6 +461,16 @@ def main():
     a=ap.parse_args()
 
     P=load_panel(a.panel)
+    # a name with an unusable bar is kept out of every vote rather than scored on a series
+    # that jumps ten-fold (quarantine.json carries the reason and the evidence)
+    try:
+        _q=json.load(open(os.path.join(a.out,'quarantine.json'),encoding='utf-8'))
+        for _t,_e in _q.items():
+            if _t!='note' and isinstance(_e,dict) and _e.get('exclude'):
+                P.pop(_t,None)
+                print('quarantine: %s kept out of the votes (%s)'%(_t,_e.get('since')))
+    except FileNotFoundError:
+        pass
     bad=spike_offenders(P)
     if bad:
         for t,d,r1,r2 in bad[:10]: print('spike: %s %s %+.1f%% then %+.1f%%'%(t,d,r1,r2), file=sys.stderr)
