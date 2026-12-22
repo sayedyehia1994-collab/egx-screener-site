@@ -50,9 +50,9 @@ def write_panel(path, rows):
             fh = open(tmp, 'w', newline='')
         with fh:
             w = csv.writer(fh)
-            w.writerow(['ticker', 'date', 'open', 'high', 'low', 'close', 'volume'])
+            w.writerow(['ticker', 'date', 'open', 'high', 'low', 'close', 'volume', 'src'])
             for r in rows:
-                w.writerow([r['ticker'], r['date'], r['open'], r['high'], r['low'], r['close'], r['volume']])
+                w.writerow([r['ticker'], r['date'], r['open'], r['high'], r['low'], r['close'], r['volume'], r.get('src') or 'yahoo'])
         os.replace(tmp, path)
     except Exception:
         try:
@@ -67,6 +67,7 @@ def main():
     ap.add_argument('--panel', required=True)
     ap.add_argument('--hlc', default='hlc_sessions.json')
     ap.add_argument('--now', default=None, help='ISO timestamp to judge "has the session closed" against (default: now)')
+    ap.add_argument('--scan', default=None, help='scanner JSON (fetch_scan.py) to fill names the bulletin does not carry')
     a = ap.parse_args()
 
     if not os.path.exists(a.hlc):
@@ -100,7 +101,34 @@ def main():
         print('append-session: panel already reaches %s, nothing to append for %s' % (panel_max, session))
         return
 
-    added, skipped = 0, 0
+    # per-name distribution of daily moves, for the guard on a scan-supplied bar
+    hist = {}
+    by_tick = {}
+    for r in rows:
+        by_tick.setdefault(r['ticker'], []).append(r)
+    for t, rs in by_tick.items():
+        rs.sort(key=lambda r: r['date'])
+        moves = []
+        prev = None
+        for r in rs:
+            try:
+                c = float(r['close'])
+            except (TypeError, ValueError):
+                prev = None
+                continue
+            if prev and prev > 0 and c > 0:
+                moves.append(abs(c / prev - 1))
+            prev = c
+        hist[t] = moves
+
+    def p995(tick):
+        vals = hist.get(tick) or []
+        if len(vals) < 30:
+            return None
+        vals = sorted(vals)
+        return vals[min(len(vals) - 1, int(round(0.995 * (len(vals) - 1))))]
+
+    added, skipped, from_scan = 0, 0, 0
     for tick, series in (doc.get('tickers') or {}).items():
         dates = series.get('d') or []
         if session not in dates:
@@ -116,8 +144,44 @@ def main():
             continue
         prev = last.get(tick)
         o = float(prev['close']) if prev and prev.get('close') not in (None, '') else c
-        rows.append({'ticker': tick, 'date': session, 'open': o, 'high': h, 'low': l, 'close': c, 'volume': v})
+        rows.append({'ticker': tick, 'date': session, 'open': o, 'high': h, 'low': l, 'close': c, 'volume': v, 'src': 'bulletin'})
         added += 1
+
+    if a.scan and os.path.exists(a.scan):
+        scan = json.load(open(a.scan, encoding='utf-8')).get('names') or {}
+        covered = set(r['ticker'] for r in rows if r['date'] == session)
+        for tick, bar in scan.items():
+            if tick in covered:
+                continue
+            try:
+                h = float(bar['high']); l = float(bar['low']); c = float(bar['close']); v = float(bar['volume'])
+            except (KeyError, TypeError, ValueError):
+                skipped += 1
+                continue
+            if not (h >= l and l <= c <= h and v > 0):
+                skipped += 1
+                continue
+            prev = last.get(tick)
+            if not prev or prev.get('close') in (None, ''):
+                skipped += 1
+                continue
+            try:
+                prev_close = float(prev['close'])
+            except (TypeError, ValueError):
+                skipped += 1
+                continue
+            if prev_close <= 0:
+                skipped += 1
+                continue
+            move = abs(c / prev_close - 1)
+            lim = p995(tick)
+            if lim is not None and move > lim:
+                skipped += 1
+                continue
+            rows.append({'ticker': tick, 'date': session, 'open': prev_close, 'high': h, 'low': l,
+                         'close': c, 'volume': v, 'src': 'scan'})
+            added += 1
+            from_scan += 1
 
     if added < MIN_NAMES:
         die('only %d names carry a usable %s bar (minimum %d): refusing to rewrite the panel'
@@ -125,8 +189,8 @@ def main():
 
     rows.sort(key=lambda r: (r['ticker'], r['date']))
     write_panel(a.panel, rows)
-    print('append-session: %s appended for %d names (%d skipped for an unusable bar); panel now ends %s'
-          % (session, added, skipped, session))
+    print('append-session: %s appended for %d names (%d from the scanner, %d skipped for an unusable or implausible bar); panel now ends %s'
+          % (session, added, from_scan, skipped, session))
 
 
 if __name__ == '__main__':
