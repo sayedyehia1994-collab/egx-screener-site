@@ -374,6 +374,10 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .qp{color:var(--dim);direction:ltr}
 .qempty{padding:8px 10px;color:var(--dim);font-size:12px}
 .mchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.tkw{display:inline-flex;flex-direction:column;line-height:1.12;min-width:0}
+.tnm{font-size:10.5px;color:var(--dim);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mchip .lg{transform:scale(.8)}
+.mopen i{font-style:normal;font-size:10.5px;color:var(--dim);margin-inline-start:4px}
 .mchip{display:inline-flex;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;overflow:hidden}
 .mopen{background:none;border:0;color:#e6edf3;font-size:12px;padding:4px 8px;cursor:pointer;font-family:inherit}
 .mopen b{direction:ltr}
@@ -2082,7 +2086,8 @@ function renderQRes(){
   box.className='qres on';
   box.innerHTML=hits.map(function(r){
     var n=nameOf(r.tick);
-    return '<div class="qhit" data-open="'+r.tick+'"><span class="qk">'+r.tick+'</span>'
+    return '<div class="qhit" data-open="'+r.tick+'">'+logoHTML(r)
+      +'<span class="qk">'+r.tick+'</span>'
       +'<span class="qn">'+esc(n?n.ar:(r.desc||''))+'</span>'
       +'<span class="qp">'+num(r.close)+'</span></div>';
   }).join('');
@@ -2098,6 +2103,11 @@ function openTick(t){
   if(btn && !row.classList.contains('open')) btn.click();
   if(row.scrollIntoView) row.scrollIntoView({block:'start'});
   renderMine();
+}
+function rowOf(t){
+  var u=STATE.uni||[], i;
+  for(i=0;i<u.length;i++){ if(u[i].tick===t) return u[i]; }
+  return null;
 }
 function mineList(){
   try{ var v=JSON.parse(localStorage.getItem('egx_mine')||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; }
@@ -2122,8 +2132,8 @@ function renderMine(){
   if(!a.length){ h+='<div class="anNote">مفيش أسهم محفوظة. افتح كارت السهم ودوس «أضف لأسهمي» وهتلاقيه هنا في الزيارة الجاية كمان.</div>'; }
   else{
     h+='<div class="mchips">'+a.map(function(t){
-      var n=nameOf(t);
-      return '<span class="mchip"><button type="button" class="mopen" data-open="'+t+'"><b>'+t+'</b> '+esc(n?n.ar:'')+'</button>'
+      var n=nameOf(t), rr=rowOf(t);
+      return '<span class="mchip">'+ (rr?logoHTML(rr):'') +'<button type="button" class="mopen" data-open="'+t+'"><b>'+t+'</b><i>'+esc(n?n.ar:(rr?rr.desc:''))+'</i></button>'
         +'<button type="button" class="mdel" data-del="'+t+'" aria-label="شيل">×</button></span>';
     }).join('')+'</div>';
   }
@@ -2538,7 +2548,7 @@ function rowHTML(r){
   var tags='';
   if(r.shares&&r.vol&&r.vol/r.shares>=0.05) tags+='<span class="tag">دوران عالي</span>';
   return '<div class="row'+(armed?' armed':'')+'" data-i="'+r.sym+'">'+
-    '<div class="r1">'+logoHTML(r)+'<span class="tkr">'+r.tick+'</span>'+
+    '<div class="r1">'+logoHTML(r)+'<span class="tkw"><span class="tkr">'+r.tick+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span></span>'+
       '<span class="px">'+num(r.close)+'</span>'+
       '<span class="chg '+chgCls+'">'+(r.chg==null?'—':pct(r.chg))+'</span>'+
       sparkSVG(r)+gaugeHTML(r.score)+'</div>'+
@@ -2546,7 +2556,7 @@ function rowHTML(r){
     (function(){ var c=fvgChip(r)+idxChip(r.tick)+stvChip(r)+bigMoveChip(r)+probChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
     '<button class="detBtn" type="button">التفاصيل</button>'+
     '<div class="det">'+
-      '<div class="blk probblk"><h3>احتمال حركة 2% الجلسة الجاية</h3>'+mineBtn(r)+'<div<div class="b">'+probHTML(r)+'</div></div>'+
+      '<div class="blk probblk"><h3>احتمال حركة 2% الجلسة الجاية</h3>'+mineBtn(r)+'<div class="b">'+probHTML(r)+'</div></div>'+
       '<div class="blk strblk"><h3>قراية القوة</h3><div class="b">'+strengthHTML(r)+'</div></div>'+
       '<div class="blk"><h3>آخر طلعة ١٠٪</h3><div class="b">'+bigMoveLine(r)+'</div></div>'+
       '<div class="blk"><h3>الترند والمرحلة</h3><div class="b">'+trendLine(r)+weeklyHTML(r)+marketHTML(r)+
