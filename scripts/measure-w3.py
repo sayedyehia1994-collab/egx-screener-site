@@ -61,19 +61,47 @@ def cdl_patterns(o, h, l, c, v):
     return out
 
 # 9FOD5gH2 - Cerlogic Trend Indicator
-# Trend is confirmed up when the 8 EMA crosses above the 21 EMA and then two consecutive
-# candles close with their whole real body above the 21 EMA. The event is that confirmation,
-# which is what the script calls the switch to an uptrend.
+# Ported from the Pine source. A bar is a bullish bar when the whole real body (min(open,close))
+# sits above the 21 EMA and the 8 EMA is above the 21 EMA; the trend is confirmed up on two
+# consecutive bullish bars. The script runs a five-state machine (sideways, up, up-bent, down,
+# down-bent): the trend bends on the first body that is not entirely above the slow EMA, is
+# invalidated by two bodies below it, and is restored by a fresh confirmation. The event is the
+# bar the trend enters UPTREND.
 def cerlogic_trend(o, h, l, c, v):
     m = len(c); out = np.zeros(m, dtype=bool)
-    e8 = _ema(c, 8); e21 = _ema(c, 21); crossed = False
+    f = _ema(c, 8); s = _ema(c, 21)
+    SIDE, UP, UPB, DN, DNB = 0, 1, 2, -1, -2
+    trend = SIDE
     for i in range(1, m):
-        if not (np.isfinite(e8[i]) and np.isfinite(e21[i]) and np.isfinite(e8[i-1]) and np.isfinite(e21[i-1])):
+        if not (np.isfinite(f[i]) and np.isfinite(s[i]) and np.isfinite(f[i-1]) and np.isfinite(s[i-1])):
             continue
-        if e8[i] > e21[i] and e8[i-1] <= e21[i-1]: crossed = True
-        elif e8[i] < e21[i] and e8[i-1] >= e21[i-1]: crossed = False
-        if crossed and min(o[i], c[i]) > e21[i] and min(o[i-1], c[i-1]) > e21[i-1]:
-            out[i] = True; crossed = False
+        body_low = min(o[i], c[i]); body_high = max(o[i], c[i])
+        body_low1 = min(o[i-1], c[i-1]); body_high1 = max(o[i-1], c[i-1])
+        above = body_low > s[i]; below = body_high < s[i]
+        above1 = body_low1 > s[i-1]; below1 = body_high1 < s[i-1]
+        bull_align = f[i] > s[i]; bear_align = f[i] < s[i]
+        bull_align1 = f[i-1] > s[i-1]; bear_align1 = f[i-1] < s[i-1]
+        up_conf = above and bull_align and above1 and bull_align1
+        dn_conf = below and bear_align and below1 and bear_align1
+        up_bent = below or (not above and not below)
+        dn_bent = above or (not above and not below)
+        up_inval = below and below1
+        prev = trend
+        if trend == SIDE:
+            if up_conf: trend = UP
+            elif dn_conf: trend = DN
+        elif trend == UP:
+            if up_bent: trend = UPB
+        elif trend == UPB:
+            if dn_conf: trend = DN
+            elif up_inval: trend = SIDE
+            elif up_conf: trend = UP
+        elif trend == DN:
+            if dn_bent: trend = DNB
+        elif trend == DNB:
+            if up_conf: trend = UP
+            elif dn_conf and not (above1 and bear_align1): trend = SIDE
+        if trend == UP and prev != UP: out[i] = True
     return out
 
 # swNNIEuE - CPR Width Classes: Narrow Day Statistics
@@ -97,9 +125,9 @@ def cpr_narrow(o, h, l, c, v, look=20, narrow=0.6):
 
 # hHqIAEwH - Dawn Rejection Block
 # A bullish rejection block is a session that trades below the latest confirmed swing low
-# and closes back above it, with a lower wick at least twice the body. Pivot length 5 either
-# side, the script's default. The event is that rejection session.
-def dawn_rejection(o, h, l, c, v, length=5, wick=2.0):
+# and closes back above it, with a lower wick at least 1.5 times the body. Pivot length 3 either
+# side, the script's defaults. The event is that rejection session.
+def dawn_rejection(o, h, l, c, v, length=3, wick=1.5):
     m = len(c); out = np.zeros(m, dtype=bool)
     lowpiv = [i for i in range(length, m-length) if l[i] == l[i-length:i+length+1].min()]
     pi = 0; last = None
@@ -121,12 +149,13 @@ EVENTS = {
 }
 
 # Oe805vBO - Kawaii Ichimoku
-# The three confirmation pillars the script checks: a TK cross (9/26), price above the cloud,
-# and the Chikou span above the close 26 sessions back. The event is the session where all
-# three agree in the up direction. The cloud smoothing the script applies is not reproduced.
-def kawaii_ichimoku(o, h, l, c, v):
+# Ported from the Pine source. The bullish state the script alerts on is the transition into
+# state_bullish = close above the cloud, tenkan (9) above kijun (26), and the Chikou span above
+# the past candle's high 26 bars back (its default wick comparison), with the optional
+# higher-timeframe cloud filter off by default. The event is the bar that state turns true.
+def kawaii_ichimoku(o, h, l, c, v, tenkan=9, kijun=26, senkou=52, off=26):
     m = len(c); out = np.zeros(m, dtype=bool)
-    if m < 80: return out
+    if m < senkou + off + 2: return out
     def rmax(x, k):
         o_ = np.full(m, np.nan)
         for i in range(k-1, m): o_[i] = x[i-k+1:i+1].max()
@@ -135,38 +164,51 @@ def kawaii_ichimoku(o, h, l, c, v):
         o_ = np.full(m, np.nan)
         for i in range(k-1, m): o_[i] = x[i-k+1:i+1].min()
         return o_
-    ten = (rmax(h,9)+rmin(l,9))/2.0; kij = (rmax(h,26)+rmin(l,26))/2.0
-    sb = (rmax(h,52)+rmin(l,52))/2.0; sa = (ten + kij)/2.0
-    for i in range(60, m):
+    ten = (rmax(h, tenkan)+rmin(l, tenkan))/2.0
+    kij = (rmax(h, kijun)+rmin(l, kijun))/2.0
+    sa = (ten + kij)/2.0
+    sb = (rmax(h, senkou)+rmin(l, senkou))/2.0
+    state = np.zeros(m, dtype=bool)
+    for i in range(senkou + off, m):
         if not (np.isfinite(ten[i]) and np.isfinite(kij[i]) and np.isfinite(sa[i]) and np.isfinite(sb[i])):
             continue
-        if not (np.isfinite(ten[i-1]) and np.isfinite(kij[i-1])): continue
-        cross = ten[i-1] <= kij[i-1] and ten[i] > kij[i]
-        above = c[i] > max(sa[i], sb[i])
-        chikou = c[i] > c[i-26]
-        if cross and above and chikou: out[i] = True
+        cloud_max = max(sa[i], sb[i])
+        state[i] = (c[i] > cloud_max) and (ten[i] > kij[i]) and (c[i] > h[i-off])
+    for i in range(1, m):
+        if state[i] and not state[i-1]: out[i] = True
     return out
 
 # gmZNNnDJ - MA Gap Mix
-# Each pair is reduced to (fast - slow)/slow*100 and the pane plots the blend; the signal is
-# the blend crossing zero. The description gives no default pair list, so this measures the
-# 9/26 EMA pair it names in its own example.
+# Ported from the Pine source. The source is ohlc4 and the blend is the plain average of every
+# ticked gap, each (fast - slow)/slow*100. Ticked by default: 9/26 EMA, 20/55 EMA, 50/200 SMA
+# and price against its own 20 average. The signal is the blend crossing above zero.
 def ma_gap_mix(o, h, l, c, v):
     m = len(c); out = np.zeros(m, dtype=bool)
-    f = _ema(c, 9); s = _ema(c, 26)
+    src = (o + h + l + c)/4.0
+    pairs = [(9, 26, True), (20, 55, True), (50, 200, False), (1, 20, True)]
+    gaps = []
+    for fast, slow, is_ema in pairs:
+        if fast == 1: f = src
+        elif is_ema: f = _ema(src, fast)
+        else: f = _sma(src, fast)
+        sl = _ema(src, slow) if is_ema else _sma(src, slow)
+        g = np.full(m, np.nan)
+        ok = np.isfinite(f) & np.isfinite(sl) & (sl != 0)
+        g[ok] = (f[ok]-sl[ok])/sl[ok]*100.0
+        gaps.append(g)
+    G = np.vstack(gaps)
+    with np.errstate(all='ignore'):
+        blend = np.nanmean(G, axis=0)
     for i in range(1, m):
-        if not (np.isfinite(f[i]) and np.isfinite(s[i]) and np.isfinite(f[i-1]) and np.isfinite(s[i-1])):
-            continue
-        if s[i] > 0 and s[i-1] > 0:
-            g, g0 = (f[i]-s[i])/s[i], (f[i-1]-s[i-1])/s[i-1]
-            if g0 <= 0 < g: out[i] = True
+        if np.isfinite(blend[i]) and np.isfinite(blend[i-1]) and blend[i-1] <= 0 < blend[i]:
+            out[i] = True
     return out
 
 # AQZIHzhv - Market Structure Breaks (BOS & CHoCH)
-# Swing highs and lows confirmed with 5 bars either side. A close above the latest confirmed
+# Swing highs and lows confirmed with 6 bars either side, the script's default. A close above the latest confirmed
 # swing high while the last break was to the downside is the CHoCH reversal the script marks;
 # the event is that reversal, long side only. BOS continuations are its other label.
-def bos_choch(o, h, l, c, v, length=5):
+def bos_choch(o, h, l, c, v, length=6):
     m = len(c); out = np.zeros(m, dtype=bool)
     highpiv = [i for i in range(length, m-length) if h[i] == h[i-length:i+length+1].max()]
     lowpiv = [i for i in range(length, m-length) if l[i] == l[i-length:i+length+1].min()]
@@ -232,7 +274,9 @@ def choch_close_confirmed(o, h, l, c, v, length=5, need=2):
 # lower low while RSI(14) makes a higher value, at least 1.0 RSI point apart, within 60 bars
 # of each other. The event is the bar where the divergence becomes observable (the second
 # pivot's confirmation bar), which is what the script is built to separate from the pivot.
-def rsi_divergence(o, h, l, c, v, length=5, min_diff=1.0, max_sep=60):
+# Source defaults: pivots 5/5, 60-bar maximum separation, minimum RSI difference 2.0, and both
+# regular and hidden divergences (the script's mode default is Both).
+def rsi_divergence(o, h, l, c, v, length=5, min_diff=2.0, max_sep=60):
     m = len(c); out = np.zeros(m, dtype=bool)
     r = _rsi(c, 14)
     lows = [i for i in range(length, m-length) if l[i] == l[i-length:i+length+1].min()]
@@ -240,30 +284,41 @@ def rsi_divergence(o, h, l, c, v, length=5, min_diff=1.0, max_sep=60):
         p1, p2 = lows[k-1], lows[k]
         if p2 - p1 > max_sep: continue
         if not (np.isfinite(r[p1]) and np.isfinite(r[p2])): continue
-        if l[p2] < l[p1] and r[p2] > r[p1] + min_diff:
+        regular = l[p2] < l[p1] and r[p2] > r[p1] + min_diff
+        hidden = l[p2] > l[p1] and r[p2] < r[p1] - min_diff
+        if regular or hidden:
             j = p2 + length
             if j < m: out[j] = True
     return out
 
 # CyxUdqnp - Shockwave [TradeIQ]
-# Surprise: the three-candle move is at least 2.5 times the normal three-candle move of the
-# 50 candles before it. Volume: at least 1.5 times the 20-candle average. Direction up gives
-# the long event. The shock line's own smoothing is display only and is not reproduced.
-def shockwave(o, h, l, c, v, mult=2.5, vmult=1.5):
+# Ported from the Pine source. mv = |close - close[3]|; norm = sma(mv, 50) one bar back; rv =
+# volume / sma(volume, 20) one bar back. A shock is uu = mv/norm >= 2.5 with rv >= 1.5 and the
+# close beyond the shock line, whose speed is driven by the accumulated energy of the shocks.
+# A buy signal is a shock in the up direction that flips the direction state, and only when the
+# close is above the 200 EMA (the script's trend filter, on by default).
+def shockwave(o, h, l, c, v, K=2.5, volK=1.5, normN=50, emaLen=200, trailK=5.0):
     m = len(c); out = np.zeros(m, dtype=bool)
-    if m < 60: return out
-    mv = np.full(m, np.nan)
+    if m < 260: return out
+    mv = np.zeros(m); mv[3:] = np.abs(c[3:] - c[:-3])
+    norm = _sma(mv, normN)
+    volA = _sma(v, 20)
+    emaT = _ema(c, emaLen)
+    en = 0.0; ln = c[0]; dirS = 0
     for i in range(3, m):
-        if c[i-3] > 0: mv[i] = abs(c[i]/c[i-3] - 1.0)
-    for i in range(55, m):
-        hist = mv[i-50:i]
-        hist = hist[np.isfinite(hist)]
-        if hist.size < 30: continue
-        norm = hist.mean()
-        av = v[i-20:i].mean()
-        if norm <= 0 or av <= 0: continue
-        if mv[i] >= mult*norm and v[i] >= vmult*av and c[i] > c[i-3]:
-            out[i] = True
+        if not np.isfinite(norm[i-1]) or norm[i-1] <= 0: continue
+        uu = mv[i]/norm[i-1]
+        rv = v[i]/volA[i-1] if (np.isfinite(volA[i-1]) and volA[i-1] > 0) else 0.0
+        en = max(0.0, max(en*0.85, min(4.0, uu-1)*(1.0 if rv >= 1 else 0.6)))
+        ln = ln + (0.04 + 0.31*min(1.0, en/3.0))*(c[i]-ln)
+        chg = c[i] - c[i-3]
+        if chg == 0: continue
+        d = 1 if chg > 0 else -1
+        if uu >= K and rv >= volK and (c[i]-ln)*d > 0:
+            if d != dirS:
+                dirS = d
+                if d > 0 and np.isfinite(emaT[i]) and c[i] > emaT[i]:
+                    out[i] = True
     return out
 
 # FN5rbVvJ - TTM Trend Candles (Wick colored)
@@ -307,10 +362,9 @@ EVENTS.update({
 })
 
 # i4LESAAL - Power Bar Finder
-# A power bar is a candle whose body is at least the chosen multiple (default 1.8) of the
-# average body over the lookback (default 20), in the candle's own direction. The event is a
-# bullish power bar.
-def power_bar(o, h, l, c, v, n=20, mult=1.8):
+# From the Pine source: body = |close-open|, avgBody = sma(body, 50), and a power bar is a
+# bullish candle whose body is at least 3.0 times that average. Defaults read off the script.
+def power_bar(o, h, l, c, v, n=50, mult=3.0):
     m = len(c); out = np.zeros(m, dtype=bool)
     body = np.abs(c - o); avg = _sma(body, n)
     for i in range(n, m):
@@ -332,19 +386,34 @@ def keltner_baseline_cross(o, h, l, c, v):
     return out
 
 # Xo7OdNgf - Net Drift Ratio (NDR)
-# P = average one-bar return / average absolute one-bar return over the window (default 20).
-# The script calls BULL above its upper threshold, BEAR below the lower one and CHOP between.
-# The event is the reading entering BULL, which is the state it labels as the long state.
-def ndr_bull(o, h, l, c, v, n=20, thr=0.2):
+# Ported from the Pine source. One-bar return r, P = average(r)/average(|r|) over 21 bars
+# (SMA), clipped to [-1,1]; signal = SMA(P,9); trend threshold 0.30, fade level 0.5 of it.
+# The regime is a state machine: a BULL regime ends when P crosses below the signal line or
+# fades under 0.15, and starts when P is above 0.30 (one bar to confirm) and the same-direction
+# lock left by a cross-exit has cleared. The event is the bar the BULL regime starts.
+def ndr_bull(o, h, l, c, v, length=21, thr=0.30, siglen=9, exitfrac=0.50, confirm=1):
     m = len(c); out = np.zeros(m, dtype=bool)
-    if m < n + 2: return out
-    r = np.zeros(m); r[1:] = np.where(c[:-1] > 0, c[1:]/np.where(c[:-1] > 0, c[:-1], 1) - 1.0, 0.0)
-    for i in range(n + 1, m):
-        w = r[i-n+1:i+1]
-        den = np.abs(w).mean()
-        if den <= 0: continue
-        p = w.mean()/den; p0 = (r[i-n:i].mean() / np.abs(r[i-n:i]).mean()) if np.abs(r[i-n:i]).mean() > 0 else 0.0
-        if p > thr and p0 <= thr: out[i] = True
+    if m < length + siglen + 2: return out
+    r = np.zeros(m); r[1:] = np.where(c[:-1] != 0, (c[1:]-c[:-1])/np.abs(np.where(c[:-1] != 0, c[:-1], 1)), 0.0)
+    n = _sma(r, length); t = _sma(np.abs(r), length)
+    P = np.full(m, np.nan)
+    for i in range(m):
+        if np.isfinite(n[i]) and np.isfinite(t[i]) and t[i] > 0:
+            P[i] = max(-1.0, min(1.0, n[i]/t[i]))
+    sig = _sma(np.nan_to_num(P, nan=0.0), siglen)
+    rg = 0; bull_lock = False; cnt = 0
+    for i in range(1, m):
+        if not np.isfinite(P[i]) or not np.isfinite(sig[i]): continue
+        want_bull = P[i] > thr
+        x_dn = P[i] < sig[i] and P[i-1] >= sig[i-1]
+        bull_fade = P[i] < thr*exitfrac
+        if rg == 1 and (bull_fade or x_dn): rg = 0
+        if x_dn and want_bull: bull_lock = True
+        if not want_bull: bull_lock = False
+        cnt = cnt + 1 if (want_bull and not bull_lock) else 0
+        if cnt >= confirm: rg = 1
+        if rg == 1 and P[i] > thr and cnt >= confirm:
+            out[i] = True
     return out
 
 # OpzHJ2ia - First Part vs Last Part: A Forward Test on Your Own Chart
@@ -444,10 +513,19 @@ EVENTS.update({
 })
 
 def _pivots(h, l, before, after):
+    """Confirmed pivots, thinned so that two of the same kind are at least `before` bars apart:
+    on a flat series every bar is a pivot, and a dense list turns the pair scans quadratic."""
     m = len(h)
-    hi = [i for i in range(before, m-after) if h[i] == h[i-before:i+after+1].max()]
-    lo = [i for i in range(before, m-after) if l[i] == l[i-before:i+after+1].min()]
-    return hi, lo
+    hi, lo = [], []
+    for i in range(before, m-after):
+        if h[i] == h[i-before:i+after+1].max():
+            if not hi or i - hi[-1] >= before: hi.append(i)
+            elif h[i] >= h[hi[-1]]: hi[-1] = i
+    for i in range(before, m-after):
+        if l[i] == l[i-before:i+after+1].min():
+            if not lo or i - lo[-1] >= before: lo.append(i)
+            elif l[i] <= l[lo[-1]]: lo[-1] = i
+    return hi[-400:], lo[-400:]
 
 # MZN8CIGL - Auto Cup & Handle [ITA]
 # The script's own definitions: two swing highs (rims) within 5% of each other, 30 to 200 bars

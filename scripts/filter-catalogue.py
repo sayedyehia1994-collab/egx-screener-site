@@ -54,7 +54,7 @@ def main():
     }
 
     st = Counter(r['state'] for r in keep)
-    cat['counts'] = [[k, st[k]] for k in ('waiting', 'waiting_intraday', 'cannot', 'measured') if k in st]
+    cat['counts'] = [[k, st[k]] for k in ('waiting', 'waiting_intraday', 'cannot', 'measured', 'insufficient') if k in st]
     vd = Counter(r['verdict'] for r in keep)
     cat['verdict_counts'] = [[k, vd[k]] for k in ('daily', 'intraday', 'cannot') if k in vd]
     cc = Counter(r['cat'] for r in keep)
@@ -100,6 +100,14 @@ def main():
             for r in cat['rows']:
                 f = figure(r['name'])
                 nev = int(float(f['n5'])) if (f and f.get('n5')) else None
+                tt = float(f['t5']) if (f and f.get('t5')) else None
+                if r['state'] == 'measured' and f and ((nev is not None and nev < a.min_events)
+                                                       or (tt is not None and abs(tt) < 2)):
+                    r['state'] = 'insufficient'
+                    r['line'] = (r.get('line') or '') + ' · دليل غير كافٍ: ' + (
+                        't %s' % tt if (tt is not None and abs(tt) < 2) else 'n %s' % nev)
+                    keep2.append(r)
+                    continue
                 if r['state'] == 'measured' and f and nev is not None and nev < a.min_events:
                     weak.append(dict(r, ex5=float(f['ex5']), t5=(float(f['t5']) if f.get('t5') else None),
                                      n5=nev, removed_reason='too few events to say anything'))

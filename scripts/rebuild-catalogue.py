@@ -24,9 +24,8 @@ RECLASS = ('sC964a3T,9g9B9AO3,ugHzM4NL,aFoKRaW9,G95dt3YT,cnIDZdHx,2dczJLTP,wwEc1
            '8aiFzuZq,wnpN0kbA')
 BATCHES = ('res_batch5', 'res_batch6', 'res_batch7', 'res_batch7b', 'res_batch8',
            'res_batch9', 'res_batch10', 'res_w3', 'res_w2', 'res_w1')
-DESC_PORTS = ('9hJzElOK,9FOD5gH2,swNNIEuE,hHqIAEwH,Oe805vBO,gmZNNnDJ,AQZIHzhv,hlAOmpVM,'
-              '0qVOEmYt,CyxUdqnp,FN5rbVvJ,Vq7RRlzN,6bvNaqRs,OpzHJ2ia,UdGxQHU6,FJu2lrvy,'
-              'YL3IoseV,2QWeQmfO,Xo7OdNgf,YqtzxI1X')
+DESC_PORTS = ('9hJzElOK,AQZIHzhv,Vq7RRlzN,MZN8CIGL,6bvNaqRs,12PrFd2Q,Ays45bdt,gcKT4xDB,'
+              'HmncKUQc,OpzHJ2ia,UdGxQHU6,FJu2lrvy,YL3IoseV,2QWeQmfO')
 CANNOT = {'Devils Mark': 'مفيش شرط دخول: من الكود المصدري ده رسم، مش إشارة',
           "Howell US Treasury Devil's Cross (Slope vs Curvature)":
               'مفيش شرط دخول: منحنى عائد 2s10s، مش إشارة على سهم'}
@@ -52,6 +51,9 @@ CANNOT_IDS = {
     'Q7MEiN9': 'ضخم جدًا أو محتاج محرك تاني',
     'z4Vj9Pnl': 'ضخم جدًا أو محتاج محرك تاني',
     'U74MUAFO': 'ضخم جدًا أو محتاج محرك تاني',
+    'Y96jBoWL': 'ممكن يتنقل بس إعادة حساب نافذة النسبة لكل شمعة بتعدي حد الوقت',
+    'SV1V7tnk': 'أداة رسم، الكود نفسه بيقول مفيش إشارات دخول',
+    '6BH0St3R': 'تصنيف فوليوم نسبي بلا شرط دخول شراء',
 }
 # one rule published three times: keep the first, note the twins
 DUPLICATES = {'RdDADdk0': 'W4GotYRG', 'JcYYJnn0': 'W4GotYRG',
@@ -143,7 +145,7 @@ def main():
                               'or add copies of the same idea to the list', 'count': len(dupes), 'rows': dupes}
     from collections import Counter as _C
     st = _C(r['state'] for r in c['rows'])
-    c['counts'] = [[k, st[k]] for k in ('waiting', 'waiting_intraday', 'cannot', 'measured') if k in st]
+    c['counts'] = [[k, st[k]] for k in ('waiting', 'waiting_intraday', 'cannot', 'measured', 'insufficient') if k in st]
     doc['consensus']['catalogue_total'] = len(c['rows'])
     json.dump(doc, open(cur, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     tot = (len(c['rows']) + c['tier_two']['count'] + c['removed_weak']['count']

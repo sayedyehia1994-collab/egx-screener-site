@@ -673,3 +673,230 @@ def stoch_rsi_bull_cross_oversold(o, h, l, c, v):
         raw[i] = 100.0*(r[i]-ll)/(hh-ll) if hh > ll else np.nan
     K = sma(raw, 3); D = sma(K, 3)
     return crossover(K, D) & (K <= 20.0)
+
+# 355 rrZZ9Te3 - Discipline Score
+# A weighted score of MACD(12,26,9 with an SMA signal line), RSI(14) crossings and RSI level,
+# plus a support/resistance adjustment against the prior 126-session low and high. The BUY is
+# the first bar of score >= 3 with RSI at or below 72.
+@rule('rrZZ9Te3')
+def discipline_score_buy(o, h, l, c, v):
+    n = len(c)
+    r = rsi(c, 14)
+    macd = ema(c, 12) - ema(c, 26); sig = sma(macd, 9); hist = macd - sig
+    support = np.roll(lowest(l, 126), 1); resist = np.roll(highest(h, 126), 1)
+    cu_m = crossover(macd, sig); cd_m = crossunder(macd, sig)
+    cu_30 = crossover(r, np.full(n, 30.0)); cd_70 = crossunder(r, np.full(n, 70.0))
+    cu_50 = crossover(r, np.full(n, 50.0)); cd_50 = crossunder(r, np.full(n, 50.0))
+    score = np.zeros(n)
+    for i in range(n):
+        s = 0.0
+        s += 2.0 if (np.isfinite(macd[i]) and np.isfinite(sig[i]) and macd[i] > sig[i]) else -2.0
+        s += 0.75 if (np.isfinite(hist[i]) and np.isfinite(hist[i-1]) and hist[i] > hist[i-1]) else -0.75
+        s += 2.0 if cu_m[i] else 0.0
+        s += -2.0 if cd_m[i] else 0.0
+        s += 3.5 if cu_30[i] else 0.0
+        s += -3.5 if cd_70[i] else 0.0
+        s += 2.0 if cu_50[i] else 0.0
+        s += -2.0 if cd_50[i] else 0.0
+        if np.isfinite(r[i]):
+            s += 1.0 if r[i] >= 55 else (-1.0 if r[i] <= 45 else 0.0)
+        if np.isfinite(support[i]) and np.isfinite(resist[i]) and support[i] > 0 and c[i] > 0:
+            supDist = (c[i]/support[i] - 1)*100; resDist = (resist[i]/c[i] - 1)*100
+            if s > 0:
+                s += 1.0 if supDist < 3 else 0.0
+                s += -2.0 if resDist < 2 else (-0.5 if resDist < 5 else 0.0)
+            elif s < 0:
+                s += 1.0 if resDist < 3 else 0.0
+                s += -3.0 if supDist < 0 else (-1.0 if supDist < 3 else 0.0)
+        score[i] = s
+    buy = (score >= 3) & (r <= 72)
+    prev = np.roll(buy, 1); prev[0] = False
+    return buy & ~prev
+
+# 388 pIuyqZwN - Ratchet Trail [SoberLine]
+# The trail is an ATR ratchet (ATR 10, 2.2x) that flips direction when the close crosses it;
+# the signal is the flip up, on a closed bar, not on the first bar after a market break
+# (a daily series has no intraday breaks, so that hold-back never applies here).
+@rule('pIuyqZwN')
+def ratchet_trail_flip_up(o, h, l, c, v):
+    line, d = supertrend(h, l, c, 2.2, 10)
+    out = np.zeros(len(c), dtype=bool)
+    out[1:] = (d[:-1] > d[1:])
+    return out
+
+# 459 4Wu5CA4x - Median Absolute Deviation Bands | NickJoan
+# Median(35) of close with MAD(37) x 1.4826 bands (1.45 up, 1.20 down). The close closing
+# above the previous bar's upper band turns the state bullish; the signal is the first bar of
+# that state.
+@rule('4Wu5CA4x')
+def mad_band_break_up(o, h, l, c, v):
+    n = len(c); med = _nan(n); mad = _nan(n)
+    for i in range(34, n):
+        med[i] = np.median(c[i-34:i+1])
+        devs = np.abs(c[i-36:i+1] - med[i])
+        mad[i] = np.median(devs)*1.4826
+    ub = med + mad*1.45
+    state = np.zeros(n, dtype=int)
+    for i in range(1, n):
+        if np.isfinite(ub[i-1]) and c[i] > ub[i-1]: state[i] = 1
+        elif np.isfinite(med[i-1]) and np.isfinite(mad[i-1]) and c[i] < (med[i-1] - mad[i-1]*1.20): state[i] = -1
+        else: state[i] = state[i-1]
+    out = np.zeros(n, dtype=bool)
+    out[1:] = (state[1:] == 1) & (state[:-1] != 1)
+    return out
+
+# 348 1hCeom4D - Auction Response Map [Harmony Algo]
+# After a 24-session drift down of at least max(2 ATR(21), 0.25 of the 24-session travel) with
+# the last six bars' down probes outweighing the up probes and the six-bar response positive,
+# a closing trigger is set at the six-bar body high + 0.08 ATR with the six-bar wick low as the
+# guard. The BUY is a close that holds the trigger without touching the guard.
+@rule('1hCeom4D')
+def auction_response_buy(o, h, l, c, v):
+    n = len(c); span = 6; window = 8
+    out = np.zeros(n, dtype=bool)
+    a = atr(h, l, c, 21)
+    unit = np.roll(a, span)
+    drift = np.full(n, np.nan); travel = np.full(n, np.nan)
+    chg = np.zeros(n); chg[1:] = np.abs(np.diff(c))
+    for i in range(n):
+        if i-span-24 >= 0: drift[i] = c[i-span] - c[i-span-24]
+        if i >= 24: travel[i] = chg[i-23:i+1].sum()
+    upProbe = np.full(n, np.nan); downProbe = np.full(n, np.nan); response = np.full(n, np.nan)
+    bodyHigh = highest(np.maximum(o, c), span); bodyLow = lowest(np.minimum(o, c), span)
+    wickLow = lowest(l, span)
+    for i in range(span-1, n):
+        sl = slice(i-span+1, i+1)
+        upProbe[i] = (h[sl]-o[sl]).sum(); downProbe[i] = (o[sl]-l[sl]).sum(); response[i] = (c[sl]-o[sl]).sum()
+    side = 0; armed = 0; lastSignal = -12; trigger = np.nan; guard = np.nan; scale = np.nan
+    prevVisibleSide = 0
+    for i in range(1, n):
+        u = unit[i]; tr = np.roll(travel, span)[i]
+        if not np.isfinite(u) or u <= 0: continue
+        minDrift = max(2.0*u, 0.25*tr) if np.isfinite(tr) else np.nan
+        candidate = 0
+        if np.isfinite(minDrift) and np.isfinite(drift[i]) and np.isfinite(upProbe[i]) and np.isfinite(response[i]):
+            buyWatch = (drift[i] <= -minDrift and downProbe[i] >= max(2.0*u, 1.10*upProbe[i])
+                        and response[i] >= 0.28*u)
+            if buyWatch: candidate = 1
+        if side != 0:
+            advance = side*(c[i]-trigger)
+            failed = side*(c[i]-guard) < 0 or advance > 0.85*scale
+            bought = False
+            if not failed and advance >= 0:
+                bought = True; lastSignal = i
+            if bought and side == 1: out[i] = True
+            if failed or bought or (i-armed) >= window: side = 0
+        elif prevVisibleSide == 0 and (i-lastSignal) >= 12 and candidate == 1:
+            candTrig = bodyHigh[i] + 0.08*u; candGuard = wickLow[i]
+            width = candTrig - candGuard
+            if 0.65*u <= width <= 4.0*u:
+                side = 1; armed = i; scale = u; trigger = candTrig; guard = candGuard
+        prevVisibleSide = side
+    return out
+
+# 333 zDhcYrnH - Waves of EMA + pi + cotraction CAT
+# A green candle that closes at or above any of the nine EMAs (8/13/16/21/28/35/42/50/60)
+# after closing below it on the previous bar. The 314 EMA is drawn but excluded from signals.
+@rule('zDhcYrnH')
+def ema_fan_reclaim(o, h, l, c, v):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    green = c > o
+    for L in (8, 13, 16, 21, 28, 35, 42, 50, 60):
+        e = ema(c, L)
+        out |= green & (c >= e) & (np.roll(c, 1) < np.roll(e, 1)) & np.isfinite(e)
+    out[0] = False
+    return out
+
+# 479 03HmOmHj - Volume Product MA [ZirveAlgo]
+# VPMA = SMA(hl2 x volume, 50) / SMA(volume, 50). Its slope over five bars, divided by ATR(14),
+# turning above +0.03 is the bullish trend start.
+@rule('03HmOmHj')
+def vpma_slope_bullish(o, h, l, c, v):
+    hl2 = (h + l)/2.0
+    av = sma(v, 50)
+    vpma = sma(hl2*v, 50)/np.where(av > 0, av, np.nan)
+    a = atr(h, l, c, 14)
+    slope = np.where(a > 0, (vpma - np.roll(vpma, 5))/(5.0*np.where(a > 0, a, np.nan)), np.nan)
+    bull = np.isfinite(slope) & (slope > 0.03)
+    prev = np.roll(bull, 1); prev[0] = True
+    return bull & ~prev
+
+# 416 ucuaznYS - MACD Divergence - Momentum Profile [PSL]
+# Regular bullish divergence on the MACD (12,26,9): a confirmed pivot low (5/5) in price that
+# is lower than the previous pivot low while the MACD at that pivot is higher than at the
+# previous one, the two pivots no more than 60 bars apart. The signal prints on the bar the
+# pivot is confirmed.
+@rule('ucuaznYS')
+def macd_bull_divergence(o, h, l, c, v):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    macd = ema(c, 12) - ema(c, 26)
+    pl = pivotlows(l, 5, 5)
+    prevLow = np.nan; prevLowM = np.nan; prevAt = None
+    for i in range(n):
+        if np.isfinite(pl[i]):
+            k = i-5
+            pm = macd[k]
+            if np.isfinite(pm) and prevAt is not None and np.isfinite(prevLow) and np.isfinite(prevLowM):
+                recent = (k - prevAt) <= 60
+                reg = recent and pl[i] < prevLow and pm > prevLowM and (pm - prevLowM) >= 0.0
+                if reg: out[i] = True
+            prevLow = pl[i]; prevLowM = pm; prevAt = k
+    return out
+
+# 397 CXkBXYSL - W%R + Supertrend Momentum Classification
+# The script classifies a bullish signal three ways: GOOD when Williams %R(140) crossing up
+# through -80 and the Supertrend (3.0, ATR 7) flip land on the same bar, MOMENTUM when the
+# Supertrend confirms within 3 bars of a %R cross, LAG when the %R cross confirms within 3
+# bars of a Supertrend flip. All three are the script's bullish alerts, so the event is any
+# of them. The simultaneous-only version fires once in twenty years on this panel.
+@rule('CXkBXYSL')
+def wr_supertrend_bull_classified(o, h, l, c, v):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    hh = highest(h, 140); ll = lowest(l, 140)
+    wr = np.where(hh-ll > 0, -100.0*(hh-c)/np.where(hh-ll > 0, hh-ll, np.nan), np.nan)
+    wrBull = crossover(wr, np.full(n, -80.0))
+    line, d = supertrend(h, l, c, 3.0, 7)
+    stBull = np.zeros(n, dtype=bool); stBull[1:] = (d[:-1] > d[1:])
+    window = 3
+    wrBar = None; stBar = None
+    for i in range(n):
+        if wrBar is not None and i - wrBar > window: wrBar = None
+        if stBar is not None and i - stBar > window: stBar = None
+        if wrBull[i] or stBull[i]:
+            if wrBull[i] and stBull[i]:
+                out[i] = True; wrBar = None; stBar = None
+            elif stBull[i] and wrBar is not None and (i - wrBar) <= window:
+                out[i] = True; wrBar = None; stBar = None
+            elif wrBull[i] and stBar is not None and (i - stBar) <= window:
+                out[i] = True; wrBar = None; stBar = None
+            else:
+                if wrBull[i]: wrBar = i
+                if stBull[i]: stBar = i
+    return out
+
+# 442 LuwqnL3q - Cruise Control - Adaptive Trend System [CUAT]
+# An ATR ratchet whose distance widens as the trend gets noisier: multiplier = 1.5 + 2.5 x
+# (1 - efficiency ratio over 20 bars). The line ratchets up while the regime is bullish and
+# flips when the close crosses it; the BUY is the flip up.
+@rule('LuwqnL3q')
+def cruise_control_flip_up(o, h, l, c, v):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    a = atr(h, l, c, 14)
+    chg = np.zeros(n); chg[1:] = np.abs(np.diff(c))
+    d = 1; line = np.nan; prevDir = 1
+    for i in range(20, n):
+        if not np.isfinite(a[i]): continue
+        change = abs(c[i] - c[i-20]); noise = chg[i-19:i+1].sum()
+        er = change/noise if noise > 0 else 0.0
+        mult = 1.5 + (4.0 - 1.5)*(1 - er)
+        upLine = c[i] - mult*a[i]; dnLine = c[i] + mult*a[i]
+        prevDir = d
+        if not np.isfinite(line): line = upLine
+        elif d == 1:
+            line = max(line, upLine)
+            if c[i] < line: d = -1; line = dnLine
+        else:
+            line = min(line, dnLine)
+            if c[i] > line: d = 1; line = upLine
+        if d == 1 and prevDir == -1: out[i] = True
+    return out
