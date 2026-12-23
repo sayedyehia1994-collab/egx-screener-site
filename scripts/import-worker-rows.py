@@ -35,7 +35,11 @@ def main():
 
     rows = json.load(open(a.rows, encoding='utf-8'))
     doc = json.load(open(a.catalogue, encoding='utf-8'))
-    cat = {r['id']: r for r in doc['catalogue']['rows']}
+    c = doc['catalogue']
+    cat = {r['id']: r for r in c['rows']}
+    for key in ('tier_two', 'removed_weak', 'description_ports', 'removed_instruments'):
+        for r in (c.get(key) or {}).get('rows') or []:
+            cat.setdefault(r['id'], r)
 
     out, problems = {}, []
     for r in rows:

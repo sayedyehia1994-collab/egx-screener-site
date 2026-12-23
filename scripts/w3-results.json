@@ -1,0 +1,233 @@
+[
+ {
+  "n": 503,
+  "id": "9hJzElOK",
+  "name": "Candlestick Patterns Engulfing, Pin Bar, Doji & Stats [LunqFX]",
+  "ex5": 0.066,
+  "ex20": -0.002,
+  "t5": 2.33,
+  "events": 48274,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "union of the four bullish candle patterns (engulfing, hammer, morning star, harami); the ATR follow-through test is the script scoreboard, not an entry"
+ },
+ {
+  "n": 505,
+  "id": "9FOD5gH2",
+  "name": "Cerlogic Trend Indicator",
+  "ex5": 0.016,
+  "ex20": -0.037,
+  "t5": 0.2,
+  "events": 6456,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "8/21 EMA cross plus two bodies beyond the 21 EMA, as described"
+ },
+ {
+  "n": 508,
+  "id": "swNNIEuE",
+  "name": "CPR Width Classes: Narrow Day Statistics",
+  "ex5": -0.006,
+  "ex20": -0.019,
+  "t5": -0.43,
+  "events": 167243,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "narrow CPR day (width <= 0.6 x the 20-day average) as the long event; the stats table is reporting"
+ },
+ {
+  "n": 509,
+  "id": "hHqIAEwH",
+  "name": "Dawn Rejection Block",
+  "ex5": -0.363,
+  "ex20": -0.328,
+  "t5": -3.18,
+  "events": 2526,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "sweep of the last confirmed swing low, close back above it, lower wick >= 2x body"
+ },
+ {
+  "n": 530,
+  "id": "Oe805vBO",
+  "name": "Kawaii Ichimoku",
+  "ex5": 0.5,
+  "ex20": 0.693,
+  "t5": 3.71,
+  "events": 3070,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "TK cross + price above cloud + Chikou above price 26 back; the cloud smoothing is not reproduced"
+ },
+ {
+  "n": 532,
+  "id": "gmZNNnDJ",
+  "name": "MA Gap Mix",
+  "ex5": 0.179,
+  "ex20": 0.027,
+  "t5": 2.12,
+  "events": 6022,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "blend = 9/26 EMA gap crossing zero; the default pair list is not published"
+ },
+ {
+  "n": 533,
+  "id": "AQZIHzhv",
+  "name": "Market Structure Breaks (BOS & CHoCH) [AshiAlgo]",
+  "ex5": 0.378,
+  "ex20": 0.607,
+  "t5": 3.31,
+  "events": 3736,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "CHoCH up: close above the last confirmed swing high after a down break; BOS is the other label"
+ },
+ {
+  "n": 544,
+  "id": "hlAOmpVM",
+  "name": "Real vs Fake CHoCH (Close Confirmation)",
+  "ex5": -0.055,
+  "ex20": 0.166,
+  "t5": -0.47,
+  "events": 3333,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "CHoCH up confirmed by two consecutive closes beyond the protected swing high"
+ },
+ {
+  "n": 549,
+  "id": "0qVOEmYt",
+  "name": "RSI Divergence - Confirmation Profile",
+  "ex5": 0.109,
+  "ex20": -0.271,
+  "t5": 0.63,
+  "events": 1315,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "regular bullish divergence on RSI(14) at the second pivot confirmation bar; min 1.0 RSI point, 60-bar max separation"
+ },
+ {
+  "n": 551,
+  "id": "CyxUdqnp",
+  "name": "Shockwave [TradeIQ]",
+  "ex5": 0.608,
+  "ex20": 0.229,
+  "t5": 8.57,
+  "events": 14068,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "3-bar move >= 2.5x the prior 50-bar normal with volume >= 1.5x the 20-bar average, up"
+ },
+ {
+  "n": 562,
+  "id": "FN5rbVvJ",
+  "name": "TTM Trend Candles (Wick colored)",
+  "ex5": 0.32,
+  "ex20": -0.158,
+  "t5": 2.42,
+  "events": 3560,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "two consecutive blue candles (close above the 6-bar SMA of median price) both closing in the top 20% of range"
+ },
+ {
+  "n": 564,
+  "id": "Vq7RRlzN",
+  "name": "Weinstein Stage Analysis + Mansfield RS",
+  "ex5": 0.174,
+  "ex20": 0.04,
+  "t5": 1.68,
+  "events": 4002,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "Stage 2 only (price above a rising 30-week average, week = 5 sessions); Mansfield RS needs a benchmark index we do not have"
+ },
+ {
+  "n": 580,
+  "id": "6bvNaqRs",
+  "name": "Change in State of Delivery (CISD) + Reach Rate [ForexCracked]",
+  "ex5": 0.207,
+  "ex20": 0.023,
+  "t5": 3.31,
+  "events": 10957,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "close above the open of the down-run into a confirmed swing low, within 20 bars of confirmation"
+ },
+ {
+  "n": 597,
+  "id": "OpzHJ2ia",
+  "name": "First Part vs Last Part: A Forward Test on Your Own Chart",
+  "ex5": 0.14,
+  "ex20": 0.152,
+  "t5": 2.17,
+  "events": 9517,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "close crossing above a 50-session SMA; the script publishes no default length and its split-date test is not reproduced"
+ },
+ {
+  "n": 599,
+  "id": "UdGxQHU6",
+  "name": "Gear Shift - Market Structure BOS/CHoCH [CUAT]",
+  "ex5": -0.055,
+  "ex20": 0.166,
+  "t5": -0.47,
+  "events": 3333,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "CHoCH up confirmed by two consecutive closes beyond the protected swing high; the stats panel is not reproduced"
+ },
+ {
+  "n": 605,
+  "id": "FJu2lrvy",
+  "name": "Itsayans Thunder Candle",
+  "ex5": 0.535,
+  "ex20": 0.426,
+  "t5": 14.55,
+  "events": 39919,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "bullish candle above the 5/9/15/50 EMAs with a body above its 5-bar average; the higher-timeframe MACD and resistance filter are not reproduced"
+ },
+ {
+  "n": 606,
+  "id": "YL3IoseV",
+  "name": "Kernel Regression Bands [Badr Edge]",
+  "ex5": -0.312,
+  "ex20": -0.207,
+  "t5": -4.32,
+  "events": 6876,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "first touch of the lower outer band (3x average error) of a Gaussian-kernel regression, 50-bar lookback"
+ },
+ {
+  "n": 611,
+  "id": "2QWeQmfO",
+  "name": "Market Structure (BOS / CHoCH / MSB)",
+  "ex5": 0.378,
+  "ex20": 0.607,
+  "t5": 3.31,
+  "events": 3736,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "CHoCH up (close above the last confirmed swing high after a down break); order blocks and FVGs are drawing"
+ },
+ {
+  "n": 617,
+  "id": "Xo7OdNgf",
+  "name": "Net Drift Ratio (NDR) [Olympus Cipher]",
+  "ex5": 0.282,
+  "ex20": 0.289,
+  "t5": 4.81,
+  "events": 12632,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "NDR entering BULL (P > 0.2), 20-bar window"
+ },
+ {
+  "n": 624,
+  "id": "i4LESAAL",
+  "name": "Power Bar Finder",
+  "ex5": 0.677,
+  "ex20": 0.54,
+  "t5": 15.82,
+  "events": 30464,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "bullish body >= 1.8x the 20-bar average body"
+ },
+ {
+  "n": 640,
+  "id": "YqtzxI1X",
+  "name": "Two Keltner Curves with Baseline Cross",
+  "ex5": 0.207,
+  "ex20": 0.179,
+  "t5": 3.15,
+  "events": 9843,
+  "window": "2007-12-10 to 2026-12-21",
+  "note": "fast Keltner baseline (4) crossing above the slow one (20)"
+ }
+]

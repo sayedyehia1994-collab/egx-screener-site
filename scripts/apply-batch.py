@@ -77,22 +77,26 @@ def main():
         if exists:
             with open(a.csv, encoding='utf-8') as f:
                 rows = list(csv.DictReader(f))
-        have = {r['indicator'] for r in rows}
+        have = {r['indicator']: i for i, r in enumerate(rows)}
         for key, name, s5 in done:
             if name in have:
-                continue
+                # a re-measurement replaces the record: the csv must never carry a stale figure
+                rows[have[name]] = None
             st = R[key]['stats']
+            st10 = st.get('10') or {}
+            st20 = st.get('20') or {}
             rec = {k: '' for k in COLS}
             rec.update({'indicator': name, 'window': '20y',
                         'window_start': meta.get('window_start', ''), 'window_end': meta.get('window_end', ''),
                         'sessions': meta.get('sessions', ''), 'events': s5['n'],
                         'ex5': s5['ex'], 't5': s5['t'], 'h1_5': s5['h1'], 'h2_5': s5['h2'],
-                        'ex10': st['10']['ex'], 't10': st['10']['t'], 'h1_10': st['10']['h1'], 'h2_10': st['10']['h2'],
-                        'ex20': st['20']['ex'], 't20': st['20']['t'], 'h1_20': st['20']['h1'], 'h2_20': st['20']['h2'],
-                        'n5': s5['n'], 'n10': st['10']['n'], 'n20': st['20']['n'],
+                        'ex10': st10.get('ex', ''), 't10': st10.get('t', ''), 'h1_10': st10.get('h1', ''), 'h2_10': st10.get('h2', ''),
+                        'ex20': st20.get('ex', ''), 't20': st20.get('t', ''), 'h1_20': st20.get('h1', ''), 'h2_20': st20.get('h2', ''),
+                        'n5': s5['n'], 'n10': st10.get('n', ''), 'n20': st20.get('n', ''),
                         'med5': s5['med'], 'hit5': s5['hit'], 'clip': meta.get('clip', ''),
                         'note': a.note, 'measured_at': a.asof})
             rows.append(rec)
+        rows = [r for r in rows if r is not None]
         with open(a.csv, 'w', encoding='utf-8', newline='') as f:
             w = csv.DictWriter(f, fieldnames=COLS)
             w.writeheader()

@@ -31,6 +31,8 @@ def main():
                     help='tier two: figure below min-ex but t at or above this...')
     ap.add_argument('--tier2-n', dest='tier2_n', type=int, default=5000,
                     help='...and at least this many events')
+    ap.add_argument('--min-events', dest='min_events', type=int, default=200,
+                    help='a measured row with fewer events than this is not graded: too little to say')
     ap.add_argument('--from-weak', action='store_true',
                     help='also re-sort rows already in removed_weak into tier two')
     a = ap.parse_args()
@@ -78,15 +80,30 @@ def main():
                 if not cands:
                     return None
                 return fig[max(cands, key=len)]
+            # idempotent: re-filtering must not lose rows that a previous pass moved out.
+            # The candidate pool is everything the catalogue still carries, wherever it sits.
+            pool = list(cat['rows'])
+            seen = {r['id'] for r in pool}
+            for key in ('removed_weak', 'tier_two'):
+                for r in (cat.get(key) or {}).get('rows') or []:
+                    if r['id'] not in seen:
+                        pool.append(r); seen.add(r['id'])
+            held = {r['id'] for r in (cat.get('description_ports') or {}).get('rows') or []}
+            pool = [r for r in pool if r['id'] not in held]
+            cat['rows'] = pool
             keep2 = []
-            tier2 = list(cat.get('tier_two', {}).get('rows') or [])
+            tier2 = []
             def qualifies(f):
                 t = float(f['t5']) if f.get('t5') else 0.0
                 n = int(float(f['n5'])) if f.get('n5') else 0
                 return t >= a.tier2_t and n >= a.tier2_n
             for r in cat['rows']:
                 f = figure(r['name'])
-                if r['state'] == 'measured' and f and float(f['ex5']) < a.min_ex:
+                nev = int(float(f['n5'])) if (f and f.get('n5')) else None
+                if r['state'] == 'measured' and f and nev is not None and nev < a.min_events:
+                    weak.append(dict(r, ex5=float(f['ex5']), t5=(float(f['t5']) if f.get('t5') else None),
+                                     n5=nev, removed_reason='too few events to say anything'))
+                elif r['state'] == 'measured' and f and float(f['ex5']) < a.min_ex:
                     rec = dict(r, ex5=float(f['ex5']), t5=(float(f['t5']) if f.get('t5') else None),
                                n5=(int(float(f['n5'])) if f.get('n5') else None))
                     if qualifies(f):

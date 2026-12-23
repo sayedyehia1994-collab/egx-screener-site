@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""rebuild-catalogue.py - one deterministic pass from the pristine catalogue to the served one.
+
+Every earlier attempt mutated the served file in place, and each pass that ran on an already
+filtered file silently dropped the rows an earlier pass had moved out. This driver always
+starts from the pristine file and applies the same steps in the same order, so the result is
+reproducible and the totals always add up.
+
+STEPS
+  1. reclassify the rows whose instrument was read from the example chart instead of the subject
+  2. apply every measurement batch in order
+  3. hold the description ports out of the graded list
+  4. apply the cannot overrides that came from reading the source
+  5. filter: stocks only, graded line at +0.40, tier two shelf, weak rows kept
+
+USAGE
+  python3 scripts/rebuild-catalogue.py --base ../work/out2/indicators_before_filter.json \
+      --work ../work --out ../work/out2/indicators.json --csv scripts/indicator-results.csv
+"""
+import argparse, json, os, subprocess, sys
+
+RECLASS = ('sC964a3T,9g9B9AO3,ugHzM4NL,aFoKRaW9,G95dt3YT,cnIDZdHx,2dczJLTP,wwEc15dp,'
+           'TYaoUZnz,RhqyGZRa,lffdnPNU,FY7UcQA5,5QYtHorM,UvxnqGVA,dWwoEOUD,DunzAA3H,'
+           '8aiFzuZq,wnpN0kbA')
+BATCHES = ('res_batch5', 'res_batch6', 'res_batch7', 'res_batch7b', 'res_batch8',
+           'res_batch9', 'res_batch10', 'res_w3', 'res_w2')
+DESC_PORTS = ('9hJzElOK,9FOD5gH2,swNNIEuE,hHqIAEwH,Oe805vBO,gmZNNnDJ,AQZIHzhv,hlAOmpVM,'
+              '0qVOEmYt,CyxUdqnp,FN5rbVvJ,Vq7RRlzN,6bvNaqRs,OpzHJ2ia,UdGxQHU6,FJu2lrvy,'
+              'YL3IoseV,2QWeQmfO,Xo7OdNgf,YqtzxI1X')
+CANNOT = {'Devils Mark': 'مفيش شرط دخول: من الكود المصدري ده رسم، مش إشارة',
+          "Howell US Treasury Devil's Cross (Slope vs Curvature)":
+              'مفيش شرط دخول: منحنى عائد 2s10s، مش إشارة على سهم'}
+# from worker 2's source reading: ids and the reason it gave, carried as written
+CANNOT_IDS = {
+    '5zSeS584': 'مفيش شرط دخول: بيرسم بس',
+    'vdtdetVX': 'مفيش شرط دخول: بيرسم بس',
+    'mAA6BhH7': 'مفيش شرط دخول: بيرسم بس',
+    'T410YmZA': 'قراية فوليوم بس، مفيش دخول شراء',
+    'VebbKFt0': 'قراية فوليوم بس، مفيش دخول شراء',
+    '4WzSddUl': 'قراية فوليوم بس، مفيش دخول شراء',
+    '0NK6e9Po': 'مستويات جنى ربح، مفيش دخول شراء',
+    'sqfKVbwJ': 'قراية فوليوم بس، مفيش دخول شراء',
+    'imI6wCoC': 'فيد كريبتو (BTC hashrate)، بره النطاق',
+    'FgFBAD3u': 'فيد كريبتو (funding rate)، بره النطاق',
+    'kxzsL7If': 'دخول عشوائي في الاختبار، مش إشارة',
+    'ADeRGidc': 'محتاج سلسلة SPY، مش عندنا',
+    'kUCitW0R': 'ضخم جدًا أو محتاج محرك تاني',
+    '85YaInLC': 'ضخم جدًا أو محتاج محرك تاني',
+    'OkL2Iqb9': 'ضخم جدًا أو محتاج محرك تاني',
+    'Ch2oZzcm': 'ضخم جدًا أو محتاج محرك تاني',
+    'x0oPuNQT': 'ضخم جدًا أو محتاج محرك تاني',
+    'Q7MEiN9': 'ضخم جدًا أو محتاج محرك تاني',
+    'z4Vj9Pnl': 'ضخم جدًا أو محتاج محرك تاني',
+    'U74MUAFO': 'ضخم جدًا أو محتاج محرك تاني',
+}
+# one rule published three times: keep the first, note the twins
+DUPLICATES = {'RdDADdk0': 'W4GotYRG', 'JcYYJnn0': 'W4GotYRG'}
+
+
+def run(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        print('FAILED:', ' '.join(cmd[-4:]), r.stdout[-400:], r.stderr[-400:], file=sys.stderr)
+        raise SystemExit(1)
+    return r.stdout.strip()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--base', required=True)
+    ap.add_argument('--work', required=True)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--csv', required=True)
+    ap.add_argument('--asof', default='2026-12-22')
+    a = ap.parse_args()
+
+    cur = a.out
+    json.dump(json.load(open(a.base, encoding='utf-8')), open(cur, 'w', encoding='utf-8'),
+              ensure_ascii=False, separators=(',', ':'))
+    print('base rows', len(json.load(open(cur, encoding='utf-8'))['catalogue']['rows']))
+
+    print(run([sys.executable, 'scripts/reclassify-instruments.py', '--in', cur, '--out', cur,
+               '--ids', RECLASS, '--reason',
+               'The classifier keyed on the example instrument in the description instead of the '
+               'subject the script measures.']).splitlines()[0])
+
+    for b in BATCHES:
+        p = os.path.join(a.work, b + '.json')
+        if not os.path.exists(p):
+            print('  missing batch, skipped:', b); continue
+        run([sys.executable, 'scripts/apply-batch.py', '--results', p, '--catalogue', cur,
+             '--out', cur, '--csv', a.csv, '--asof', a.asof, '--note',
+             'مكتوب لسوق تاني واتظبط على اليومي هنا'])
+        print('  applied', b)
+
+    print(run([sys.executable, 'scripts/hold-description-ports.py', '--in', cur, '--out', cur,
+               '--ids', DESC_PORTS]))
+
+    doc = json.load(open(cur, encoding='utf-8'))
+    hit = 0
+    for r in doc['catalogue']['rows']:
+        if r['id'] in CANNOT_IDS:
+            r['state'] = 'cannot'; r['verdict'] = 'cannot'; r['line'] = CANNOT_IDS[r['id']]; hit += 1
+        if r['name'] in CANNOT:
+            r['state'] = 'cannot'; r['verdict'] = 'cannot'; r['line'] = CANNOT[r['name']]; hit += 1
+    json.dump(doc, open(cur, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('cannot overrides applied', hit)
+
+    print(run([sys.executable, 'scripts/filter-catalogue.py', '--in', cur, '--out', cur,
+               '--results', a.csv, '--min-ex', '0.40']).splitlines()[-1])
+
+    # duplicates: one rule published more than once counts once
+    doc = json.load(open(cur, encoding='utf-8')); c = doc['catalogue']
+    dupes = []
+    for bucket in ('rows', 'tier_two', 'removed_weak'):
+        src = c['rows'] if bucket == 'rows' else c[bucket]['rows']
+        keep = []
+        for r in src:
+            if r['id'] in DUPLICATES:
+                dupes.append(dict(r, twin_of=DUPLICATES[r['id']],
+                                  why='same rule as %s, published separately' % DUPLICATES[r['id']]))
+            else:
+                keep.append(r)
+        if bucket == 'rows':
+            c['rows'] = keep
+        else:
+            c[bucket]['rows'] = keep
+            c[bucket]['count'] = len(keep)
+    c['duplicates'] = {'why': 'one rule published more than once counts once, so it cannot lift a grade '
+                              'or add copies of the same idea to the list', 'count': len(dupes), 'rows': dupes}
+    from collections import Counter as _C
+    st = _C(r['state'] for r in c['rows'])
+    c['counts'] = [[k, st[k]] for k in ('waiting', 'waiting_intraday', 'cannot', 'measured') if k in st]
+    doc['consensus']['catalogue_total'] = len(c['rows'])
+    json.dump(doc, open(cur, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    tot = (len(c['rows']) + c['tier_two']['count'] + c['removed_weak']['count']
+           + c['removed_instruments']['count'] + c['description_ports']['count'] + c['duplicates']['count'])
+    print('FINAL graded %d | tier2 %d | weak %d | ports %d | instruments %d | dupes %d | total %d' % (
+        len(c['rows']), c['tier_two']['count'], c['removed_weak']['count'],
+        c['description_ports']['count'], c['removed_instruments']['count'], c['duplicates']['count'], tot))
+    print('counts', c['counts'])
+
+
+if __name__ == '__main__':
+    main()
