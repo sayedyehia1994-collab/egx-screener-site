@@ -565,12 +565,12 @@ function load(){
       f.forEach(function(k,i){ o[k]=arr[i]; });
       return o;
     });
-    var line='<b>'+TOTAL+' سهم</b> — أسعار وأرقام من آخر سحب للبيانات، مش لحظية. إشارات المؤشرات محسوبة على آخر جلسة مقفولة';
+    var line='<b>'+TOTAL+' سهم</b> — أسعار وأرقام من آخر سحب للبيانات<span id="pullAt"></span>، مش لحظية. إشارات المؤشرات محسوبة على آخر جلسة مقفولة <b id="sessDate">—</b>';
     if(d.asof){
       var t=new Date(d.asof);
       var hm=t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'});
       var dt=t.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',timeZone:'Africa/Cairo'});
-      line+=' ('+dt+' '+hm+' القاهرة)';
+      var pa=document.getElementById('pullAt'); if(pa) pa.textContent=' ('+dt+' '+hm+' القاهرة)';
     }
     line+='<br><span class="warn">الأرقام المالية ناقصة عند المصدر لبعض الأسهم: المكرر على '+COV.pe+' سهم، ربحية السهم على '+COV.eps+'، عائد الأرباح على '+COV.div_yield+'.</span>';
     document.getElementById('dataLine').innerHTML=line;
@@ -590,6 +590,18 @@ function load(){
 load();
 loadValidity();
 loadSignals();
+// the session the reading is computed on comes from signals.json's own asof, never typed in
+(function(){
+  fetch('signals.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+    var el=document.getElementById('sessDate'); if(!el) return;
+    var a=d&&d.asof;
+    if(!a){ el.textContent='(تاريخ الجلسة مش متاح)'; return; }
+    var p=String(a).split('-');
+    el.textContent=(p.length===3?(p[2]+'-'+p[1]+'-'+p[0]):a);
+  }).catch(function(){
+    var el=document.getElementById('sessDate'); if(el) el.textContent='(تاريخ الجلسة مش متاح)';
+  });
+})();
 // ---- criteria catalogue ------------------------------------------------
 var CRIT=null;
 var TYPELAB={numeric:'رقم',text:'نص',enum:'اختيار',boolean:'نعم/لا',list:'قايمة',unknown:'—'};
