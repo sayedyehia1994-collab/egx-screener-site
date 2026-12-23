@@ -1335,5 +1335,55 @@ def src_EXGh8zSg(o, h, l, c, v):
             volSum = 0.0; volCnt = 0
     return ev
 
+def src_6RLPGwCh(o, h, l, c, v):
+    """Supply and Demand Zones - First Retest [PSL] - the "First demand retest" alert.
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg}
+    A demand zone is a compact base (at most 3 candles, width under 1.1 prior ATR) followed
+    by an up candle that opens near the base, has a body of at least 0.8 ATR, closes at least
+    0.5 ATR above the base top and gives back no more than a quarter of its range. The event
+    is the first bar that trades into that fresh zone. Zones live 180 bars and die on a close
+    under the base low. Zones are processed before new ones are created, so a departure can
+    never retest its own base.
+    Not carried: the reaction study, its counters and the boxes.
+    """
+    n = len(c); atrLen = 14; baseMax = 3; baseWidth = 1.1; bodyMin = 0.8; clearMin = 0.5; life = 180
+    atr = _atr(h, l, c, atrLen)
+    ev = np.zeros(n, dtype=bool)
+    zones = []
+    for i in range(1, n):
+        unit = atr[i - 1] if i >= 1 else np.nan
+        if np.isnan(unit) or unit <= 0 or np.isnan(h[i - 1]):
+            continue
+        topBase = h[i - 1]; lowBase = l[i - 1]
+        for k in range(2, baseMax + 1):
+            if i - k < 0:
+                break
+            wt = max(topBase, h[i - k]); wl = min(lowBase, l[i - k])
+            if np.isnan(wt) or wt - wl > baseWidth * unit:
+                break
+            topBase = wt; lowBase = wl
+        compact = topBase > lowBase and (topBase - lowBase) <= baseWidth * unit
+        nearBase = o[i] >= lowBase - 0.1 * unit and o[i] <= topBase + 0.1 * unit
+        span = h[i] - l[i]
+        upMove = (compact and nearBase and (c[i] - o[i]) >= bodyMin * unit
+                  and (c[i] - topBase) >= clearMin * unit and (h[i] - c[i]) <= 0.25 * span)
+        keep = []
+        for (hi_, lo_, born, fresh, u) in zones:
+            expired = (i - born) > life
+            lost = c[i] < lo_
+            intersects = l[i] <= hi_ and h[i] >= lo_
+            if not expired:
+                if fresh and intersects:
+                    ev[i] = True
+                    fresh = False
+            if not (expired or lost):
+                keep.append((hi_, lo_, born, fresh, u))
+        zones = keep
+        if upMove:
+            overlap = any(topBase >= lo_ and lowBase <= hi_ for (hi_, lo_, b, f, u) in zones)
+            if not overlap:
+                zones.append((topBase, lowBase, i, True, unit))
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh}
