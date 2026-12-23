@@ -1,16 +1,17 @@
 {
  "last_attempt_at": "2026-12-23T13:39:57+00:00",
  "last_attempt_status": "success",
- "last_success_at": "2026-12-23T13:39:57+00:00",
+ "last_success_at": "2026-12-23T13:40:15Z",
  "session": "2026-12-22",
  "session_closed": true,
  "signals_asof": "2026-12-22",
  "workflow_run": "51345034955",
  "freshness": {
   "expected": "2026-12-22",
-  "checked_at": "2026-12-23T13:39:57Z",
+  "checked_at": "2026-12-23T13:40:15Z",
   "ok": true,
   "stale": [],
+  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-22",
