@@ -201,6 +201,7 @@ def main():
     ap.add_argument('--csv', required=True)
     ap.add_argument('--asof', default='2026-12-22')
     ap.add_argument('--disposition', default='', help='JSON id -> {reason,name} to mark cannot')
+    ap.add_argument('--catalogue-out', default='', help='also write the catalogue block to this path; this is the file the refresh pipeline reads and re-embeds into indicators.json')
     a = ap.parse_args()
 
     cur = a.out
@@ -320,6 +321,11 @@ def main():
     # This runs last, on the file as written, so nothing after it can overwrite the text.
     print(run([sys.executable, 'scripts/apply-horizons.py', '--in', cur, '--out', cur,
                '--recalc', os.path.join(a.work, 'recalc')]))
+    if a.catalogue_out:
+        doc2 = json.load(open(cur, encoding='utf-8'))
+        json.dump(doc2['catalogue'], open(a.catalogue_out, 'w', encoding='utf-8'),
+                  ensure_ascii=False, separators=(',', ':'))
+        print('catalogue written to', a.catalogue_out, doc2['catalogue']['counts'])
     print('counts', c['counts'])
 
 
