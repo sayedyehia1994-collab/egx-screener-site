@@ -105,6 +105,13 @@ table.cat td{vertical-align:top}
 table.cat .cid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:#8a93a0;direction:ltr;unicode-bidi:isolate;display:block}
 table.cat .len{display:block;font-size:10.5px;color:var(--dim);direction:ltr;unicode-bidi:isolate}
 .grade{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px dashed #d7dce4;color:#8a93a0;white-space:nowrap}
+.grade.g4{background:#e7f6ec;border:1px solid #b7e4c7;color:#0f6b2e}
+.grade.g3{background:#eef7e9;border:1px solid #cfe6c8;color:#2f6b1f}
+.grade.g2{background:#f4f8e6;border:1px solid #dfe9c4;color:#5a6b12}
+.grade.g1{background:#fdf7e3;border:1px solid #f0e0b8;color:#8a6d1f}
+.grade.g0{background:#fbf1e6;border:1px solid #f3dcc4;color:#9a5a1f}
+.grade.gn{background:#fbecec;border:1px solid #f3c2bd;color:#a51c33}
+.grade.gu{background:#f6f7f9;border:1px dashed #d7dce4;color:#8a93a0}
 .covbar{display:inline-block;min-width:44px;font-variant-numeric:tabular-nums}
 .covbar i{display:block;height:3px;border-radius:2px;background:#e4e7ec;margin-top:3px;position:relative;overflow:hidden}
 .covbar i b{position:absolute;inset-block:0;inset-inline-start:0;background:#146c2e;border-radius:2px}
@@ -195,10 +202,11 @@ table.cat .len{display:block;font-size:10.5px;color:var(--dim);direction:ltr;uni
     <input type="search" id="cq" placeholder="ابحث بالعربي أو الإنجليزي أو بالاسم اللي الكود بيستخدمه">
     <select id="cgroup"><option value="">كل المجموعات</option></select>
     <select id="cstate">
-      <option value="all">كل المعايير</option>
+      <option value="all">المعايير المُقيَّمة (مقبول وأعلى) + اللي مفيش لها بيانات</option>
+      <option value="graded">جيد وأعلى بس</option>
       <option value="data">اللي له بيانات على البورصة المصرية</option>
       <option value="nodata">اللي مفيش له بيانات</option>
-      <option value="graded">المُقيَّم فقط (جيد وأعلى)</option>
+      <option value="low">إظهار الضعيف واللي دليله غير كاف</option>
     </select>
   </div>
   <div class="tw"><table class="cat" id="ctbl">
@@ -566,11 +574,14 @@ function renderCriteria(){
   var st=document.getElementById('cstate').value;
   var list=CRIT.fields.filter(function(f){
     if(g && (f.gar||'—')!==g) return false;
+    var low=(f.g==='ضعيف'||f.g==='ضعيف جدا'||f.g==='دليل غير كاف');
+    if(st==='all' && low) return false;
+    if(st==='low' && !low) return false;
+    if(st==='graded' && !(f.g&&['ممتاز','جيد جدا','جيد'].indexOf(f.g)>=0)) return false;
     if(st==='data' && !f.has) return false;
     if(st==='nodata' && f.has) return false;
-    if(st==='graded') return false; // nothing is graded yet
     if(q){
-      var hay=(f.id+' '+f.en+' '+f.ar+' '+(f.gar||'')+' '+(f.gen||'')).toLowerCase();
+      var hay=(f.id+' '+f.en+' '+f.ar+' '+(f.gar||'')+' '+(f.gen||'')+' '+(f.g||'')).toLowerCase();
       if(hay.indexOf(q)<0) return false;
     }
     return true;
@@ -584,6 +595,15 @@ function renderCriteria(){
   var tot=CRIT.universe||297;
   var noDataShown=false;
   var growthNote=null;
+  var gcls=function(x){ return x==='ممتاز'?'g4':x==='جيد جدا'?'g3':x==='جيد'?'g2':x==='مقبول'?'g1':x==='ضعيف'?'g0':x==='ضعيف جدا'?'gn':'gu'; };
+  var gradeCell=function(f){
+    if(f.g){
+      var nums=(f.ex5!=null)?'<span class="len">5ج '+(f.ex5>0?'+':'')+f.ex5.toFixed(2)+' · t '+(f.t5==null?'—':f.t5.toFixed(1))+'</span>':'';
+      return '<span class="grade '+gcls(f.g)+'">'+esc(f.g)+'</span>'+nums;
+    }
+    var lbl=(f.reason?'بدون تقييم':'لم تُقَس');
+    return '<span class="grade">'+lbl+'</span>'+(f.reason?'<span class="len">'+esc(f.reason)+'</span>':'');
+  };
   document.getElementById('cbody').innerHTML=list.length?list.map(function(f){
     var n=(f.n==null?'—':f.n), of=(f.of||tot);
     var w=(f.n==null?0:Math.round(100*f.n/of));
@@ -601,7 +621,7 @@ function renderCriteria(){
       +'<td>'+esc(f.gar||'—')+'</td>'
       +'<td>'+esc(TYPELAB[f.type]||f.type||'—')+'</td>'
       +'<td>'+covCell+'</td>'
-      +'<td><span class="grade">لم تُقَس</span></td></tr>';
+      +'<td>'+gradeCell(f)+'</td></tr>';
   }).join(''):'<tr><td class="empty" colspan="5">مفيش معيار مطابق للبحث.</td></tr>';
   var s=CRIT.summary||{};
   document.getElementById('cnote').innerHTML='الإجمالي <b>'+CRIT.fields.length+'</b> معيار · له بيانات على البورصة المصرية <b>'+(s.with_egx_data||0)+'</b> · مفيش له بيانات <b>'+(s.empty_for_all_egx||0)+'</b> · لسه ما اتقاسش <b>'+(s.not_measured||0)+'</b>. التقييم (ممتاز / جيد جدا / جيد) بيتحسب بالقياس زي المؤشرات، ومحصلش لسه — عشان كده كلهم «لم تُقَس» ومفيش معيار مخفي.';
