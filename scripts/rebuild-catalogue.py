@@ -205,7 +205,8 @@ def main():
     ap.add_argument('--asof', default='2026-12-22')
     ap.add_argument('--disposition', default='', help='JSON id -> {reason,name} to mark cannot')
     ap.add_argument('--catalogue-out', default='', help='also write the catalogue block to this path; this is the file the refresh pipeline reads and re-embeds into indicators.json')
-    ap.add_argument('--intraday-batch', default='', help='closed intraday batch json applied after the grade filter')
+    ap.add_argument('--intraday-batch', action='append', default=[],
+                    help='closed intraday batch json applied after the grade filter; repeat for each batch, in order')
     ap.add_argument('--intraday-csv', default='scripts/indicator-results-intraday.csv')
     a = ap.parse_args()
 
@@ -280,10 +281,10 @@ def main():
     # intraday batch: closed batches from the intraday worker are applied after the grade filter,
     # because their figures come from its own bars (5m and 240m), not from the daily panel. The
     # verdict is left alone, so an intraday measured row stays in the intraday section.
-    if a.intraday_batch:
-        for line in run([sys.executable, 'scripts/apply-intraday.py', '--batch', a.intraday_batch,
+    for batch in (a.intraday_batch or []):
+        for line in run([sys.executable, 'scripts/apply-intraday.py', '--batch', batch,
                          '--in', cur, '--out', cur, '--csv', a.intraday_csv, '--asof', a.asof]
-                        ).splitlines()[-2:]:
+                        ).splitlines()[-3:]:
             print('  ' + line)
 
     # duplicates: one rule published more than once counts once

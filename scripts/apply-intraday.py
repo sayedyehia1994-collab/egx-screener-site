@@ -35,12 +35,23 @@ def main():
     a = ap.parse_args()
 
     B = json.load(open(a.batch, encoding='utf-8'))
-    recs = B['records'] if isinstance(B, dict) else B
+    if isinstance(B, dict) and 'records' not in B and ('new_measured' in B or 'note_updates' in B):
+        # later batches arrive in three named sections: new rows, note-only updates and cannots
+        recs = []
+        for r in B.get('new_measured') or []:
+            recs.append(dict(r, _section='new'))
+        for r in B.get('note_updates') or []:
+            recs.append(dict(r, _section='note'))
+        for r in B.get('explained') or []:
+            recs.append(dict(r, _section='cannot'))
+    else:
+        recs = B['records'] if isinstance(B, dict) else B
     doc = json.load(open(a.inp, encoding='utf-8'))
     cat = doc['catalogue']
     by_id = {r['id']: r for r in cat['rows']}
 
-    applied_m = applied_c = missing = 0
+    applied_m = applied_c = applied_n = missing = 0
+    conflicts = []
     csv_rows = []
     for rec in recs:
         r = by_id.get(rec.get('id'))
@@ -49,10 +60,27 @@ def main():
             print('  not in the graded list, skipped:', rec.get('id'), rec.get('name', '')[:40])
             continue
         st = rec.get('state')
+        sec = rec.get('_section')
+        if sec == 'note':
+            # note-only update: the line changes, no figure may move. Verify against what the row
+            # already carries and refuse the row instead of replacing a line that disagrees.
+            h = (r.get('horizons') or {}).get('5') or {}
+            same = (h.get('n') == rec.get('n')
+                    and h.get('ex') is not None and abs(float(h.get('ex')) - float(rec.get('ex', 0))) < 0.0015
+                    and h.get('t') is not None and abs(float(h.get('t')) - float(rec.get('t', 0))) < 0.06)
+            if not same:
+                conflicts.append((rec.get('id'), h.get('n'), h.get('ex'), h.get('t'),
+                                  rec.get('n'), rec.get('ex'), rec.get('t')))
+                print('  NOTE CONFLICT, left alone:', rec.get('id'), rec.get('name', '')[:40])
+                continue
+            r['line'] = rec['line_ar']
+            r['note_updated'] = B.get('batch_id')
+            applied_n += 1
+            continue
         if st == 'measured':
             r['state'] = 'measured'
             r['line'] = rec['line_ar']
-            for k in ('base', 'window', 'res', 'horizons'):
+            for k in ('base', 'window', 'res', 'resolution', 'horizons'):
                 if k in rec:
                     r[k] = rec[k]
             r['measured_batch'] = B.get('batch_id')
@@ -61,9 +89,30 @@ def main():
             g = lambda k, f: (h.get(k) or {}).get(f)
             csv_rows.append({
                 'indicator': rec.get('name', ''),
-                'window': rec.get('res', ''),
+                'window': rec.get('res') or rec.get('resolution', ''),
                 'window_start': (rec.get('window') or ['', ''])[0],
                 'window_end': (rec.get('window') or ['', ''])[1],
+                'sessions': '', 'events': g('5', 'n'),
+                'ex5': g('5', 'ex'), 't5': g('5', 't'), 'h1_5': g('5', 'h1'), 'h2_5': g('5', 'h2'),
+                'ex10': g('10', 'ex'), 't10': g('10', 't'), 'h1_10': g('10', 'h1'), 'h2_10': g('10', 'h2'),
+                'ex20': g('20', 'ex'), 't20': g('20', 't'), 'h1_20': g('20', 'h1'), 'h2_20': g('20', 'h2'),
+                'n5': g('5', 'n'), 'n10': g('10', 'n'), 'n20': g('20', 'n'),
+                'med5': g('5', 'med'), 'hit5': g('5', 'hit'), 'clip': '',
+                'note': rec.get('base', ''), 'measured_at': a.asof,
+            })
+        elif st == 'insufficient':
+            r['state'] = 'insufficient'
+            r['line'] = rec['line_ar']
+            for k in ('base', 'window', 'res', 'resolution', 'horizons'):
+                if k in rec:
+                    r[k] = rec[k]
+            r['measured_batch'] = B.get('batch_id')
+            applied_m += 1
+            h = rec.get('horizons') or {}
+            g = lambda k, f: (h.get(k) or {}).get(f)
+            csv_rows.append({
+                'indicator': rec.get('name', ''), 'window': rec.get('res') or rec.get('resolution', ''),
+                'window_start': (rec.get('window') or ['', ''])[0], 'window_end': (rec.get('window') or ['', ''])[1],
                 'sessions': '', 'events': g('5', 'n'),
                 'ex5': g('5', 'ex'), 't5': g('5', 't'), 'h1_5': g('5', 'h1'), 'h2_5': g('5', 'h2'),
                 'ex10': g('10', 'ex'), 't10': g('10', 't'), 'h1_10': g('10', 'h1'), 'h2_10': g('10', 'h2'),
@@ -105,8 +154,10 @@ def main():
                 w.writerow({k: r.get(k, '') for k in COLS})
         print('intraday csv rows', len(rows))
 
-    print('intraday batch %s: measured %d, cannot %d, missing %d' % (
-        B.get('batch_id', ''), applied_m, applied_c, missing))
+    print('intraday batch %s: measured %d, notes %d, cannot %d, missing %d, conflicts %d' % (
+        B.get('batch_id', ''), applied_m, applied_n, applied_c, missing, len(conflicts)))
+    for c in conflicts:
+        print('  conflict:', c)
     print('counts', cat['counts'])
 
 
