@@ -49,6 +49,8 @@
      "result_pct": 1.54,
      "excess_pct": 1.15,
      "close": 5.28,
+     "pre_close": 5.2,
+     "session_move_pct": 1.54,
      "raw_status": "OPEN",
      "session": "2026-12-23"
     },
@@ -71,6 +73,8 @@
      "result_pct": 1.74,
      "excess_pct": 1.35,
      "close": 13.45,
+     "pre_close": 13.22,
+     "session_move_pct": 1.74,
      "raw_status": "OPEN",
      "session": "2026-12-23"
     },
@@ -93,6 +97,8 @@
      "result_pct": -0.23,
      "excess_pct": -0.62,
      "close": 56.5,
+     "pre_close": 56.63,
+     "session_move_pct": -0.23,
      "raw_status": "OPEN",
      "session": "2026-12-23"
     },
@@ -456,6 +462,19 @@
     "متوسط": -0.04,
     "ضعيف": 0.69,
     "بدون قراية": 1.28
+   },
+   "score": {
+    "session": "2026-12-23",
+    "basis": "شارة فرصة الشراء — كل سهم المنصة قالت عليه فرصة شراء قبل الفتح",
+    "reference": "من إغلاق الجلسة السابقة إلى إغلاق الجلسة",
+    "n": 3,
+    "hits": 2,
+    "score": 67,
+    "index_change_pct": 0.39,
+    "mean_move_pct": 1.02,
+    "mean_excess_pct": 0.63,
+    "beat_index": 2,
+    "provisional": true
    }
   }
  ],
@@ -520,5 +539,5 @@
    "ZEOT"
   ]
  },
- "updated_at": "2026-12-23T15:26:23+02:00"
+ "updated_at": "2026-12-23T18:44:32+02:00"
 }
