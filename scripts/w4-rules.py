@@ -1734,4 +1734,105 @@ def src_jDxCuBsa(o, h, l, c, v):
     return sig
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa}
+
+def src_HkasP5Bf(o, h, l, c, v):
+    """POI Confluence Engine [MK Algo] - the first demand retest.
+
+    Order blocks: on a displacement candle (body above 0.8 ATR, volume above 1.5x its 20-bar
+    average) the nearest opposite candle inside 10 bars that swept the low before it becomes a
+    demand block, one origin per direction. Fair-value gaps: a three-bar gap where the low is
+    above the high two bars back. A point of interest is created when a new source zone overlaps
+    an existing zone of the other kind, same direction, created within 30 bars, by at least 20%
+    of the smaller zone's height. Zones die on a breakthrough close (order blocks and POIs) or a
+    full fill (gaps) or after 490 bars. The signal is the first touch of an active demand POI.
+    Not carried: the supply side, the boxes, the midpoint and progress drawing, the labels.
+    """
+    n = len(c)
+    atr = _atr(h, l, c, 14)
+    avgvol = _sma(v, 20)
+    OB_LB = 10; EXPIRY = 490; MAXOB = 100; MAXFVG = 100; MAXPOI = 50
+    MINOVL = 20.0; MAXDIST = 30
+    obs = []; fvgs = []; pois = []
+    lastBull = -1; lastBear = -1
+    sig = np.zeros(n, dtype=bool)
+
+    def touches(top, bottom, i):
+        return l[i] <= top and h[i] >= bottom
+
+    for i in range(n):
+        if i < 3 or np.isnan(atr[i]):
+            continue
+        # existing zones first: a zone cannot mitigate on its creation bar
+        obs = [z for z in obs if not (i - z['created'] >= EXPIRY or
+                                      (c[i] < z['bottom'] if z['bull'] else c[i] > z['top']))]
+        fvgs = [z for z in fvgs if not (i - z['created'] >= EXPIRY or
+                                        (l[i] <= z['bottom'] if z['bull'] else h[i] >= z['top']))]
+        keep = []
+        for pz in pois:
+            if i - pz['created'] >= EXPIRY:
+                continue
+            hit = touches(pz['top'], pz['bottom'], i)
+            if hit and not pz['retested']:
+                pz['retested'] = True
+                if pz['bull']:
+                    sig[i] = True
+            if c[i] < pz['bottom'] if pz['bull'] else c[i] > pz['top']:
+                continue
+            keep.append(pz)
+        pois = keep
+
+        def match(z, others):
+            for ot in others:
+                if ot['bull'] != z['bull']:
+                    continue
+                if MAXDIST and abs(z['created'] - ot['created']) > MAXDIST:
+                    continue
+                top = min(z['top'], ot['top']); bot = max(z['bottom'], ot['bottom'])
+                den = min(z['top'] - z['bottom'], ot['top'] - ot['bottom'])
+                if top > bot and den > 0 and 100.0 * (top - bot) / den >= MINOVL:
+                    dup = any(p['bull'] == z['bull'] and abs(p['top'] - top) < 1e-9
+                              and abs(p['bottom'] - bot) < 1e-9 for p in pois)
+                    if not dup:
+                        if len(pois) >= MAXPOI:
+                            pois.pop(0)
+                        pois.append({'top': top, 'bottom': bot, 'bull': z['bull'],
+                                     'created': i, 'retested': False})
+
+        # a new gap, matched against the order blocks that already exist
+        if l[i] > h[i - 2] or h[i] < l[i - 2]:
+            bull = l[i] > h[i - 2]
+            top = l[i] if bull else l[i - 2]
+            bot = h[i - 2] if bull else h[i]
+            z = {'top': top, 'bottom': bot, 'bull': bull, 'created': i}
+            fvgs.append(z)
+            if len(fvgs) > MAXFVG:
+                fvgs.pop(0)
+            match(z, obs)
+
+        # a new order block, matched against the gaps that already exist
+        volOK = (not np.isnan(avgvol[i])) and v[i] > avgvol[i] * 1.5
+        bullMove = c[i] > o[i] and (c[i] - o[i]) > atr[i] * 0.8 and volOK
+        bearMove = c[i] < o[i] and (o[i] - c[i]) > atr[i] * 0.8 and volOK
+        if i >= OB_LB + 1 and (bullMove or bearMove):
+            bull = bullMove
+            for k in range(1, OB_LB + 1):
+                opposite = (c[i - k] < o[i - k]) if bull else (c[i - k] > o[i - k])
+                sweep = (l[i - k] < l[i - k + 1]) if bull else (h[i - k] > h[i - k + 1])
+                if opposite and sweep:
+                    origin = i - k
+                    lastOrigin = lastBull if bull else lastBear
+                    if origin > lastOrigin and h[i - k] > l[i - k]:
+                        if bull:
+                            lastBull = origin
+                        else:
+                            lastBear = origin
+                        z = {'top': h[i - k], 'bottom': l[i - k], 'bull': bull, 'created': i}
+                        obs.append(z)
+                        if len(obs) > MAXOB:
+                            obs.pop(0)
+                        match(z, fvgs)
+                    break
+    return sig
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf}
