@@ -1,0 +1,1529 @@
+{
+ "worker": 1,
+ "slice": "rows 1-250",
+ "measured": 41,
+ "total": 137,
+ "rows": [
+  {
+   "n": 1,
+   "id": "5NtcDkeF",
+   "name": "Expanding Liquidity Swing Entry Engine [JPT]",
+   "ex5": -0.172,
+   "t5": -0.3,
+   "med5": -1.063,
+   "hit5": 0.394,
+   "events": 155,
+   "ex20": 0.558,
+   "t20": 0.73,
+   "n20": 155,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: كسر قاع سوينج (10) وإغلاق فوقه + شمعة توسّع 0.8 ATR"
+  },
+  {
+   "n": 2,
+   "id": "ZmRtqocV",
+   "name": "Liquidity Pressure Detector [JPT]",
+   "ex5": 0.054,
+   "t5": 0.11,
+   "med5": -1.357,
+   "hit5": 0.418,
+   "events": 225,
+   "ex20": -0.342,
+   "t20": -0.51,
+   "n20": 226,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: كسر قاع سوينج (10/10) وإغلاق فوقه + حجم 1.5× + إغلاق فوق منتصف الشمعة"
+  },
+  {
+   "n": 3,
+   "id": "nl4K8eiI",
+   "name": "SGT Smart Money Pro",
+   "ex5": 0.578,
+   "t5": 7.13,
+   "med5": -0.56,
+   "hit5": 0.46,
+   "events": 8391,
+   "ex20": 0.613,
+   "t20": 5.15,
+   "n20": 8374,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: إغلاق فوق قمة سوينج (5) غير مكسورة"
+  },
+  {
+   "n": 9,
+   "id": "Dp1vgBXu",
+   "name": "Anil Sharma SMC Pro plus",
+   "ex5": 0.132,
+   "t5": 2.37,
+   "med5": -0.689,
+   "hit5": 0.441,
+   "events": 14471,
+   "ex20": 0.156,
+   "t20": 1.85,
+   "n20": 14429,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: كسر قاع سوينج (5) وإغلاق فوقه، أو كسر قمة سوينج"
+  },
+  {
+   "n": 13,
+   "id": "bcyrnIGC",
+   "name": "INSTITUTIONAL SMART MONEY [Kelly carter]",
+   "ex5": 1.092,
+   "t5": 3.98,
+   "med5": -0.258,
+   "hit5": 0.481,
+   "events": 847,
+   "ex20": 1.522,
+   "t20": 3.77,
+   "n20": 846,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: EMA21>EMA50 وفوق EMA50 + كسر قمة سوينج (5) + كسر قاع خلال 15 جلسة"
+  },
+  {
+   "n": 15,
+   "id": "sXBQDN4E",
+   "name": "Liquidity Structure Mastering [LordFabrizio]",
+   "ex5": 0.132,
+   "t5": 2.37,
+   "med5": -0.689,
+   "hit5": 0.441,
+   "events": 14471,
+   "ex20": 0.156,
+   "t20": 1.85,
+   "n20": 14429,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: كسر قاع سوينج (5) أو كسر قمة سوينج"
+  },
+  {
+   "n": 16,
+   "id": "l8fVpMJx",
+   "name": "Liquidity Sweep & Expansion Engine [PCA]",
+   "ex5": -2.196,
+   "t5": -0.84,
+   "med5": -3.524,
+   "hit5": 0.235,
+   "events": 17,
+   "ex20": 1.401,
+   "t20": 0.48,
+   "n20": 18,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: كسر قاع سوينج (10) بذيل 0.25 + توسّع 0.8 ATR + حجم 1.1× + فوق EMA200"
+  },
+  {
+   "n": 17,
+   "id": "rxFvnybF",
+   "name": "Liquidity Sweep Reversal PRO V6",
+   "ex5": -0.408,
+   "t5": -1.59,
+   "med5": -1.063,
+   "hit5": 0.401,
+   "events": 588,
+   "ex20": -0.622,
+   "t20": -1.56,
+   "n20": 589,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src4.py",
+   "note": "من الكود: كسر قاع سوينج (8) وإغلاق فوقه + شمعة تأكيد (ابتلاع أو رفض بذيل 1.5× الجسم)"
+  },
+  {
+   "n": 18,
+   "id": "dA4ZuUAk",
+   "name": "MAVERICK - Stop Liquidity Sandpile PRO",
+   "ex5": -0.483,
+   "t5": -5.76,
+   "med5": -0.835,
+   "hit5": 0.418,
+   "events": 4557,
+   "ex20": -0.497,
+   "t20": -3.72,
+   "n20": 4537,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src4.py",
+   "note": "من الكود: كسر قاع سوينج (5) باختراق 0.12 ATR وإغلاق فوقه"
+  },
+  {
+   "n": 19,
+   "id": "WfFf34dC",
+   "name": "Absorption Zones with Retest Hold Statistics",
+   "ex5": 0.295,
+   "t5": 5.52,
+   "med5": -0.732,
+   "hit5": 0.443,
+   "events": 17649,
+   "ex20": 0.159,
+   "t20": 2.0,
+   "n20": 17589,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: شمعة امتصاص (حجم فوق الشريحة 80 من 200، جسم ≤0.4 ATR) ثم أول إعادة اختبار؛ توزيع الدلتا اليومي مش موجود فاستُخدم إغلاق هابط"
+  },
+  {
+   "n": 22,
+   "id": "RCoj1cbp",
+   "name": "Liquidity & Zone Target Engine [Leo]",
+   "ex5": -0.136,
+   "t5": -0.78,
+   "med5": -0.744,
+   "hit5": 0.421,
+   "events": 1324,
+   "ex20": -0.244,
+   "t20": -0.94,
+   "n20": 1317,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: كسر قاع سوينج (5) وإغلاق فوقه + إغلاق فوق سابقه"
+  },
+  {
+   "n": 23,
+   "id": "g4NG96wx",
+   "name": "Liquidity Fusion Equal High/Low [Jonkravinoff]",
+   "ex5": -0.482,
+   "t5": -3.72,
+   "med5": -0.798,
+   "hit5": 0.432,
+   "events": 1846,
+   "ex20": -0.636,
+   "t20": -3.21,
+   "n20": 1840,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: كسر قاع سوينج (18/18) وإغلاق فوقه"
+  },
+  {
+   "n": 24,
+   "id": "mBOsZ6Xw",
+   "name": "Liquidity Pools (BSL / SSL, Major & Minor) [Ray_P]",
+   "ex5": -0.308,
+   "t5": -5.27,
+   "med5": -0.755,
+   "hit5": 0.425,
+   "events": 9261,
+   "ex20": -0.316,
+   "t20": -3.36,
+   "n20": 9221,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: ذيل تحت تجمع سيولة (سوينج 3) وإغلاق فوقه"
+  },
+  {
+   "n": 26,
+   "id": "QUb76M4X",
+   "name": "Liquidity Trap Detector PRO",
+   "ex5": -0.637,
+   "t5": -7.31,
+   "med5": -0.947,
+   "hit5": 0.411,
+   "events": 4058,
+   "ex20": -0.613,
+   "t20": -4.44,
+   "n20": 4040,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src4.py",
+   "note": "من الكود: كسر قاع سوينج (8) وإغلاق فوقه"
+  },
+  {
+   "n": 27,
+   "id": "MAdeg6nk",
+   "name": "Smart Liquidity Zones PRO",
+   "ex5": -0.19,
+   "t5": -1.14,
+   "med5": -0.768,
+   "hit5": 0.421,
+   "events": 1420,
+   "ex20": -0.218,
+   "t20": -0.88,
+   "n20": 1413,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: كسر قاع سوينج (5) وإغلاق فوقه + شمعة خضراء"
+  },
+  {
+   "n": 29,
+   "id": "aGDcf4pR",
+   "name": "Smart Money Fake Breakout PRO [Leo]",
+   "ex5": -0.19,
+   "t5": -1.14,
+   "med5": -0.768,
+   "hit5": 0.421,
+   "events": 1420,
+   "ex20": -0.218,
+   "t20": -0.88,
+   "n20": 1413,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: كسر قاع سوينج (5) وإغلاق فوقه + شمعة خضراء"
+  },
+  {
+   "n": 31,
+   "id": "HXTuH0S0",
+   "name": "Effort vs Result Absorption Detector",
+   "ex5": 0.16,
+   "t5": 1.6,
+   "med5": -0.374,
+   "hit5": 0.463,
+   "events": 4166,
+   "ex20": 0.088,
+   "t20": 0.58,
+   "n20": 4158,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src3.py",
+   "note": "من الكود: حجم z ≥ 1.5 ومدى الشمعة ≤ 0.8 ATR وإغلاق أخضر"
+  },
+  {
+   "n": 35,
+   "id": "DzbXUcIN",
+   "name": "Liquidity Sweep Engulfing and Star Patterns",
+   "ex5": 0.286,
+   "t5": 1.91,
+   "med5": -0.368,
+   "hit5": 0.469,
+   "events": 2196,
+   "ex20": -0.053,
+   "t20": -0.24,
+   "n20": 2189,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: ابتلاع شرائي مع كسر قاع الشمعة السابقة"
+  },
+  {
+   "n": 36,
+   "id": "WI0UQF5o",
+   "name": "Liquidity Sweep Reversal PRO [Thomas]",
+   "ex5": -0.496,
+   "t5": -6.99,
+   "med5": -0.84,
+   "hit5": 0.415,
+   "events": 6120,
+   "ex20": -0.495,
+   "t20": -4.3,
+   "n20": 6095,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: كسر قاع سوينج (5) وإغلاق فوقه، المستوى غير مأخوذ"
+  },
+  {
+   "n": 38,
+   "id": "oxC440OH",
+   "name": "Liquidity Trap Analyzer [GHS]",
+   "ex5": -0.514,
+   "t5": -6.92,
+   "med5": -0.848,
+   "hit5": 0.412,
+   "events": 5588,
+   "ex20": -0.499,
+   "t20": -4.15,
+   "n20": 5566,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: كسر قاع سوينج (5) وإغلاق فوقه باختراق 0.05 ATR على الأقل"
+  },
+  {
+   "n": 40,
+   "id": "mO7UJk2n",
+   "name": "MSP Sweep & Rejection Strategy + Dual Screener",
+   "ex5": -0.173,
+   "t5": -0.62,
+   "med5": -0.442,
+   "hit5": 0.444,
+   "events": 275,
+   "ex20": 0.379,
+   "t20": 0.73,
+   "n20": 274,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود (وضع الارتداد الافتراضي): لمس أرضية السوينج +0.15 ATR، إغلاق فوقها، ذيل 30%، ADX<35، RSI≤30"
+  },
+  {
+   "n": 41,
+   "id": "93PGIvsh",
+   "name": "Smart Money Reversal Matrix [Leo]",
+   "ex5": 0.991,
+   "t5": 9.11,
+   "med5": -0.364,
+   "hit5": 0.477,
+   "events": 5251,
+   "ex20": 0.83,
+   "t20": 5.38,
+   "n20": 5237,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: كسر قاع سوينج (5) أو كسر قمة + جسم 0.8 ATR + فوق EMA50"
+  },
+  {
+   "n": 55,
+   "id": "rsCQgWks",
+   "name": "Reaper Sweeps",
+   "ex5": -0.298,
+   "t5": -5.29,
+   "med5": -0.647,
+   "hit5": 0.435,
+   "events": 9864,
+   "ex20": -0.163,
+   "t20": -1.82,
+   "n20": 9812,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: كسر أدنى قاع آخر 20 جلسة وإغلاق فوقه"
+  },
+  {
+   "n": 58,
+   "id": "JRMkLmG3",
+   "name": "Speed Trap - Liquidity Sweep Detector [CUAT]",
+   "ex5": -0.487,
+   "t5": -6.83,
+   "med5": -0.835,
+   "hit5": 0.416,
+   "events": 6077,
+   "ex20": -0.497,
+   "t20": -4.31,
+   "n20": 6052,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src.py",
+   "note": "من الكود: كسر قاع سوينج وإغلاق فوقه بدون كسر قمة في نفس الشمعة"
+  },
+  {
+   "n": 60,
+   "id": "4XUZhsa0",
+   "name": "Volume Profile - Value Area Reaction Map",
+   "ex5": 0.043,
+   "t5": 0.57,
+   "med5": -0.561,
+   "hit5": 0.445,
+   "events": 5759,
+   "ex20": -0.184,
+   "t20": -1.53,
+   "n20": 5737,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src2.py",
+   "note": "من الكود: إغلاق فوق VAL من تحتها وأسفل POC (بروفايل حجمي متدحرج 60)"
+  },
+  {
+   "n": 62,
+   "id": "xxpyfbQg",
+   "name": "Better BPRs",
+   "ex5": -0.076,
+   "t5": -1.57,
+   "med5": -0.512,
+   "hit5": 0.451,
+   "events": 15629,
+   "ex20": -0.143,
+   "t20": -1.85,
+   "n20": 15574,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src2.py",
+   "note": "من الكود: أول اختبار لنطاق BPR (تداخل فجوة صاعدة وهابطة)"
+  },
+  {
+   "n": 65,
+   "id": "6oLXUSIc",
+   "name": "Fair Value Gaps - Fill Profile",
+   "ex5": -0.038,
+   "t5": -1.1,
+   "med5": -0.632,
+   "hit5": 0.441,
+   "events": 34910,
+   "ex20": -0.166,
+   "t20": -3.1,
+   "n20": 34814,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src2.py",
+   "note": "من الكود: أول لمسة لفجوة سعرية صاعدة"
+  },
+  {
+   "n": 68,
+   "id": "iFRYE9wZ",
+   "name": "Keel Equal Highs & Lows (Liquidity Pools)",
+   "ex5": -0.285,
+   "t5": -5.47,
+   "med5": -0.597,
+   "hit5": 0.444,
+   "events": 13165,
+   "ex20": -0.02,
+   "t20": -0.25,
+   "n20": 13138,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src2.py",
+   "note": "من الكود: اختراق تجمع قيعان متساوية (سوينج 5، تسامح 0.25 ATR)"
+  },
+  {
+   "n": 70,
+   "id": "UhvduEgv",
+   "name": "Order Block Lifecycle Zones [Leo]",
+   "ex5": 0.578,
+   "t5": 7.13,
+   "med5": -0.56,
+   "hit5": 0.46,
+   "events": 8391,
+   "ex20": 0.613,
+   "t20": 5.15,
+   "n20": 8374,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src2.py",
+   "note": "من الكود: تقاطع الإغلاق فوق قمة سوينج (5)"
+  },
+  {
+   "n": 72,
+   "id": "L85MMYVM",
+   "name": "Order Blocks: Demand and Supply Zones with Retests [FXDILO]",
+   "ex5": -0.252,
+   "t5": -5.69,
+   "med5": -0.614,
+   "hit5": 0.437,
+   "events": 16144,
+   "ex20": -0.2,
+   "t20": -2.81,
+   "n20": 16077,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src3.py",
+   "note": "من الكود: أول لمسة لأعلى بلوك طلب (ذيل يدخل المنطقة والعودة فوقها)"
+  },
+  {
+   "n": 131,
+   "id": "MLazHlmA",
+   "name": "BUY SELL Signal + TP SL Zones",
+   "ex5": 0.171,
+   "t5": 1.94,
+   "med5": -0.855,
+   "hit5": 0.428,
+   "events": 5669,
+   "ex20": 0.125,
+   "t20": 0.95,
+   "n20": 5639,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src2.py",
+   "note": "من الكود: تقاطع EMA9 فوق EMA21 وRSI14 ≥ 50"
+  },
+  {
+   "n": 138,
+   "id": "koWkCXPJ",
+   "name": "Genuine Breakout/Breakdown Detector",
+   "ex5": 1.456,
+   "t5": 9.64,
+   "med5": -0.189,
+   "hit5": 0.489,
+   "events": 3940,
+   "ex20": 0.608,
+   "t20": 3.04,
+   "n20": 3934,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src2.py",
+   "note": "من الكود: كسر أعلى قمة 20 جلسة بحجم 1.5× وإغلاق في أعلى 20% من الشمعة"
+  },
+  {
+   "n": 139,
+   "id": "pCWzte2E",
+   "name": "Institutional Trend, VCP Breakout & ATR Risk Suite",
+   "ex5": 0.797,
+   "t5": 5.55,
+   "med5": -0.64,
+   "hit5": 0.459,
+   "events": 3458,
+   "ex20": 1.031,
+   "t20": 5.2,
+   "n20": 3454,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src3.py",
+   "note": "من الكود: فوق SMA200 وEMA50 + انضغاط بولي/كيلتنر خلال 5 جلسات + إغلاق فوق أعلى 20 + حجم 1.3×"
+  },
+  {
+   "n": 142,
+   "id": "BGlnDytN",
+   "name": "SR Breakout Paper Trading [Pivot Support/Resistance]",
+   "ex5": 0.578,
+   "t5": 7.13,
+   "med5": -0.56,
+   "hit5": 0.46,
+   "events": 8391,
+   "ex20": 0.613,
+   "t20": 5.15,
+   "n20": 8374,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src2.py",
+   "note": "من الكود: إغلاق فوق مقاومة سوينج (5)"
+  },
+  {
+   "n": 150,
+   "id": "UjEaxLlD",
+   "name": "MA Reflected Candles & Structure Breakout (Auto Length)",
+   "ex5": 0.26,
+   "t5": 2.85,
+   "med5": -0.773,
+   "hit5": 0.439,
+   "events": 5309,
+   "ex20": 0.391,
+   "t20": 2.82,
+   "n20": 5270,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src2.py",
+   "note": "من الكود: إغلاق فوق MA50 ثم إغلاق فوق أدنى من قمة 5 شموع قبل التقاطع وقمة شمعة التقاطع"
+  },
+  {
+   "n": 151,
+   "id": "d4BOvUex",
+   "name": "Nambou Dip Buyer: Buy-the-Dip Setups with Confidence Levels",
+   "ex5": -0.142,
+   "t5": -5.9,
+   "med5": -0.764,
+   "hit5": 0.433,
+   "events": 70080,
+   "ex20": -0.155,
+   "t20": -3.98,
+   "n20": 69710,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src2.py",
+   "note": "من الكود: فوق SMA200 و(RSI2 < 10 أو الإغلاق في أسفل 20% من الشمعة)، الدخول عند الافتتاح التالي"
+  },
+  {
+   "n": 153,
+   "id": "uhzCM1wK",
+   "name": "Ricochet Zones",
+   "ex5": -0.222,
+   "t5": -6.4,
+   "med5": -0.642,
+   "hit5": 0.43,
+   "events": 23621,
+   "ex20": -0.309,
+   "t20": -5.36,
+   "n20": 23511,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src2.py",
+   "note": "من الكود: أول لمسة لمنطقة شراء (من ذيل قاع سوينج إلى جسمه) مع الإغلاق فوقها"
+  },
+  {
+   "n": 154,
+   "id": "dvvmJjgI",
+   "name": "Strong Liquidation Levels [JPT]",
+   "ex5": -0.383,
+   "t5": -4.52,
+   "med5": -0.823,
+   "hit5": 0.418,
+   "events": 4791,
+   "ex20": -0.525,
+   "t20": -3.86,
+   "n20": 4769,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src2.py",
+   "note": "من الكود: ذيل تحت قاع منطقة سيولة وإغلاق فوق أعلاها"
+  },
+  {
+   "n": 189,
+   "id": "QGcWM6Is",
+   "name": "Sandy Baba RSI Level Candles (80/20)",
+   "ex5": 0.171,
+   "t5": 4.24,
+   "med5": 0.0,
+   "hit5": 0.488,
+   "events": 21263,
+   "ex20": 0.489,
+   "t20": 7.94,
+   "n20": 21185,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src4.py",
+   "note": "من الكود: RSI14 عند 20 أو أقل (الشمعة التي يعلّمها السكربت)"
+  },
+  {
+   "n": 194,
+   "id": "oJnsMJuC",
+   "name": "YURI Channel Excursion Engine",
+   "ex5": 0.745,
+   "t5": 7.49,
+   "med5": -0.531,
+   "hit5": 0.465,
+   "events": 5728,
+   "ex20": 0.791,
+   "t20": 5.53,
+   "n20": 5716,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src3.py",
+   "note": "من الكود: بداية خروج (إغلاق فوق قناة دونشيان 20) والجلسة التي تعود للمنتصف تنهيه"
+  },
+  {
+   "n": 211,
+   "id": "LuUmzY6N",
+   "name": "Raw Range Expansion Highlighter",
+   "ex5": 0.635,
+   "t5": 10.67,
+   "med5": -0.445,
+   "hit5": 0.468,
+   "events": 17625,
+   "ex20": 0.37,
+   "t20": 4.44,
+   "n20": 17592,
+   "window": "2007-12-10..2026-12-21",
+   "source": "pine-facade open_no_auth, ported line by line",
+   "module": "rules_w1_src3.py",
+   "note": "من الكود: مدى الشمعة أكثر من ضعف متوسط مدى آخر 20 جلسة وإغلاق أخضر"
+  }
+ ],
+ "disposition": [
+  {
+   "n": 1,
+   "id": "5NtcDkeF",
+   "name": "Expanding Liquidity Swing Entry Engine [JPT]",
+   "status": "measured"
+  },
+  {
+   "n": 2,
+   "id": "ZmRtqocV",
+   "name": "Liquidity Pressure Detector [JPT]",
+   "status": "measured"
+  },
+  {
+   "n": 3,
+   "id": "nl4K8eiI",
+   "name": "SGT Smart Money Pro",
+   "status": "measured"
+  },
+  {
+   "n": 4,
+   "id": "QfUGnklP",
+   "name": "DTS - Smart Money Concept",
+   "status": "cannot: السكربت يقول صراحة إنه أداة قراءة شارت ولا يعطي إشارات دخول"
+  },
+  {
+   "n": 5,
+   "id": "RaU3FHoG",
+   "name": "Dynamic Liquidity Exhaustion & Reversal [Breeze Alta]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 8,
+   "id": "2zLU3Npn",
+   "name": "[PCA] Liquidity Sweep Radar Pro",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 9,
+   "id": "Dp1vgBXu",
+   "name": "Anil Sharma SMC Pro plus",
+   "status": "measured"
+  },
+  {
+   "n": 11,
+   "id": "vUUxTsgl",
+   "name": "Balance Box | Volume Profile Setups",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 13,
+   "id": "bcyrnIGC",
+   "name": "INSTITUTIONAL SMART MONEY [Kelly carter]",
+   "status": "measured"
+  },
+  {
+   "n": 14,
+   "id": "Shmfaawe",
+   "name": "Liquidity Pools + Volume [DAVIES T]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 15,
+   "id": "sXBQDN4E",
+   "name": "Liquidity Structure Mastering [LordFabrizio]",
+   "status": "measured"
+  },
+  {
+   "n": 16,
+   "id": "l8fVpMJx",
+   "name": "Liquidity Sweep & Expansion Engine [PCA]",
+   "status": "measured"
+  },
+  {
+   "n": 17,
+   "id": "rxFvnybF",
+   "name": "Liquidity Sweep Reversal PRO V6",
+   "status": "measured"
+  },
+  {
+   "n": 18,
+   "id": "dA4ZuUAk",
+   "name": "MAVERICK - Stop Liquidity Sandpile PRO",
+   "status": "measured"
+  },
+  {
+   "n": 19,
+   "id": "WfFf34dC",
+   "name": "Absorption Zones with Retest Hold Statistics",
+   "status": "measured"
+  },
+  {
+   "n": 20,
+   "id": "BbKjI2Pa",
+   "name": "BeSight - Smart Money Concept",
+   "status": "cannot: خريطة هيكل ومناطق، بلا شرط دخول في الكود"
+  },
+  {
+   "n": 21,
+   "id": "qaZmnpJz",
+   "name": "Counter-Trend Targets + SMC",
+   "status": "cannot: السكربت يقول صراحة إنه لا يصدر إشارات دخول"
+  },
+  {
+   "n": 22,
+   "id": "RCoj1cbp",
+   "name": "Liquidity & Zone Target Engine [Leo]",
+   "status": "measured"
+  },
+  {
+   "n": 23,
+   "id": "g4NG96wx",
+   "name": "Liquidity Fusion Equal High/Low [Jonkravinoff]",
+   "status": "measured"
+  },
+  {
+   "n": 24,
+   "id": "mBOsZ6Xw",
+   "name": "Liquidity Pools (BSL / SSL, Major & Minor) [Ray_P]",
+   "status": "measured"
+  },
+  {
+   "n": 26,
+   "id": "QUb76M4X",
+   "name": "Liquidity Trap Detector PRO",
+   "status": "measured"
+  },
+  {
+   "n": 27,
+   "id": "MAdeg6nk",
+   "name": "Smart Liquidity Zones PRO",
+   "status": "measured"
+  },
+  {
+   "n": 28,
+   "id": "Tu69YiBd",
+   "name": "Smart Money Concepts - OTE Finder",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 29,
+   "id": "aGDcf4pR",
+   "name": "Smart Money Fake Breakout PRO [Leo]",
+   "status": "measured"
+  },
+  {
+   "n": 30,
+   "id": "xbpfQupQ",
+   "name": "Undertow - Liquidity Reversal Model [WillyAlgoTrader]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 31,
+   "id": "HXTuH0S0",
+   "name": "Effort vs Result Absorption Detector",
+   "status": "measured"
+  },
+  {
+   "n": 34,
+   "id": "II3KjUIJ",
+   "name": "Liquidity Ledger [JACKALGO]",
+   "status": "cannot: يرسم مستويات فقط ولا يقول ماذا تفعل"
+  },
+  {
+   "n": 35,
+   "id": "DzbXUcIN",
+   "name": "Liquidity Sweep Engulfing and Star Patterns",
+   "status": "measured"
+  },
+  {
+   "n": 36,
+   "id": "WI0UQF5o",
+   "name": "Liquidity Sweep Reversal PRO [Thomas]",
+   "status": "measured"
+  },
+  {
+   "n": 38,
+   "id": "oxC440OH",
+   "name": "Liquidity Trap Analyzer [GHS]",
+   "status": "measured"
+  },
+  {
+   "n": 39,
+   "id": "YwbALOLe",
+   "name": "Low and High Resistance Liquidity",
+   "status": "cannot: عرض مستويات دعم ومقاومة، بلا إشارة"
+  },
+  {
+   "n": 40,
+   "id": "mO7UJk2n",
+   "name": "MSP Sweep & Rejection Strategy + Dual Screener",
+   "status": "measured"
+  },
+  {
+   "n": 41,
+   "id": "93PGIvsh",
+   "name": "Smart Money Reversal Matrix [Leo]",
+   "status": "measured"
+  },
+  {
+   "n": 42,
+   "id": "cLCLIXsV",
+   "name": "Sweep & Shift [DefinedEdge]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 43,
+   "id": "K4788dnV",
+   "name": "The Furnace - Thermodynamic Stop-Pool & Liquidity Engine",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 44,
+   "id": "oZ5SYtbA",
+   "name": "Xces' combined order blocks",
+   "status": "cannot: كشف مناطق فقط، بلا شرط دخول في الكود"
+  },
+  {
+   "n": 46,
+   "id": "y8wMZ7p5",
+   "name": "Absorption & Initiative Map [JACKALGO]",
+   "status": "cannot: خريطة امتصاص فقط، بلا إشارة دخول"
+  },
+  {
+   "n": 49,
+   "id": "nlMoFg4q",
+   "name": "Dawn Supply & Demand | Imbalance Zones",
+   "status": "cannot: عرض مناطق عرض وطلب وفجوات، بلا إشارة"
+  },
+  {
+   "n": 52,
+   "id": "TTrQ3yIl",
+   "name": "Liquidity Gravity Heatmap",
+   "status": "cannot: إشارته تحتاج درجة جاذبية مركبة غير قابلة للنقل بأمانة"
+  },
+  {
+   "n": 55,
+   "id": "rsCQgWks",
+   "name": "Reaper Sweeps",
+   "status": "measured"
+  },
+  {
+   "n": 57,
+   "id": "UW768Adq",
+   "name": "SGT Volume Profile",
+   "status": "cannot: بروفايل حجمي للعرض فقط"
+  },
+  {
+   "n": 58,
+   "id": "JRMkLmG3",
+   "name": "Speed Trap - Liquidity Sweep Detector [CUAT]",
+   "status": "measured"
+  },
+  {
+   "n": 59,
+   "id": "eglx6aEz",
+   "name": "TPO + Volume Profile Fixed Range",
+   "status": "cannot: يحتاج اختيار نطاق يدوي على الشارت"
+  },
+  {
+   "n": 60,
+   "id": "4XUZhsa0",
+   "name": "Volume Profile - Value Area Reaction Map",
+   "status": "measured"
+  },
+  {
+   "n": 61,
+   "id": "vmZDsDO7",
+   "name": "AA Frequency Liquidity Radar",
+   "status": "cannot: خريطة تصفية للكريبتو تحتاج بيانات بورصات، وخارج نطاق الأسهم"
+  },
+  {
+   "n": 62,
+   "id": "xxpyfbQg",
+   "name": "Better BPRs",
+   "status": "measured"
+  },
+  {
+   "n": 63,
+   "id": "VKa2y1mg",
+   "name": "Better Order Blocks",
+   "status": "cannot: يرسم بلوكات الأوامر فقط، بلا إشارة دخول"
+  },
+  {
+   "n": 64,
+   "id": "ygsmxMuV",
+   "name": "External Liquidity Pro - Jay V1",
+   "status": "cannot: مستويات سيولة خارجية فقط، بلا إشارة"
+  },
+  {
+   "n": 65,
+   "id": "6oLXUSIc",
+   "name": "Fair Value Gaps - Fill Profile",
+   "status": "measured"
+  },
+  {
+   "n": 66,
+   "id": "zPeCl8E0",
+   "name": "Global Liquidity Index (GLI) | yntrs",
+   "status": "cannot: يحتاج ميزانيات بنوك مركزية من خارج الشارت"
+  },
+  {
+   "n": 68,
+   "id": "iFRYE9wZ",
+   "name": "Keel Equal Highs & Lows (Liquidity Pools)",
+   "status": "measured"
+  },
+  {
+   "n": 69,
+   "id": "7CnYfqAx",
+   "name": "Keel FVG Fill Rates",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 70,
+   "id": "UhvduEgv",
+   "name": "Order Block Lifecycle Zones [Leo]",
+   "status": "measured"
+  },
+  {
+   "n": 71,
+   "id": "z5B14R17",
+   "name": "Order Block Lifecycle Zones [tradewsamet]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 72,
+   "id": "L85MMYVM",
+   "name": "Order Blocks: Demand and Supply Zones with Retests [FXDILO]",
+   "status": "measured"
+  },
+  {
+   "n": 73,
+   "id": "YRRvFKQ4",
+   "name": "Pat Ink Anchored Fibonacci: Own Anchors, Golden Pocket, Targets",
+   "status": "cannot: يحتاج أن يضع المستخدم نقطتي A وB بنفسه"
+  },
+  {
+   "n": 74,
+   "id": "davMa4cK",
+   "name": "Pat Ink Auto-Fibonacci: Retracements, Golden Pocket and Targets",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 75,
+   "id": "FlyVOoZg",
+   "name": "Pattern Matcher V4.2 - Major Swings + FVG",
+   "status": "cannot: يحتاج نمط يختاره المستخدم بنفسه من الشارت"
+  },
+  {
+   "n": 76,
+   "id": "W7cFSZOO",
+   "name": "PROBE Fresh Imbalance Zones | Quarterly Theory FVG, IFVG & BPR",
+   "status": "cannot: عرض مناطق اختلال فقط، بلا إشارة"
+  },
+  {
+   "n": 77,
+   "id": "MJ82wntX",
+   "name": "Prop Circuit Breaker",
+   "status": "cannot: قواعد إدارة تداول شخصية، لا إشارة سوقية"
+  },
+  {
+   "n": 78,
+   "id": "ZLNl5zQY",
+   "name": "Smart Money Map & Measured Pullback Zones [PhenLabs]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 79,
+   "id": "Q26p0qLp",
+   "name": "SMC Openings",
+   "status": "cannot: مستويات افتتاح جلسات نيويورك، لا معنى لها على شمعة يومية للبورصة المصرية"
+  },
+  {
+   "n": 80,
+   "id": "B9d8Inyp",
+   "name": "SMC Pocket | Anonycryptous",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 81,
+   "id": "nvoZPYJt",
+   "name": "SMCS - Smart Money Confirmation Strategy",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 82,
+   "id": "6P0gJVsR",
+   "name": "Structure Breaks: Displacement vs Acceptance Statistics",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 131,
+   "id": "MLazHlmA",
+   "name": "BUY SELL Signal + TP SL Zones",
+   "status": "measured"
+  },
+  {
+   "n": 132,
+   "id": "FqxQvZI5",
+   "name": "Channel Ratchet Desk: Breakout with a Ratchet Stop [AlgoNexta]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 133,
+   "id": "vjHyz1vV",
+   "name": "QuantVerge S/R Channels",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 134,
+   "id": "ehYkSAVg",
+   "name": "[PCA] Auction Flow Breakout Matrix",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 135,
+   "id": "RZ3YobrS",
+   "name": "Auto Trendline Breakout & Targets [PhenLabs]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 137,
+   "id": "5EVLqeu6",
+   "name": "FibAlgo - Risk & Reward Guardrail",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 138,
+   "id": "koWkCXPJ",
+   "name": "Genuine Breakout/Breakdown Detector",
+   "status": "measured"
+  },
+  {
+   "n": 139,
+   "id": "pCWzte2E",
+   "name": "Institutional Trend, VCP Breakout & ATR Risk Suite",
+   "status": "measured"
+  },
+  {
+   "n": 142,
+   "id": "BGlnDytN",
+   "name": "SR Breakout Paper Trading [Pivot Support/Resistance]",
+   "status": "measured"
+  },
+  {
+   "n": 144,
+   "id": "2fWLVhrL",
+   "name": "Value Zone Trend [QuantAlgo]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 145,
+   "id": "05krIkqn",
+   "name": "Anchored Regression Channel Oscillator",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 147,
+   "id": "Nbuylk7G",
+   "name": "Expected Range Map",
+   "status": "cannot: خريطة مدى متوقع، السكربت يقول إنه لا يعطي إشارات"
+  },
+  {
+   "n": 148,
+   "id": "fsuwwORA",
+   "name": "FibAlgo - Wyckoff Nine Tests",
+   "status": "cannot: لوحة تسع نقاط، لا شرط دخول واحد"
+  },
+  {
+   "n": 150,
+   "id": "UjEaxLlD",
+   "name": "MA Reflected Candles & Structure Breakout (Auto Length)",
+   "status": "measured"
+  },
+  {
+   "n": 151,
+   "id": "d4BOvUex",
+   "name": "Nambou Dip Buyer: Buy-the-Dip Setups with Confidence Levels",
+   "status": "measured"
+  },
+  {
+   "n": 152,
+   "id": "aPNVgKvJ",
+   "name": "Range DNA",
+   "status": "cannot: السكربت يقول صراحة إنه بلا إشارات شراء أو بيع"
+  },
+  {
+   "n": 153,
+   "id": "uhzCM1wK",
+   "name": "Ricochet Zones",
+   "status": "measured"
+  },
+  {
+   "n": 154,
+   "id": "dvvmJjgI",
+   "name": "Strong Liquidation Levels [JPT]",
+   "status": "measured"
+  },
+  {
+   "n": 155,
+   "id": "mcc6RLml",
+   "name": "Support & Resistance Probability Zones [FXMANS]",
+   "status": "cannot: بطاقة احتمالات للمناطق، بلا شرط دخول"
+  },
+  {
+   "n": 156,
+   "id": "31bKNJU9",
+   "name": "Support & Resistance Zones [AshiAlgo]",
+   "status": "cannot: عرض مناطق دعم ومقاومة"
+  },
+  {
+   "n": 159,
+   "id": "0E73rAmO",
+   "name": "Auto Multi-Trendline Matrix PRO",
+   "status": "cannot: يرسم خطوط ترند فقط، بلا إشارة"
+  },
+  {
+   "n": 161,
+   "id": "q1KiLkSn",
+   "name": "Breakout Trail Signals Strat [Uncle_the_shooter/PineIndicators]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 162,
+   "id": "ZJI2xUcZ",
+   "name": "Fib Sequence Scanner",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 163,
+   "id": "C3DncyFB",
+   "name": "Fortress Zones S/R [JACKALGO]",
+   "status": "cannot: عرض مناطق مع نسبة ثبات، بلا إشارة دخول"
+  },
+  {
+   "n": 165,
+   "id": "9k6JcoYs",
+   "name": "Ichimoku Cloud, Kumo Breakout & TK Cross Stats [LunqFX]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 167,
+   "id": "E88XeBrh",
+   "name": "Slipstream | Pressure Breakout with Swing-Vector Target",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 168,
+   "id": "fTzKHK5U",
+   "name": "Structura Fibo John",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 169,
+   "id": "XON5cbpe",
+   "name": "Structura Fibonacci",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 170,
+   "id": "SV1V7tnk",
+   "name": "Support & Resistance Flip Zones [PhenLabs]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 171,
+   "id": "DJLKU0PZ",
+   "name": "Support and Resistance Levels with Breaks - Modified",
+   "status": "cannot: عرض مستويات دعم ومقاومة فقط"
+  },
+  {
+   "n": 172,
+   "id": "X7Dohim0",
+   "name": "Support and Resistance Scorecard [Quantum Algo]",
+   "status": "cannot: بطاقة تقييم للمناطق، بلا إشارة دخول"
+  },
+  {
+   "n": 173,
+   "id": "YdFEGm0o",
+   "name": "Trend Channels Auto Adaptive: Best-Fit Short and Long Channels",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 174,
+   "id": "nRXDzeLB",
+   "name": "Triple Key Breakout [MarkitTick]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 175,
+   "id": "t51m9Maz",
+   "name": "Volatility Regime - Forward Range Statistics [Dots3Red]",
+   "status": "cannot: إحصاءات نظام تقلب، بلا إشارة"
+  },
+  {
+   "n": 177,
+   "id": "jhXQ4dtR",
+   "name": "Adara Volatility & Key Levels Strip",
+   "status": "cannot: مستويات وسياق تقلب، بلا إشارة"
+  },
+  {
+   "n": 179,
+   "id": "Tl7h2xfX",
+   "name": "Auto Fibonacci - Retracement Reaction Profile [PSL]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 180,
+   "id": "blS1QjhO",
+   "name": "Auto Fibonacci Probability Zones [FXMANS]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 181,
+   "id": "ktL4W0WA",
+   "name": "Breakout Radar [GBB]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 182,
+   "id": "a6zwUbEZ",
+   "name": "Chart Patterns: Range Detector with Breakouts [Saikix]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 183,
+   "id": "4Fg363sp",
+   "name": "Dealing Ranges: Premium, Discount, OTE Zones [Saikix]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 184,
+   "id": "KujqyxPG",
+   "name": "Fibonacci Grid Detection",
+   "status": "cannot: يرسم شبكات فيبوناتشي فقط"
+  },
+  {
+   "n": 185,
+   "id": "Y2dvw2Et",
+   "name": "Heavy Print Zones [JACKALGO]",
+   "status": "cannot: يحتاج فوليوم داخل الجلسة لكل ساعة"
+  },
+  {
+   "n": 186,
+   "id": "m8eAsf4U",
+   "name": "Large Wick Ranges+ (M1D)",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 187,
+   "id": "gDL9uIBu",
+   "name": "Major Range Extremes [MarkitTick]",
+   "status": "cannot: خريطة نطاق فقط، بلا إشارة"
+  },
+  {
+   "n": 188,
+   "id": "Pt62kgR6",
+   "name": "Pat Ink RSI: Clean Divergences, Adaptive Zones and Panel",
+   "status": "cannot: السكربت يقول صراحة: بلا إشارات شراء أو بيع"
+  },
+  {
+   "n": 189,
+   "id": "QGcWM6Is",
+   "name": "Sandy Baba RSI Level Candles (80/20)",
+   "status": "measured"
+  },
+  {
+   "n": 190,
+   "id": "Fq134Fo6",
+   "name": "Trendline Detector",
+   "status": "cannot: يرسم خطوط ترند فقط"
+  },
+  {
+   "n": 192,
+   "id": "g9vQFn8c",
+   "name": "Wyckoff Spring and Upthrust + False Breakout Rate [ForexCracked]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 193,
+   "id": "08cPdSyd",
+   "name": "XRP Key Levels Projection: $0.60 to $1.30",
+   "status": "cannot: مستويات يدوية لعملة رقمية، خارج نطاق الأسهم"
+  },
+  {
+   "n": 194,
+   "id": "oJnsMJuC",
+   "name": "YURI Channel Excursion Engine",
+   "status": "measured"
+  },
+  {
+   "n": 195,
+   "id": "822pO6I4",
+   "name": "All-in-One: Structure, ALMA, Daily Levels, LSB",
+   "status": "cannot: حزمة عرض متعددة الأجزاء، بلا شرط دخول واحد"
+  },
+  {
+   "n": 196,
+   "id": "z3NpajqK",
+   "name": "Candle Range Allocation Drift [Pineify]",
+   "status": "cannot: قياس انحراف توزيع الشمعة، بلا إشارة"
+  },
+  {
+   "n": 197,
+   "id": "q6l3c7Mr",
+   "name": "ClosedBarFib",
+   "status": "cannot: مكتبة دوال فيبوناتشي، بلا إشارة"
+  },
+  {
+   "n": 198,
+   "id": "DOaDDnRQ",
+   "name": "CPR with Hit Statistics: How Often Price Reaches Each Level",
+   "status": "cannot: عرض مستويات البيفوت، بلا إشارة"
+  },
+  {
+   "n": 199,
+   "id": "p9WGDpTN",
+   "name": "Day-of-Week Range Profile",
+   "status": "cannot: إحصاءات أيام الأسبوع، بلا إشارة"
+  },
+  {
+   "n": 200,
+   "id": "74kIi67r",
+   "name": "Fib Spiral Cosmos",
+   "status": "cannot: رسم هندسي، بلا إشارة"
+  },
+  {
+   "n": 201,
+   "id": "NgUIOUIH",
+   "name": "FibAlgo - Closed-Candle Fib Zone Lite",
+   "status": "cannot: تصنيف الشمعة داخل فيبو، بلا إشارة"
+  },
+  {
+   "n": 202,
+   "id": "HEJ9QSDw",
+   "name": "Fibonacci Price Cluster Sniper",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 203,
+   "id": "SAkXQxSX",
+   "name": "Keel Weekly Open & Monday Range",
+   "status": "cannot: مستويات تقويمية (افتتاح أسبوع ومدى الاثنين)"
+  },
+  {
+   "n": 204,
+   "id": "p9urntBM",
+   "name": "Kernel Range [AxeAlgo]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 205,
+   "id": "KOpvaTkU",
+   "name": "Nested Structure Levels and Bias Panel",
+   "status": "cannot: لوحة تحيز متعددة الأطر، بلا شرط دخول"
+  },
+  {
+   "n": 206,
+   "id": "EfMLnvng",
+   "name": "Overnight Gap & Range Analyzer [NQFINT]",
+   "status": "cannot: يحتاج جلسة ليلية/نهارية غير موجودة في البورصة المصرية"
+  },
+  {
+   "n": 207,
+   "id": "cJzR2SWy",
+   "name": "Pivot Points Classic, Camarilla, Fibonacci  [LunqFX]",
+   "status": "cannot: عرض مستويات بيفوت، بلا إشارة"
+  },
+  {
+   "n": 208,
+   "id": "TpYLxeOZ",
+   "name": "PW - No-Trade Ranges",
+   "status": "cannot: نوافذ زمنية لتفادي التداول، بلا إشارة"
+  },
+  {
+   "n": 209,
+   "id": "uIwPor0E",
+   "name": "Range & Pivot Breaks",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 210,
+   "id": "roJPJwBi",
+   "name": "Range Projection Cone [Badr Edge]",
+   "status": "cannot: مخروط نطاق داخل الجلسة، بلا إشارة"
+  },
+  {
+   "n": 211,
+   "id": "LuUmzY6N",
+   "name": "Raw Range Expansion Highlighter",
+   "status": "measured"
+  },
+  {
+   "n": 212,
+   "id": "kE1nhTTj",
+   "name": "Rearview - Previous Day/Week/Month Levels [CUAT]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 213,
+   "id": "lffdnPNU",
+   "name": "Round Number Levels [Badr Edge]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 214,
+   "id": "eaFWbyBE",
+   "name": "Round Numbers, Psychological Levels & Reaction Stats [LunqFX]",
+   "status": "pending: source saved, port not done"
+  },
+  {
+   "n": 215,
+   "id": "0GMBE4Pb",
+   "name": "RS Levels",
+   "status": "cannot: يحتاج حمولة نصية من إضافة متصفح خارجية"
+  },
+  {
+   "n": 216,
+   "id": "5QYtHorM",
+   "name": "VANTA DOL + Quant Key Levels",
+   "status": "cannot: مستويات انحراف معياري حول الافتتاح، بلا إشارة"
+  }
+ ]
+}

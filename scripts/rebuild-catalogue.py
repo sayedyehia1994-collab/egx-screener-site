@@ -74,6 +74,7 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--csv', required=True)
     ap.add_argument('--asof', default='2026-12-22')
+    ap.add_argument('--disposition', default='', help='JSON id -> {reason,name} to mark cannot')
     a = ap.parse_args()
 
     cur = a.out
@@ -94,6 +95,16 @@ def main():
              '--out', cur, '--csv', a.csv, '--asof', a.asof, '--note',
              'مكتوب لسوق تاني واتظبط على اليومي هنا'])
         print('  applied', b)
+
+    if a.disposition and os.path.exists(a.disposition):
+        dis = json.load(open(a.disposition, encoding='utf-8'))
+        doc = json.load(open(cur, encoding='utf-8')); hit2 = 0
+        for r in doc['catalogue']['rows']:
+            d = dis.get(r['id'])
+            if d and r['state'] != 'measured':
+                r['state'] = 'cannot'; r['verdict'] = 'cannot'; r['line'] = d['reason']; hit2 += 1
+        json.dump(doc, open(cur, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        print('disposition cannots applied', hit2, 'of', len(dis))
 
     print(run([sys.executable, 'scripts/hold-description-ports.py', '--in', cur, '--out', cur,
                '--ids', DESC_PORTS]))
