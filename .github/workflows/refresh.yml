@@ -4,7 +4,8 @@ name: Daily data refresh
 # built-in GITHUB_TOKEN does the committing and Pages serves what this run produced.
 # Nothing here needs a secret and nothing reaches outside this repo.
 #
-# 16:45 UTC = 18:45 Cairo in winter (19:45 in summer), after the EGX close (14:30 Cairo).
+# 13:00 UTC = 15:00 Cairo in winter, after the EGX close (14:30 Cairo).
+# Retries every 30 minutes through 15:00 UTC let the exchange tape settle before the day is archived.
 #
 # Inputs are the session files already at the repo root (<YYYY-MM-DD>.json): the newest
 # one supplies the universe. The panel is built in /tmp and never committed. The three
@@ -14,15 +15,11 @@ name: Daily data refresh
 # the page can say the data is not current instead of showing a stale session as fresh.
 on:
   schedule:
-    # The session's data has to be on the page the same evening, and GitHub's scheduled
-    # delivery is not a promise: on 2026-12-23 the 03:30 slot arrived at 10:40 and the 16:45
-    # slot never fired at all, so the page only moved because someone dispatched the run by
-    # hand. The chain therefore offers the scheduler twelve chances across the evening
-    # (15:00-20:00 UTC, every 30 minutes) instead of one. Every attempt is idempotent: the
-    # data files are byte-stable for a session and the session record is patched only when it
-    # does not already carry this asof, so a repeat run commits nothing and a later run
-    # repairs an earlier one that failed.
-    - cron: '*/30 15-20 * * 0-4'
+    - cron: '0 13 * * 0-4'
+    - cron: '30 13 * * 0-4'
+    - cron: '0 14 * * 0-4'
+    - cron: '30 14 * * 0-4'
+    - cron: '0 15 * * 0-4'
     # before the session opens (05:30 Cairo), so the day starts on the previous close
     # with everything refreshed.
     - cron: '30 3 * * 0-4'
@@ -43,6 +40,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ github.token }}
 
       - uses: actions/setup-python@v5
         with:
@@ -360,6 +359,9 @@ jobs:
       - name: Screener tape for the filter tab
         run: python3 scripts/fetch-screener.py --out screener.json --names names_ar.json || echo "screener fetch failed; keeping the previous file"
 
+      - name: Archive this session from the same-run screener tape
+        run: python3 scripts/build-session-archive.py --root . --run-id "$GITHUB_RUN_ID" --result /tmp/archive-result.json
+
       - name: Write the run status
         if: always()
         run: |
@@ -388,24 +390,46 @@ jobs:
               fresh = {}
           stale = fresh.get('stale') or []
           agree = ok and bool(fresh) and fresh.get('ok') is True
-          cairo = now.astimezone(datetime.timezone(datetime.timedelta(hours=2)))
-          # the session the data actually covers is the signals asof; the session file
-          # at the root can be a day older, which would misreport what the page serves
+          try:
+              from zoneinfo import ZoneInfo
+              cairo = now.astimezone(ZoneInfo('Africa/Cairo'))
+          except Exception:
+              cairo = now.astimezone(datetime.timezone(datetime.timedelta(hours=2)))
+          # the session the data actually covers is the signals asof; the root file can lag it
           session = asof or session
+          session_date = None
+          try:
+              session_date = datetime.date.fromisoformat(str(session)[:10])
+          except Exception:
+              pass
+          after_close = cairo.hour * 60 + cairo.minute >= 14 * 60 + 30
+          session_closed = bool(session_date and (session_date < cairo.date() or
+              (session_date == cairo.date() and after_close)))
+          try:
+              archive = json.load(open('/tmp/archive-result.json', encoding='utf-8'))
+          except Exception:
+              archive = {'state': 'not_attempted', 'reason': 'archive step did not produce a result'}
+          today_is_trading_day = cairo.weekday() in (6, 0, 1, 2, 3)
+          expected_session = (cairo.date().isoformat() if after_close and today_is_trading_day else
+                              (archive.get('expected_session') or fresh.get('expected') or
+                               fresh.get('calendar_expected') or asof or session))
+          archive_complete = (archive.get('state') in ('written', 'already_archived') and
+                              archive.get('session') == expected_session)
           st = {
               'last_attempt_at': now.isoformat(timespec='seconds'),
               # index.html tests for 'success'; it used to be written as 'ok', so the page's
               # live-session branch could never fire even on a clean run
-              # 'session_missing' is the case where the run itself was fine but the session
-              # the calendar expects never arrived: the page must not call that success.
-              'last_attempt_status': ('session_missing' if fresh.get('state') == 'session_missing'
-                                      else ('success' if agree else
-                                            ('stale_layers' if ok else 'failed'))),
-              'last_success_at': now.isoformat(timespec='seconds') if agree else prev.get('last_success_at'),
+              # A run is not successful if it couldn't archive the expected session.
+              'last_attempt_status': ('failed' if not ok or not archive_complete else
+                                      ('session_missing' if fresh.get('state') == 'session_missing'
+                                       else ('success' if agree else 'stale_layers'))),
+              'last_success_at': now.isoformat(timespec='seconds') if agree and archive_complete else prev.get('last_success_at'),
               'session': session,
-              'session_closed': (cairo.hour * 60 + cairo.minute) >= (14 * 60 + 30),
+              'expected_session': expected_session,
+              'session_closed': session_closed,
               'signals_asof': asof,
               'workflow_run': os.environ.get('GITHUB_RUN_ID'),
+              'archive': archive,
               'freshness': {
                   'expected': fresh.get('expected'),
                   'calendar_expected': fresh.get('calendar_expected'),
@@ -465,7 +489,7 @@ jobs:
           # Add every file that exists. A missing artifact is a reason to fix the step that
           # should have written it, not a reason to publish nothing: git add on an absent
           # path exits 128 and took the whole commit down with it (run 23).
-          DATA_FILES="signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json mcdx.json market_summary.json index_series.json history.json history-range-missing.json market-summary-error.txt"
+          DATA_FILES="signals.json indicators.json ohlc.json status.json freshness.json archive_index.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json mcdx.json market_summary.json index_series.json history.json history-range-missing.json market-summary-error.txt"
           stage_data() {
             for f in $DATA_FILES; do
               if [ -f "$f" ]; then git add "$f"; else echo "not present this run: $f"; fi
