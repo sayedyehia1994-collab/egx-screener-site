@@ -161,7 +161,6 @@ table.cat .len{display:block;font-size:10.5px;color:var(--dim);direction:ltr;uni
 </nav>
 
 <div id="viewFilter">
-<div id="fpFilter"></div>
 <div class="preset" id="presetCard">
   <h2>صاعد وقوي <span class="big" id="pCount">…</span> <span id="pullTime" style="font-size:11px;font-weight:600;color:var(--grey)"></span></h2>
   <div class="hint" id="sigLine" style="font-size:11px;color:var(--grey);margin:0 0 6px">بنجيب إشارات المؤشرات…</div>
@@ -221,7 +220,7 @@ table.cat .len{display:block;font-size:10.5px;color:var(--dim);direction:ltr;uni
 </div>
 
 <div class="foot">
-  <b>المصدر:</b> TradingView — سكانر السوق المصري، نفس الأرقام اللي بتظهر على صفحة الفلترة بتاعتهم (اتأكدنا منها سهم بسهم). الأسعار متأخرة ١٥ دقيقة، والأرقام المالية بتتحدث على وتيرة أرباع سنوية.<br>
+  <b>المصدر:</b> TradingView — سكانر السوق المصري، نفس الأرقام اللي بتظهر على صفحة الفلترة بتاعتهم (اتأكدنا منها سهم بسهم). الأسعار وأرقام الجدول من آخر سحب للبيانات، مش لحظية: السحب بيشتغل بعد إغلاق الجلسة وقبل الافتتاح، وأي سحب زيادة بيخلّيها أحدث. الأرقام المالية بتتحدث على وتيرة أرباع سنوية.<br>
   <b>الفلترة بتشتغل عندك في المتصفح</b> على ملف واحد بينزل مع الصفحة، فمفيش طلبات على TradingView وانت بتفلتر.<br>
   <b>مش توصية:</b> الفلتر بيضيّق القايمة، والقرار قرارك.
 </div>
@@ -566,19 +565,19 @@ function load(){
       f.forEach(function(k,i){ o[k]=arr[i]; });
       return o;
     });
-    var line='<b>'+TOTAL+' سهم</b> — بيانات TradingView، الأسعار متأخرة ١٥ دقيقة';
+    var line='<b>'+TOTAL+' سهم</b> — أسعار وأرقام من آخر سحب للبيانات، مش لحظية. إشارات المؤشرات محسوبة على آخر جلسة مقفولة';
     if(d.asof){
       var t=new Date(d.asof);
       var hm=t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'});
       var dt=t.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',timeZone:'Africa/Cairo'});
-      line+=' · آخر سحب غيّر البيانات: '+dt+' '+hm+' القاهرة';
+      line+=' ('+dt+' '+hm+' القاهرة)';
     }
     line+='<br><span class="warn">الأرقام المالية ناقصة عند المصدر لبعض الأسهم: المكرر على '+COV.pe+' سهم، ربحية السهم على '+COV.eps+'، عائد الأرباح على '+COV.div_yield+'.</span>';
     document.getElementById('dataLine').innerHTML=line;
     var pt=document.getElementById('pullTime');
     if(pt&&d.asof){
       var t0=new Date(d.asof);
-      pt.textContent='· أرقام السعر من آخر سحب غيّر البيانات: '+t0.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'})+' القاهرة';
+      pt.textContent='· الأسعار من آخر سحب: '+t0.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'})+' القاهرة';
     }
     buildFilters();
     renderHead();
@@ -700,7 +699,5 @@ document.getElementById('segCriteria').addEventListener('click',function(){
 loadCriteria();
 })();
 </script>
-<script src="./filter-picks.js"></script>
-<script>try{FILTER_PICKS.mount(document.getElementById('fpFilter'),{mode:'screener',title:'أقوى الأسهم بإجماع الفلاتر'});}catch(e){}</script>
 </body>
 </html>
