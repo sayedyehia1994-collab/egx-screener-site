@@ -4349,4 +4349,327 @@ def src_QoUmKd1H(o, h, l, c, v):
 
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv, 'Uz2AJ0i4': src_Uz2AJ0i4, 'VTPMMOrx': src_VTPMMOrx, 'R8g2YHdg': src_R8g2YHdg, 'zX3fvduH': src_zX3fvduH, 'OQs2lVvr': src_OQs2lVvr, 'vcsWo8mh': src_vcsWo8mh, 'WhBzgfDu': src_WhBzgfDu, 'Hvk5WzPi': src_Hvk5WzPi, 'Qt7fqntR': src_Qt7fqntR, 'qIKR3tbN': src_qIKR3tbN, 'AqXxNS7j': src_AqXxNS7j, '48ZWvclR': src_48ZWvclR, 'L0AIiLvH': src_L0AIiLvH, 'o50NYLAZ': src_o50NYLAZ, 'GE7tSQK1': src_GE7tSQK1, 'CLk71Qgy': src_CLk71Qgy, 'n8AGnIZd': src_n8AGnIZd, 'va09eWAp': src_va09eWAp, 'EvkXjgyw': src_EvkXjgyw, 'S2ClgBm5': src_S2ClgBm5, 'Msm4SjwI': src_Msm4SjwI, 'hg92pFwS': src_hg92pFwS, 'zVhoDQME': src_zVhoDQME, 'bcWGvngm': src_bcWGvngm, 'pB5nv16J': src_pB5nv16J, 'I6ZhnRNd': src_I6ZhnRNd, 'XFr7xHqZ': src_XFr7xHqZ, '7R6ZxyZu': src_7R6ZxyZu, 'q23anHmP': src_q23anHmP, 'efXI515C': src_efXI515C, 'iN9FTv45': src_iN9FTv45, 'whJATyGU': src_whJATyGU, 'llhVjhA5': src_llhVjhA5, 'VLWVV7tH': src_VLWVV7tH, 'U1SJ8ubc': src_U1SJ8ubc, 'TpUW4muw': src_TpUW4muw, 'IAssyObN': src_IAssyObN, '0vn4HZ7O': src_0vn4HZ7O, 'QoUmKd1H': src_QoUmKd1H}
+def src_r2aZvj57(o, h, l, c, v):
+    x = np.asarray(c, float)
+    n = len(x)
+    def smrng(t_, m_):
+        avrng = _ema_nan(np.abs(np.diff(x, prepend=np.nan)), t_)
+        return _ema_nan(avrng, 2 * t_ - 1) * m_
+    s1 = smrng(27, 1.6); s2 = smrng(55, 2.0)
+    sm = (s1 + s2) / 2.0
+    filt = np.full(n, np.nan)
+    prev = x[0]
+    for t in range(n):
+        r = sm[t]
+        if not np.isfinite(r):
+            filt[t] = prev
+            continue
+        p = prev
+        if x[t] > p:
+            cur = p if x[t] - r < p else x[t] - r
+        else:
+            cur = p if x[t] + r > p else x[t] + r
+        filt[t] = cur; prev = cur
+    upward = np.zeros(n); downward = np.zeros(n)
+    for t in range(1, n):
+        if filt[t] > filt[t - 1]:
+            upward[t] = upward[t - 1] + 1; downward[t] = 0
+        elif filt[t] < filt[t - 1]:
+            downward[t] = downward[t - 1] + 1; upward[t] = 0
+        else:
+            upward[t] = upward[t - 1]; downward[t] = downward[t - 1]
+    condini = np.zeros(n)
+    sig = np.zeros(n, dtype=bool)
+    for t in range(2, n):
+        if not np.isfinite(filt[t]):
+            continue
+        longc = x[t] > filt[t] and upward[t] > 0
+        shortc = x[t] < filt[t] and downward[t] > 0
+        condini[t] = 1 if longc else (-1 if shortc else condini[t - 1])
+        if longc and condini[t - 1] == -1:
+            sig[t] = True
+    return sig
+
+
+def src_sxZRzQzQ(o, h, l, c, v):
+    # TV "Divergence Indicator (any oscillator)" on default source ohlc4, lbL=lbR=5, range 5..60
+    o = np.asarray(o, float); h = np.asarray(h, float); l = np.asarray(l, float); c = np.asarray(c, float)
+    lbL = 5; lbR = 5; rlo = 5; rup = 60
+    osc = (o + h + l + c) / 4.0
+    n = len(c)
+    sig = np.zeros(n, dtype=bool)
+    ol = osc.tolist(); ll_ = l.tolist()
+    last_t = None
+    for t in range(lbL + lbR, n):
+        p = t - lbR
+        islow = True
+        for k in range(1, lbL + 1):
+            if not (ol[p] < ol[p - k]):
+                islow = False
+                break
+        if islow:
+            for k in range(1, lbR + 1):
+                if not (ol[p] < ol[p + k]):
+                    islow = False
+                    break
+        if not islow:
+            continue
+        if last_t is not None:
+            d = t - last_t
+            if rlo <= d <= rup:
+                pp = last_t - lbR
+                if ol[p] > ol[pp] and ll_[p] < ll_[pp]:
+                    sig[t] = True
+        last_t = t
+    return sig
+
+def src_NBcEvyej(o, h, l, c, v):
+    # "Transient Zones v1.1" (Jurij): the only plotted detection is a new 10-bar high (newhigh, triangleup)
+    h = np.asarray(h, float); n = len(h)
+    sig = np.zeros(n, dtype=bool)
+    for t in range(9, n):
+        w = h[t - 9:t + 1]
+        if np.isfinite(h[t]) and np.isfinite(w).all() and h[t] >= w.max():
+            sig[t] = True
+    return sig
+
+def src_gY4ilk5N(o, h, l, c, v):
+    # "Momentum-based ZigZag" (Peter_O): default momentum = QQE; GoLong = QQE flip up, suppressed when the
+    # preceding down flip came before the last RSI(5)<20 (the author's "force down" filter)
+    o = np.asarray(o, float); h = np.asarray(h, float); l = np.asarray(l, float); c = np.asarray(c, float)
+    n = len(c)
+    d = np.zeros(n); d[1:] = np.diff(c)
+    up = np.where(d > 0, d, 0.0); dn = np.where(d < 0, -d, 0.0)
+    rsi = 100.0 - 100.0 / (1.0 + _rma(up, 14) / np.where(_rma(dn, 14) == 0, np.nan, _rma(dn, 14)))
+    def _ef(x, k):
+        out = np.full(len(x), np.nan)
+        fin = np.isfinite(x)
+        if not fin.any():
+            return out
+        i0 = int(np.argmax(fin))
+        out[i0:] = _ema(x[i0:], k)
+        return out
+    rsima = _ef(rsi, 5)
+    atrrsi = np.full(n, np.nan)
+    atrrsi[1:] = np.abs(rsima[:-1] - rsima[1:])
+    maatrrsi = _ef(atrrsi, 27)
+    dar = _ef(maatrrsi, 27) * 4.238
+    rsi5 = 100.0 - 100.0 / (1.0 + _rma(up, 5) / np.where(_rma(dn, 5) == 0, np.nan, _rma(dn, 5)))
+    ok = np.isfinite(rsima) & np.isfinite(dar)
+    if not ok.any():
+        return np.zeros(n, dtype=bool)
+    t0 = int(np.argmax(ok))
+    lb = np.full(n, np.nan); sb = np.full(n, np.nan)
+    lb[t0] = rsima[t0] - dar[t0]; sb[t0] = rsima[t0] + dar[t0]
+    trend = np.zeros(n, dtype=int); trend[t0] = 1
+    qxl = np.zeros(n, dtype=int); qxs = np.zeros(n, dtype=int)
+    lqh = np.full(n, h[t0]); lql = np.full(n, l[t0])
+    upflip = np.zeros(n, dtype=bool); dnflip = np.zeros(n, dtype=bool)
+    last_up = None; last_dn = None
+    goingup_prev = False; goingdown_prev = False
+    for t in range(t0 + 1, n):
+        if last_up is None or last_dn is None:
+            goingup = False; goingdown = False
+        else:
+            bu = (t - 1) - last_up; bd = (t - 1) - last_dn
+            goingup = bu < bd; goingdown = bd < bu
+        gu_prev = goingup_prev; gd_prev = goingdown_prev
+        if (h[t] > lqh[t - 1] and goingup) or (gd_prev and goingup):
+            lqh[t] = h[t]
+        else:
+            lqh[t] = lqh[t - 1]
+        if (l[t] < lql[t - 1] and goingdown) or (gu_prev and goingdown):
+            lql[t] = l[t]
+        else:
+            lql[t] = lql[t - 1]
+        c1 = rsima[t] > sb[t - 1] and rsima[t - 1] <= sb[t - 1]
+        c2 = h[t] > lqh[t] and h[t - 1] <= lqh[t - 1]
+        c3 = rsima[t] < lb[t - 1] and rsima[t - 1] >= lb[t - 1]
+        c4 = l[t] < lql[t] and l[t - 1] >= lql[t - 1]
+        trend[t] = 1 if (c1 or c2) else (-1 if (c3 or c4) else trend[t - 1])
+        nl = rsima[t] - dar[t]; ns = rsima[t] + dar[t]
+        lb[t] = max(lb[t - 1], nl) if (rsima[t - 1] > lb[t - 1] and rsima[t] > lb[t - 1]) else nl
+        sb[t] = min(sb[t - 1], ns) if (rsima[t - 1] < sb[t - 1] and rsima[t] < sb[t - 1]) else ns
+        if trend[t] == 1 and trend[t - 1] == -1:
+            qxl[t] = 1; upflip[t] = True; last_up = t
+        if trend[t] == -1 and trend[t - 1] == 1:
+            qxs[t] = 1; dnflip[t] = True; last_dn = t
+        goingup_prev = goingup; goingdown_prev = goingdown
+    sig = np.zeros(n, dtype=bool)
+    last_mdn = None; last_os = None
+    bs_mdn = np.full(n, np.nan); bs_os = np.full(n, np.nan)
+    for t in range(n):
+        if dnflip[t]:
+            last_mdn = t
+        if np.isfinite(rsi5[t]) and rsi5[t] < 20:
+            last_os = t
+        if last_mdn is not None:
+            bs_mdn[t] = t - last_mdn
+        if last_os is not None:
+            bs_os[t] = t - last_os
+    for t in range(1, n):
+        if not upflip[t]:
+            continue
+        force = False
+        if np.isfinite(bs_mdn[t - 1]) and np.isfinite(bs_os[t - 1]):
+            force = bs_mdn[t - 1] >= bs_os[t - 1]
+        if not force:
+            sig[t] = True
+    return sig
+
+def src_x1krAh2y(o, h, l, c, v):
+    # "Sonarlab - Order Blocks" (ClayeWeight): bullish OB from a ROC(4) cross over +28%; the author's
+    # buy alert fires while price is inside a live bullish OB - measured here as the first bar price
+    # trades back into it (low < top) from above, which is the entry a reader would act on.
+    o = np.asarray(o, float); h = np.asarray(h, float); l = np.asarray(l, float); c = np.asarray(c, float)
+    n = len(c)
+    sens = 0.28
+    sig = np.zeros(n, dtype=bool)
+    pc = np.full(n, np.nan)
+    for t in range(4, n):
+        if o[t - 4] != 0:
+            pc[t] = (o[t] - o[t - 4]) / o[t - 4] * 100.0
+    boxes = []
+    last_cross = None
+    for t in range(5, n):
+        if not np.isfinite(pc[t]) or not np.isfinite(pc[t - 1]):
+            continue
+        bull = pc[t] > sens and pc[t - 1] <= sens
+        bear = pc[t] < -sens and pc[t - 1] >= -sens
+        if (bull or bear) and (last_cross is None or t - last_cross > 5):
+            last_cross = t
+            if bull:
+                j = t
+                for i in range(4, 16):
+                    if t - i >= 0 and c[t - i] < o[t - i]:
+                        j = t - i
+                        break
+                boxes.append([h[j], l[j]])
+                if len(boxes) > 20:
+                    boxes.pop(0)
+        keep = []
+        for bx in boxes:
+            top, bot = bx
+            if c[t - 1] < bot:
+                continue
+            keep.append(bx)
+            if l[t] < top and not (l[t - 1] < top):
+                sig[t] = True
+        boxes = keep
+    return sig
+
+def src_hb6J9iHI(o, h, l, c, v):
+    # "Trendline Breakouts With Targets" (ChartPrime): a close crossing above the descending
+    # resistance trendline built from the last two pivot highs (Period 10 / right 5, wicks).
+    o = np.asarray(o, float); h = np.asarray(h, float); l = np.asarray(l, float); c = np.asarray(c, float)
+    n = len(c)
+    sig = np.zeros(n, dtype=bool)
+    per = 10; rgt = 5
+    PH = _pivot_high(h, per, rgt)
+    atr = _atr(h, l, c, 30)
+    zband = np.full(n, np.nan)
+    for t in range(20, n):
+        if np.isfinite(atr[t]) and np.isfinite(c[t]):
+            zband[t] = min(atr[t] * 0.3, c[t] * 0.003) / 2.0
+    scr = np.full(n, np.nan); lastv = np.nan
+    for t in range(n):
+        if np.isfinite(PH[t]):
+            lastv = PH[t]
+        scr[t] = lastv
+    ux = np.full(n, np.nan); uy = np.full(n, np.nan); us = np.full(n, np.nan)
+    cx = np.nan; cy = np.nan; cs = np.nan
+    on = False; tp = 0.0; sl = 0.0; side = 0
+    for t in range(1, n):
+        if np.isfinite(scr[t]) and np.isfinite(scr[t - 1]) and scr[t] != scr[t - 1]:
+            cx = t - 6
+            cy = scr[t - 1]
+            cs = (scr[t] - scr[t - 1])
+            if np.isfinite(scr[t]) and np.isfinite(scr[t - 1]):
+                pass
+        ux[t] = cx; uy[t] = cy; us[t] = cs
+        if on:
+            if side == 1:
+                if h[t] >= tp or c[t] <= sl:
+                    on = False
+            continue
+        if not (np.isfinite(cs) and np.isfinite(cy) and np.isfinite(zband[t])):
+            continue
+        if not (t - 10 >= 0 and np.isfinite(uy[t - 10]) and uy[t - 10] != cy):
+            continue
+        if cs > 0:
+            continue
+        cur = cy + (t - cx) * cs
+        prev = cy + (t - 1 - cx) * cs
+        if c[t - 1] < prev and c[t] > cur:
+            sig[t] = True
+            on = True; side = 1
+            tp = h[t] + zband[t] * 20.0
+            sl = l[t] - zband[t] * 20.0
+    return sig
+
+def src_OXsSm5NV(o, h, l, c, v):
+    # "Trend Targets [AlgoAlpha]": Supertrend(12, ATR90) bands averaged, then WMA40 + EMA14 -> trend line;
+    # long when the trend line turns up and the trend state flips to +1.
+    o = np.asarray(o, float); h = np.asarray(h, float); l = np.asarray(l, float); c = np.asarray(c, float)
+    n = len(c)
+    sig = np.zeros(n, dtype=bool)
+    atr = _atr(h, l, c, 90)
+    src = (h + l) / 2.0
+    up = src + 12.0 * atr
+    lo = src - 12.0 * atr
+    ub = np.full(n, np.nan); lb = np.full(n, np.nan)
+    for t in range(n):
+        if not np.isfinite(up[t]):
+            continue
+        if t == 0 or not np.isfinite(ub[t - 1]):
+            ub[t] = up[t]; lb[t] = lo[t]
+            continue
+        pl = lb[t - 1]; pu = ub[t - 1]
+        lb[t] = lo[t] if (lo[t] > pl or c[t - 1] < pl) else pl
+        ub[t] = up[t] if (up[t] < pu or c[t - 1] > pu) else pu
+    mid = (lb + ub) / 2.0
+    # wma(40) then ema(14)
+    w = np.full(n, np.nan)
+    for t in range(39, n):
+        seg = mid[t - 39:t + 1]
+        if np.isfinite(seg).all():
+            ww = np.arange(1, 41, dtype=float)
+            w[t] = float((seg * ww).sum() / ww.sum())
+    fin = np.isfinite(w)
+    if not fin.any():
+        return sig
+    i0 = int(np.argmax(fin))
+    tl = np.full(n, np.nan); tl[i0:] = _ema(w[i0:], 14)
+    trend = np.zeros(n, dtype=int)
+    for t in range(1, n):
+        if not (np.isfinite(tl[t]) and np.isfinite(tl[t - 1]) and np.isfinite(tl[t - 2] if t >= 2 else np.nan)):
+            trend[t] = trend[t - 1]
+            continue
+        if tl[t] > tl[t - 1] and tl[t - 1] <= tl[t - 2]:
+            trend[t] = 1
+        elif tl[t] < tl[t - 1] and tl[t - 1] >= tl[t - 2]:
+            trend[t] = -1
+        else:
+            trend[t] = trend[t - 1]
+        if trend[t] == 1 and trend[t - 1] != 1:
+            sig[t] = True
+    return sig
+
+def src_aM3PRWEM(o, h, l, c, v):
+    # "Smart Money Breakouts [ChartPrime]": BUY when the (wick) high breaks the last swing high
+    # (pivot length 20/20); each pivot allows one break, then the flag resets.
+    o = np.asarray(o, float); h = np.asarray(h, float); l = np.asarray(l, float); c = np.asarray(c, float)
+    n = len(c)
+    sig = np.zeros(n, dtype=bool)
+    PH = _pivot_high(h, 20, 20)
+    uh = np.nan; active = False
+    for t in range(n):
+        if np.isfinite(PH[t]) and (not np.isfinite(uh) or PH[t] != PH[t - 1] if t > 0 else True):
+            uh = PH[t]; active = True
+        if active and np.isfinite(uh) and h[t] > uh:
+            sig[t] = True
+            active = False
+    return sig
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv, 'Uz2AJ0i4': src_Uz2AJ0i4, 'VTPMMOrx': src_VTPMMOrx, 'R8g2YHdg': src_R8g2YHdg, 'zX3fvduH': src_zX3fvduH, 'OQs2lVvr': src_OQs2lVvr, 'vcsWo8mh': src_vcsWo8mh, 'WhBzgfDu': src_WhBzgfDu, 'Hvk5WzPi': src_Hvk5WzPi, 'Qt7fqntR': src_Qt7fqntR, 'qIKR3tbN': src_qIKR3tbN, 'AqXxNS7j': src_AqXxNS7j, '48ZWvclR': src_48ZWvclR, 'L0AIiLvH': src_L0AIiLvH, 'o50NYLAZ': src_o50NYLAZ, 'GE7tSQK1': src_GE7tSQK1, 'CLk71Qgy': src_CLk71Qgy, 'n8AGnIZd': src_n8AGnIZd, 'va09eWAp': src_va09eWAp, 'EvkXjgyw': src_EvkXjgyw, 'S2ClgBm5': src_S2ClgBm5, 'Msm4SjwI': src_Msm4SjwI, 'hg92pFwS': src_hg92pFwS, 'zVhoDQME': src_zVhoDQME, 'bcWGvngm': src_bcWGvngm, 'pB5nv16J': src_pB5nv16J, 'I6ZhnRNd': src_I6ZhnRNd, 'XFr7xHqZ': src_XFr7xHqZ, '7R6ZxyZu': src_7R6ZxyZu, 'q23anHmP': src_q23anHmP, 'efXI515C': src_efXI515C, 'iN9FTv45': src_iN9FTv45, 'whJATyGU': src_whJATyGU, 'llhVjhA5': src_llhVjhA5, 'VLWVV7tH': src_VLWVV7tH, 'U1SJ8ubc': src_U1SJ8ubc, 'TpUW4muw': src_TpUW4muw, 'IAssyObN': src_IAssyObN, '0vn4HZ7O': src_0vn4HZ7O, 'QoUmKd1H': src_QoUmKd1H, 'r2aZvj57': src_r2aZvj57, 'sxZRzQzQ': src_sxZRzQzQ, 'NBcEvyej': src_NBcEvyej, 'gY4ilk5N': src_gY4ilk5N, 'x1krAh2y': src_x1krAh2y, 'hb6J9iHI': src_hb6J9iHI, 'OXsSm5NV': src_OXsSm5NV, 'aM3PRWEM': src_aM3PRWEM}
