@@ -92,4 +92,25 @@ def src_hmcO01SL(o, h, l, c, v):
     return ev
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL}
+def src_abYJownq(o, h, l, c, v):
+    """WUP Trend Lines (Power Box) - the bullish crossover alert, source lines 14-44.
+
+    emaFast = EMA(close, 9) crossing above emaMid = EMA(close, 50), on a confirmed bar.
+    The script also alerts on its EMA state improving or worsening; that is a three-line
+    alignment state, not a directional entry, and is not ported as an event.
+    """
+    def ema(x, n):
+        out = np.full(len(x), np.nan)
+        k = 2.0 / (n + 1.0)
+        a = None
+        for i, xv in enumerate(x):
+            a = xv if a is None else a + k * (xv - a)
+            out[i] = a
+        return out
+    f = ema(c, 9); m = ema(c, 50)
+    ev = np.zeros(len(c), dtype=bool)
+    ev[1:] = (f[:-1] <= m[:-1]) & (f[1:] > m[1:])
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq}
