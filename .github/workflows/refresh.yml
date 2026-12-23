@@ -227,6 +227,35 @@ jobs:
           print('probability asof check: %s matches the run session' % got)
           PY
 
+      - name: MCDX block for the card (rebuilt from this panel)
+        run: |
+          # mcdx.json used to arrive by hand, five sessions at a time, and the card showed
+          # whatever session it happened to carry. The port is scripts/mcdx.mjs (MCDX Plus
+          # r12 and LOKEN BULLISH v2.2, Pine semantics); the only thing it needs is the panel
+          # written as one JSON per ticker, which scripts/panel-to-seeds.py does. A build
+          # failure here must not take the session down: it prints, keeps the previous file,
+          # and the freshness check below reports mcdx.json behind if the rebuild did not land.
+          rm -rf /tmp/seeds && mkdir -p /tmp/seeds
+          rm -f /tmp/mcdx.ok
+          if python3 scripts/panel-to-seeds.py --panel /tmp/panel.csv.gz --out-dir /tmp/seeds \
+             && node scripts/mcdx.mjs /tmp/seeds mcdx.json; then
+            : > /tmp/mcdx.ok
+          else
+            echo "MCDX BUILD FAILED: keeping the previous mcdx.json" >&2
+          fi
+          if [ -f /tmp/mcdx.ok ]; then
+            python3 - <<'PY'
+          import json, sys
+          want = str(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')
+          got = str(json.load(open('mcdx.json', encoding='utf-8')).get('last_bar') or '')
+          if not want:
+              sys.exit('mcdx asof check: no session for this run')
+          if got != want:
+              sys.exit('mcdx asof check: mcdx.json is on %s but this run is %s' % (got or 'nothing', want))
+          print('mcdx asof check: %s matches the run session' % got)
+          PY
+          fi
+
       - name: Check every file the page reads is on this session
         id: freshness
         continue-on-error: true
@@ -337,7 +366,7 @@ jobs:
           # Add every file that exists. A missing artifact is a reason to fix the step that
           # should have written it, not a reason to publish nothing: git add on an absent
           # path exits 128 and took the whole commit down with it (run 23).
-          DATA_FILES="signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json"
+          DATA_FILES="signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json mcdx.json"
           for f in $DATA_FILES; do
             if [ -f "$f" ]; then git add "$f"; else echo "not present this run: $f"; fi
           done
