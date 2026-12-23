@@ -196,4 +196,64 @@ def src_Z65ubq9i(o, h, l, c, v):
     return ev
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i}
+def src_C3XbLMD2(o, h, l, c, v):
+    """MACD Surge | Momentum Engine - the "Cross up (with trend)" alert, source lines 137-250.
+
+    MACD(12,26) crossing above its 9-period EMA signal while the MACD line is above zero.
+    The auto profile for a daily chart with Balanced sensitivity is 12/26/9, which is the
+    script's own default. The percentile gear, the card and the higher-timeframe check are
+    display or context and are not part of the event.
+    """
+    def ema(x, n):
+        out = np.full(len(x), np.nan); k = 2.0 / (n + 1.0); a = None
+        for i, xv in enumerate(x):
+            a = xv if a is None else a + k * (xv - a); out[i] = a
+        return out
+    f = ema(c, 12); sl = ema(c, 26)
+    m = f - sl
+    sig = ema(m, 9)
+    ev = np.zeros(len(c), dtype=bool)
+    ev[1:] = (m[:-1] <= sig[:-1]) & (m[1:] > sig[1:]) & (m[1:] > 0)
+    return ev
+
+
+def src_fVXAyEp9(o, h, l, c, v):
+    """Smart Demand & Supply Zones PRO - the "Demand Zone BUY", source lines 60-201.
+
+    A 5-bar pivot low opens a demand zone: top = pivot low + 0.7 ATR(14) of the pivot bar,
+    bottom = the pivot low. Zones die on a close below the bottom, and only the last 8 are
+    kept. The buy is a bar trading into any live zone (low <= top and high >= bottom and
+    close > bottom), closing green, with close above the 200 EMA, and an 8-bar cooldown.
+    """
+    n = len(c)
+    L = 5
+    atr = np.full(n, np.nan)
+    tr = np.zeros(n)
+    for i in range(1, n):
+        tr[i] = max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1]))
+    for i in range(14, n):
+        atr[i] = tr[i - 13:i + 1].mean()
+    ema = np.full(n, np.nan); k = 2.0 / 201.0; a = None
+    for i, x in enumerate(c):
+        a = x if a is None else a + k * (x - a); ema[i] = a
+    ev = np.zeros(n, dtype=bool)
+    zones = []
+    last = -99
+    for i in range(2 * L, n):
+        p = i - L
+        lo = max(0, p - L); hi = min(n, p + L + 1)
+        seg = l[lo:hi]
+        if seg.size == 2 * L + 1 and l[p] == seg.min() and l[p] < l[lo:p].min(initial=np.inf) and not np.isnan(atr[p]):
+            top = l[p] + atr[p] * 0.7
+            zones.append((top, l[p]))
+            if len(zones) > 8:
+                zones.pop(0)
+        zones = [z for z in zones if c[i] >= z[1]]
+        touch = any(l[i] <= z[0] and h[i] >= z[1] and c[i] > z[1] for z in zones)
+        if touch and c[i] > o[i] and c[i] > ema[i] and (i - last) > 8:
+            ev[i] = True
+            last = i
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9}
