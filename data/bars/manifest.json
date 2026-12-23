@@ -1,0 +1,93 @@
+{
+ "built": "2026-12-23T23:53:42Z",
+ "source": {
+  "D": "TradingView, anonymous, splits-adjusted, 6000-bar cap",
+  "W": "built from D",
+  "M": "built from D",
+  "240": "TradingView, anonymous",
+  "60": "TradingView, anonymous",
+  "10": "built from 5m",
+  "5": "TradingView, anonymous"
+ },
+ "format": "daily/weekly/monthly: <TF>/<SYMBOL>.json, plain text, one bar per line; intraday: <TF>/<SYMBOL>.json.gz with t,o,h,l,c,v arrays",
+ "live_candle_rule": "a bar is keyed by its opening timestamp; the last bar is rewritten in place, never appended twice",
+ "intraday_window_sessions": 60,
+ "timeframes": {
+  "M": {
+   "symbols": 299,
+   "bars": 53289,
+   "bytes": 3581525
+  },
+  "W": {
+   "symbols": 299,
+   "bars": 223899,
+   "bytes": 14860833
+  },
+  "D": {
+   "symbols": 299,
+   "bars": 987462,
+   "bytes": 64775848
+  },
+  "240": {
+   "symbols": 265,
+   "bars": 29470,
+   "bytes": 2000286
+  },
+  "60": {
+   "symbols": 265,
+   "bars": 71130,
+   "bytes": 4798948
+  },
+  "10": {
+   "symbols": 265,
+   "bars": 334032,
+   "bytes": 22269265
+  },
+  "5": {
+   "symbols": 265,
+   "bars": 612709,
+   "bytes": 40627794
+  }
+ },
+ "total_bytes": 152914499,
+ "missing": {
+  "note": "no data returned by the source - nothing invented here",
+  "no_daily": [],
+  "no_intraday": [
+   "EGX:ACFR",
+   "EGX:ALXD",
+   "EGX:ANCC",
+   "EGX:APPF",
+   "EGX:CID",
+   "EGX:DCCC",
+   "EGX:EEP",
+   "EGX:EFAC",
+   "EGX:EGOTH",
+   "EGX:EGS65101C015",
+   "EGX:EGS65621C012",
+   "EGX:EGS65861C014",
+   "EGX:EGS72L31C011",
+   "EGX:EGWA",
+   "EGX:ELAB",
+   "EGX:ENPI",
+   "EGX:GEOS",
+   "EGX:GROV",
+   "EGX:HDST",
+   "EGX:KNGC",
+   "EGX:MITR",
+   "EGX:MMHC",
+   "EGX:NAMI",
+   "EGX:NBCC",
+   "EGX:NFCI",
+   "EGX:NMIN",
+   "EGX:OCAP",
+   "EGX:PMSC",
+   "EGX:POCO",
+   "EGX:RMTV",
+   "EGX:SIEG",
+   "EGX:SINA",
+   "EGX:SPRK",
+   "EGX:YAYT"
+  ]
+ }
+}
