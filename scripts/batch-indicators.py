@@ -599,3 +599,109 @@ EVENTS.update({
     'X9xUcktm': sweep_stop_hunt,
     'Rt19FSDQ': fakeout_detector,
 })
+
+
+# ---- batch seven: five from the stock queue, different concepts ----
+
+# G14i3Jhx - Bollinger Bands Squeeze Breakout Profile
+# A squeeze is the band width in the bottom fifth of its own last 100 sessions; the event is
+# the close that then clears the upper band.
+def bb_squeeze_breakout(o, h, l, c, v, n=20, k=2.0, look=100):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    s = _sma(c, n)
+    sd = np.full(m, np.nan)
+    for i in range(n - 1, m):
+        sd[i] = c[i-n+1:i+1].std()
+    width = 2 * k * sd / np.where(s > 0, s, np.nan)
+    for i in range(look + n, m):
+        w = width[i-look:i+1]
+        w = w[np.isfinite(w)]
+        if w.size < 50 or not np.isfinite(width[i]): continue
+        if width[i] <= np.quantile(w, 0.2) and c[i] > s[i] + k * sd[i] and c[i-1] <= s[i-1] + k * sd[i-1]:
+            out[i] = True
+    return out
+
+# jZDQicaJ - MOMENTUM BREAKOUT PRO
+# A close above the prior 20-session high with 10-session momentum positive.
+def momentum_breakout_pro(o, h, l, c, v, n=20):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    hh = _rollmax(h, n)
+    for i in range(n + 10, m):
+        if np.isfinite(hh[i]) and c[i] > hh[i] and c[i] > c[i-10]:
+            out[i] = True
+    return out
+
+# OCQTmPeg - Fractal Double Breakout V2
+# Two fractal highs in a row, each higher than the last, and a close above the second.
+def fractal_double_breakout(o, h, l, c, v, width=2):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    piv = [i for i in range(width, m - width) if h[i] == h[i-width:i+width+1].max()]
+    for i in range(1, m):
+        cand = [p for p in piv if p < i - 1]
+        if len(cand) < 2: continue
+        p1, p2 = cand[-2], cand[-1]
+        if h[p2] > h[p1] and c[i] > h[p2] and c[i-1] <= h[p2]:
+            out[i] = True
+    return out
+
+# c3o5EDms - Rolling Volume Profile
+# A rolling 60-session volume profile, value area as the 70% of volume around the price with
+# the most of it. The event is a close above the value area high that has not been above it
+# on the previous session.
+def rolling_volume_profile(o, h, l, c, v, n=60, share=0.70, bins=20):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    for i in range(n, m):
+        lo = l[i-n+1:i+1].min(); hi = h[i-n+1:i+1].max()
+        if not (hi > lo): continue
+        edges = np.linspace(lo, hi, bins + 1)
+        vol = np.zeros(bins)
+        for j in range(i-n+1, i+1):
+            k = int((c[j] - lo) / (hi - lo) * (bins - 1e-9))
+            k = min(bins - 1, max(0, k))
+            vol[k] += v[j]
+        if vol.sum() <= 0: continue
+        order = np.argsort(-vol)
+        acc = 0.0; chosen = []
+        for k in order:
+            chosen.append(k); acc += vol[k]
+            if acc >= share * vol.sum(): break
+        vah = edges[max(chosen) + 1]
+        prev_lo = l[i-n:i].min(); prev_hi = h[i-n:i].max()
+        # the previous session's value area high, computed the same way one bar back
+        vol_p = np.zeros(bins); edges_p = np.linspace(prev_lo, prev_hi, bins + 1)
+        if prev_hi > prev_lo:
+            for j in range(i-n, i):
+                k = int((c[j] - prev_lo) / (prev_hi - prev_lo) * (bins - 1e-9))
+                k = min(bins - 1, max(0, k)); vol_p[k] += v[j]
+            acc = 0.0; chosen_p = []
+            for k in np.argsort(-vol_p):
+                chosen_p.append(k); acc += vol_p[k]
+                if acc >= share * vol_p.sum(): break
+            vah_p = edges_p[max(chosen_p) + 1]
+        else:
+            vah_p = vah
+        if c[i] > vah and c[i-1] <= vah_p:
+            out[i] = True
+    return out
+
+# YwTU0PTB - ATR-14 Dollar Range
+# A range-expansion signal: the session's true range above 1.5 times ATR(14) with the close
+# above the open.
+def atr_range_expansion(o, h, l, c, v, n=14, mult=1.5):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    a = _atr(h, l, c, n)
+    tr = np.zeros(m)
+    for i in range(1, m):
+        tr[i] = max(h[i]-l[i], abs(h[i]-c[i-1]), abs(l[i]-c[i-1]))
+    for i in range(n + 1, m):
+        if np.isfinite(a[i]) and a[i] > 0 and tr[i] > mult * a[i] and c[i] > o[i]:
+            out[i] = True
+    return out
+
+EVENTS.update({
+    'G14i3Jhx': bb_squeeze_breakout,
+    'jZDQicaJ': momentum_breakout_pro,
+    'OCQTmPeg': fractal_double_breakout,
+    'c3o5EDms': rolling_volume_profile,
+    'YwTU0PTB': atr_range_expansion,
+})
