@@ -496,6 +496,13 @@ function loadCriteria(){
     document.getElementById('cbody').innerHTML='<tr><td class="empty" colspan="5">ملف المعايير مش موجود ('+esc(e.message)+').</td></tr>';
   });
 }
+function whyNoData(f){
+  if(f.n==null) return f.note||'لسه ما اتقاسش';
+  if(f.gen==='Growth') return 'موجود على TradingView وبيرجع فاضي لكل سهم مصري';
+  if(/^(PreMarket|PostMarket)/.test(f.id)) return 'مفيش جلسة ما قبل أو بعد الافتتاح عندنا على EGX';
+  if(/^(Shariah|CfiCode|SubMarket|NumberOfShareholders|NewHigh|NewLow|PriceAvgVolume|AverageVolume)/.test(f.id)) return 'البيانات دي مش متاحة على EGX';
+  return 'البيانات دي مش متاحة على EGX';
+}
 function renderCriteria(){
   if(!CRIT) return;
   var q=(document.getElementById('cq').value||'').trim().toLowerCase();
@@ -519,14 +526,22 @@ function renderCriteria(){
     return String(a.en).localeCompare(String(b.en));
   });
   var tot=CRIT.universe||297;
+  var noDataShown=false;
+  var growthNote=null;
   document.getElementById('cbody').innerHTML=list.length?list.map(function(f){
     var n=(f.n==null?'—':f.n), of=(f.of||tot);
     var w=(f.n==null?0:Math.round(100*f.n/of));
     var covCell=f.has
       ? '<span class="covbar">'+n+' / '+of+'<i><b style="width:'+w+'%"></b></i></span>'
       : '<span class="covbar nodata">0 / '+of+'</span>';
-    var why=f.has?'':(f.n==null?'<span class="len">'+(f.note||'لسه ما اتقاسش')+'</span>':'<span class="len">مفيش بيانات للسوق المصري</span>');
-    return '<tr><td><b>'+esc(f.ar||f.en)+'</b><span class="len">'+esc(f.en||'')+'</span><span class="cid">'+esc(f.id)+'</span>'+why+'</td>'
+    var why=f.has?'':'<span class="len">'+esc(whyNoData(f))+'</span>';
+    var sep='';
+    if(!f.has && !noDataShown){
+      noDataShown=true;
+      sep='<tr><td colspan="5" style="background:#fdf6f6;border-top:2px solid #f3c2bd;font-size:11.5px;color:#8c1a12;line-height:1.9">'
+        +'<b>معايير موجودة على TradingView ومفيش وراها بيانات للسوق المصري</b> — بتفضل معروضة هنا لأنها موجودة هناك، ومش بتظهر كفلتر بيرجع صفر سهم لأن ده كان هيبقى شكله عطل. عددها '+(CRIT.summary&&CRIT.summary.empty_for_all_egx||0)+'.</td></tr>';
+    }
+    return sep+'<tr><td><b>'+esc(f.ar||f.en)+'</b><span class="len">'+esc(f.en||'')+'</span><span class="cid">'+esc(f.id)+'</span>'+why+'</td>'
       +'<td>'+esc(f.gar||'—')+'</td>'
       +'<td>'+esc(TYPELAB[f.type]||f.type||'—')+'</td>'
       +'<td>'+covCell+'</td>'
