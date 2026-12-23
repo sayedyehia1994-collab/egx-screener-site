@@ -251,6 +251,15 @@ jobs:
       # 40% in a day. It was written by hand and had been three sessions behind, so a name whose
       # jump appeared after that stamp had its chart drawn anyway (ORAS, +900% on the 23rd).
       # Append-only, like extend-charts.py: an entry already in the file is never rewritten.
+      # The page draws the EGX30 line from index_series.json, and until now the file had no
+      # producer: whoever built it by hand left it on 22 December while every other layer moved
+      # on, and the chart fell a day behind without saying so. Append-only: a session already in
+      # the file is never rewritten, so a second run on the same session writes nothing.
+      - name: Extend the index series to this session (append-only)
+        run: |
+          SESSION=$(python3 -c "import json;print(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')")
+          python3 scripts/build-index-series.py --root . --session "$SESSION"
+
       - name: Guard the charts against an unexplained 30% session
         run: |
           python3 scripts/build-chart-guard.py --root .
@@ -442,7 +451,7 @@ jobs:
           # Add every file that exists. A missing artifact is a reason to fix the step that
           # should have written it, not a reason to publish nothing: git add on an absent
           # path exits 128 and took the whole commit down with it (run 23).
-          DATA_FILES="signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json mcdx.json market_summary.json market-summary-error.txt"
+          DATA_FILES="signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json mcdx.json market_summary.json index_series.json market-summary-error.txt"
           stage_data() {
             for f in $DATA_FILES; do
               if [ -f "$f" ]; then git add "$f"; else echo "not present this run: $f"; fi
