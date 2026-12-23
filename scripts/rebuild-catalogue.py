@@ -155,6 +155,26 @@ def main():
     from collections import Counter as _C
     st = _C(r['state'] for r in c['rows'])
     c['counts'] = [[k, st[k]] for k in ('waiting', 'waiting_intraday', 'cannot', 'measured', 'insufficient') if k in st]
+    # provenance: every measured row says where its grade came from. A row ported from the author's
+    # Pine source carries 'pine source'; a row read from the published description carries 'description'.
+    ports = {r['id'] for r in c['description_ports']['rows']}
+    buckets = [c['rows'], c['tier_two']['rows'], c['removed_weak']['rows'], c['description_ports']['rows'],
+               c['removed_instruments']['rows'], c['duplicates']['rows']]
+    seen_ids = set()
+    for arr in buckets:
+        for r in arr:
+            if r['state'] != 'measured':
+                continue
+            r['rule'] = 'description' if r['id'] in ports else 'pine source'
+            seen_ids.add(r['id'])
+    measured_all = len(seen_ids)
+    doc['measured_total'] = measured_all
+    doc['measured_definition'] = (
+        'measured counts every row whose rule was actually run on the EGX daily panel, across all groups '
+        'of this file: the graded list, the small-effect shelf, the measured-weak group, the description '
+        'ports, the non-stock group and the duplicates. A row counted here carries a figure and a t-stat; '
+        'rows with too little evidence are still counted as measured, and the insufficient group says how '
+        'many of them cannot carry a grade. It is never the graded array alone.')
     doc['consensus']['catalogue_total'] = len(c['rows'])
     json.dump(doc, open(cur, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     tot = (len(c['rows']) + c['tier_two']['count'] + c['removed_weak']['count']
