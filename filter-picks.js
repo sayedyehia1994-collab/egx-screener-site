@@ -388,6 +388,10 @@ function render(el,C,opts){
 FP.mount=function(el,opts){
   if(!el) return;
   opts=opts||{};
+  /* The screener-tab list (mode 'screener', #fpFilter) is retired: the one screen is
+     «المنصة بتقول إيه» on the home page (mountOverview / #fpTop). The ranked list stays for
+     the indicators tab (mode 'indicators', #fpInd), which is the indicators' own opinion. */
+  if(opts.mode==='screener') return;
   try{
     if(!document.getElementById('fpCss')){
       var st=document.createElement('style'); st.id='fpCss'; st.appendChild(document.createTextNode(CSS));
