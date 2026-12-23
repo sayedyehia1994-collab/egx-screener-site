@@ -23,7 +23,10 @@ SYMBOL = '^CASE30'
 # both hosts are the same feed; one of them rate-limits (429) while the other answers, so a
 # run tries them in turn instead of giving up on the first refusal
 HOSTS = ('query1.finance.yahoo.com', 'query2.finance.yahoo.com')
-PATH = '/v8/finance/chart/%5ECASE30?range=730d&interval=60m&includePrePost=false'
+# two ranges: the long one carries the whole window, the short one is what an append needs and
+# is far less likely to be refused when the feed rate-limits the big payload
+RANGES = ('730d', '1mo')
+PATH = '/v8/finance/chart/%5ECASE30?range={r}&interval=60m&includePrePost=false'
 UA = ('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
       '(KHTML, like Gecko) Chrome/124.0 Safari/537.36')
 
@@ -36,11 +39,16 @@ def _tz():
         return datetime.timezone(datetime.timedelta(hours=2))
 
 
-def fetch(attempts=3):
+def fetch():
+    """The feed payload, or None.
+
+    A refusal is not a reason to fail the run: the file stays as it is, the freshness check
+    names it as the layer that is behind, and the page says so.
+    """
     last = None
-    for i in range(1, attempts + 1):
+    for rng in RANGES:
         for host in HOSTS:
-            url = 'https://' + host + PATH
+            url = 'https://' + host + PATH.replace('{r}', rng)
             try:
                 req = urllib.request.Request(url, headers={'User-Agent': UA,
                                                            'Accept': 'application/json'})
@@ -48,8 +56,10 @@ def fetch(attempts=3):
                     return json.loads(r.read().decode('utf-8'))
             except Exception as e:
                 last = e
-                print('index series: %s attempt %d failed: %s' % (host, i, e), file=sys.stderr)
-    raise SystemExit('index series: the feed could not be read: %s' % last)
+                print('index series: %s range=%s failed: %s' % (host, rng, e), file=sys.stderr)
+    print('index series: WARNING the feed could not be read (%s); index_series.json is '
+          'untouched and the freshness check will name it' % last)
+    return None
 
 
 def rows_from_feed(doc):
@@ -116,7 +126,10 @@ def main():
         with open(a.feed_file, encoding='utf-8') as f:
             feed = rows_from_feed(json.load(f))
     else:
-        feed = rows_from_feed(fetch())
+        payload = fetch()
+        if payload is None:
+            return 0
+        feed = rows_from_feed(payload)
     if not feed:
         print('index series: the feed carried no bars; the file is untouched')
         return 0
