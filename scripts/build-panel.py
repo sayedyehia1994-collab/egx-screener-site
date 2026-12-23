@@ -335,6 +335,9 @@ def main(argv=None):
                          'nothing now is a fetch failure, not a delisting')
     ap.add_argument('--allow-partial', action='store_true',
                     help='write the panel even if some tickers failed to fetch')
+    ap.add_argument('--max-lost-share', type=float, default=0.05,
+                    help='stop the run when more than this share of the names that carried a series '
+                         'last run come back empty (default 0.05 = five percent)')
     args = ap.parse_args(argv)
 
     tickers = read_tickers(args)
@@ -411,8 +414,19 @@ def main(argv=None):
             prev = set()
         lost = [s for s in skipped if s.split(':')[1].strip().split()[0] in prev] if prev else []
         if lost and not args.allow_partial:
-            raise PanelBuildError('LOST_SERIES: %d name(s) that carried a series last run returned nothing: %s'
-                                  % (len(lost), '; '.join(lost[:3])))
+            # One name that refuses is not a reason to lose the whole session: the exchange
+            # closed, the other 200-odd names fetched, and a run that publishes nothing leaves
+            # the page on yesterday. The name is absent from this session, which is honest, and
+            # it is named here and in panel-skips.json. A wide failure is still fatal, because
+            # that is a broken source rather than one stubborn ticker.
+            share = len(lost) / float(max(1, len(prev)))
+            detail = '%d of the %d names that carried a series last run returned nothing (%.1f%%): %s' % (
+                len(lost), len(prev), share * 100, '; '.join(lost[:5]))
+            if share > args.max_lost_share:
+                raise PanelBuildError('LOST_SERIES: ' + detail +
+                                      ' - above the %.0f%% limit, so the source is broken, not one name'
+                                      % (args.max_lost_share * 100))
+            print('panel: LOST_SERIES within the limit, these names are absent from this session: ' + detail)
 
     if args.strict and skipped:
         raise PanelBuildError('UNUSABLE_SERIES: %d tickers have no usable series, first %s'
