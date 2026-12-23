@@ -1,6 +1,6 @@
 {
  "expected": "2026-12-22",
- "checked_at": "2026-12-23T13:40:15Z",
+ "checked_at": "2026-12-23T14:36:27Z",
  "ok": true,
  "stale": [],
  "missing": [],
@@ -72,8 +72,8 @@
    "marker": "window_to"
   },
   "hlc_sessions.json": {
-   "session": "2026-12-22",
-   "state": "fresh",
+   "session": "2026-12-23",
+   "state": "ahead",
    "required": false,
    "marker": "last_session"
   }
