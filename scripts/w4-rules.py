@@ -2100,4 +2100,88 @@ def src_mb8SgcRX(o, h, l, c, v):
     return sig
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX}
+
+def src_VW50jcG8(o, h, l, c, v):
+    """Probability Targets - the bullish bias cross.
+
+    The market state is 16 buckets: close above or below the 50 EMA, the RSI(14) zone (under 30,
+    30-50, 50-70, above 70) and the sign of the MACD histogram. For each state the script keeps a
+    rolling 500-observation record of how often price touched a 1-ATR target up and down within
+    10 bars, counted on the observation bar's close and ATR, and smooths the two frequencies with
+    a Laplace prior of 1. The bias is P(up) minus P(down) in points, and the signal is the bias
+    crossing above 20 while the state has at least 20 observations.
+    Not carried: the percentage targets and the info table, the fallback to all states (this port
+    simply shows no reading below 20 samples, as the script does with the fallback off), the
+    level drawings, and the every-bar signal mode.
+    """
+    n = len(c)
+    H = 10; LB = 500; MINS = 20; A = 1.0
+    emaV = _ema(c, 50)
+    atrV = _atr(h, l, c, 14)
+    # RSI(14) Wilder
+    d = np.zeros(n); d[1:] = np.diff(c)
+    up = np.where(d > 0, d, 0.0); dn = np.where(d < 0, -d, 0.0)
+    def rma(x, m):
+        out = np.full(len(x), np.nan)
+        if len(x) <= m:
+            return out
+        a = np.nanmean(x[1:m + 1]); out[m] = a
+        for i in range(m + 1, len(x)):
+            a = (a * (m - 1) + x[i]) / m
+            out[i] = a
+        return out
+    au = rma(up, 14); ad = rma(dn, 14)
+    rsi = np.where(ad > 0, 100.0 - 100.0 / (1.0 + au / ad), np.nan)
+    ema12 = _ema(c, 12); ema26 = _ema(c, 26)
+    macd = ema12 - ema26
+    sigl = _ema(macd, 9)
+    hist = macd - sigl
+    state = np.full(n, -1, dtype=np.int64)
+    for i in range(n):
+        if np.isnan(emaV[i]) or np.isnan(rsi[i]) or np.isnan(atrV[i]) or np.isnan(hist[i]):
+            continue
+        trendB = 1 if c[i] > emaV[i] else 0
+        r = rsi[i]
+        rsiB = 0 if r < 30 else 1 if r < 50 else 2 if r < 70 else 3
+        macdB = 1 if hist[i] > 0 else 0
+        state[i] = trendB * 8 + rsiB * 2 + macdB
+    hiN = np.full(n, np.nan); loN = np.full(n, np.nan)
+    for i in range(H - 1, n):
+        hiN[i] = h[i - H + 1:i + 1].max()
+        loN[i] = l[i - H + 1:i + 1].min()
+    cnt = np.zeros(16, dtype=np.int64)
+    hitU = np.zeros(16, dtype=np.int64)
+    hitD = np.zeros(16, dtype=np.int64)
+    TGT = 1.0   # the 1 ATR target, the script's default bias target
+    bias = np.full(n, np.nan)
+    for i in range(n):
+        j = i - H
+        if j >= 0 and state[j] >= 0 and not np.isnan(atrV[j]) and not np.isnan(hiN[i]):
+            st = state[j]; c0 = c[j]; dd = TGT * atrV[j]
+            cnt[st] += 1
+            if hiN[i] >= c0 + dd:
+                hitU[st] += 1
+            if loN[i] <= c0 - dd:
+                hitD[st] += 1
+        k = i - H - LB
+        if k >= 0 and state[k] >= 0 and not np.isnan(atrV[k]) and not np.isnan(hiN[i - LB]):
+            so = state[k]; c1 = c[k]; dd = TGT * atrV[k]
+            cnt[so] -= 1
+            if hiN[i - LB] >= c1 + dd:
+                hitU[so] -= 1
+            if loN[i - LB] <= c1 - dd:
+                hitD[so] -= 1
+        st = state[i]
+        if st >= 0 and cnt[st] >= MINS:
+            pU = 100.0 * (hitU[st] + A) / (cnt[st] + 2.0 * A)
+            pD = 100.0 * (hitD[st] + A) / (cnt[st] + 2.0 * A)
+            bias[i] = pU - pD
+    out = np.zeros(n, dtype=bool)
+    for i in range(1, n):
+        if not np.isnan(bias[i]) and not np.isnan(bias[i - 1]):
+            if bias[i] > 20.0 and bias[i - 1] <= 20.0:
+                out[i] = True
+    return out
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8}
