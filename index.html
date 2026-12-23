@@ -1052,6 +1052,9 @@ svg text{fill:#5b6472}
 .icrow .ci.ni{color:#8a6d1f;background:#fbf6e9}
 .catbar select{font:inherit;font-size:11.5px;padding:5px 7px;border:1px solid var(--line,#e3e7ee);border-radius:8px;background:#fff;color:inherit}
 .icrow .gr{display:inline-block;margin-inline-start:5px;font-size:10px;font-weight:700;border-radius:6px;padding:1px 7px;white-space:nowrap;vertical-align:middle}
+.icrow.s-below .ln{color:#5a6472}
+.icrow.s-below .ln.ko{color:#8a6d1f}
+.icrow.s-below .fig{font-variant-numeric:tabular-nums;color:#115882}
 .icrow .ibasis{display:inline-block;margin-inline-end:5px;font-size:9.5px;font-weight:700;border-radius:999px;padding:1px 6px;border:1px solid #dbe6f2;background:#f4f8fc;color:#115882;white-space:nowrap;vertical-align:middle}
 .icat .basisNote{font-size:11px;line-height:1.7;color:#4a5563;background:#fbfcfe;border-bottom:1px solid #eef2f7;padding:8px 10px}
 .gr.g4{background:#e8f5ec;color:#136b3a}.gr.g3{background:#eef7e9;color:#2f6b1f}.gr.g2{background:#f4f8e6;color:#5a6b12}
@@ -3396,7 +3399,35 @@ function catRow(r,CATAR,showGrade){
     (r.author?'<span class="au">'+esc2(r.author)+'</span>':'')+
     // the chip names the basis a row was MEASURED on, so it only goes on a measured intraday row;
     // a waiting row's own line already says whether it needs 5-minute, 1-hour or 4-hour bars
-    '<span class="ln">'+((r.verdict==='intraday'&&r.state==='measured')?'<span class="ibasis">٥ دقائق · داخلي</span>':'')+(function(){var L2=(r.line||'');if(!g) return esc2(L2);var parts=L2.split(' · ');return esc2(parts[0])+gh+(parts.length>1?(' · '+esc2(parts.slice(1).join(' · '))):'');})()+'</span></div>';
+    '<span class="ln">'+((r.verdict==='intraday'&&r.state==='measured')?resChip(r):'')+(function(){var L2=(r.line||'');if(!g) return esc2(L2);var parts=L2.split(' · ');return esc2(parts[0])+gh+(parts.length>1?(' · '+esc2(parts.slice(1).join(' · '))):'');})()+'</span></div>';
+}
+function resChip(r){
+  // The chip names the resolution the row was MEASURED on, taken from the row itself: the first
+  // intraday batch mixes 5-minute and 4-hour rows, and a fixed label would state a timeframe a
+  // row was never measured on. No field, no claim.
+  var raw=String(r.resolution||r.tf||r.timeframe||r.interval||'').trim();
+  if(!raw) return '<span class="ibasis">داخلي</span>';
+  var m=raw.match(/^(\d+)\s*([mhd])$/i);
+  var ar={'5m':'٥ دقائق','10m':'١٠ دقائق','15m':'١٥ دقيقة','30m':'٣٠ دقيقة','1h':'ساعة','2h':'ساعتين','3h':'٣ ساعات','4h':'٤ ساعات','1d':'يومي'};
+  var key=m?(m[1]+m[2].toLowerCase()):raw.toLowerCase();
+  return '<span class="ibasis">'+esc2(ar[key]||raw)+' · داخلي</span>';
+}
+function belowRow(r){
+  // a measured row that did not clear the grade: shown with its own figure, t, event count,
+  // window and the sentence that kept it out. Not promoted, not hidden.
+  var chip=(r.verdict==='intraday')?resChip(r):'';
+  var fig=(r.ex5==null)?'—':((r.ex5>0?'+':'')+Number(r.ex5).toFixed(2)+' نقطة');
+  var tt=(r.t5==null)?'—':('t '+r.t5);
+  var nn=(r.n5==null)?'—':(Number(r.n5).toLocaleString('en-US')+' إشارة');
+  var win=(r.window_start&&r.window_end)?(esc2(r.window_start)+' إلى '+esc2(r.window_end)):esc2(r.window||'');
+  return '<div class="icrow s-below">'+
+    '<span class="n">'+r.n+'</span>'+
+    '<span class="nm"><a href="'+esc2(r.href)+'" target="_blank" rel="noopener">'+esc2(r.name)+'</a></span>'+
+    '<span class="cc">ص'+(r.page||'')+'</span>'+
+    (r.author?'<span class="au">'+esc2(r.author)+'</span>':'')+
+    '<span class="ln">'+chip+'<b class="fig">'+esc2(fig)+'</b> · '+esc2(tt)+' · '+esc2(nn)+' · '+win+'</span>'+
+    '<span class="ln ko">'+esc2(r.kept_out||'')+'</span>'+
+  '</div>';
 }
 function renderCat(){
   var el=$('indCat'); if(!el) return;
@@ -3412,7 +3443,10 @@ function renderCat(){
     var measured=rows.filter(function(r){ return r.state==='measured' && r.fig && r.fig.ex5!==null && r.fig.ex5!==undefined; });
     measured=measured.filter(function(r){ return match(r,''); });
     measured.sort(function(a,b){ return b.fig.ex5-a.fig.ex5; });
-    var rest=rows.filter(function(r){ return !(r.state==='measured' && r.fig && r.fig.ex5!==null && r.fig.ex5!==undefined); });
+    var blk=(D.catalogue&&D.catalogue.below_line)||null;
+    var blRows=(blk&&blk.rows)||[];
+    var blIds={}; blRows.forEach(function(r){ blIds[r.id]=1; });
+    var rest=rows.filter(function(r){ return !(r.state==='measured' && r.fig && r.fig.ex5!==null && r.fig.ex5!==undefined) && !blIds[r.id]; });
     rest=rest.filter(function(r){ return match(r, r.cat); });
     shown=measured.length+rest.length;
     // Two bases, split by the row's own verdict field so a new row classifies itself:
@@ -3425,8 +3459,14 @@ function renderCat(){
       mDaily.forEach(function(r){ h+=catRow(r,CATAR,true); });
     }
     if(mIntra.length){
-      h+='<div class="cath"><b>متقاس على شموع داخلية — ٥ دقائق، ٢٠٢٦-٠٨-٠٢ إلى ٢٠٢٦-١٢-٢٣</b><span>'+mIntra.length+' مؤشر متقاس</span></div>';
+      // the section does not claim one resolution: each row carries its own, because the batch mixes them
+      h+='<div class="cath"><b>متقاس على شموع داخلية</b><span>'+mIntra.length+' مؤشر متقاس</span></div>';
       mIntra.forEach(function(r){ h+=catRow(r,CATAR,true); });
+    }
+    // the below-the-line group sits directly under the graded list, before the category lists
+    if(blRows.length){
+      h+='<div class="cath"><b>'+esc2(blk.label||'متقاس تحت الخط')+'</b><span>'+blRows.length+' مؤشر</span></div>';
+      blRows.forEach(function(r){ h+=belowRow(r); });
     }
     var byCat={}; rest.forEach(function(r){ (byCat[r.cat]=byCat[r.cat]||[]).push(r); });
     cats.forEach(function(c){
