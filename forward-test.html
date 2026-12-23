@@ -1,86 +1,53 @@
-<!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الاختبار الأمامي — نسبة نجاح الطريقة</title>
-<style>
-:root{--ink:#111;--dim:#5b6470;--line:#e6e9ee;--bg:#f7f8fa;--ok:#136b3a;--no:#a51c33}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>سجل النجاح اليومي — الفلاتر والمؤشرات</title><style>
+:root{--bg:#f6f7f9;--panel:#fff;--panel2:#eef1f5;--line:#e4e7ec;--ink:#111418;--dim:#55606e;
+--green:#146c2e;--red:#a51b12;--amber:#8a5a00;--blue:#1d4ed8;--grey:#4b5563}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.75 -apple-system,"Segoe UI",Tahoma,sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:18px 14px 60px}
-h1{font-size:20px;margin:6px 0 4px}
-h2{font-size:16px;margin:26px 0 8px;border-right:4px solid #115882;padding-right:8px}
-h3{font-size:13px;margin:0 0 6px;color:var(--dim);font-weight:600}
-.lead{color:var(--dim);font-size:13px;margin:0 0 14px}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:48px}
+.wrap{max-width:900px;margin:0 auto;padding:0 12px}
+header{padding:18px 0 4px}
+h1{font-size:20px;margin:0 0 6px;font-weight:700}
+.sub{font-size:12.5px;color:var(--dim);line-height:1.8}
+.meta{margin-top:10px;font-size:11.5px;color:var(--dim);background:var(--panel);
+border:1px solid var(--line);border-radius:10px;padding:9px 11px;line-height:1.9}
+.meta b{color:var(--ink);font-weight:600}
+h2{font-size:15px;margin:20px 0 8px;font-weight:700}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:640px){.cards{grid-template-columns:1fr}}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
-.card .big{font-size:30px;font-weight:700;direction:ltr;text-align:right}
-.card .sub{font-size:11.5px;color:var(--dim);line-height:1.6;margin-top:4px}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12px}
-th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{background:#f1f4f8;font-size:11px;color:var(--dim);font-weight:600}
-tbody tr:last-child td{border-bottom:0}
-.defs{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-.defs li{font-size:12.5px;margin:4px 0;color:#333}
-.note{font-size:12px;color:var(--dim);background:#fffbe8;border:1px solid #f0e6bf;border-radius:10px;padding:8px 12px;margin:10px 0}
-footer{margin-top:26px;font-size:11.5px;color:var(--dim)}
-</style></head><body><div class="wrap">
-<h1>الاختبار الأمامي للطريقة</h1>
-<p class="lead">كل جلسة: المنصة بتجمّد اختياراتها قبل الافتتاح، وبعد الإغلاق بنقارن. الأرقام هنا محسوبة على 1 جلسة — اقرا الـ n قبل النسبة.</p>
-<div class="cards">
-<div class="card"><h3>اختيارات الفلتر لوحدها</h3><div class="big">—</div><div class="sub">على 0 نتيجة محسومة من 3 اختيار · فوز 0 · خسارة 0 · مفتوح 3 · ما اتفعّلش 0 · باطل 0 · مفيش مستويات 0</div></div>
-<div class="card"><h3>اختيارات المؤشرات المتفقة (٣ أصوات أو أكتر)</h3><div class="big">100.0%</div><div class="sub">على 1 نتيجة محسومة من 8 اختيار · فوز 1 · خسارة 0 · مفتوح 0 · ما اتفعّلش 3 · باطل 1 · مفيش مستويات 2</div></div>
-</div>
-<div class="note">التداخل: SUGR · ZEOT — الأسهم دي في المجموعتين وبتتحسب في الاتنين. نسبة على نتيجة واحدة أو اتنين مش نتيجة، وبتتعرض كده عشان ما تتقريش كحكم.</div>
-
-<h2>التعريفات</h2>
-<div class="defs"><ul><li>الوحدة: اختيار واحد = سهم واحد في مجموعة أوامر منصة مجمّدة لجلسة واحدة. النافذة: 5 جلسات، وهي الأفق الوحيد اللي الكتالوج بيقيسه.</li><li>فوز WIN: السعر لمس الهدف قبل الوقف، على شمعة بتحدد الترتيب. خسارة LOSS: الوقف اتلمس الأول.</li><li>ترتيب غير معروف ORDER UNKNOWN: الاتنين اتلمسوا في نفس الجلسة والشمعة اليومية مش بتحدد مين جه الأول — ما بيتحسبش فوز ولا خسارة.</li><li>باطل VOID: الخطة مش قابلة للتنفيذ زي ما هي مطبوعة (الهدف عند سعر الدخول أو تحته، أو مفيش مستويات أصلاً).</li><li>مفتوح OPEN: ولا الهدف ولا الوقف اتلمسوا؛ بيتفضل مفتوح لحد جلسة الخمسة، وبعدها بيتقفل بسعر إغلاق الجلسة الخامسة كعلامة سوقية، وبيتعرض منفصل عن الفوز/الخسارة.</li><li>رقمين أساسيين، كل واحد على عينته، ودائماً معاه n: اختيارات الفلتر لوحدها (الصفوف اللي عليها شارة فرصة شراء)، واختيارات المؤشرات المتفقة (صفوف التوافق بـ3 أصوات أو أكتر).</li><li>التداخل: أي سهم في المجموعتين بيتحسب في الاتنين، والتداخل بيتعرض مش بيتخبى.</li></ul></div>
-
-<h2>جلسة 2026-12-23 (الأساس: قفل 2026-12-22)</h2>
-<p class="lead">EGX30 0.39% · السوق: يوم قعود · مؤهل للدخول: 0 سهم · 34% من الأسهم فوق متوسط 200 يوم.</p>
-<h3>اختيارات الفلتر (شارة فرصة شراء)</h3>
-<table><thead><tr><th>السهم</th><th>دخول</th><th>وقف</th><th>هدف</th><th>R:R</th><th>تنفيذ</th><th>إغلاق</th><th>تغير</th><th>مقابل المؤشر</th><th>الحالة</th></tr></thead><tbody>
-<tr><td>BQDC</td><td>5.20</td><td>5.01</td><td>5.41</td><td>1.10</td><td>5.20</td><td>5.28</td><td>+1.54%</td><td>+1.15%</td><td>مفتوح</td></tr>
-<tr><td>ZEOT</td><td>13.22</td><td>11.88</td><td>14.67</td><td>1.09</td><td>13.22</td><td>13.45</td><td>+1.74%</td><td>+1.35%</td><td>مفتوح</td></tr>
-<tr><td>SUGR</td><td>56.63</td><td>51.72</td><td>61.64</td><td>1.02</td><td>56.63</td><td>56.50</td><td>-0.23%</td><td>-0.62%</td><td>مفتوح</td></tr>
-</tbody></table>
-<h3 style="margin-top:16px">اختيارات المؤشرات المتفقة</h3>
-<table><thead><tr><th>السهم</th><th>أصوات</th><th>قراءة القوة</th><th>دخول</th><th>وقف</th><th>هدف</th><th>إغلاق</th><th>تغير</th><th>الحالة</th><th>ملاحظة</th></tr></thead><tbody>
-<tr><td>ORAS</td><td>5</td><td>—</td><td>—</td><td>—</td><td>—</td><td>710.01</td><td>—</td><td>مفيش مستويات</td><td>قفزة أكبر من 40% في جلسة واحدة، غالباً إجراء على رأس المال مش متصلح</td></tr>
-<tr><td>SUGR</td><td>5</td><td>قوي</td><td>55.98</td><td>50.98</td><td>58.50</td><td>56.50</td><td>+0.93%</td><td>فوز</td><td>الهدف اتلمس والوقف لأ</td></tr>
-<tr><td>COMI</td><td>4</td><td>متوسط</td><td>128.00</td><td>123.77</td><td>131.36</td><td>129.97</td><td>—</td><td>لسه بيبدأ</td><td>اتفعّل على قفل الجلسة — المركز يبدأ الجلسة اللي بعدها</td></tr>
-<tr><td>COSG</td><td>4</td><td>قوي</td><td>1.45</td><td>1.33</td><td>1.49</td><td>1.63</td><td>+12.41%</td><td>باطل</td><td>الهدف عند سعر الدخول أو تحته — الخطة مش قابلة للتنفيذ زي ما هي مطبوعة</td></tr>
-<tr><td>KZPC</td><td>4</td><td>ضعيف</td><td>11.96</td><td>11.06</td><td>13.77</td><td>9.40</td><td>—</td><td>ما اتفعّلش</td><td>الدخول ما اتلمسش</td></tr>
-<tr><td>ZEOT</td><td>4</td><td>متوسط</td><td>13.98</td><td>12.69</td><td>16.55</td><td>13.45</td><td>—</td><td>ما اتفعّلش</td><td>الدخول ما اتلمسش</td></tr>
-<tr><td>CLHO</td><td>3</td><td>ضعيف</td><td>14.97</td><td>14.04</td><td>15.15</td><td>12.89</td><td>—</td><td>ما اتفعّلش</td><td>الدخول ما اتلمسش</td></tr>
-<tr><td>MMAT</td><td>3</td><td>قوي</td><td>—</td><td>—</td><td>—</td><td>6.12</td><td>—</td><td>مفيش مستويات</td><td>البيانات مش متسقة في آخر جلسة (الإغلاق بره مدى الجلسة)</td></tr>
-</tbody></table>
-<h3 style="margin-top:16px">قايمة الأسهم القوية (24) — علامة اليوم الأول مش حكم</h3>
-<table><thead><tr><th>السهم</th><th>الدرجة</th><th>السكور</th><th>تغير</th><th>مقابل المؤشر</th></tr></thead><tbody>
-<tr><td>ARAB</td><td>قوي</td><td>87</td><td>-3.33%</td><td>-3.72%</td></tr>
-<tr><td>MMAT</td><td>قوي</td><td>85</td><td>+4.97%</td><td>+4.58%</td></tr>
-<tr><td>ETEL</td><td>متوسط</td><td>84</td><td>-0.49%</td><td>-0.88%</td></tr>
-<tr><td>BQDC</td><td>بدون قراية</td><td>82</td><td>+1.54%</td><td>+1.15%</td></tr>
-<tr><td>ZEOT</td><td>متوسط</td><td>81</td><td>+1.74%</td><td>+1.35%</td></tr>
-<tr><td>AIH</td><td>بدون قراية</td><td>81</td><td>+0.50%</td><td>+0.11%</td></tr>
-<tr><td>SUGR</td><td>قوي</td><td>80</td><td>-0.23%</td><td>-0.62%</td></tr>
-<tr><td>KABO</td><td>ضعيف</td><td>78</td><td>+4.39%</td><td>+4.00%</td></tr>
-<tr><td>ICFC</td><td>متوسط</td><td>76</td><td>-1.40%</td><td>-1.79%</td></tr>
-<tr><td>AJWA</td><td>قوي</td><td>75</td><td>+0.23%</td><td>-0.16%</td></tr>
-<tr><td>MIPH</td><td>ضعيف</td><td>74</td><td>0.00%</td><td>-0.39%</td></tr>
-<tr><td>EFID</td><td>قوي</td><td>74</td><td>+0.79%</td><td>+0.40%</td></tr>
-<tr><td>SDTI</td><td>ضعيف</td><td>74</td><td>+0.15%</td><td>-0.24%</td></tr>
-<tr><td>COMI</td><td>متوسط</td><td>74</td><td>+1.55%</td><td>+1.16%</td></tr>
-<tr><td>CANA</td><td>ضعيف</td><td>73</td><td>-0.92%</td><td>-1.31%</td></tr>
-<tr><td>ACGC</td><td>ضعيف</td><td>72</td><td>+1.36%</td><td>+0.97%</td></tr>
-<tr><td>ADRI</td><td>بدون قراية</td><td>72</td><td>+1.48%</td><td>+1.09%</td></tr>
-<tr><td>NAHO</td><td>ضعيف</td><td>71</td><td>+0.81%</td><td>+0.42%</td></tr>
-<tr><td>AIFI</td><td>قوي</td><td>71</td><td>-0.36%</td><td>-0.75%</td></tr>
-<tr><td>EFIH</td><td>ضعيف</td><td>71</td><td>-0.99%</td><td>-1.38%</td></tr>
-<tr><td>ETRS</td><td>متوسط</td><td>71</td><td>-0.43%</td><td>-0.82%</td></tr>
-<tr><td>COSG</td><td>قوي</td><td>70</td><td>+5.16%</td><td>+4.77%</td></tr>
-<tr><td>CCAP</td><td>متوسط</td><td>70</td><td>-1.21%</td><td>-1.60%</td></tr>
-<tr><td>TWSA</td><td>بدون قراية</td><td>70</td><td>+1.61%</td><td>+1.22%</td></tr>
-</tbody></table>
-<footer>آخر تحديث 2026-12-23T15:13:25+0200 · الملفات: ledger.json (بيانات) و forward-test.html (الصفحة) · كل رقم في الجداول من ملف نتائج موقّع بالهاش مع وقت التجميد.</footer>
-</div></body></html>
+@media(max-width:620px){.cards{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.card .lbl{font-size:12.5px;font-weight:700}
+.card .big{font-size:30px;font-weight:700;line-height:1.15;margin-top:6px;direction:ltr;
+unicode-bidi:isolate;text-align:right}
+.card .big small{font-size:13px;font-weight:600;color:var(--dim)}
+.card .n{font-size:11.5px;color:var(--dim);line-height:1.9;margin-top:6px}
+.card .n b{color:var(--ink);font-weight:600}
+.none{color:var(--amber);font-size:17px;font-weight:700;line-height:1.6;margin-top:8px;direction:rtl}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.panel ul{margin:0;padding-inline-start:18px}
+.panel li{font-size:12.5px;line-height:1.95;color:var(--ink)}
+.panel li span{color:var(--dim)}
+.warnbar{margin-top:12px;border:1px solid #f0e0b8;background:#fdf6e3;color:#7a4f00;
+border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.9}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);
+border-radius:12px;overflow:hidden;font-size:12px}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--panel2);font-size:11px;color:var(--dim);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.num,th.num{direction:ltr;unicode-bidi:isolate;text-align:left;font-variant-numeric:tabular-nums}
+.tick{font-weight:700;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.nmar{font-size:11px;color:var(--dim);white-space:normal}
+.pos{color:var(--green)}.neg{color:var(--red)}.mut{color:var(--grey)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:6px;padding:2px 6px;border:1px solid var(--line)}
+.tag.WIN{background:#eef8f1;border-color:#cfe9d7;color:var(--green)}
+.tag.LOSS{background:#fdf0ef;border-color:#f3d3d0;color:var(--red)}
+.tag.VOID{background:#f4f5f7;border-color:#e0e3e8;color:var(--grey)}
+.tag.OPEN,.tag.PENDING{background:#eef3fd;border-color:#d5e0f7;color:var(--blue)}
+.tag.NOT_ARMED{background:#fdf6e3;border-color:#f0e0b8;color:var(--amber)}
+.tag.UNKNOWN{background:#f4f5f7;border-color:#e0e3e8;color:var(--grey)}
+.scroll{overflow-x:auto;border-radius:12px}
+.foot{margin-top:18px;font-size:11.5px;color:var(--dim);line-height:1.9}
+.sessionhd{display:flex;align-items:baseline;gap:8px;margin:22px 0 6px;flex-wrap:wrap}
+.sessionhd .d{font-size:14px;font-weight:700;direction:ltr;unicode-bidi:isolate}
+.sessionhd .i{font-size:11.5px;color:var(--dim)}
+</style></head><body><div class="wrap"><header><h1>سجل النجاح اليومي — الفلاتر والمؤشرات</h1><div class="sub">اختبار أمامي بيمشي جلسة ورا جلسة: المنصة بتختار قبل الافتتاح، وبنقيس النتيجة بعد الإغلاق، وبنكبّر العينة كل جلسة.</div><div class="meta">آخر تحديث <b>2026-12-23 · 15:14</b> · الجلسات المسجلة <b>1</b> · آخر جلسة مقاسة <b>2026-12-23</b> · المؤشر <b>EGX30</b></div></header><div class="cards"><div class="card"><div class="lbl">اختيارات الفلتر لوحدها</div><div class="none">لسه مفيش نسبة<br><span style="font-size:11.5px;color:#55606e">مفيش اختيار اتحسم لحد دلوقتي</span></div><div class="n">العينة <b>3</b> سهم · اتحسم منها <b>0</b> (<b>0</b> فوز، <b>0</b> خسارة)<br>باطل <b>0</b> · ما اتنفذش <b>0</b> · مفتوح <b>3</b> · غير معروف <b>0</b><br>الجلسات: <b>1</b><br>علامة أول جلسة للمفتوح: متوسط <b>+1.02%</b> على <b>3</b> سهم<br>متوسط الفرق عن المؤشر في نفس العلامة: <b>+0.63%</b></div><div class="card"><div class="lbl">الأسهم اللي ٣ مؤشرات أو أكتر اتفقوا عليها</div><div class="big">100.0<small>%</small></div><div class="n">محسوبة على <b>1</b> اختيار اتحسم فقط</div><div class="n">العينة <b>8</b> سهم · اتحسم منها <b>1</b> (<b>1</b> فوز، <b>0</b> خسارة)<br>باطل <b>3</b> · ما اتنفذش <b>3</b> · مفتوح <b>1</b> · غير معروف <b>0</b><br>الجلسات: <b>1</b></div></div><div class="warnbar">الجلسات المسجلة لحد دلوقتي <b>1</b>، والاختيارات المحسومة <b>0</b> في مجموعة الفلتر و<b>1</b> في مجموعة المؤشرات. النسبة على العدد ده مش حكم على الطريقة — العينة بتكبر كل جلسة، والحكم بيتأجل لما يكبر العدد.</div><h2>التعريفات</h2><div class="panel"><ul><li>الوحدة: اختيار واحد = سهم واحد في مجموعة أوامر مجمّدة لجلسة واحدة. الأفق: ٥ جلسات.</li><li>فوز WIN: السعر لمس الهدف قبل الوقف، على شمعة بتحدد الترتيب.</li><li>خسارة LOSS: الوقف اتلمس الأول.</li><li>ترتيب غير معروف UNKNOWN: الاتنين اتلمسوا في نفس الشمعة اليومية والشمعة مش بتحدد مين جه الأول — ما بيتحسبش فوز ولا خسارة.</li><li>باطل VOID: الخطة مش قابلة للتنفيذ زي ما هي مطبوعة — مفيش مستويات، أو الهدف عند سعر التنفيذ أو تحته.</li><li>ما اتنفذش NOT_ARMED: سعر الدخول ما اتوصلش خلال الجلسة؛ الخطة بتفضل حية لحد الـ٥ جلسات، ولو ما اتنفذتش خالص بتتحسب «ما اتنفذش» ومش داخلة في مقام النسبة.</li><li>مفتوح OPEN: اتنفذ والسعر ما لمسش الهدف ولا الوقف؛ بيتفضل مفتوح لحد الجلسة الخامسة وبعدها بيتقفل بسعر إغلاقها كعلامة، وبيتعرض لوحده مش كفوز ولا خسارة.</li><li>النسبة = فوز ÷ (فوز + خسارة). الباطل وغير المعروف وما اتنفذش والمفتوح مش في المقام.</li></ul></div><h2>طريقة القياس</h2><div class="panel"><ul><li>التجميد: قبل الافتتاح (٠٩:٠٠ القاهرة) بتتجمّد اختيارات المنصة كما هي معروضة، بملف محفوظ وبصمة sha256.</li><li>التنفيذ: الخطة اللي سعر دخولها اتوصل في نفس الجلسة بتتنفذ بسعر الافتتاح، وسعر الافتتاح مطبوع في السجل. أرقام الدخول المطبوعة مش بتتخلط بأرقام التنفيذ.</li><li>القياس: بعد الإغلاق، من شموع الجلسة اليومية (افتتاح/أعلى/أدنى/إغلاق) ومقارنة بالمؤشر.</li><li>الترتيب: لو الهدف والوقف اتلمسوا في نفس الشمعة والشمعة اليومية مش بتحدد الترتيب، الحالة «غير معروف» — مش فوز ومش خسارة.</li><li>الجلسة الأولى مش حكم: النسبة بتتعرض دايمًا مع عددها وعدد الجلسات.</li></ul></div><div class="sessionhd"><span class="d">2026-12-23</span><span class="i">مقابل 2026-12-22 · المؤشر +0.39% · تجميد الاختيارات 2026-12-23 · 09:00</span></div><h2 style="margin-top:10px">اختيارات الفلتر (3)</h2><div class="scroll"><table><thead><tr><th>السهم</th><th>الاسم</th><th class="num">قوة المنصة</th><th class="num">دخول</th><th class="num">وقف</th><th class="num">هدف</th><th class="num">تنفيذ</th><th>الحالة</th><th class="num">النتيجة</th><th class="num">مقابل المؤشر</th></tr></thead><tbody><tr><td><span class='tick'>BQDC</span></td><td class='nmar'></td><td class="num">82</td><td class="mut">بدون قراية</td><td class="num">5.2</td><td class="num">5.01</td><td class="num">5.41</td><td class="num">5.2</td><td><span class="tag OPEN">مفتوح</span></td><td class="num"><span class="pos">+1.54%</span></td><td class="num"><span class="pos">+1.15%</span></td></tr><tr><td><span class='tick'>ZEOT</span></td><td class='nmar'>الزيوت المستخلصة ومنتجاتها</td><td class="num">81</td><td class="mut">متوسط</td><td class="num">13.22</td><td class="num">11.88</td><td class="num">14.67</td><td class="num">13.22</td><td><span class="tag OPEN">مفتوح</span></td><td class="num"><span class="pos">+1.74%</span></td><td class="num"><span class="pos">+1.35%</span></td></tr><tr><td><span class='tick'>SUGR</span></td><td class='nmar'>الدلتا للسكر</td><td class="num">80</td><td class="mut">قوي</td><td class="num">56.63</td><td class="num">51.72</td><td class="num">61.64</td><td class="num">56.63</td><td><span class="tag OPEN">مفتوح</span></td><td class="num"><span class="neg">-0.23%</span></td><td class="num"><span class="neg">-0.62%</span></td></tr></tbody></table></div><h2>الأسهم اللي المؤشرات اتفقت عليها — ٣ أصوات أو أكتر (8)</h2><div class="scroll"><table><thead><tr><th>السهم</th><th>الاسم</th><th class="num">أصوات</th><th>قراية القوة</th><th class="num">دخول</th><th class="num">وقف</th><th class="num">هدف</th><th class="num">تنفيذ</th><th>الحالة</th><th class="num">النتيجة</th><th class="num">مقابل المؤشر</th></tr></thead><tbody><tr><td><span class='tick'>ORAS</span></td><td class='nmar'>أوراسكوم كونستراكشون بي إل سي</td><td class="num">5</td><td>—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td><span class="tag VOID">باطل</span></td><td class="num">—</td><td class="num">—</td></tr><tr><td><span class='tick'>SUGR</span></td><td class='nmar'>الدلتا للسكر</td><td class="num">5</td><td>قوي</td><td class="num">55.98</td><td class="num">50.98</td><td class="num">58.5</td><td class="num">56.63</td><td><span class="tag WIN">فوز</span></td><td class="num"><span class="pos">+3.30%</span></td><td class="num"><span class="pos">+2.91%</span></td></tr><tr><td><span class='tick'>COMI</span></td><td class='nmar'>البنك التجاري الدولي - مصر</td><td class="num">4</td><td>متوسط</td><td class="num">128</td><td class="num">123.77</td><td class="num">131.36</td><td class="num">—</td><td><span class="tag PENDING">داخل السوق</span></td><td class="num">—</td><td class="num">—</td></tr><tr><td><span class='tick'>COSG</span></td><td class='nmar'>القاهرة للخدمات التعليمية</td><td class="num">4</td><td>قوي</td><td class="num">1.45</td><td class="num">1.33</td><td class="num">1.49</td><td class="num">1.55</td><td><span class="tag VOID">باطل</span></td><td class="num">—</td><td class="num">—</td></tr><tr><td><span class='tick'>KZPC</span></td><td class='nmar'>كفر الزيات للمبيدات والكيماويات</td><td class="num">4</td><td>ضعيف</td><td class="num">11.96</td><td class="num">11.06</td><td class="num">13.77</td><td class="num">—</td><td><span class="tag NOT_ARMED">ما اتنفذش</span></td><td class="num">—</td><td class="num">—</td></tr><tr><td><span class='tick'>ZEOT</span></td><td class='nmar'>الزيوت المستخلصة ومنتجاتها</td><td class="num">4</td><td>متوسط</td><td class="num">13.98</td><td class="num">12.69</td><td class="num">16.55</td><td class="num">—</td><td><span class="tag NOT_ARMED">ما اتنفذش</span></td><td class="num">—</td><td class="num">—</td></tr><tr><td><span class='tick'>CLHO</span></td><td class='nmar'>مستشفى كليوباترا</td><td class="num">3</td><td>ضعيف</td><td class="num">14.97</td><td class="num">14.04</td><td class="num">15.15</td><td class="num">—</td><td><span class="tag NOT_ARMED">ما اتنفذش</span></td><td class="num">—</td><td class="num">—</td></tr><tr><td><span class='tick'>MMAT</span></td><td class='nmar'>مرسى مرسى علم للتنمية السياحية</td><td class="num">3</td><td>قوي</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td><span class="tag VOID">باطل</span></td><td class="num">—</td><td class="num">—</td></tr></tbody></table></div><h2>ملاحظات الجلسة</h2><div class="panel"><ul><li><b>ORAS</b> — مفيش مستويات في الخطة</li><li><b>COMI</b> — سعر الدخول اتوصل والإغلاق فوقه؛ المركز بيبدأ الجلسة الجاية بسعر افتتاحها</li><li><b>COSG</b> — السهم فتح فوق الهدف (1.490) وسعر التنفيذ 1.550 — الهدف كان تحت سعر التنفيذ، فالخطة باطلة زي ما هي</li><li><b>MMAT</b> — مفيش مستويات في الخطة</li></ul></div><div class="foot">سهم واحد ظهر في المجموعتين: <b>SUGR، ZEOT</b>. بيتحسب في كل مجموعة بخطتها، والنسبة بتتقاس على كل مجموعة لوحدها.</div><div class="foot">دي مش توصية، ومش وعد إن السهم هيصعد. ده سجل بيقيس الطريقة على نفسها.</div><div class="foot">ملف البيانات: <span style="direction:ltr;unicode-bidi:isolate">ledger.json</span></div></div></body></html>
