@@ -1,0 +1,512 @@
+{
+ "schema_version": 1,
+ "definitions": [
+  "الوحدة: اختيار واحد = سهم واحد في مجموعة أوامر منصة مجمّدة لجلسة واحدة. النافذة: 5 جلسات، وهي الأفق الوحيد اللي الكتالوج بيقيسه.",
+  "فوز WIN: السعر لمس الهدف قبل الوقف، على شمعة بتحدد الترتيب. خسارة LOSS: الوقف اتلمس الأول.",
+  "ترتيب غير معروف ORDER UNKNOWN: الاتنين اتلمسوا في نفس الجلسة والشمعة اليومية مش بتحدد مين جه الأول — ما بيتحسبش فوز ولا خسارة.",
+  "باطل VOID: الخطة مش قابلة للتنفيذ زي ما هي مطبوعة (الهدف عند سعر الدخول أو تحته، أو مفيش مستويات أصلاً).",
+  "مفتوح OPEN: ولا الهدف ولا الوقف اتلمسوا؛ بيتفضل مفتوح لحد جلسة الخمسة، وبعدها بيتقفل بسعر إغلاق الجلسة الخامسة كعلامة سوقية، وبيتعرض منفصل عن الفوز/الخسارة.",
+  "رقمين أساسيين، كل واحد على عينته، ودائماً معاه n: اختيارات الفلتر لوحدها (الصفوف اللي عليها شارة فرصة شراء)، واختيارات المؤشرات المتفقة (صفوف التوافق بـ3 أصوات أو أكتر).",
+  "التداخل: أي سهم في المجموعتين بيتحسب في الاتنين، والتداخل بيتعرض مش بيتخبى."
+ ],
+ "sessions": [
+  {
+   "session": "2026-12-23",
+   "baseline_session": "2026-12-22",
+   "frozen_at_cairo": "captured_cairo=2026-12-23T09:06:29+0200",
+   "freeze_dir": "cap2-2026-12-23T0900",
+   "index_change_pct": 0.39,
+   "market": {
+    "qualified": 0,
+    "regime": "يوم قعود",
+    "above_200d_pct": 34
+   },
+   "filter_picks": [
+    {
+     "ticker": "BQDC",
+     "set": [
+      "filter"
+     ],
+     "votes": null,
+     "strength": null,
+     "entry": 5.2,
+     "stop": 5.01,
+     "target": 5.41,
+     "rr": 1.1,
+     "fill": 5.2,
+     "open": 5.2,
+     "high": 5.32,
+     "low": 5.2,
+     "close": 5.28,
+     "pct_vs_baseline": 1.54,
+     "excess_vs_index": 1.15,
+     "status": "OPEN",
+     "outcome": "OPEN",
+     "note": "ولا الهدف ولا الوقف اتلمسوا؛ المركز لسه مفتوح بعد جلسة"
+    },
+    {
+     "ticker": "ZEOT",
+     "set": [
+      "filter"
+     ],
+     "votes": null,
+     "strength": null,
+     "entry": 13.22,
+     "stop": 11.88,
+     "target": 14.67,
+     "rr": 1.09,
+     "fill": 13.22,
+     "open": 13.22,
+     "high": 13.9,
+     "low": 13.22,
+     "close": 13.45,
+     "pct_vs_baseline": 1.74,
+     "excess_vs_index": 1.35,
+     "status": "OPEN",
+     "outcome": "OPEN",
+     "note": "ولا الهدف ولا الوقف اتلمسوا؛ المركز لسه مفتوح بعد جلسة"
+    },
+    {
+     "ticker": "SUGR",
+     "set": [
+      "filter"
+     ],
+     "votes": null,
+     "strength": null,
+     "entry": 56.63,
+     "stop": 51.72,
+     "target": 61.64,
+     "rr": 1.02,
+     "fill": 56.63,
+     "open": 56.63,
+     "high": 58.5,
+     "low": 55.68,
+     "close": 56.5,
+     "pct_vs_baseline": -0.23,
+     "excess_vs_index": -0.62,
+     "status": "OPEN",
+     "outcome": "OPEN",
+     "note": "ولا الهدف ولا الوقف اتلمسوا؛ المركز لسه مفتوح بعد جلسة"
+    }
+   ],
+   "indicator_agreed_picks": [
+    {
+     "ticker": "ORAS",
+     "set": [
+      "indicator_agreed"
+     ],
+     "votes": 5,
+     "strength": null,
+     "entry": null,
+     "stop": null,
+     "target": null,
+     "rr": null,
+     "fill": 710.5,
+     "open": 710.5,
+     "high": 715,
+     "low": 709.5,
+     "close": 710.01,
+     "pct_vs_baseline": null,
+     "excess_vs_index": null,
+     "status": "no levels",
+     "outcome": "NO_LEVELS",
+     "note": "قفزة أكبر من 40% في جلسة واحدة، غالباً إجراء على رأس المال مش متصلح"
+    },
+    {
+     "ticker": "SUGR",
+     "set": [
+      "indicator_agreed",
+      "filter"
+     ],
+     "votes": 5,
+     "strength": "قوي",
+     "entry": 55.98,
+     "stop": 50.98,
+     "target": 58.5,
+     "rr": 0.5,
+     "fill": 56.63,
+     "open": 56.63,
+     "high": 58.5,
+     "low": 55.68,
+     "close": 56.5,
+     "pct_vs_baseline": 0.93,
+     "excess_vs_index": 0.54,
+     "status": "WIN target",
+     "outcome": "WIN",
+     "note": "الهدف اتلمس والوقف لأ"
+    },
+    {
+     "ticker": "COMI",
+     "set": [
+      "indicator_agreed"
+     ],
+     "votes": 4,
+     "strength": "متوسط",
+     "entry": 128.0,
+     "stop": 123.77,
+     "target": 131.36,
+     "rr": 0.8,
+     "fill": 127.99,
+     "open": 127.99,
+     "high": 129.97,
+     "low": 127.07,
+     "close": 129.97,
+     "pct_vs_baseline": null,
+     "excess_vs_index": null,
+     "status": "triggered at close - position starts next session",
+     "outcome": "PENDING",
+     "note": "اتفعّل على قفل الجلسة — المركز يبدأ الجلسة اللي بعدها"
+    },
+    {
+     "ticker": "COSG",
+     "set": [
+      "indicator_agreed"
+     ],
+     "votes": 4,
+     "strength": "قوي",
+     "entry": 1.45,
+     "stop": 1.33,
+     "target": 1.49,
+     "rr": 0.3,
+     "fill": 1.55,
+     "open": 1.55,
+     "high": 1.71,
+     "low": 1.52,
+     "close": 1.63,
+     "pct_vs_baseline": 12.41,
+     "excess_vs_index": 12.02,
+     "status": "WIN target",
+     "outcome": "VOID",
+     "note": "الهدف عند سعر الدخول أو تحته — الخطة مش قابلة للتنفيذ زي ما هي مطبوعة"
+    },
+    {
+     "ticker": "KZPC",
+     "set": [
+      "indicator_agreed"
+     ],
+     "votes": 4,
+     "strength": "ضعيف",
+     "entry": 11.96,
+     "stop": 11.06,
+     "target": 13.77,
+     "rr": 2.0,
+     "fill": 9.46,
+     "open": 9.46,
+     "high": 9.6,
+     "low": 9.38,
+     "close": 9.4,
+     "pct_vs_baseline": null,
+     "excess_vs_index": null,
+     "status": "entry never reached",
+     "outcome": "NOT_ARMED",
+     "note": "الدخول ما اتلمسش"
+    },
+    {
+     "ticker": "ZEOT",
+     "set": [
+      "indicator_agreed",
+      "filter"
+     ],
+     "votes": 4,
+     "strength": "متوسط",
+     "entry": 13.98,
+     "stop": 12.69,
+     "target": 16.55,
+     "rr": 2.0,
+     "fill": 13.22,
+     "open": 13.22,
+     "high": 13.9,
+     "low": 13.22,
+     "close": 13.45,
+     "pct_vs_baseline": null,
+     "excess_vs_index": null,
+     "status": "entry never reached",
+     "outcome": "NOT_ARMED",
+     "note": "الدخول ما اتلمسش"
+    },
+    {
+     "ticker": "CLHO",
+     "set": [
+      "indicator_agreed"
+     ],
+     "votes": 3,
+     "strength": "ضعيف",
+     "entry": 14.97,
+     "stop": 14.04,
+     "target": 15.15,
+     "rr": 0.2,
+     "fill": 12.7,
+     "open": 12.7,
+     "high": 12.92,
+     "low": 12.52,
+     "close": 12.89,
+     "pct_vs_baseline": null,
+     "excess_vs_index": null,
+     "status": "entry never reached",
+     "outcome": "NOT_ARMED",
+     "note": "الدخول ما اتلمسش"
+    },
+    {
+     "ticker": "MMAT",
+     "set": [
+      "indicator_agreed"
+     ],
+     "votes": 3,
+     "strength": "قوي",
+     "entry": null,
+     "stop": null,
+     "target": null,
+     "rr": null,
+     "fill": 5.83,
+     "open": 5.83,
+     "high": 6.12,
+     "low": 5.83,
+     "close": 6.12,
+     "pct_vs_baseline": null,
+     "excess_vs_index": null,
+     "status": "no levels",
+     "outcome": "NO_LEVELS",
+     "note": "البيانات مش متسقة في آخر جلسة (الإغلاق بره مدى الجلسة)"
+    }
+   ],
+   "strong_list": [
+    {
+     "ticker": "ARAB",
+     "grade": "قوي",
+     "score": 87,
+     "pct_vs_baseline": -3.33,
+     "excess_vs_index": -3.72
+    },
+    {
+     "ticker": "MMAT",
+     "grade": "قوي",
+     "score": 85,
+     "pct_vs_baseline": 4.97,
+     "excess_vs_index": 4.58
+    },
+    {
+     "ticker": "ETEL",
+     "grade": "متوسط",
+     "score": 84,
+     "pct_vs_baseline": -0.49,
+     "excess_vs_index": -0.88
+    },
+    {
+     "ticker": "BQDC",
+     "grade": "بدون قراية",
+     "score": 82,
+     "pct_vs_baseline": 1.54,
+     "excess_vs_index": 1.15
+    },
+    {
+     "ticker": "ZEOT",
+     "grade": "متوسط",
+     "score": 81,
+     "pct_vs_baseline": 1.74,
+     "excess_vs_index": 1.35
+    },
+    {
+     "ticker": "AIH",
+     "grade": "بدون قراية",
+     "score": 81,
+     "pct_vs_baseline": 0.5,
+     "excess_vs_index": 0.11
+    },
+    {
+     "ticker": "SUGR",
+     "grade": "قوي",
+     "score": 80,
+     "pct_vs_baseline": -0.23,
+     "excess_vs_index": -0.62
+    },
+    {
+     "ticker": "KABO",
+     "grade": "ضعيف",
+     "score": 78,
+     "pct_vs_baseline": 4.39,
+     "excess_vs_index": 4.0
+    },
+    {
+     "ticker": "ICFC",
+     "grade": "متوسط",
+     "score": 76,
+     "pct_vs_baseline": -1.4,
+     "excess_vs_index": -1.79
+    },
+    {
+     "ticker": "AJWA",
+     "grade": "قوي",
+     "score": 75,
+     "pct_vs_baseline": 0.23,
+     "excess_vs_index": -0.16
+    },
+    {
+     "ticker": "MIPH",
+     "grade": "ضعيف",
+     "score": 74,
+     "pct_vs_baseline": 0.0,
+     "excess_vs_index": -0.39
+    },
+    {
+     "ticker": "EFID",
+     "grade": "قوي",
+     "score": 74,
+     "pct_vs_baseline": 0.79,
+     "excess_vs_index": 0.4
+    },
+    {
+     "ticker": "SDTI",
+     "grade": "ضعيف",
+     "score": 74,
+     "pct_vs_baseline": 0.15,
+     "excess_vs_index": -0.24
+    },
+    {
+     "ticker": "COMI",
+     "grade": "متوسط",
+     "score": 74,
+     "pct_vs_baseline": 1.55,
+     "excess_vs_index": 1.16
+    },
+    {
+     "ticker": "CANA",
+     "grade": "ضعيف",
+     "score": 73,
+     "pct_vs_baseline": -0.92,
+     "excess_vs_index": -1.31
+    },
+    {
+     "ticker": "ACGC",
+     "grade": "ضعيف",
+     "score": 72,
+     "pct_vs_baseline": 1.36,
+     "excess_vs_index": 0.97
+    },
+    {
+     "ticker": "ADRI",
+     "grade": "بدون قراية",
+     "score": 72,
+     "pct_vs_baseline": 1.48,
+     "excess_vs_index": 1.09
+    },
+    {
+     "ticker": "NAHO",
+     "grade": "ضعيف",
+     "score": 71,
+     "pct_vs_baseline": 0.81,
+     "excess_vs_index": 0.42
+    },
+    {
+     "ticker": "AIFI",
+     "grade": "قوي",
+     "score": 71,
+     "pct_vs_baseline": -0.36,
+     "excess_vs_index": -0.75
+    },
+    {
+     "ticker": "EFIH",
+     "grade": "ضعيف",
+     "score": 71,
+     "pct_vs_baseline": -0.99,
+     "excess_vs_index": -1.38
+    },
+    {
+     "ticker": "ETRS",
+     "grade": "متوسط",
+     "score": 71,
+     "pct_vs_baseline": -0.43,
+     "excess_vs_index": -0.82
+    },
+    {
+     "ticker": "COSG",
+     "grade": "قوي",
+     "score": 70,
+     "pct_vs_baseline": 5.16,
+     "excess_vs_index": 4.77
+    },
+    {
+     "ticker": "CCAP",
+     "grade": "متوسط",
+     "score": 70,
+     "pct_vs_baseline": -1.21,
+     "excess_vs_index": -1.6
+    },
+    {
+     "ticker": "TWSA",
+     "grade": "بدون قراية",
+     "score": 70,
+     "pct_vs_baseline": 1.61,
+     "excess_vs_index": 1.22
+    }
+   ],
+   "rates": {
+    "filter": {
+     "n_picks": 3,
+     "WIN": 0,
+     "LOSS": 0,
+     "UNKNOWN": 0,
+     "VOID": 0,
+     "OPEN": 3,
+     "PENDING": 0,
+     "NOT_ARMED": 0,
+     "NO_LEVELS": 0,
+     "n_resolved": 0,
+     "rate_pct": null
+    },
+    "indicator_agreed": {
+     "n_picks": 8,
+     "WIN": 1,
+     "LOSS": 0,
+     "UNKNOWN": 0,
+     "VOID": 1,
+     "OPEN": 0,
+     "PENDING": 1,
+     "NOT_ARMED": 3,
+     "NO_LEVELS": 2,
+     "n_resolved": 1,
+     "rate_pct": 100.0
+    }
+   },
+   "strong_grade_means": {
+    "قوي": 1.03,
+    "متوسط": -0.04,
+    "ضعيف": 0.69,
+    "بدون قراية": 1.28
+   }
+  }
+ ],
+ "updated_at": "2026-12-23T15:13:25+0200",
+ "running": {
+  "filter": {
+   "n_picks": 3,
+   "WIN": 0,
+   "LOSS": 0,
+   "UNKNOWN": 0,
+   "VOID": 0,
+   "OPEN": 3,
+   "PENDING": 0,
+   "NOT_ARMED": 0,
+   "NO_LEVELS": 0,
+   "n_resolved": 0,
+   "rate_pct": null
+  },
+  "indicator_agreed": {
+   "n_picks": 8,
+   "WIN": 1,
+   "LOSS": 0,
+   "UNKNOWN": 0,
+   "VOID": 1,
+   "OPEN": 0,
+   "PENDING": 1,
+   "NOT_ARMED": 3,
+   "NO_LEVELS": 2,
+   "n_resolved": 1,
+   "rate_pct": 100.0
+  },
+  "sessions_counted": 1,
+  "overlap_tickers": [
+   "SUGR",
+   "ZEOT"
+  ]
+ }
+}
