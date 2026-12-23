@@ -103,8 +103,13 @@ jobs:
       # from, and for everyone else the reason their fetch gave. A name that traded and has
       # no history is a gap we own; a name that did not trade is correctly absent.
       - name: Write the coverage ledger
-        run: python3 scripts/coverage.py --panel /tmp/panel.csv.gz --universe /tmp/tickers.txt \
-               --scan /tmp/scan.json --skips panel-skips.json --out coverage.json
+        run: |
+          python3 scripts/coverage.py \
+            --panel /tmp/panel.csv.gz \
+            --universe /tmp/tickers.txt \
+            --scan /tmp/scan.json \
+            --skips panel-skips.json \
+            --out coverage.json
 
       - name: Refresh the data files and correct the session record
         run: python3 scripts/refresh-signals.py --panel /tmp/panel.csv.gz --names scripts/ticker-names.csv --out . --archive-dir .
@@ -257,7 +262,12 @@ jobs:
         run: |
           git config user.name "egx-screener-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json
+          # Add every file that exists. A missing artifact is a reason to fix the step that
+          # should have written it, not a reason to publish nothing: git add on an absent
+          # path exits 128 and took the whole commit down with it (run 23).
+          for f in signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json; do
+            if [ -f "$f" ]; then git add "$f"; else echo "not present this run: $f"; fi
+          done
           for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
             [ -f "$f" ] && git add "$f"
           done
