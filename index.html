@@ -3394,7 +3394,9 @@ function catRow(r,CATAR,showGrade){
     '<span class="nm"><a href="'+esc2(r.href)+'" target="_blank" rel="noopener">'+esc2(r.name)+'</a></span>'+
     '<span class="cc">ص'+(r.page||'')+'</span>'+
     (r.author?'<span class="au">'+esc2(r.author)+'</span>':'')+
-    '<span class="ln">'+(r.verdict==='intraday'?'<span class="ibasis">٥ دقائق · داخلي</span>':'')+(function(){var L2=(r.line||'');if(!g) return esc2(L2);var parts=L2.split(' · ');return esc2(parts[0])+gh+(parts.length>1?(' · '+esc2(parts.slice(1).join(' · '))):'');})()+'</span></div>';
+    // the chip names the basis a row was MEASURED on, so it only goes on a measured intraday row;
+    // a waiting row's own line already says whether it needs 5-minute, 1-hour or 4-hour bars
+    '<span class="ln">'+((r.verdict==='intraday'&&r.state==='measured')?'<span class="ibasis">٥ دقائق · داخلي</span>':'')+(function(){var L2=(r.line||'');if(!g) return esc2(L2);var parts=L2.split(' · ');return esc2(parts[0])+gh+(parts.length>1?(' · '+esc2(parts.slice(1).join(' · '))):'');})()+'</span></div>';
 }
 function renderCat(){
   var el=$('indCat'); if(!el) return;
