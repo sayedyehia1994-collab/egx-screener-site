@@ -288,6 +288,13 @@ jobs:
         env:
           REFRESH_OK: ${{ job.status == 'success' && '1' || '0' }}
 
+      # The screener tab's tape: the whole EGX market in one file. It has its own
+      # half-hourly workflow, but a scheduled workflow can be skipped and one was this
+      # morning, leaving the tab two hours stale while the market was open. Running it
+      # here as well costs one request and makes a missed cron harmless.
+      - name: Screener tape for the filter tab
+        run: python3 scripts/fetch-screener.py --out screener.json --names names_ar.json || echo "screener fetch failed; keeping the previous file"
+
       - name: Commit
         if: always()
         run: |
@@ -296,7 +303,7 @@ jobs:
           # Add every file that exists. A missing artifact is a reason to fix the step that
           # should have written it, not a reason to publish nothing: git add on an absent
           # path exits 128 and took the whole commit down with it (run 23).
-          for f in signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json; do
+          for f in signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json; do
             if [ -f "$f" ]; then git add "$f"; else echo "not present this run: $f"; fi
           done
           for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
