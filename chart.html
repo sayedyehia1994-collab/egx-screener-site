@@ -60,7 +60,7 @@ nav.sectabs{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 10px;padding:8px 0
 .tfn{font-size:10.5px;color:#787b86;line-height:1.7;padding:0 9px 7px;background:var(--tv-bg);margin:0}
 .cwrap{position:relative}
 canvas{display:block;width:100%;touch-action:pan-y}
-.leg{position:absolute;top:7px;left:9px;font-size:11px;line-height:1.55;color:var(--tv-text);
+.leg{position:absolute;top:7px;left:9px;font-size:11px;line-height:1.55;color:var(--tv-text);background:rgba(19,23,34,.74);border-radius:8px;padding:4px 7px;max-width:calc(100% - 18px);
  direction:ltr;text-align:left;pointer-events:none;max-width:calc(100% - 60px)}
 .leg .l1{font-weight:700;color:#d1d4dc;font-size:11.5px}
 .leg .l2{font-variant-numeric:tabular-nums}
@@ -89,6 +89,7 @@ input[type=search]{flex:1 1 150px;max-width:280px;min-width:120px;padding:7px 10
 .pat .m .nd{color:var(--grey)}
 .foot{font-size:10.5px;color:var(--grey);line-height:1.9;margin:12px 2px 0}
 .foot b{color:var(--dim);font-weight:600}
+#legInd2{font-size:10px;line-height:1.7;max-height:3.6em;overflow:hidden}
 .load{padding:26px 12px;text-align:center;color:var(--dim);font-size:12.5px}
 .pinfo{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-top:8px;font-size:11.5px;color:var(--dim);line-height:1.9;font-variant-numeric:tabular-nums}
 .pinfo b{color:var(--ink);font-weight:700}
@@ -124,6 +125,12 @@ body.fs-open{overflow:hidden}
 .chip.an{border-color:#26a69a;background:#eef7f4;color:#0f6b5c}
 .chip.an:active{background:#dcefe9}
 .chip.an.on{background:#0f6b5c;color:#fff;border-color:#0f6b5c}
+.indgrp{font-size:11px;color:var(--grey);font-weight:700;padding:8px 4px 4px}
+.sw{width:42px;height:24px;border-radius:12px;background:#c9d2d9;position:relative;flex:0 0 auto;transition:background .15s}
+.sw::after{content:'';position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.prow.on .sw{background:#26a69a}
+.prow.on .sw::after{transform:translateX(-18px)}
+.indval{margin-inline-start:auto;font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
 .toast{position:fixed;left:10px;right:10px;bottom:14px;z-index:1200;background:#1e222d;color:#e8eaed;border:1px solid #2a2e39;border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:flex-start;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13px;max-height:none;overflow:visible}
 .toast[hidden]{display:none}
 .toast span{flex:1;min-width:0;text-align:right;font-weight:600;font-size:12.5px;line-height:1.55;max-height:4.7em;overflow:auto;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}
@@ -174,6 +181,7 @@ body.fs-open{overflow:hidden}
     <button class="chip q on" id="tTurtle" aria-pressed="true">قنوات السلاحف 20/10</button>
     <button class="chip q pat" id="tPats" type="button" aria-haspopup="listbox" aria-expanded="false" title="قايمة النماذج المتقاسة">النماذج ▾</button>
     <button class="chip q an" id="anBtn" type="button" title="اسمع تحليل الشارت بالصوت">تحليل 🔊</button>
+    <button class="chip q" id="indBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="مؤشرات على الشارت">مؤشرات ▾</button>
     <button class="chip q" id="anCopy" type="button" title="انسخ سطر التحليل (الكود + الفريم)">انسخ ⧉</button>
   </div>
 
@@ -199,6 +207,7 @@ body.fs-open{overflow:hidden}
       <button class="chip q on" id="fsTurtle" type="button">قنوات السلاحف 20/10</button>
       <button class="chip q" id="fsPats" type="button" aria-haspopup="listbox">النماذج ▾</button>
       <button class="chip q an" id="fsAn" type="button" title="اسمع تحليل الشارت بالصوت">تحليل 🔊</button>
+      <button class="chip q" id="fsInd" type="button" aria-haspopup="dialog" title="مؤشرات على الشارت">مؤشرات ▾</button>
       <button class="chip q" id="fsAnCopy" type="button" title="انسخ سطر التحليل">انسخ ⧉</button>
     </div>
     <div class="cwrap">
@@ -207,6 +216,7 @@ body.fs-open{overflow:hidden}
         <div class="l1" id="legSym">—</div>
         <div class="l2" id="legOHLC">—</div>
         <div class="l3" id="legInd"></div>
+        <div class="l3" id="legInd2"></div>
       </div>
     </div>
     <div class="tfn" id="panHint">—</div>
@@ -228,8 +238,19 @@ body.fs-open{overflow:hidden}
     <div class="sheetF">مرتّبة من الأقوى للأضعف: الدرجة الأول (ممتاز ثم جيد جدًا ثم جيد)، وجوه كل درجة بالفائض تنازليًا. حد القياس: n ≥ 300 و|t| ≥ 2 والنصفين في نفس الاتجاه.</div>
   </div>
 </div>
+<div class="sheetwrap" id="indSheet" hidden>
+  <div class="sheetbd" id="indBd"></div>
+  <div class="sheet" role="dialog" aria-label="المؤشرات">
+    <div class="sheetH"><b>المؤشرات على الشارت</b><button class="x" id="indClose" type="button" aria-label="قفل">✕</button></div>
+    <div class="indgrp">فوق الشموع</div>
+    <div id="indTop"></div>
+    <div class="indgrp">لوحة تحت الشارت</div>
+    <div id="indBot"></div>
+    <div class="sheetF">كل المؤشرات بتتحسب من نفس الشموع المحمّلة — مفيش أي طلب داتا جديد. اختيارك محفوظ على الجهاز.</div>
+  </div>
+</div>
 <div class="toast" id="toast" hidden><span id="toastTxt" dir="rtl"></span><b id="toastSt"></b><button id="toastCp" type="button">انسخ</button></div>
-<script>window.__BUILD="20261223-2245";</script>
-<script src="chart.js?v=20261223-2245"></script>
+<script>window.__BUILD="20261223-2249";</script>
+<script src="chart.js?v=20261223-2249"></script>
 </body>
 </html>

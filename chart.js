@@ -266,7 +266,7 @@ var PATS=[
 var cv=document.getElementById('cv'), cx=cv.getContext('2d');
 var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var S={bars:null,up20:null,lo10:null,turtle:true,pats:true,insts:{},drawings:[],ctx:null,ticker:null,
-       view:null,more:false,loadingOld:false,asof:'',reqSeq:0,tf:'D',barsDaily:null,barsW:null,sel:null,fs:false};
+       view:null,more:false,loadingOld:false,asof:'',reqSeq:0,tf:'D',barsDaily:null,barsW:null,sel:null,fs:false,ind:{ma10:false,ma20:false,ma50:false,ma200:false,bb:false,macd:false,rsi:false}};
 function f2(x){return (Math.round(x*100)/100).toFixed(2)}
 function defaultView(){
   var W=cv.parentNode.clientWidth||880, mob=W<520;
@@ -369,14 +369,21 @@ function drawShape(p,inst,g){
 function drawChart(){
   var W=cv.parentNode.clientWidth;
   if(W<200||!S.bars||!S.bars.length) return;
-  var mob=W<520, H=S.fs?Math.max(300,Math.min(620,Math.round(((window.innerHeight||720)-210)*0.72))):(mob?340:470), dpr=2;
+  var mob=W<520, dpr=2, i;
+  var panes=[];
+  if(S.ind.macd) panes.push({k:'macd',h:mob?54:72});
+  if(S.ind.rsi) panes.push({k:'rsi',h:mob?48:62});
+  var panesH=0;
+  for(i=0;i<panes.length;i++) panesH+=panes[i].h+5;
+  var baseH=S.fs?Math.max(300,Math.min(620,Math.round(((window.innerHeight||720)-210)*0.72))):(mob?340:470);
+  var H=baseH+panesH;
   cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.height=H+'px';
   cx.setTransform(dpr,0,0,dpr,0,0);
   var B=S.bars, n=B.length, v=clampView(S.view||defaultView()); S.view=v;
   var start=v.start, count=v.count;
   var axR=mob?40:50, axB=19, volH=mob?38:56;
-  var x0=5,x1=W-axR,y0=7,y1=H-axB-volH-5,vy0=y1+5,vy1=H-axB;
-  var hi=-Infinity,lo=Infinity,i;
+  var x0=5,x1=W-axR,y0=7,y1=baseH-axB-volH-5,vy0=y1+5,vy1=vy0+volH;
+  var hi=-Infinity,lo=Infinity;
   for(i=start;i<start+count;i++){ if(B[i].h>hi) hi=B[i].h; if(B[i].l<lo) lo=B[i].l; }
   var pad=(hi-lo)*0.05; hi+=pad; lo-=pad;
   var st=(x1-x0)/count;
@@ -410,6 +417,50 @@ function drawChart(){
     cx.fillStyle=(b.c>=b.o?'rgba(38,166,154,.40)':'rgba(239,83,80,.40)');
     cx.fillRect(X(i)-bw/2,vy1-bh,bw,bh);
   }
+  var pyy=vy1;
+  for(i=0;i<panes.length;i++){
+    var PN=panes[i], py0=pyy+5, py1=py0+PN.h;
+    cx.strokeStyle='#2a2e39'; cx.lineWidth=1;
+    cx.beginPath(); cx.moveTo(x0,Math.round(py0)-2.5); cx.lineTo(x1,Math.round(py0)-2.5); cx.stroke();
+    cx.font='9.5px system-ui,sans-serif'; cx.textAlign='left';
+    if(PN.k==='macd'){
+      var mx=0, q;
+      for(q=start;q<start+count;q++){ if(S.iMacd[q]!=null) mx=Math.max(mx,Math.abs(S.iMacd[q])); if(S.iSig[q]!=null) mx=Math.max(mx,Math.abs(S.iSig[q])); if(S.iHist[q]!=null) mx=Math.max(mx,Math.abs(S.iHist[q])); }
+      if(!mx) mx=1;
+      var mid=(py0+py1)/2, sc=(py1-py0)/2/mx;
+      cx.strokeStyle='#2a2e39'; cx.beginPath(); cx.moveTo(x0,mid); cx.lineTo(x1,mid); cx.stroke();
+      for(q=start;q<start+count;q++){
+        var hv=S.iHist[q]; if(hv==null) continue;
+        cx.fillStyle=hv>=0?'rgba(38,166,154,.55)':'rgba(239,83,80,.55)';
+        var bh2=hv*sc, bw2=Math.max(1,st*0.6);
+        cx.fillRect(X(q)-bw2/2, hv>=0?mid-bh2:mid, bw2, Math.abs(bh2)||1);
+      }
+      function mline(arr,color){
+        cx.strokeStyle=color; cx.lineWidth=1.1; cx.beginPath(); var st2=false;
+        for(var q2=Math.max(0,start-1);q2<Math.min(n,start+count);q2++){
+          var val2=arr[q2]; if(val2==null) continue; var yy2=mid-val2*sc;
+          if(!st2){ cx.moveTo(X(q2),yy2); st2=true; } else cx.lineTo(X(q2),yy2);
+        }
+        cx.stroke();
+      }
+      mline(S.iMacd,'#29b6f6'); mline(S.iSig,'#ffb74d');
+      cx.fillStyle='#787b86'; cx.fillText('MACD 12/26/9',x0+2,py0+9);
+    } else {
+      var yyA=py1-(70/100)*(py1-py0), yyB=py1-(30/100)*(py1-py0);
+      cx.setLineDash([3,3]); cx.strokeStyle='#2a2e39';
+      cx.beginPath(); cx.moveTo(x0,yyA); cx.lineTo(x1,yyA); cx.stroke();
+      cx.beginPath(); cx.moveTo(x0,yyB); cx.lineTo(x1,yyB); cx.stroke();
+      cx.setLineDash([]);
+      cx.strokeStyle='#ab47bc'; cx.lineWidth=1.1; cx.beginPath(); var st3=false;
+      for(var q3=Math.max(0,start-1);q3<Math.min(n,start+count);q3++){
+        var rv=S.iRsi[q3]; if(rv==null) continue; var yr=py1-(rv/100)*(py1-py0);
+        if(!st3){ cx.moveTo(X(q3),yr); st3=true; } else cx.lineTo(X(q3),yr);
+      }
+      cx.stroke();
+      cx.fillStyle='#787b86'; cx.fillText('RSI 14',x0+2,py0+9);
+    }
+    pyy=py1;
+  }
   cx.save();
   cx.beginPath(); cx.rect(x0,y0,x1-x0,vy1-y0); cx.clip();
   if(S.turtle){
@@ -426,6 +477,28 @@ function drawChart(){
     }
     stepLine(S.up20,'#2962ff'); stepLine(S.lo10,'#ff9800');
   }
+  function oline(arr,color,wdt){
+    if(!arr) return;
+    cx.strokeStyle=color; cx.lineWidth=wdt||1.1; cx.beginPath();
+    var st0=false;
+    for(var q=Math.max(0,start-1);q<Math.min(n,start+count);q++){
+      var val=arr[q]; if(val==null) continue; var yy=Y(val);
+      if(!st0){ cx.moveTo(X(q),yy); st0=true; } else cx.lineTo(X(q),yy);
+    }
+    cx.stroke();
+  }
+  if(S.ind.bb&&S.iBbU){
+    var q0=Math.max(0,start-1), q1=Math.min(n,start+count), any=false, qq;
+    cx.beginPath();
+    for(qq=q0;qq<q1;qq++){ if(S.iBbU[qq]==null) continue; var yy1=Y(S.iBbU[qq]); if(!any){ cx.moveTo(X(qq),yy1); any=true; } else cx.lineTo(X(qq),yy1); }
+    for(qq=q1-1;qq>=q0;qq--){ if(S.iBbL[qq]==null) continue; cx.lineTo(X(qq),Y(S.iBbL[qq])); }
+    if(any){ cx.closePath(); cx.fillStyle='rgba(120,144,156,.12)'; cx.fill(); }
+    oline(S.iBbU,'#78909c',1); oline(S.iBbL,'#78909c',1);
+  }
+  if(S.ind.ma10) oline(S.iMa10,'#f06292',1.1);
+  if(S.ind.ma20) oline(S.iMa20,'#ffd54f',1.1);
+  if(S.ind.ma50) oline(S.iMa50,'#ba68c8',1.1);
+  if(S.ind.ma200) oline(S.iMa200,'#cfd8dc',1.1);
   if(S.pats&&S.drawings.length){
     var newest=null,q2;
     for(q2=0;q2<S.drawings.length;q2++) if(newest===null||S.drawings[q2].inst.j>newest) newest=S.drawings[q2].inst.j;
@@ -475,6 +548,19 @@ function drawChart(){
     el('legOHLC').innerHTML='O '+f2(lb.o)+' &nbsp;H '+f2(lb.h)+' &nbsp;L '+f2(lb.l)+' &nbsp;C <span style="color:'+(lb.c>=lb.o?'#26a69a':'#ef5350')+'">'+f2(lb.c)+'</span>'+
       ' &nbsp;<span style="color:'+(lch>=0?'#26a69a':'#ef5350')+'">'+(lch>=0?'+':'')+f2(lch)+' ('+(lchp>=0?'+':'')+lchp.toFixed(2)+'%)</span>'+
       ' &nbsp;<span style="color:#787b86">'+dAr(lb.d)+'</span>';
+  }
+  var li=el('legInd2');
+  if(li){
+    var idx=Math.min(n-1,v.start+count-1), bits=[];
+    function chip(color,label,val){ return '<span class="k" style="background:'+color+'"></span><span dir="rtl">'+label+'</span> <span class="l2" dir="ltr">'+val+'</span>'; }
+    if(S.ind.ma10&&S.iMa10[idx]!=null) bits.push(chip('#f06292','MA10',f2(S.iMa10[idx])));
+    if(S.ind.ma20&&S.iMa20[idx]!=null) bits.push(chip('#ffd54f','MA20',f2(S.iMa20[idx])));
+    if(S.ind.ma50&&S.iMa50[idx]!=null) bits.push(chip('#ba68c8','MA50',f2(S.iMa50[idx])));
+    if(S.ind.ma200&&S.iMa200[idx]!=null) bits.push(chip('#cfd8dc','MA200',f2(S.iMa200[idx])));
+    if(S.ind.bb&&S.iBbU[idx]!=null) bits.push(chip('#78909c','بولنجر 20/2',f2(S.iBbL[idx])+' – '+f2(S.iBbU[idx])));
+    if(S.ind.macd&&S.iMacd[idx]!=null) bits.push(chip('#29b6f6','MACD',f2(S.iMacd[idx])+' / '+f2(S.iSig[idx])));
+    if(S.ind.rsi&&S.iRsi[idx]!=null) bits.push(chip('#ab47bc','RSI14',f2(S.iRsi[idx])));
+    li.innerHTML=bits.join('');
   }
   var zb=el('zoomLbl'); if(zb) zb.textContent=count+' شمعة';
 }
@@ -605,6 +691,49 @@ function renderHead(){
     'حد كتالوج المؤشرات (5,000 حالة) مفيش نموذج وصله. الأرقام من كتالوج الأنماط المتقاس على 210 سهم و4,977 جلسة.<br>'+
     '<b>المصدر:</b> شموع يومية من بانل المنصة (ياهو، معدّل لعمليات الشركات) وآخر جلسة من البورصة — نفس السلسلة اللي اتقاس عليها الكتالوج. آخر تحديث '+dAr(ASOF)+'.<br>'+'<b>الأسبوعي:</b> مجمّع من نفس الشموع اليومية (أول افتتاح، أعلى هاي، أدنى لو، آخر إغلاق، مجموع الفوليوم) — من ٢٠٠٦. النماذج المتقاسة على اليومي مش بترسم على الأسبوعي.';
 }
+var IND_KEY='egxInd_v1';
+var IND_DEF={ma10:false,ma20:false,ma50:false,ma200:false,bb:false,macd:false,rsi:false};
+function loadInd(){
+  try{ var raw=localStorage.getItem(IND_KEY); if(!raw) return; var o=JSON.parse(raw); for(var k in IND_DEF){ if(typeof o[k]==='boolean') S.ind[k]=o[k]; } }catch(e){}
+}
+function saveInd(){ try{ localStorage.setItem(IND_KEY,JSON.stringify(S.ind)); }catch(e){} }
+function smaArr(a,n){
+  var out=new Array(a.length), s=0, i;
+  for(i=0;i<a.length;i++){ s+=a[i]; if(i>=n) s-=a[i-n]; out[i]=(i>=n-1)?s/n:null; }
+  return out;
+}
+function emaArr(a,n){
+  var out=new Array(a.length), k=2/(n+1), prev=null, i;
+  for(i=0;i<a.length;i++){ prev=(prev==null)?a[i]:(a[i]*k+prev*(1-k)); out[i]=prev; }
+  return out;
+}
+function rsiArr(c,n){
+  var out=new Array(c.length), i, gain=0, loss=0, ag=0, al=0;
+  for(i=1;i<c.length;i++){
+    var d=c[i]-c[i-1], g=d>0?d:0, l=d<0?-d:0;
+    if(i<=n){ gain+=g; loss+=l; if(i===n){ ag=gain/n; al=loss/n; out[i]=al===0?100:100-100/(1+ag/al); } else out[i]=null; }
+    else { ag=(ag*(n-1)+g)/n; al=(al*(n-1)+l)/n; out[i]=al===0?100:100-100/(1+ag/al); }
+  }
+  return out;
+}
+function computeInd(){
+  var b=S.bars||[]; if(!b.length) return;
+  var c=b.map(function(x){return x.c}), i;
+  S.iMa10=smaArr(c,10); S.iMa20=smaArr(c,20); S.iMa50=smaArr(c,50); S.iMa200=smaArr(c,200);
+  var mid=S.iMa20, up=new Array(c.length), lo=new Array(c.length);
+  for(i=0;i<c.length;i++){
+    if(mid[i]==null){ up[i]=null; lo[i]=null; continue; }
+    var s=0; for(var k=i-19;k<=i;k++) s+=Math.pow(c[k]-mid[i],2);
+    var sd=Math.sqrt(s/20); up[i]=mid[i]+2*sd; lo[i]=mid[i]-2*sd;
+  }
+  S.iBbU=up; S.iBbL=lo;
+  var e12=emaArr(c,12), e26=emaArr(c,26), macd=new Array(c.length);
+  for(i=0;i<c.length;i++) macd[i]=e12[i]-e26[i];
+  var sig=emaArr(macd,9), hist=new Array(c.length);
+  for(i=0;i<c.length;i++) hist[i]=macd[i]-sig[i];
+  S.iMacd=macd; S.iSig=sig; S.iHist=hist;
+  S.iRsi=rsiArr(c,14);
+}
 function weekKey(iso){
   var p=String(iso).split('-'); if(p.length!==3) return iso;
   var t=Date.UTC(parseInt(p[0],10),parseInt(p[1],10)-1,parseInt(p[2],10));
@@ -653,6 +782,7 @@ function buildSeries(tk,bars,more){
       S.insts[PATS[i].id]=uniq;
     }
   }
+  computeInd();
   S.view=defaultView();
   S.drawings=visibleInstances();
   renderHead(); renderRead(); renderPanel(); drawChart();
@@ -714,6 +844,7 @@ function start(tk){
   });
 }
 function boot(){
+  loadInd();
   setStatus('بنفتح الصفحة…');
   fetchJSON('chart-data-index.json',15000).then(function(ix){
     IDX=ix; ASOF=ix.asof||'';
@@ -819,6 +950,42 @@ function fsSearch(){
   box.innerHTML=out.length?out.map(function(o){ return '<button type="button" data-t="'+o.t+'"><span class="rk">'+esc(o.t)+'</span><span class="rn">'+esc(o.nm||'')+'</span></button>'; }).join(''):'<button type="button" disabled>مفيش سهم بالاسم ده</button>';
   box.hidden=false;
 }
+var IND_ROWS=[
+ {k:'ma10',ar:'متوسط ١٠',g:'top',c:'#f06292'},
+ {k:'ma20',ar:'متوسط ٢٠',g:'top',c:'#ffd54f'},
+ {k:'ma50',ar:'متوسط ٥٠',g:'top',c:'#ba68c8'},
+ {k:'ma200',ar:'متوسط ٢٠٠',g:'top',c:'#cfd8dc'},
+ {k:'bb',ar:'بولنجر ٢٠/٢',g:'top',c:'#78909c'},
+ {k:'macd',ar:'MACD ١٢/٢٦/٩',g:'bot',c:'#29b6f6'},
+ {k:'rsi',ar:'RSI ١٤',g:'bot',c:'#ab47bc'}
+];
+function renderInd(){
+  var top='', bot='', i, r, html;
+  for(i=0;i<IND_ROWS.length;i++){
+    r=IND_ROWS[i];
+    html='<button class="prow'+(S.ind[r.k]?' on':'')+'" type="button" data-k="'+r.k+'"><span class="pn"><span style="background:'+r.c+';display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:7px"></span>'+r.ar+'</span><span class="sw"></span></button>';
+    if(r.g==='top') top+=html; else bot+=html;
+  }
+  if(el('indTop')) el('indTop').innerHTML=top;
+  if(el('indBot')) el('indBot').innerHTML=bot;
+}
+function openInd(){ var w=el('indSheet'); if(!w) return; renderInd(); w.hidden=false; el('indBtn').setAttribute('aria-expanded','true'); el('indBtn').classList.add('on'); }
+function closeInd(){ var w=el('indSheet'); if(w) w.hidden=true; var b=el('indBtn'); if(b){ b.setAttribute('aria-expanded','false'); b.classList.remove('on'); } }
+function toggleInd(k){
+  if(!(k in S.ind)) return;
+  S.ind[k]=!S.ind[k];
+  saveInd(); renderInd();
+  if(S.bars){ S.drawings=visibleInstances(); renderRead(); renderPanel(); drawChart(); }
+}
+if(el('indBtn')) el('indBtn').addEventListener('click',function(e){ e.preventDefault(); var w=el('indSheet'); if(!w) return; if(w.hidden) openInd(); else closeInd(); });
+if(el('fsInd')) el('fsInd').addEventListener('click',function(e){ e.preventDefault(); openInd(); });
+if(el('indBd')) el('indBd').addEventListener('click',closeInd);
+if(el('indClose')) el('indClose').addEventListener('click',closeInd);
+['indTop','indBot'].forEach(function(id){
+  var box=el(id);
+  if(box) box.addEventListener('click',function(e){ var b=e.target.closest?e.target.closest('.prow'):null; if(!b) return; toggleInd(b.getAttribute('data-k')); });
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeInd(); });
 if(el('fsBtn')) el('fsBtn').addEventListener('click',function(){ if(S.fs) exitFS(); else enterFS(); });
 if(el('fsClose')) el('fsClose').addEventListener('click',exitFS);
 if(el('fsPats')) el('fsPats').addEventListener('click',function(){ openPat(); });
