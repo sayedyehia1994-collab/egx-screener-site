@@ -126,6 +126,30 @@ jobs:
       # never reads it: the technical score stays technical and the card shows the fundamentals
       # beside it. A failed fetch keeps the previous file rather than blanking a block that
       # changes at quarterly speed.
+      # The page's «نظرة على السوق» block reads market_summary.json: value traded in listed
+      # stocks, shares traded, trade count, the whole-market total and investor activity by
+      # nationality. It had no producer and sat on an old session while everything around it
+      # moved. The source is the exchange's own daily report PDF; the step refuses the file if
+      # the date inside that report is not this run's session, and a report that is simply not
+      # out yet is a skip (exit 3) rather than a failed run.
+      - name: Market summary from the exchange's daily report
+        run: |
+          SESSION=$(python3 -c "import json;print(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')")
+          if [ -z "$SESSION" ]; then
+            echo "market summary: signals.json carries no session" >&2
+            exit 1
+          fi
+          set +e
+          python3 scripts/build-market-summary.py --session "$SESSION" --out market_summary.json
+          rc=$?
+          set -e
+          if [ "$rc" = "3" ]; then
+            echo "market summary: the exchange has not published this session's report yet; the previous file stays"
+          elif [ "$rc" != "0" ]; then
+            echo "market summary: the producer failed with exit $rc" >&2
+            exit "$rc"
+          fi
+
       - name: Fundamentals block (own file, never part of the technical score)
         run: |
           # The session is the one the data is on, not the newest session file at the root: the
@@ -376,7 +400,7 @@ jobs:
           # Add every file that exists. A missing artifact is a reason to fix the step that
           # should have written it, not a reason to publish nothing: git add on an absent
           # path exits 128 and took the whole commit down with it (run 23).
-          DATA_FILES="signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json mcdx.json"
+          DATA_FILES="signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json mcdx.json market_summary.json"
           stage_data() {
             for f in $DATA_FILES; do
               if [ -f "$f" ]; then git add "$f"; else echo "not present this run: $f"; fi
