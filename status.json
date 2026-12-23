@@ -1,14 +1,14 @@
 {
  "last_attempt_at": "2026-12-23T15:15:50+00:00",
  "last_attempt_status": "success",
- "last_success_at": "2026-12-23T16:50:46Z",
+ "last_success_at": "2026-12-23T16:52:25Z",
  "session": "2026-12-23",
  "session_closed": true,
  "signals_asof": "2026-12-23",
  "workflow_run": "51365077784",
  "freshness": {
   "expected": "2026-12-23",
-  "checked_at": "2026-12-23T16:50:46Z",
+  "checked_at": "2026-12-23T16:52:25Z",
   "ok": true,
   "stale": [],
   "missing": [],
@@ -40,10 +40,6 @@
    "mcdx.json": {
     "session": "2026-12-23",
     "state": "fresh"
-   },
-   "state.json": {
-    "session": "2026-12-17",
-    "state": "behind"
    },
    "market_summary.json": {
     "session": "2026-12-23",
