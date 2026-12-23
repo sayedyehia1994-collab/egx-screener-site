@@ -122,6 +122,8 @@ function compute(D){
     (ind.picks||[]).forEach(function(p){ if(!p||!p.t) return;
       (picks[p.t]=picks[p.t]||[]).push({name:ind.name,ex5:(ind.stats||{}).ex5,why:p.why||''}); });
   });
+  var logoids={};
+  rows.forEach(function(r){ var t=String(r.ticker||''); if(t&&r.logoid) logoids[t]=String(r.logoid); });
   var out=[], skipped=0;
   rows.forEach(function(r){
     var t=String(r.ticker||'');
@@ -148,7 +150,7 @@ function compute(D){
   var list=passing(cut).slice(0,CFG.maxNames);
   return {error:null, asof:S.asof||null, universe:out.length, skipped:skipped,
           totalWeight:Math.round(TW*100)/100, weights:W, cut:cut, list:list,
-          maxCnt:(out[0]?out[0].cnt:0), names:D.names, logos:D.logos,
+          maxCnt:(out[0]?out[0].cnt:0), names:D.names, logos:D.logos, logoids:logoids,
           sigAsof:(D.signals&&D.signals.asof)||null,
           indAsof:(D.indicators&&D.indicators.asof)||null,
           indTotal:indRows.length};
@@ -175,8 +177,8 @@ var CSS=[
 '@media (max-width:640px){.fp .fp-row{grid-template-columns:20px 26px minmax(0,1fr) 70px;grid-auto-rows:auto}.fp .fp-row .fp-ch,.fp .fp-row .fp-st{grid-column:3/5;font-size:10px;justify-self:start}.fp .fp-row .fp-vt{grid-column:4;grid-row:1}}',
 '.fp .fp-rk{font-size:11px;color:#8a93a0;font-variant-numeric:tabular-nums;text-align:center}',
 '.fp .fp-row:nth-child(-n+3) .fp-rk{color:#1d4ed8;font-weight:700}',
-'.fp .fp-lg{width:30px;height:30px;border-radius:8px;background:#f1f4f9;border:1px solid #e6ebf2;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}',
-'.fp .fp-lg img{width:100%;height:100%;object-fit:contain}',
+'.fp .fp-lg{position:relative;width:30px;height:30px;border-radius:8px;background:#f1f4f9;border:1px solid #e6ebf2;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}',
+'.fp .fp-lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}',
 '.fp .fp-lg span{font-size:10px;font-weight:700;color:#5b6472;letter-spacing:.3px}',
 '.fp .fp-tkw{min-width:0;display:flex;flex-direction:column;line-height:1.35}',
 '.fp .fp-tkw b{font-size:12.5px;direction:ltr;unicode-bidi:isolate;text-align:start}',
@@ -224,10 +226,13 @@ var CSS=[
 ].join('\n');
 
 /* ---------- render ---------- */
-function logoHTML(t,logos){
+function logoHTML(t,logos,logoids){
+  var ini='<span>'+esc(String(t).slice(0,2))+'</span>';
   var src=logos&&logos[t];
-  if(src) return '<span class="fp-lg"><img alt="" src="'+esc(src)+'"></span>';
-  return '<span class="fp-lg"><span>'+esc(String(t).slice(0,2))+'</span></span>';
+  if(src) return '<span class="fp-lg">'+ini+'<img alt="" src="'+esc(src)+'" onerror="this.remove()"></span>';
+  var lo=logoids&&logoids[t];
+  if(lo) return '<span class="fp-lg">'+ini+'<img alt="" src="https://s3-symbol-logo.tradingview.com/'+encodeURIComponent(lo)+'--big.svg" onerror="this.remove()"></span>';
+  return '<span class="fp-lg">'+ini+'</span>';
 }
 function nmOf(t,names){ var m=names&&names[t]; return (m&&m.ar)||''; }
 function secOf(t,names,row){ var m=names&&names[t]; return (m&&m.sector_ar)||(row&&row.sector_ar)||(row&&row.sector)||''; }
@@ -255,11 +260,11 @@ function headHTML(C,opts){
   return h;
 }
 
-function rowHTML(x,i,logos,names,showSt){
+function rowHTML(x,i,logos,names,showSt,logoids){
   var r=x.row, cls=chCls(r.change);
   var h='<button type="button" class="fp-row" data-fp="'+esc(x.t)+'">';
   h+='<span class="fp-rk">'+(i+1)+'</span>';
-  h+=logoHTML(x.t,logos);
+  h+=logoHTML(x.t,logos,logoids);
   h+='<span class="fp-tkw"><b>'+esc(x.t)+'</b><i>'+esc(nmOf(x.t,names)||r.name_ar||r.name||'')+'</i></span>';
   h+='<span class="fp-px">'+n(r.price,2)+'</span>';
   h+='<span class="fp-ch '+cls+'">'+pctOf(r.change)+'</span>';
@@ -274,7 +279,7 @@ function rowHTML(x,i,logos,names,showSt){
 
 function cardHTML(x,C,opts){
   var r=x.row, names=C.names, h='<div class="fp-det">';
-  h+='<div class="fp-dh">'+logoHTML(x.t,C.logos)+'<b>'+esc(x.t)+'</b><i>'+esc(nmOf(x.t,names)||r.name_ar||r.name||'')+'</i>'+
+  h+='<div class="fp-dh">'+logoHTML(x.t,C.logos,C.logoids)+'<b>'+esc(x.t)+'</b><i>'+esc(nmOf(x.t,names)||r.name_ar||r.name||'')+'</i>'+
      (secOf(x.t,names,r)?('<i>· '+esc(secOf(x.t,names,r))+'</i>'):'')+'</div>';
   h+='<div class="fp-rd">عدّى <b>'+x.cnt+'</b> من '+CONDS.length+' شرط · الوزن <b>'+n(x.score,2)+'</b> من '+n(C.totalWeight,2)+
      ' · السعر <b>'+n(r.price,2)+'</b> · التغير <b>'+pctOf(r.change)+'</b></div>';
@@ -329,7 +334,7 @@ function render(el,C,opts){
   } else {
     h+='<div class="fp-rows">';
     C.list.forEach(function(x,i){
-      h+='<div class="fp-item">'+rowHTML(x,i,C.logos,C.names,showSt)+
+      h+='<div class="fp-item">'+rowHTML(x,i,C.logos,C.names,showSt,C.logoids)+
          '<div class="fp-detwrap" hidden>'+cardHTML(x,C,opts)+'</div></div>';
     });
     h+='</div>';
