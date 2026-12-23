@@ -8,11 +8,12 @@
  "workflow_run": "51359514040",
  "freshness": {
   "expected": "2026-12-23",
-  "checked_at": "2026-12-23T14:48:57Z",
+  "checked_at": "2026-12-23T14:49:30Z",
   "ok": false,
   "stale": [
    "market_summary.json"
   ],
+  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-23",
