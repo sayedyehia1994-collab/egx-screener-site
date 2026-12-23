@@ -910,6 +910,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 <div class="sechead" id="indSec"><b>المؤشرات</b><span>أرقام باك تست لكل مؤشر، واختيار آخر جلسة</span></div>
 <div class="secnav" id="secnav"><button type="button" class="secbtn" id="indBtn" aria-expanded="false"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>افتح الكروت</span></button></div>
+<div id="fpInd"></div>
 <div class="indbox" id="indBox"></div>
 <div class="cons" id="indCons"></div>
 <div class="catbar"><input id="catQ" type="search" placeholder="فلتر بالاسم أو النوع أو المؤلف" autocomplete="off"><select id="catSort"><option value="strong">الأقوى أولاً</option><option value="cat">بالنوع</option></select><span class="catn" id="catN"></span></div>
@@ -4337,6 +4338,8 @@ setInterval(autoTick,30000);
   <div class="viewBody" id="viewBody"></div>
 </div>
 <!-- build-marker chart-numbers 2026-12-22 -->
+<script src="./filter-picks.js"></script>
+<script>try{FILTER_PICKS.mount(document.getElementById('fpInd'),{mode:'indicators',title:'المرشحون من الفلاتر — ورأي المؤشرات فيهم'});}catch(e){}</script>
 </body>
 </html>
 
