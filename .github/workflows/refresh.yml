@@ -232,6 +232,14 @@ jobs:
         continue-on-error: true
         run: python3 scripts/check_freshness.py --root . --out freshness.json
 
+      # The screener tab's tape: the whole EGX market in one file. It has its own
+      # half-hourly workflow, but a scheduled workflow can be skipped and one was this
+      # morning, leaving the tab two hours stale while the market was open. Running it
+      # here as well costs one request and makes a missed cron harmless. It runs before
+      # the status write so status.json can report how old the tape is.
+      - name: Screener tape for the filter tab
+        run: python3 scripts/fetch-screener.py --out screener.json --names names_ar.json || echo "screener fetch failed; keeping the previous file"
+
       - name: Write the run status
         if: always()
         run: |
@@ -282,18 +290,44 @@ jobs:
                             for k, v in (fresh.get('files') or {}).items()},
               },
           }
+          # The screener tape is its own layer: it refreshes on a half-hourly cron and from this chain,
+          # so it can be behind while every session layer is current. It is reported here and named in
+          # warnings, and it never touches last_attempt_status: a two-hour-old tape is not a stale page,
+          # and a status that cries wolf is one people learn to ignore.
+          try:
+              scr = json.load(open('screener.json', encoding='utf-8'))
+          except Exception:
+              scr = {}
+          tape_asof = scr.get('asof')
+          age = None
+          if isinstance(tape_asof, str) and tape_asof:
+              try:
+                  t = datetime.datetime.fromisoformat(tape_asof)
+                  if t.tzinfo is None:
+                      t = t.replace(tzinfo=datetime.timezone.utc)
+                  age = int((now - t).total_seconds() // 60)
+              except Exception:
+                  age = None
+          # during the session the tape should be at most one cron interval old; outside it the tape
+          # legitimately sits on the closing print until the pre-open run, so only 12 hours is stale
+          utc_minutes = now.hour * 60 + now.minute
+          limit = 45 if (8 * 60) <= utc_minutes <= (13 * 60 + 35) else 12 * 60
+          tape_state = ('absent' if not tape_asof else
+                        'fresh' if age is not None and age <= limit else 'stale')
+          st['screener'] = {'asof': tape_asof, 'age_minutes': age,
+                            'names': scr.get('count'), 'state': tape_state,
+                            'limit_minutes': limit}
+          warnings = []
+          if tape_state == 'stale':
+              warnings.append('screener tape is %s minutes old (limit %d)' % (age, limit))
+          elif tape_state == 'absent':
+              warnings.append('screener tape carries no asof')
+          st['warnings'] = warnings
           json.dump(st, open('status.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
           print(st)
           PY
         env:
           REFRESH_OK: ${{ job.status == 'success' && '1' || '0' }}
-
-      # The screener tab's tape: the whole EGX market in one file. It has its own
-      # half-hourly workflow, but a scheduled workflow can be skipped and one was this
-      # morning, leaving the tab two hours stale while the market was open. Running it
-      # here as well costs one request and makes a missed cron harmless.
-      - name: Screener tape for the filter tab
-        run: python3 scripts/fetch-screener.py --out screener.json --names names_ar.json || echo "screener fetch failed; keeping the previous file"
 
       - name: Commit
         if: always()
