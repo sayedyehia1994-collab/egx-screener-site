@@ -62,9 +62,19 @@ def main():
             for r in csv.DictReader(open(a.results, encoding='utf-8')):
                 if r.get('ex5'):
                     fig[r['indicator']] = r
+            # the csv carries short names ("Candle Follow-Through Reality") while the
+            # catalogue row carries the long one ("... [TWC]"), so fall back to the
+            # longest csv name the row name starts with
+            def figure(name):
+                if name in fig:
+                    return fig[name]
+                cands = [k for k in fig if name.startswith(k)]
+                if not cands:
+                    return None
+                return fig[max(cands, key=len)]
             keep2 = []
             for r in cat['rows']:
-                f = fig.get(r['name'])
+                f = figure(r['name'])
                 if r['state'] == 'measured' and f and float(f['ex5']) < a.min_ex:
                     weak.append(dict(r, ex5=float(f['ex5']), t5=(float(f['t5']) if f.get('t5') else None),
                                      removed_reason='figure below the survive threshold'))

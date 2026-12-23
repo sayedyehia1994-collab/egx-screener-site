@@ -396,3 +396,113 @@ EVENTS.update({
     'HmapRbaj': swing_completion,
     'iyNAS66o': stair_reversal,
 })
+
+
+# ---- batch five: another five, same adaptation note ----
+
+# RFhm3iRg - Order Blocks, measured (written for BTC daily)
+# A bullish order block is the last down candle before a move that closes above the high
+# of the three candles before it. An event is the close back above the block's high after
+# price has traded into the block.
+def order_block_return(o, h, l, c, v, lookback=60):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    blocks = []          # (index of the down candle, block high, block low)
+    for i in range(3, n):
+        if c[i] > o[i] and c[i] > h[i-1] and c[i-1] < o[i-1]:
+            blocks.append((i - 1, h[i-1], l[i-1]))
+    blocks = blocks[-lookback:]
+    for i in range(1, n):
+        for bi, bh, bl in blocks:
+            if bi >= i - 1:
+                continue
+            if l[i-1] <= bh and c[i] > bh and c[i-1] <= bh:
+                out[i] = True; break
+    return out
+
+# RWUgQfmi - Smart Money Radar (written for S&P futures)
+# The same block idea with the script's strength rule: only a block that price left with a
+# move of at least twice the 14-session ATR counts. An event is the return to it.
+def smc_radar_block(o, h, l, c, v, mult=2.0):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    a = _atr(h, l, c, 14)
+    blocks = []
+    for i in range(3, n):
+        if not np.isfinite(a[i]): continue
+        if c[i] > o[i] and c[i-1] < o[i-1] and (c[i] - l[i-1]) >= mult * a[i]:
+            blocks.append((i - 1, h[i-1]))
+    blocks = blocks[-40:]
+    for i in range(1, n):
+        for bi, bh in blocks:
+            if bi >= i - 1: continue
+            if l[i-1] <= bh and c[i] > bh and c[i-1] <= bh:
+                out[i] = True; break
+    return out
+
+# 7PcdQxsk - Smart Money Fibonacci AI (written for Nasdaq futures)
+# Swing high and low over 60 sessions, the 61.8% retracement between them; an event is a
+# close back above that level after the previous close was below it, with the swing high
+# still above price.
+def fib_618_reclaim(o, h, l, c, v, n=60, ratio=0.618):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    for i in range(n, m):
+        hi = h[i-n:i+1].max(); lo = l[i-n:i+1].min()
+        if not (hi > lo): continue
+        lvl = hi - (hi - lo) * ratio
+        if c[i] > lvl and c[i-1] <= lvl and c[i] < hi:
+            out[i] = True
+    return out
+
+# sC964a3T - Market Regime Transition Map Strategy (written for crypto 4h)
+# The script buys when a bull expansion begins. We define the regime from the 50-session
+# mean slope and the 20-session realised range: expansion = the mean rising and the range
+# above its own 100-session median. The event is the session that switches into it.
+def regime_transition(o, h, l, c, v):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    s50 = _sma(c, 50)
+    rng = np.full(m, np.nan)
+    for i in range(20, m):
+        rng[i] = (h[i-19:i+1].max() - l[i-19:i+1].min()) / c[i]
+    for i in range(120, m):
+        if not np.isfinite(s50[i]) or not np.isfinite(s50[i-10]) or not np.isfinite(rng[i]):
+            continue
+        med = np.nanmedian(rng[i-100:i])
+        if not np.isfinite(med): continue
+        rising = s50[i] > s50[i-10]
+        expanding = rng[i] > med
+        prev = (s50[i-1] > s50[i-11]) and np.isfinite(rng[i-1]) and (rng[i-1] > np.nanmedian(rng[i-101:i-1]))
+        if rising and expanding and not prev and c[i] > s50[i]:
+            out[i] = True
+    return out
+
+# 6uh8RiNs - Supertrend Settings Test (written for BTC and SPY)
+# The author's settings, not the ones we already ship: ATR(10) with a 3.0 multiplier, long
+# when the Supertrend flips to the long side.
+def supertrend_settings(o, h, l, c, v, n=10, mult=3.0):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    a = _atr(h, l, c, n)
+    up = np.full(m, np.nan); dn = np.full(m, np.nan); trend = np.ones(m, dtype=int)
+    for i in range(1, m):
+        if not np.isfinite(a[i]): continue
+        mid = (h[i] + l[i]) / 2.0
+        bu = mid + mult * a[i]; bd = mid - mult * a[i]
+        if not np.isfinite(up[i-1]):
+            up[i] = bu; dn[i] = bd; continue
+        up[i] = min(bu, up[i-1]) if c[i-1] > up[i-1] else bu
+        dn[i] = max(bd, dn[i-1]) if c[i-1] < dn[i-1] else bd
+        if trend[i-1] == 1 and c[i] < dn[i]:
+            trend[i] = -1
+        elif trend[i-1] == -1 and c[i] > up[i]:
+            trend[i] = 1
+        else:
+            trend[i] = trend[i-1]
+        if trend[i] == 1 and trend[i-1] == -1:
+            out[i] = True
+    return out
+
+EVENTS.update({
+    'RFhm3iRg': order_block_return,
+    'RWUgQfmi': smc_radar_block,
+    '7PcdQxsk': fib_618_reclaim,
+    'sC964a3T': regime_transition,
+    '6uh8RiNs': supertrend_settings,
+})
