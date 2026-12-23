@@ -277,6 +277,9 @@ def main():
                     'متداخل مع فجوة سعرية) · مش منقول: جانب العرض والمربعات ونسبة الامتلاء واللافتات',
         'jDxCuBsa': 'النص الأصلي مش مربوط بسوق معين · الفريم الأعلى (٤× الفريم = ٤ أيام) اتبني هنا من ٤ '
                     'شموع يومية متتالية وبيتقرأ متأخر جروب واحد · مش منقول: جانب البيع والأقواس ولوحة الأوزان',
+        'r6dAP7yi': 'سوبرترند كلاسيكي (KivancOzbilgic) · ATR 10 و3.0 مع طريقة ATR الحقيقية · الإشارة هي '
+                    'لحظة انقلاب الاتجاه لفوق (إغلاق فوق الحد السفلي لشمعة اللي قبلها) · المؤلف نفسه عامل '
+                    'تنبيه على نفس الشرط · مش منقول: التلوين وجانب البيع',
         'ndTQ9Kuc': 'النص الأصلي مش مربوط بسوق معين · الفريمين التانيين (60 و240 دقيقة) تحت اليومي '
                     'فمش شغالين هنا · الإشارة كلها من فريم اليومي',
         'nqQ1DT5a': 'النص الأصلي مش مربوط بسوق معين · المؤلف مش منزّل إشارة ولا تنبيه في السكربت، فالدخول '
@@ -523,11 +526,16 @@ def main():
     out_weak = []
     keep_rows = []
     for r in cg['rows']:
+        if r.get('state') == 'insufficient':
+            # one name, one number: an insufficient-evidence row is a measured row whose grade is
+            # دليل غير كافٍ, not a separate state, so the page never shows two counts for it
+            r['state'] = 'measured'
         if r.get('state') != 'measured':
             keep_rows.append(r); continue
         v, t, n = _nums(r.get('line'))
         g = _grade(v, t, n)
         body = _rg.sub(r'^(ممتاز|جيد جدا|جيد|مقبول|ضعيف جدا|ضعيف|دليل غير كافٍ) · ', '', r.get('line') or '')
+        body = _rg.sub(r' · دليل غير كافٍ: t [^·]*$', '', body)
         if g:
             r['grade'] = g
             r['line'] = g + ' · ' + body
