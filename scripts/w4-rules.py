@@ -1981,4 +1981,41 @@ def src_I7Evdri0(o, h, l, c, v):
     return sig
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0}
+
+def src_VjWnL2Hx(o, h, l, c, v):
+    """Market Map - TradingBox, the bullish swing structure break (swing BOS and swing CHoCH).
+
+    Swing pivots over 25 bars each side arm a level; the first close beyond the armed high is a
+    swing bullish BOS when the last swing break was also up, or a swing bullish CHoCH when it
+    flips the trend up. The level is consumed until the next pivot, and a break of the armed low
+    flips the trend down instead. The signal is either bullish event.
+    Not carried: the internal 5-bar structure, the order blocks, the fair-value gaps, the equal
+    highs and lows, the sweep alerts, the previous day and week levels, the premium and discount
+    zones and the drawings.
+    """
+    n = len(c)
+    L = 25
+    ph = _pivot_high(h, L, L)
+    pl = _pivot_low(l, L, L)
+    hiP = np.nan; loP = np.nan
+    hiCrossed = True; loCrossed = True
+    tdir = 0
+    sig = np.zeros(n, dtype=bool)
+    for i in range(n):
+        if not np.isnan(ph[i]):
+            hiP = ph[i]; hiCrossed = False
+        if not np.isnan(pl[i]):
+            loP = pl[i]; loCrossed = False
+        ev = 0
+        if (not hiCrossed) and (not np.isnan(hiP)) and c[i] > hiP:
+            ev = 2 if tdir == -1 else 1
+            hiCrossed = True; tdir = 1
+        elif (not loCrossed) and (not np.isnan(loP)) and c[i] < loP:
+            ev = -2 if tdir == 1 else -1
+            loCrossed = True; tdir = -1
+        if ev == 1 or ev == 2:
+            sig[i] = True
+    return sig
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx}
