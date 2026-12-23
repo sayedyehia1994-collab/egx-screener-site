@@ -1746,6 +1746,10 @@ function stcOf(r){
   return t||null;
 }
 function stcChip(r){
+  // The Smart Trend Candles chip is off the card: state.json has no producer anywhere and was
+  // last written by hand on 2026-12-17, so the chip showed five-session-old states. Put the chip
+  // back only when something in the chain writes bars/state.json again.
+  return '';
   var t=stcOf(r);
   if(!t) return '<span class="stc na" title="مفيش سلسلة شموع يومية للسهم ده في ملف الحالة (محتاج 230 شمعة على الأقل) — الشرح فوق القايمة.">مفيش شموع</span>';
   var up=t.s==='up';
@@ -3634,6 +3638,8 @@ function renderList(){
 }
 
 function trendCoverageNote(){
+  // the note explained the chip above; with the chip off the card the note goes too
+  return '';
   var T=STATE.trend;
   if(!T||!T.tickers) return '';
   var uni=STATE.uni||[];
@@ -3953,7 +3959,7 @@ function loadTrend(tries){
       if((tries||0)<3) setTimeout(function(){ loadTrend((tries||0)+1); }, 1500*(tries||0)+1200);
     });
 }
-loadTrend(0);
+// loadTrend(0);  // state.json has no producer: nothing on the page reads it while the chip is off
 
 function loadMcdx(tries){
   fetch(ALT('bars/mcdx.json'),{cache:'no-store'})
