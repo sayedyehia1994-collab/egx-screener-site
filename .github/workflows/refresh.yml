@@ -78,6 +78,20 @@ jobs:
             echo "universe after universe-extra.txt: $(wc -l < /tmp/tickers.txt) names"
           fi
 
+      # The names the main source cannot serve at all (81 of the universe, 48 of them still
+      # trading) get their daily history from Mubasher, an FRA-licensed provider that answers
+      # one public JSON call per symbol with no login and no key. It runs before the panel so
+      # build-panel.py can carry those names from the file it writes, and it verifies every bar
+      # it can against hlc_sessions.json, the exchange's own record.
+      - name: History for the names the main source cannot serve
+        run: |
+          python3 scripts/fetch_history.py \
+            --coverage coverage.json \
+            --dead ORAS,BIDI,DCCC,ELNA,EPPK,GPPL,ICLE,MEGM,MISR,NAHO,NDRL,SAIB,SPHT,TRTO \
+            --from "$(date -u -d '2 years ago' +%F)" \
+            --exchange-hlc hlc_sessions.json \
+            --out history.json || echo "history: the source did not answer; the names it covers stay absent this run"
+
       - name: Build the panel
         run: |
           # --previous: a name that carried a series last run and comes back empty now is
@@ -451,7 +465,7 @@ jobs:
           # Add every file that exists. A missing artifact is a reason to fix the step that
           # should have written it, not a reason to publish nothing: git add on an absent
           # path exits 128 and took the whole commit down with it (run 23).
-          DATA_FILES="signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json mcdx.json market_summary.json index_series.json market-summary-error.txt"
+          DATA_FILES="signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json mcdx.json market_summary.json index_series.json history.json history-range-missing.json market-summary-error.txt"
           stage_data() {
             for f in $DATA_FILES; do
               if [ -f "$f" ]; then git add "$f"; else echo "not present this run: $f"; fi
