@@ -2859,7 +2859,11 @@ try{ setTimeout(renderSessLine, 2500); setTimeout(renderSessLine, 6000); }catch(
         .then(function(j){ STATE.logoLocal=j||{}; try{ renderTop(); renderList(); renderQRes(); renderMine(); }catch(e){} })
         .catch(function(){});
     }
-    if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:4000}); else setTimeout(go,1500);
+    /* Idle alone is not late enough: the page is idle about a second in, and 220 KB of logos
+       then competes with the session file the first screen waits for. Two and a half seconds
+       after that, with the rows on their sector icons until it lands. */
+    function later(){ setTimeout(go,2500); }
+    if('requestIdleCallback' in window) requestIdleCallback(later,{timeout:6000}); else setTimeout(go,4000);
   })();
 (function loadGuard(){
   fetch('chart_guard.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
