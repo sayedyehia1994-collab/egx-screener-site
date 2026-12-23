@@ -786,6 +786,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .nhhead .car{margin-inline-start:auto;font-style:normal;color:#64748b}
 .nhbody{display:none}
 .nhgroup.open .nhbody{display:block}
+.fchip .vt{font-size:9.5px;color:#4b5563;font-weight:600}
 .nhrow{padding:0}
 .nh1{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:11px 12px}
 .nh1 .tkr{font-weight:700;font-size:13px;color:#111827}
@@ -2493,15 +2494,20 @@ function cmpProb(a,b){
   if(nb!==na) return nb-na;
   return (b.score||0)-(a.score||0);
 }
+function probLag(){ var P=STATE.prob||{}; var s=(STATE.status&&STATE.status.session)?String(STATE.status.session).slice(0,10):null;
+  return !!(s&&P.session&&s!==String(P.session).slice(0,10)); }
+function probTag(){ var P=STATE.prob||{}; var v=String(P.version||'').replace(/^egx-prob-/,'v'); return v||'—'; }
 function probChip(r){
   var x=probOf(r.tick); if(!x) return '';
-  if(!x.ok) return '<span class="fchip">احتمال: مش مقيس</span>';
-  return '<span class="fchip">احتمال +2%: <span class="n">'+x.row.band_observed_pct.toFixed(1)+'%</span></span>';
+  var P=STATE.prob||{};
+  var tip='P(+2% في الجلسة اللي بعدها) — موديل '+String(P.version||'—')+' · جلسة '+String(P.session||'—');
+  if(!x.ok) return '<span class="fchip" title="'+esc2(tip)+'">احتمال: مش مقيس <span class="vt">'+esc2(probTag())+'</span></span>';
+  return '<span class="fchip" title="'+esc2(tip)+'">احتمال +2%: <span class="n">'+x.row.band_observed_pct.toFixed(1)+'%</span> <span class="vt">'+esc2(probTag())+' · '+esc2(String(P.session||'').slice(5).replace('-','/'))+'</span></span>';
 }
 function probHTML(r){
   var P=STATE.prob; if(!P) return '<div class="anNote">ملف الاحتمال لسه مش محمّل.</div>';
   var x=probOf(r.tick);
-  var sess='<div class="anNote">الجلسة: <b>'+esc(P.session)+'</b> — الفيد بيسيب جلسة، فالرقم ده بتاع الجلسة دي مش النهاردة.</div>';
+  var sess='<div class="anNote">موديل <b>'+esc(P.version||'—')+'</b> · الجلسة: <b>'+esc(P.session)+'</b>'+(probLag()?' — الفيد بيسيب جلسة، فالرقم ده بتاع الجلسة دي مش النهاردة.':' · نفس الجلسة اللي على الصفحة.')+' · الهدف: +2% في الجلسة اللي بعدها.</div>';
   var hi=P.lookup[P.lookup.length-1].observed_pct, lo=P.lookup[0].observed_pct;
   if(!x) return '<div class="anNote"><b>مش مقيس</b> — السهم مش في ملف الاحتمال.</div>'+sess;
   if(!x.ok){
@@ -2510,7 +2516,7 @@ function probHTML(r){
   }
   var row=x.row, bN=null, i2;
   for(i2=0;i2<(P.lookup||[]).length;i2++){ if(P.lookup[i2].band===row.band){ bN=P.lookup[i2].n; break; } }
-  var h='<div class="anNote"><b>مقيس</b> · النسبة دي مش قياس للاتجاه: احتمال إن السهم يقفل فوق سعره بـ 2% أو أكتر في الجلسة اللي بعدها. '
+  var h='<div class="anNote"><b>مقيس</b> · موديل <b>'+esc(P.version||'—')+'</b> · جلسة <b>'+esc(P.session||'—')+'</b> · النسبة دي مش قياس للاتجاه: احتمال إن السهم يقفل فوق سعره بـ 2% أو أكتر في الجلسة اللي بعدها. '
     +'أعلى شريحة بتطلع <span class="n">\u2066'+hi+'%\u2069</span> مقابل <span class="n">\u2066'+lo+'%\u2069</span> لأقل شريحة — مفيش رقم على الصفحة بيقول إن سهم هيطلع.</div>'
     +sess
     +'<div class="probBig">'+row.band_observed_pct.toFixed(1)+'%</div>'
@@ -2532,7 +2538,7 @@ function renderUnscored(){
   if(!host){ var l=document.getElementById('list'); if(!l) return;
     host=document.createElement('div'); host.id='unscored';
     l.parentNode.insertBefore(host, l.nextSibling); }
-  var h='<div class="blk probblk"><h3>مش مقيس ('+P.unscored.length+' سهم) — الجلسة '+esc(P.session)+' · الجلسة الحالية لسه ما دخلتش النموذج</h3><div class="b">'
+  var h='<div class="blk probblk"><h3>مش مقيس ('+P.unscored.length+' سهم) — الجلسة '+esc(P.session)+' · موديل '+esc(P.version||'—')+(probLag()?' · الجلسة الحالية لسه ما دخلتش النموذج':'')+'</h3><div class="b">'
     +'<div class="anNote">الأسهم دي مش داخلة في القياس، والسبب مكتوب جنب كل واحد. مش بنحط صفر ومش بنستبدل المستوى الناقص. أغلبهم مش في قايمة الفلتر أصلاً، فمفيش لهم كارت تفاصيل.</div>'
     + P.unscored.map(function(u){
         var m=(u.missing||[]).map(function(x){ return PROB_LABEL[x]||x; }).join(' · ');
@@ -2616,6 +2622,7 @@ function renderStatus(){
   var el=document.getElementById('statusLine'); if(!el) return;
   fetch('status.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){
+      STATE.status=j;
       var t=stTime(j.last_attempt_at), s=stTime(j.last_success_at);
       var k=(STATE.lastSession&&STATE.lastSession.key)?String(STATE.lastSession.key).slice(0,10):null;
       var rec=j.session?String(j.session).slice(0,10):null;
@@ -3379,7 +3386,6 @@ function catRow(r,CATAR,showGrade){
   return '<div class="icrow '+cls+'"><span class="n">'+r.n+'</span>'+
     '<span class="nm"><a href="'+esc2(r.href)+'" target="_blank" rel="noopener">'+esc2(r.name)+'</a></span>'+
     '<span class="cc">ص'+(r.page||'')+'</span>'+
-    '<span class="ci'+(L[r.inst]?' ni':'')+'">'+inst+'</span>'+
     (r.author?'<span class="au">'+esc2(r.author)+'</span>':'')+
     '<span class="ln">'+(function(){var L2=(r.line||'');if(!g) return esc2(L2);var parts=L2.split(' · ');return esc2(parts[0])+gh+(parts.length>1?(' · '+esc2(parts.slice(1).join(' · '))):'');})()+'</span></div>';
 }
