@@ -1018,5 +1018,36 @@ def src_YMj4Li94(o, h, l, c, v):
             active = True; tstart = i; tp3 = c[i] + atr[i] * 3.0
     return ev
 
+def src_AtyphGSJ(o, h, l, c, v):
+    """AIQ Genesis Half-Life Bollinger Bands - the "Close Crosses Above Upper Band" alert.
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94}
+    Recursive exponentially weighted mean and variance on close with an exact half-life of
+    20 bars (newest weight 1 - 0.5^(1/20)); bands are the mean +/- 2 standard deviations,
+    shown from bar 10 onward. The signal is a close crossing above the upper band.
+    Not carried: the next-bar probability table and the regime panel.
+    """
+    n = len(c); hl = 20; z = 2.0; warm = 10
+    alpha = 1.0 - 0.5 ** (1.0 / hl)
+    mid = np.full(n, np.nan); var = np.zeros(n); up = np.full(n, np.nan)
+    m = np.nan; v = 0.0
+    for i in range(n):
+        if np.isnan(m):
+            m = c[i]; v = 0.0
+        else:
+            dev = c[i] - m
+            incr = alpha * dev
+            m = m + incr
+            v = (1.0 - alpha) * (v + dev * incr)
+        mid[i] = m; var[i] = v
+        if i >= warm:
+            up[i] = m + z * np.sqrt(v)
+    ev = np.zeros(n, dtype=bool)
+    for i in range(1, n):
+        if np.isnan(up[i]) or np.isnan(up[i - 1]):
+            continue
+        if c[i] > up[i] and c[i - 1] <= up[i - 1]:
+            ev[i] = True
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ}
