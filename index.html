@@ -2859,10 +2859,27 @@ renderMO();
 try{ setTimeout(renderSessLine, 2500); setTimeout(renderSessLine, 6000); }catch(e){}
   /* The logo file is a 300 KB map of data URIs for every ticker. Rows draw a sector icon
      until it lands and the logo replaces it, so the list is not held back by it. */
+  /* every renderer that draws a logo has to run again once the local logo file lands,
+     otherwise a view drawn before the file arrived keeps its sector icon for the whole visit */
+  function rerenderAll(){
+    function go(f){ try{ if(typeof f==='function') f(); }catch(e){} }
+    go(typeof renderTop!=='undefined'?renderTop:null);
+    go(typeof renderList!=='undefined'?renderList:null);
+    go(typeof renderQRes!=='undefined'?renderQRes:null);
+    go(typeof renderMine!=='undefined'?renderMine:null);
+    go(typeof renderHot!=='undefined'?renderHot:null);
+    go(typeof noHistGroup!=='undefined'?noHistGroup:null);
+    go(typeof renderCons!=='undefined'?renderCons:null);
+    try{ window.dispatchEvent(new Event('egx-logos-ready')); }catch(e){}
+    var v=(typeof STATE!=='undefined'&&STATE.view)||'list';
+    if(v==='va') go(typeof renderVA!=='undefined'?renderVA:null);
+    else if(v==='ind') go(typeof renderInd!=='undefined'?renderInd:null);
+    else if(v==='fib'&&typeof fibDraw==='function'){ try{ fibDraw(FIB.tick||'',FIB.n||120); }catch(e){} }
+  }
   (function loadLogos(){
     function go(){
       fetch('logos_local.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-        .then(function(j){ STATE.logoLocal=j||{}; try{ renderTop(); renderList(); renderQRes(); renderMine(); }catch(e){} })
+        .then(function(j){ STATE.logoLocal=j||{}; rerenderAll(); })
         .catch(function(){});
     }
     if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:4000}); else setTimeout(go,1500);
@@ -3375,6 +3392,13 @@ function vaRows(){
   out.sort(function(a,b){ return (b.close||0)-(a.close||0); });
   return out;
 }
+window.addEventListener('egx-logos-ready',function(){
+  function shown(id){ var e=document.getElementById(id); return !!(e&&e.classList.contains('on')); }
+  try{ if(shown('v-va')&&typeof renderVA==='function') renderVA(); }catch(e){}
+  try{ if(shown('v-ind')&&typeof renderInd==='function') renderInd(); }catch(e){}
+  try{ if(shown('v-fib')&&typeof fibDraw==='function') fibDraw(FIB.tick||'',FIB.n||120); }catch(e){}
+  try{ if(typeof noHistGroup==='function') noHistGroup(); }catch(e){}
+});
 function renderVA(){
   var el=$('vaBox'); if(!el) return;
   var rows=vaRows(), asof=(SIG&&SIG.asof)?SIG.asof:'';
