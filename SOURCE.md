@@ -68,3 +68,20 @@ that changes this picture, it gets reported, not absorbed.
 - close inside its own high and low, volume above zero,
 - gaps: a session with no bar is absent from the series, never filled from the tape at a
   different close.
+
+## Sessions can be restated
+
+The exchange revises figures after the fact. On 2026-12-23 its report showed the 22nd's bonds at
+295,594,171,834 EGP over 1,073 trades, while the report issued on the 22nd itself had
+299,937,147,834 over 1,080. Our files therefore carry the session they name, as that session was
+published at the time: an older session is never overwritten with newer numbers. If a figure for
+a past session ever has to be corrected, it is a new, deliberate change with its own note - not a
+side effect of a daily rebuild.
+
+## A skip is not a stale layer
+
+The daily report appears at about 16:06 Cairo. A run before that finds the previous edition in
+the slot, and `build-market-summary.py` exits 3 rather than writing yesterday's numbers under
+today's date. The chain records that as `market-summary-pending.json`, and the freshness check
+reports the layer as `skipped` instead of `stale`: nothing is wrong, the document does not exist
+yet. Anything else - a parse failure, a report that does not add up - still fails loudly.
