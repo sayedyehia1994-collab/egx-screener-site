@@ -688,3 +688,94 @@ EVENTS.update({
     'c3o5EDms': rolling_volume_profile,
     'YwTU0PTB': atr_range_expansion,
 })
+
+
+# ---- batch eight: five more from the stock queue ----
+
+# 5wGdA8aZ - Dummy SMA Crossover
+# The plainest rule in the catalogue: the 50-session mean crossing above the 200-session one.
+def dummy_sma_crossover(o, h, l, c, v):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    s50 = _sma(c, 50); s200 = _sma(c, 200)
+    for i in range(201, m):
+        if np.isfinite(s50[i]) and np.isfinite(s200[i]) and s50[i-1] <= s200[i-1] and s50[i] > s200[i]:
+            out[i] = True
+    return out
+
+# qj9oRKIH - HULL Moving Average PRO
+# Hull moving average (20) turning up with the close above it: the event is the session the
+# HMA's slope flips positive while price is on top of it.
+def hma_pro(o, h, l, c, v, n=20):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    def wma(x, k):
+        w = np.arange(1, k + 1, dtype=float)
+        return np.convolve(x, w[::-1] / w.sum(), mode='valid')
+    if m < n + 10: return out
+    half = max(1, n // 2); root = max(1, int(np.sqrt(n)))
+    w1 = wma(c, half); w2 = wma(c, n)
+    # align: w1 has len m-half+1, w2 len m-n+1; the raw series starts at n-1
+    raw = 2 * w1[n - half:] - w2
+    hma = wma(raw, root)
+    base = n - 1 + root - 1
+    for k in range(2, len(hma)):
+        i = base + k
+        if i >= m: break
+        if hma[k] > hma[k-1] and hma[k-1] <= hma[k-2] and c[i] > hma[k]:
+            out[i] = True
+    return out
+
+# wiAm0A7t - Breakout Retest Master PRO
+# A break of the prior 20-session high, then a later session that trades back to that level and
+# closes above it: the retest holds.
+def breakout_retest_master(o, h, l, c, v, n=20, life=6):
+    m = len(c); out = np.zeros(n and m, dtype=bool)
+    for i in range(n, m):
+        hh = h[i-n:i].max()
+        if c[i] > hh:
+            for j in range(i + 1, min(m, i + 1 + life)):
+                if l[j] <= hh and c[j] > hh:
+                    out[j] = True; break
+    return out
+
+# Xk7XksEx - Pat Ink Stoch RSI
+# Stoch RSI(14) of RSI(14) crossing up out of the pinned low zone.
+def stoch_rsi_cross(o, h, l, c, v, n=14, level=20.0):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    d = np.zeros(m); d[1:] = np.diff(c)
+    up = np.where(d > 0, d, 0.0); dn = np.where(d < 0, -d, 0.0)
+    au = _sma(up, n); ad = _sma(dn, n)
+    with np.errstate(all='ignore'):
+        rsi = 100.0 - 100.0 / (1.0 + au / np.where(ad > 0, ad, np.nan))
+    st = np.full(m, np.nan)
+    for i in range(n, m):
+        w = rsi[i-n+1:i+1]
+        w = w[np.isfinite(w)]
+        if w.size < n: continue
+        lo = w.min(); hi = w.max()
+        if hi > lo:
+            st[i] = 100.0 * (rsi[i] - lo) / (hi - lo)
+    for i in range(n + 1, m):
+        if np.isfinite(st[i]) and np.isfinite(st[i-1]) and st[i-1] < level <= st[i]:
+            out[i] = True
+    return out
+
+# lWsY4Unm - Proven Pivots by KingDonut
+# Confirmed pivot highs (three bars either side); the event is a close clearing the newest one.
+def proven_pivots(o, h, l, c, v, width=3):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    piv = [i for i in range(width, m - width) if h[i] == h[i-width:i+width+1].max()]
+    for i in range(1, m):
+        cand = [p for p in piv if p + width <= i - 1]
+        if not cand: continue
+        pv = cand[-1]
+        if c[i] > h[pv] and c[i-1] <= h[pv]:
+            out[i] = True
+    return out
+
+EVENTS.update({
+    '5wGdA8aZ': dummy_sma_crossover,
+    'qj9oRKIH': hma_pro,
+    'wiAm0A7t': breakout_retest_master,
+    'Xk7XksEx': stoch_rsi_cross,
+    'lWsY4Unm': proven_pivots,
+})
