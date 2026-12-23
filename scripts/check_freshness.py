@@ -8,6 +8,10 @@ input, and a producer that ran from an older bar source still writes a fresh
 inside it - asof, session, session_date, last_bar or the per-ticker asof - never the
 run timestamp, and compares it with the session the chain just produced.
 
+It also compares that session with the calendar: the last trading day whose close plus two
+hours has passed. Data behind the calendar is reported as session_missing - the case where no
+run happened at all and every file still agrees with every other file.
+
 Exit code 0 only when every required file is on that session. Anything else prints
 one line per file saying what it carries, and exits 1, so a run cannot report success
 while a layer the stock card reads is behind.
@@ -33,6 +37,58 @@ MANIFEST = [
     ('index_series.json',   'window_to',   False),   # the file carries window.to, never a ticker asof
     ('hlc_sessions.json',   'last_session', False),
 ]
+
+
+# The exchange closes at 14:30 Cairo. Two hours after that the session must have produced
+# data; if it has not, the platform has to say so instead of serving yesterday as if it were
+# today. GitHub's scheduled delivery is not a promise (on 2026-12-23 the 16:45 UTC slot never
+# fired at all), so "nothing ran" is a state this check has to detect by itself, from the
+# calendar, not from the files: a frozen status.json always agrees with itself.
+CLOSE_HHMM = (14, 30)
+GRACE_HOURS = 2
+# EGX holidays (YYYY-MM-DD). No session is expected on these, so they are not "missing".
+HOLIDAYS = (
+)
+
+
+def _cairo(now):
+    """Cairo wall clock. zoneinfo carries the summer-time rule; the fixed offset is the floor."""
+    try:
+        from zoneinfo import ZoneInfo
+        return now.astimezone(ZoneInfo('Africa/Cairo'))
+    except Exception:
+        return now.astimezone(datetime.timezone(datetime.timedelta(hours=2)))
+
+
+def _trading_day(d):
+    # the exchange trades Sunday..Thursday; datetime.weekday() is Monday=0 .. Sunday=6
+    return d.weekday() in (6, 0, 1, 2, 3) and d.isoformat() not in HOLIDAYS
+
+
+def _deadline(d, tzinfo):
+    return (datetime.datetime.combine(d, datetime.time(*CLOSE_HHMM), tzinfo=tzinfo)
+            + datetime.timedelta(hours=GRACE_HOURS))
+
+
+def expected_session(now):
+    """(session the data must carry now, when it was due, when the next one is due).
+
+    The middle value is the instant this session's data had to exist; the last is the instant
+    the following session's data is due, which the page compares against the clock so silence
+    turns red without any workflow having to run.
+    """
+    c = _cairo(now)
+    d = c.date()
+    if c < _deadline(d, c.tzinfo):
+        d -= datetime.timedelta(days=1)
+    while not _trading_day(d):
+        d -= datetime.timedelta(days=1)
+    nxt = d + datetime.timedelta(days=1)
+    while not _trading_day(nxt):
+        nxt += datetime.timedelta(days=1)
+    utc = datetime.timezone.utc
+    return (d.isoformat(), _deadline(d, c.tzinfo).astimezone(utc),
+            _deadline(nxt, c.tzinfo).astimezone(utc))
 
 
 def session_of(doc, marker):
@@ -108,6 +164,8 @@ def main():
                     help='patch this status.json with the freshness block')
     ap.add_argument('--allow-missing', action='store_true',
                     help='a file that is not there is not a failure')
+    ap.add_argument('--now', default=None,
+                    help='treat this instant as now (tests): ISO 8601, e.g. 2026-12-23T15:00:00Z')
     a = ap.parse_args()
 
     expect = a.expect
@@ -120,6 +178,13 @@ def main():
     if not expect:
         print('freshness: cannot tell which session to expect (no signals asof)')
         return 1
+
+    now = datetime.datetime.now(datetime.timezone.utc)
+    if a.now:
+        now = datetime.datetime.fromisoformat(a.now.replace('Z', '+00:00'))
+        if now.tzinfo is None:
+            now = now.replace(tzinfo=datetime.timezone.utc)
+    cal_session, cal_due, red_after = expected_session(now)
 
     # A producer that exits 3 has said "the exchange has not published this session yet".
     # That is a skip, not a stale layer: the file is behind because the document it is built
@@ -169,17 +234,32 @@ def main():
             stale.append(name)
 
     ok = not stale and not missing
+    # Silence is not green: if the session the calendar says is due has not reached the data,
+    # no run produced it. The files agree with each other, which is exactly why this has to be
+    # compared against the calendar and not against signals.json's own asof.
+    session_missing = bool(cal_session and expect and expect < cal_session)
+    state = 'session_missing' if session_missing else ('ok' if ok else 'stale_layers')
+    ok = ok and not session_missing
     for name, _m, _r in MANIFEST:
         v = files[name]
         flag = 'ok  ' if v['state'] == 'fresh' else 'STALE'
         print('%-22s %s %-8s carries %s' % (name, flag, v['state'], v['session']))
     print('expected session %s -> %s' % (expect, 'all files on it' if ok else 'BEHIND'))
+    if session_missing:
+        print('SESSION MISSING: the data carries %s, the calendar expects %s (due %s) '
+              '- no run produced that session' % (expect, cal_session,
+                                                  cal_due.isoformat(timespec='seconds')))
+    print('calendar: expected %s, next deadline %s' % (cal_session,
+                                                       red_after.isoformat(timespec='seconds')))
 
     result = {
         'expected': expect,
-        'checked_at': datetime.datetime.now(datetime.timezone.utc)
-                      .isoformat(timespec='seconds').replace('+00:00', 'Z'),
+        'checked_at': now.isoformat(timespec='seconds').replace('+00:00', 'Z'),
         'ok': ok,
+        'state': state,
+        'calendar_expected': cal_session,
+        'data_session': expect,
+        'red_after': red_after.isoformat(timespec='seconds').replace('+00:00', 'Z'),
         'stale': stale,
         'missing': missing,
         'files': files,
@@ -194,11 +274,15 @@ def main():
                 st = json.load(f)
         except Exception:
             st = {}
-        st['freshness'] = {k: result[k] for k in ('expected', 'checked_at', 'ok',
-                                                  'stale', 'missing')}
+        st['freshness'] = {k: result[k] for k in ('expected', 'checked_at', 'ok', 'state',
+                                                  'calendar_expected', 'data_session',
+                                                  'red_after', 'stale', 'missing')}
         st['freshness']['files'] = {n: {'session': v['session'], 'state': v['state']}
                                     for n, v in files.items()}
-        if ok:
+        if session_missing:
+            # the page must not show a green line over a session nobody produced
+            st['last_attempt_status'] = 'session_missing'
+        elif ok:
             # every layer agrees, so this is the moment the data was last known good
             # 'success' is what index.html tests; the writer used to say 'ok', which made the
             # page's live-session branch unreachable on every good run
