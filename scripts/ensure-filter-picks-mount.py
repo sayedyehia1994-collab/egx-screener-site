@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Keep the filter-consensus mounts on the home page (index.html).
+"""Keep the indicators-tab filter list mount on the home page (index.html).
 
 index.html is hand-maintained, and more than one agent edits it. An edit
 made from a copy taken before the mount existed silently drops the lines that load
 filter-picks.js, and the section disappears from the live page. This puts them back
 when they are missing and changes nothing else.
 
-The screener tab (#fpFilter) is deliberately not guarded any more: its duplicate list was
-retired, and the page owner removes those three lines from screener.html on purpose.
+Two mounts are deliberately not guarded any more: the screener tab (#fpFilter) and the
+home-page «المنصة بتقول إيه» section (#fpTop). Both were retired on purpose, so putting them
+back would undo a decision rather than repair a lost edit.
 
 Safety rule: the page is read, patched in memory, then read again immediately before the write.
 If the file changed in between, nothing is written and the run fails, because pushing a page
@@ -18,17 +19,6 @@ import hashlib, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 PAGES = [
-    {
-        'page': 'index.html',
-        'marker': 'id="fpTop"',
-        'anchor': '<div class="top10" id="top10"></div>',
-        'div': ('<!-- «المنصة بتقول إيه» — the one screen: filters and indicators side by side\n'
-                '     (filter-picks.js). Keep these three lines: the section is mounted from here. -->\n'
-                '<div id="fpTop"></div>\n'),
-        'load': ('<script src="./filter-picks.js"></script>\n'
-                 '<script>try{FILTER_PICKS.mountOverview(document.getElementById(\'fpTop\'),'
-                 '{title:\'المنصة بتقول إيه\'});}catch(e){}</script>\n'),
-    },
     {
         'page': 'index.html',
         'marker': 'id="fpInd"',
