@@ -102,7 +102,22 @@ fetch('archive_index.json',{cache:'no-store'}).then(function(r){ return r.json()
         .then(function(data){ out+=card(rec,data); });
     });
   });
-  return chain.then(function(){ document.getElementById('list').innerHTML=out; });
+  return chain.then(function(){
+    // a session the pipeline was supposed to archive but did not is a visible failure, not a quiet gap
+    return fetch('status.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; })
+      .then(function(st){
+        var have={}; sess.forEach(function(r){ have[r.date]=1; });
+        var want=st&&(st.session||(st.freshness&&st.freshness.expected));
+        var html=out;
+        if(want&&!have[want]){
+          var when=String(st.last_attempt_at||'').replace('T',' ').slice(0,16);
+          var stt=(st.last_attempt_status==='failed')?'فشلت':(st.last_attempt_status||'ما نجحتش');
+          html='<div class="card"><div class="err">جلسة '+esc(want)+' مش في الأرشيف — آخر محاولة تحديث '+esc(stt)+
+            (when?(' (في '+esc(when)+' UTC)'):')')+' والأرشيف واقف عند '+esc(sess[0].date)+'.</div></div>'+html;
+        }
+        document.getElementById('list').innerHTML=html;
+      });
+  });
 }).catch(function(e){ fail('مش قادر أقرا فهرس الأرشيف: '+e.message); });
 })();
 </script>
