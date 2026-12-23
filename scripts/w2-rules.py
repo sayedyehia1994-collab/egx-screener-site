@@ -900,3 +900,351 @@ def cruise_control_flip_up(o, h, l, c, v):
             if c[i] > line: d = 1; line = upLine
         if d == 1 and prevDir == -1: out[i] = True
     return out
+
+def adx(h, l, c, diLen=14, adxLen=14):
+    """ta.dmi: Wilder +DM/-DM, +DI/-DI, DX and its Wilder average."""
+    n = len(c)
+    pdm = np.zeros(n); ndm = np.zeros(n)
+    for i in range(1, n):
+        up = h[i]-h[i-1]; dn = l[i-1]-l[i]
+        pdm[i] = up if (up > dn and up > 0) else 0.0
+        ndm[i] = dn if (dn > up and dn > 0) else 0.0
+    tr = true_range(h, l, c)
+    atr_ = rma(tr, diLen)
+    pdi = 100.0*rma(pdm, diLen)/np.where(atr_ > 0, atr_, np.nan)
+    ndi = 100.0*rma(ndm, diLen)/np.where(atr_ > 0, atr_, np.nan)
+    s = pdi + ndi
+    dx = 100.0*np.abs(pdi-ndi)/np.where(s > 0, s, np.nan)
+    return pdi, ndi, rma(dx, adxLen)
+
+# 494 EOPpIxpz - ADX Adaptive Baseline | NAL
+# The baseline blends a 40 EMA and an 80 EMA by the ADX(14) regime weight (clamped between
+# ADX 10 and 50). The state turns bullish when the close is above the baseline and the
+# baseline is rising; the signal is the first bar of that state.
+@rule('EOPpIxpz')
+def adx_adaptive_baseline_bull(o, h, l, c, v):
+    n = len(c)
+    _, _, a = adx(h, l, c, 14, 14)
+    w = np.clip((a-10.0)/40.0, 0.0, 1.0)
+    base = ema(c, 40)*w + ema(c, 80)*(1.0-w)
+    state = np.zeros(n, dtype=int)
+    for i in range(1, n):
+        if not np.isfinite(base[i]) or not np.isfinite(base[i-1]): state[i] = state[i-1]; continue
+        if c[i] > base[i] and base[i] > base[i-1]: state[i] = 1
+        elif c[i] < base[i] and base[i] < base[i-1]: state[i] = -1
+        else: state[i] = state[i-1]
+    out = np.zeros(n, dtype=bool)
+    out[1:] = (state[1:] == 1) & (state[:-1] != 1)
+    return out
+
+# 495 7IQQfU6N - Aggregated Volume Spike
+# On a stock the series is the plain volume: a spike is volume at or above 1.4x the previous
+# bar's 50-EMA of volume. The bullish marker is a spike on a candle that closes at or above
+# its open. (The aggregation across exchanges only applies to crypto.)
+@rule('7IQQfU6N')
+def volume_spike_bull(o, h, l, c, v):
+    base = np.roll(ema(v, 50), 1)
+    spike = np.isfinite(base) & (v >= base*1.4)
+    return spike & (c >= o)
+
+# 407 BgYRbb99 - DipDaddyX Traffic Light
+# Green light = close above EMA(21), EMA(21) above SMA(50), SMA(50) above SMA(200), and not
+# capped by heavy distribution (6 or more distribution days in the last 25 sessions, where a
+# distribution day is a down close of 0.2% or more on higher volume, cancelled when price
+# closes 5% above it). The BUY is the first bar of green. Follow-through days reset the count.
+@rule('BgYRbb99')
+def traffic_light_green(o, h, l, c, v):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    e21 = ema(c, 21); s50 = sma(c, 50); s200 = sma(c, 200)
+    chg = np.zeros(n); chg[1:] = (c[1:]/np.where(c[:-1] > 0, c[:-1], np.nan) - 1)*100
+    ddBar = []; ddClose = []
+    confirmed = True; ftdLow = np.nan; swingLow = np.nan; rallyDay = 0
+    prev = 0
+    for i in range(1, n):
+        if not (np.isfinite(e21[i]) and np.isfinite(s200[i])): continue
+        hasVol = np.isfinite(v[i]) and v[i] > 0
+        isDD = hasVol and np.isfinite(chg[i]) and chg[i] <= -0.2 and v[i] > v[i-1]
+        hi52 = np.nanmax(h[max(0, i-251):i+1])
+        dd52 = (1 - c[i]/hi52)*100 if hi52 > 0 else np.nan
+        isFTD = False
+        if hasVol and np.isfinite(dd52):
+            if dd52 >= 8.0 and confirmed and (not np.isfinite(ftdLow) or l[i] < ftdLow):
+                confirmed = False; ftdLow = np.nan; swingLow = l[i]; rallyDay = 0
+            if not confirmed:
+                if not np.isfinite(swingLow) or l[i] < swingLow:
+                    swingLow = l[i]; rallyDay = 0
+                elif rallyDay == 0:
+                    rallyDay = 1 if c[i] > c[i-1] else 0
+                else:
+                    rallyDay += 1
+                if rallyDay >= 4 and np.isfinite(chg[i]) and chg[i] >= 1.7 and v[i] > v[i-1]:
+                    isFTD = True; confirmed = True; ftdLow = swingLow; rallyDay = 0
+                elif i >= 1 and h[i] >= np.nanmax(h[max(0, i-252):i]):
+                    confirmed = True; ftdLow = np.nan; rallyDay = 0
+            if confirmed and np.isfinite(ftdLow) and i >= 1 and h[i] >= np.nanmax(h[max(0, i-252):i]):
+                ftdLow = np.nan
+        if isDD: ddBar.append(i); ddClose.append(c[i])
+        if isFTD: ddBar = []; ddClose = []
+        keep = []
+        for b, cl in zip(ddBar, ddClose):
+            if not (i - b >= 25 or c[i] >= cl*(1 + 5.0/100)):
+                keep.append((b, cl))
+        if keep: ddBar = [k[0] for k in keep]; ddClose = [k[1] for k in keep]
+        else: ddBar = []; ddClose = []
+        heavy = len(ddBar) >= 6
+        stackUp = (c[i] > e21[i]) and (e21[i] > s50[i]) and (s50[i] > s200[i])
+        stackDn = (c[i] < e21[i]) and (c[i] < s50[i]) and (c[i] < s200[i]) and (e21[i] < s50[i])
+        light = 0 if (stackUp and heavy) else (1 if stackUp else (-1 if stackDn else 0))
+        if light == 1 and prev != 1: out[i] = True
+        prev = light
+    return out
+
+# 445 TFOneXeI - Dual Relative Strength Index
+# Regular bullish divergence on the fast RSI(6): a confirmed pivot low (5/5) where RSI 6 is
+# below RSI 24 and no RSI 6/24 crossover has happened since the pivot; the second pivot has a
+# lower close and a higher RSI 6, 5 to 60 bars after the first.
+@rule('TFOneXeI')
+def dual_rsi_bull_divergence(o, h, l, c, v):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    r1 = rsi(c, 6); r2 = rsi(c, 24)
+    pl = pivotlows(r1, 5, 5)
+    hasCross = np.zeros(n, dtype=bool)
+    hasCross[1:] = ((r1[1:] > r2[1:]) != (r1[:-1] > r2[:-1]))
+    lastCross = None; prevBar = None; prevRsi = np.nan; prevClose = np.nan
+    for i in range(n):
+        if hasCross[i]:
+            lastCross = i; prevBar = None; prevRsi = np.nan; prevClose = np.nan
+        if np.isfinite(pl[i]):
+            pivotBar = i - 5
+            r1LBR = r1[pivotBar]; r2LBR = r2[pivotBar]; closeLBR = c[pivotBar]
+            noCross = (lastCross is None) or (lastCross < pivotBar)
+            if noCross and np.isfinite(r1LBR) and np.isfinite(r2LBR) and r1LBR < r2LBR:
+                if prevBar is None:
+                    prevBar = pivotBar; prevRsi = r1LBR; prevClose = closeLBR
+                else:
+                    between = pivotBar - prevBar
+                    if 5 <= between <= 60 and closeLBR < prevClose and r1LBR > prevRsi:
+                        out[i] = True
+                        prevBar = pivotBar; prevRsi = r1LBR; prevClose = closeLBR
+                    elif r1LBR <= prevRsi or between > 60:
+                        prevBar = pivotBar; prevRsi = r1LBR; prevClose = closeLBR
+    return out
+
+# 468 5xE4hmVu - SGT Divergence Scanner
+# Regular bullish divergence at consecutive confirmed pivot lows (5/5) of price: the price low
+# is lower than the previous one while either the RSI(14) or the MACD line at the pivot is
+# higher. No distance limit between the pivots in the source.
+@rule('5xE4hmVu')
+def divergence_scanner_bull(o, h, l, c, v):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    r = rsi(c, 14); macd = ema(c, 12) - ema(c, 26)
+    pl = pivotlows(l, 5, 5)
+    prevPrice = np.nan; prevRsi = np.nan; prevMacd = np.nan
+    for i in range(n):
+        if not np.isfinite(pl[i]): continue
+        k = i - 5
+        curRsi = r[k]; curMacd = macd[k]
+        if np.isfinite(prevPrice):
+            regBull = (pl[i] < prevPrice) and (
+                (np.isfinite(curRsi) and np.isfinite(prevRsi) and curRsi > prevRsi) or
+                (np.isfinite(curMacd) and np.isfinite(prevMacd) and curMacd > prevMacd))
+            if regBull: out[i] = True
+        prevPrice = pl[i]; prevRsi = curRsi; prevMacd = curMacd
+    return out
+
+# 330 KNUMbSn5 - SGT Supply Demand Zones
+# A demand zone is set by a decisive up candle (body at least 55% of its range) that closes
+# above the prior bar's high, on an impulse body of at least 0.75 ATR(14) over a prior bar
+# whose range is under 1.10 ATR. The zone runs from the prior bar's low to the top of the
+# prior bar's body (minimum height 0.18 ATR), eight zones are kept, and a zone breaks on a
+# close below it. The bullish marker is the first close inside a live demand zone.
+@rule('KNUMbSn5')
+def demand_zone_entry(o, h, l, c, v):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    a = atr(h, l, c, 14)
+    zones = []
+    prev_in = False
+    for i in range(1, n):
+        if not np.isfinite(a[i]): continue
+        baseRange = h[i-1]-l[i-1]; body = abs(c[i]-o[i])
+        rng = h[i]-l[i]
+        decisive = rng > 0 and body >= 0.55*rng
+        isDemand = c[i] > o[i] and c[i] > h[i-1]
+        if baseRange <= 1.10*a[i] and body >= 0.75*a[i] and decisive and isDemand:
+            top = max(o[i-1], c[i-1]); bottom = l[i-1]; minH = 0.18*a[i]
+            if top-bottom < minH: top = bottom+minH
+            dup = any((bottom < z[1] and top > z[0]) for z in zones)
+            if not dup:
+                zones.append((bottom, top))
+                if len(zones) > 8: zones.pop(0)
+        zones = [z for z in zones if not (c[i] < z[0])]
+        inDem = False
+        if zones:
+            bot, top = zones[-1]
+            inDem = (c[i] <= top) and (c[i] >= bot)
+        if inDem and not prev_in: out[i] = True
+        prev_in = inDem
+    return out
+
+# 309 GgZ63j90 - Cold Ribbon Auto - EMA and Hull Trend Regimes
+# Steady regime mode, auto profile, daily bars: fast EMA(12) and slow EMA(25) each blended with
+# their Hull(5) (75% EMA / 25% Hull) form a ribbon; the regime needs two consecutive closes
+# with the ribbon midpoint moving the right way and the EMA spread at or above 0.20 ATR, and
+# it drops when the spread falls under 0.12 ATR. The BUY is the first bar of a bullish regime.
+@rule('GgZ63j90')
+def cold_ribbon_bull_regime(o, h, l, c, v):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    fe = ema(c, 12); se = ema(c, 25)
+    fEdge = hma(fe, 5)*0.25 + fe*0.75
+    sEdge = hma(se, 5)*0.25 + se*0.75
+    mid = (fEdge + sEdge)/2.0
+    a = atr(h, l, c, 14)
+    spread = np.abs(fe - se)
+    spreadAtr = np.where(a > 0, spread/np.where(a > 0, a, np.nan), np.nan)
+    regime = 0; streak = 0; prevCand = 0
+    for i in range(1, n):
+        if not (np.isfinite(mid[i]) and np.isfinite(spreadAtr[i])): continue
+        direction = 1 if fe[i] > se[i] else (-1 if fe[i] < se[i] else 0)
+        aligned = (mid[i] > mid[i-1]) if direction == 1 else (direction == -1 and mid[i] < mid[i-1])
+        cand = direction if (aligned and spreadAtr[i] >= 0.20) else 0
+        streak = 0 if cand == 0 else (streak+1 if cand == prevCand else 1)
+        prevRegime = regime
+        if streak >= 2: regime = cand
+        elif direction != regime or spreadAtr[i] < 0.12: regime = 0
+        if regime == 1 and prevRegime != 1: out[i] = True
+        prevCand = cand
+    return out
+
+# 421 oJVRA0eV - Nadaraya-Watson Viprasol Trend
+# One-sided Gaussian kernel regression of close with a 50-bar window and a bandwidth of 16
+# (8 x 2.0, the default preset). The trend turns when the path reverses by at least 0.1 ATR
+# from its own extreme since the last turn; the BUY is the flip from down to up.
+@rule('oJVRA0eV')
+def nadaraya_watson_flip_up(o, h, l, c, v):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    win = 50; bw = 16.0
+    w = np.exp(-((np.arange(win+1)/bw)**2)/2.0); ws = w.sum()
+    vp = _nan(n)
+    for i in range(win, n):
+        seg = c[i-win:i+1][::-1]
+        vp[i] = float(np.dot(seg, w))/ws
+    a = atr(h, l, c, 14)
+    trend = 0; ext = np.nan
+    for i in range(win+1, n):
+        if not (np.isfinite(vp[i]) and np.isfinite(vp[i-1])): continue
+        if trend == 0:
+            trend = 1 if vp[i] > vp[i-1] else (-1 if vp[i] < vp[i-1] else 0)
+            ext = vp[i]
+        else:
+            ext = max(ext, vp[i]) if trend == 1 else min(ext, vp[i])
+            turnDist = 0.1*a[i] if np.isfinite(a[i]) else 0.0
+            turned = ((vp[i]-vp[i-1])*trend < 0) and (abs(vp[i]-ext) >= turnDist)
+            if turned:
+                if trend == -1: out[i] = True
+                trend = -trend; ext = vp[i]
+    return out
+
+# 374 wQXjTCWr - Hurst-Adaptive SuperTrend [QuantAlgo]
+# Supertrend whose multiplier adapts to the Hurst exponent of log returns over 64 bars:
+# multiplier = 2.8 - (hurst - 0.5)/0.1 x 1.0, clamped to 1.0..6.5, on an RMA ATR(14) of true
+# range, with the close as the reversal trigger. The BUY is the first bar of the bullish state.
+@rule('wQXjTCWr')
+def hurst_adaptive_supertrend_bull(o, h, l, c, v):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    L = 64
+    ret = np.zeros(n)
+    ret[1:] = np.where((c[1:] > 0) & (c[:-1] > 0), np.log(c[1:]/np.where(c[:-1] > 0, c[:-1], np.nan)), 0.0)
+    ret = np.nan_to_num(ret, nan=0.0)
+    meanR = sma(ret, L); devR = stdev(ret, L)
+    # expected range constant for an even length
+    gammaRatio = np.sqrt(np.pi); m = 2
+    while m < L:
+        gammaRatio *= (m-1.0)/m; m += 2
+    rootSum = sum(np.sqrt((L-i)/i) for i in range(1, L))
+    expectedRs = gammaRatio/np.sqrt(np.pi)*rootSum
+    hurst = np.nan
+    a = rma(true_range(h, l, c), 14)
+    upperBand = np.nan; lowerBand = np.nan; state = 0
+    for i in range(1, n):
+        hr = np.nan
+        if i >= L and np.isfinite(devR[i]) and devR[i] > 0:
+            run = 0.0; hi = 0.0; lo = 0.0
+            for k in range(L):
+                run += ret[i-k] - meanR[i]
+                hi = max(hi, run); lo = min(lo, run)
+            rr = (hi-lo)/devR[i]
+            if rr > 0:
+                hr = 0.5 + np.log(rr/expectedRs)/np.log(L)
+                hr = min(1.0, max(0.0, hr))
+        if np.isfinite(hr):
+            hurst = hr if not np.isfinite(hurst) else hurst + 2.0/6.0*(hr-hurst)
+        mult = 2.8 if not np.isfinite(hurst) else 2.8 - (hurst-0.5)/0.1*1.0
+        mult = max(1.0, min(6.5, mult))
+        if not np.isfinite(a[i]): continue
+        src = (h[i]+l[i])/2.0
+        upRaw = src + mult*a[i]; loRaw = src - mult*a[i]
+        if not np.isfinite(upperBand) or upRaw < upperBand or c[i-1] > upperBand: upperBand = upRaw
+        if not np.isfinite(lowerBand) or loRaw > lowerBand or c[i-1] < lowerBand: lowerBand = loRaw
+        prev = state
+        if state != 1 and c[i] > upperBand: state = 1
+        elif state != -1 and c[i] < lowerBand: state = -1
+        if state == 1 and prev != 1: out[i] = True
+    return out
+
+# 386 eIcZQLSV - Quiet Base - Burst - Quiet Again (aha)
+# A burst episode is a run of days whose volume is at least 1.8x the 20-day average. Three
+# sessions after the last burst day the episode qualifies if it had two burst days or one
+# day at 2.8x, the average relative volume of the ten days before it was at most 1.25, its low
+# sat within 15% of the trailing 50-day low, and its last close stayed within 12% of that low.
+# The signal fires on the bar the episode is finalised.
+@rule('eIcZQLSV')
+def quiet_base_burst(o, h, l, c, v):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    volSma = sma(v, 20)
+    relVol = np.where(volSma > 0, v/np.where(volSma > 0, volSma, np.nan), 0.0)
+    preBaseAvg = np.roll(sma(relVol, 10), 1)
+    trailLow = lowest(l, 50)
+    inEp = False; epCount = 0; epBig = False; epLow = np.nan; epEnd = np.nan
+    epBase = np.nan; epRef = np.nan; epPost = True; lastBurst = None
+    for i in range(50, n):
+        if not np.isfinite(relVol[i]): continue
+        burst = relVol[i] >= 1.8
+        big = relVol[i] >= 2.8
+        if burst:
+            if not inEp:
+                inEp = True; epCount = 0; epBig = False; epLow = l[i]
+                epBase = preBaseAvg[i]; epRef = trailLow[i]
+            epCount += 1; epBig = epBig or big
+            epLow = min(epLow, l[i]); epEnd = c[i]; lastBurst = i; epPost = True
+        elif inEp:
+            epPost = epPost and (c[i] > epLow)
+            if lastBurst is not None and (i - lastBurst) >= 3:
+                countOk = (epCount >= 2) or epBig
+                baseOk = np.isfinite(epBase) and epBase <= 1.25
+                locOk = np.isfinite(epRef) and epLow <= epRef*(1.0+0.15)
+                endOk = epEnd <= epLow*(1.0+0.12)
+                if countOk and baseOk and locOk and endOk: out[i] = True
+                inEp = False; epCount = 0; epBig = False; epLow = np.nan; epEnd = np.nan
+    return out
+
+# 463 DJRPZgQi - POE-Candle
+# The script's bullish candle patterns, each gated by the same filters: candle range at or
+# above the 14-bar average range (the volume filter is off by default) and the low at or below
+# the lower Bollinger band (20, 3 sigma). Outside bar: bull body, low under the prior low,
+# close above the prior high. Engulfing: bull body after a bear body, covering it. Pin bar:
+# lower wick at least 66% of the range with the body in the top quarter.
+@rule('DJRPZgQi')
+def poe_bull_candle(o, h, l, c, v):
+    rng = h - l
+    lowerW = np.minimum(c, o) - l
+    basis = sma(c, 20); dev = 3.0*stdev(c, 20); bbLower = basis - dev
+    avgSize = sma(rng, 14)
+    large = rng >= avgSize*1.0
+    bbOk = l <= bbLower
+    bull = c > o; prevBear = np.roll(c, 1) < np.roll(o, 1)
+    outBull = bull & (l < np.roll(l, 1)) & (c > np.roll(h, 1))
+    engBull = bull & prevBear & (c >= np.roll(o, 1)) & (o <= np.roll(c, 1))
+    pinBull = (lowerW >= rng*0.66) & (np.maximum(c, o) >= h - rng*0.25)
+    sig = (outBull | engBull | pinBull) & large & bbOk
+    sig[0] = False
+    return sig
