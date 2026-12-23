@@ -317,6 +317,8 @@ def main(argv=None):
                     help='report any remaining single-day move beyond this (default 0.20)')
     ap.add_argument('--strict', action='store_true',
                     help='fail instead of reporting when a residual move is found')
+    ap.add_argument('--skips-out', default=None,
+                    help='write why each name that produced no usable series was left out')
     ap.add_argument('--previous', default=None,
                     help='the ohlc.json of the last run: a name that had a series there and returns '
                          'nothing now is a fetch failure, not a delisting')
@@ -383,6 +385,19 @@ def main(argv=None):
                               % (len(residual), args.residual_threshold * 100, *residual[0]))
 
     write_panel(args.out, data)
+
+    if args.skips_out:
+        # the coverage ledger reads this: every name in the universe that produced no series,
+        # with the reason the fetch gave, so the count adds up without anyone guessing
+        why = {}
+        for err in skipped + failures:
+            head, _, rest = err.partition(':')
+            tick = rest.strip().split()[0] if rest.strip() else ''
+            if tick:
+                why[tick] = {'code': head.strip(), 'detail': rest.strip()[:160]}
+        with open(args.skips_out, 'w', encoding='utf-8') as fh:
+            json.dump({'universe': sorted(tickers), 'skipped': why}, fh, indent=1, ensure_ascii=False)
+        print('skips: %d names without a usable series -> %s' % (len(why), args.skips_out))
 
     rows_total = sum(len(v) for v in data.values())
     print('panel: %d tickers, %d rows -> %s' % (len(data), rows_total, args.out))
