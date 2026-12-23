@@ -109,6 +109,7 @@ def fetch_raw(ticker, cache_dir, retries=4, timeout=25):
     url = ('https://query1.finance.yahoo.com/v8/finance/chart/%s.CA'
            '?range=20y&interval=1d&events=div%%2Csplits' % ticker)
     last = None
+    notfound = 0
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json'})
@@ -124,7 +125,17 @@ def fetch_raw(ticker, cache_dir, retries=4, timeout=25):
             return payload
         except urllib.error.HTTPError as exc:
             if exc.code == 404:
-                raise PanelBuildError('NO_SERIES: %s has no Yahoo series (404)' % ticker)
+                # Yahoo answers 404 intermittently for a ticker it does serve: GTWL came back
+                # 404 inside the 2026-12-22 panel build and 4,977 bars on the next single
+                # request, which dropped a real series out of the panel and the levels. A 404
+                # gets its own short retry before the series is called absent; the retry is
+                # short so the genuinely absent names (81 of them) do not stretch the build.
+                notfound += 1
+                if notfound < 2:
+                    time.sleep(0.8 + random.random())
+                    continue
+                raise PanelBuildError('NO_SERIES: %s has no Yahoo series (404 on %d attempts)'
+                                      % (ticker, notfound))
             last = 'HTTP %s' % exc.code
         except Exception as exc:                      # noqa: BLE001 - retried below
             last = repr(exc)[:120]
