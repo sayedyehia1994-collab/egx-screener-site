@@ -690,5 +690,25 @@
  "NBcEvyej": {
   "reason": "مفيش إشارة دخول — الكود بيرسم علامة كشف بس",
   "name": "Transient Zones v1.1"
+ },
+ "JWdq2Bni": {
+  "reason": "مفيش إشارة دخول — الكود بيرسم دعوم ومقاومات وينبّه لما مستوى جديد يتكوّن",
+  "name": "[RS]Support and Resistance V0"
+ },
+ "irqbPJsI": {
+  "reason": "مفيش إشارة دخول — تنبيهات على كسر دعم/مقاومة ودخول منطقة، مش توصية",
+  "name": "Support Resistance Interactive"
+ },
+ "Qeq1OFuM": {
+  "reason": "مفيش إشارة دخول — خليط مؤشرات (قنوات وWMA وATR) بيرسم لمس القنوات وتقاطع متوسطين بدون شرط دخول",
+  "name": "VDUB_BINARY_PRO_3_V2  FINAL + Strategy"
+ },
+ "mBINsJlf": {
+  "reason": "مفيش إشارة دخول — جدول احتمالات لسيناريوهات الهيكل السعري، مفيش شرط شراء في الكود",
+  "name": "Smart Money Concepts Probability (Expo)"
+ },
+ "POrDlSAK": {
+  "reason": "مفيش إشارة دخول — فقاعات فوليوم وتمييز نشاط مؤسسي/أفراد، بدون شرط دخول",
+  "name": "Smart Money Volume Activity [AlgoAlpha]"
  }
 }
