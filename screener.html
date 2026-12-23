@@ -640,13 +640,9 @@ function renderCriteria(){
   var gcls=function(x){ return x==='ممتاز'?'g4':x==='جيد جدا'?'g3':x==='جيد'?'g2':x==='مقبول'?'g1':x==='ضعيف'?'g0':x==='ضعيف جدا'?'gn':'gu'; };
   var shortReason=function(f){
     if(f.status==='no egx data') return 'المزوّر مفيش عنده رقم للسوق المصري';
-    if(f.status==='single-valued') return 'قيمة واحدة مكررة لكل الأسهم، مفيش اختلاف نقيس عليه';
+    if(f.status==='single-valued') return 'قيمة واحدة مكررة لكل الأسهم';
     if(f.status==='not measured') return 'لسه ما اتقاسش';
-    var r=(f.reason||'').trim();
-    if(!r) return 'مش قابل للقياس';
-    if(r.length<=90) return r;
-    var cut=r.slice(0,90); var sp=cut.lastIndexOf(' ');
-    return (sp>40?cut.slice(0,sp):cut)+'…';
+    return 'مش قابل للقياس — السبب في التفاصيل';
   };
   var gradeCell=function(f){
     if(f.g){
@@ -654,7 +650,11 @@ function renderCriteria(){
       return '<span class="grade '+gcls(f.g)+'">'+esc(f.g)+'</span>'+nums;
     }
     var lbl=(f.reason||f.status?'بدون تقييم':'لم تُقَس');
-    return '<span class="grade" title="'+esc(f.reason||'')+'">'+lbl+'</span><span class="len">'+esc(shortReason(f))+'</span>';
+    var raw=(f.reason||'').trim();
+    if(raw.length>70){ raw=raw.slice(0,70); var sp=raw.lastIndexOf(' '); raw=(sp>35?raw.slice(0,sp):raw)+'…'; }
+    return '<span class="grade" title="'+esc(f.reason||'')+'">'+lbl+'</span>'
+      +'<span class="len">'+esc(shortReason(f))+'</span>'
+      +(raw?('<span class="len" dir="ltr" style="opacity:.75">'+esc(raw)+'</span>'):'');
   };
   document.getElementById('cbody').innerHTML=list.length?list.map(function(f){
     var n=(f.n==null?'—':f.n), of=(f.of||tot);
