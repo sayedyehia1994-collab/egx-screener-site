@@ -1,9 +1,12 @@
 name: Filter-consensus guard
 
-# screener.html is hand-maintained and edited by more than one agent. An edit made from a copy
-# taken before the filter-consensus mount existed drops the three lines that load
+# screener.html and index.html are hand-maintained and edited by more than one agent. An edit
+# made from a copy taken before the filter-consensus mount existed drops the lines that load
 # filter-picks.js, and the ranked filter list vanishes from the live page. This guard puts them
-# back after every push, changes nothing else, and commits only when the mount is missing.
+# back after every push, changes nothing else, and commits only when a mount is missing.
+#
+# It never pushes over someone else's newer work: if either page moved upstream after this
+# checkout, the run aborts instead of retrying, and the push that moved it fires the guard again.
 on:
   push:
     branches: [main]
@@ -26,20 +29,26 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Ensure the mount is on screener.html
+      - name: Ensure the mount is on both pages
         run: python3 scripts/ensure-filter-picks-mount.py
 
-      - name: Commit when it had to be restored
+      - name: Commit a restored mount, and push only onto an unchanged upstream
         run: |
           if git diff --quiet -- screener.html index.html; then echo "nothing to restore"; exit 0; fi
+          base=$(git rev-parse HEAD)
           git config user.name "filter-picks-guard"
           git config user.email "actions@users.noreply.github.com"
           git add -- screener.html index.html
           git commit -m "screener: restore the filter-consensus mount an edit dropped"
-          pushed=0
-          for i in 1 2 3 4 5; do
-            git pull --rebase --autostash origin main || true
-            if git push; then pushed=1; break; fi
-            sleep 5
-          done
-          if [ "$pushed" != "1" ]; then echo "push failed" >&2; exit 1; fi
+          git fetch --quiet origin main
+          if ! git diff --quiet "$base" origin/main -- screener.html index.html; then
+            echo "ABORT: screener.html or index.html moved upstream after this checkout." >&2
+            echo "Not pushing over a newer page; the commit that moved it runs this guard again." >&2
+            exit 1
+          fi
+          if git push origin HEAD:main; then
+            echo "pushed the restored mount"
+          else
+            echo "ABORT: push rejected; not retrying blind." >&2
+            exit 1
+          fi
