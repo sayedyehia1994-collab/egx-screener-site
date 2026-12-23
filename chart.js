@@ -266,7 +266,7 @@ var PATS=[
 var cv=document.getElementById('cv'), cx=cv.getContext('2d');
 var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var S={bars:null,up20:null,lo10:null,turtle:true,pats:true,insts:{},drawings:[],ctx:null,ticker:null,
-       view:null,more:false,loadingOld:false,asof:'',reqSeq:0,tf:'D',barsDaily:null,barsW:null,sel:null,fs:false,ind:{ma10:false,ma20:false,ma50:false,ma200:false,bb:false,macd:false,rsi:false,ema50100:false,loken:false,mcdx:false}};
+       view:null,more:false,loadingOld:false,asof:'',reqSeq:0,tf:'D',barsDaily:null,barsW:null,sel:null,fs:false,ind:{ma10:false,ma20:false,ma50:false,ma200:false,bb:false,macd:false,rsi:false,ema50100:false,loken:false,mcdx:false,mcdxMode:'r12'}};
 function f2(x){return (Math.round(x*100)/100).toFixed(2)}
 function defaultView(){
   var W=cv.parentNode.clientWidth||880, mob=W<520;
@@ -419,6 +419,18 @@ function drawChart(){
     cx.fillStyle=(b.c>=b.o?'rgba(38,166,154,.40)':'rgba(239,83,80,.40)');
     cx.fillRect(X(i)-bw/2,vy1-bh,bw,bh);
   }
+  if(S.ind.mcdx && S.mcdx){
+    var MV=S.mcdx[S.ind.mcdxMode||'r12']||S.mcdx.r12;
+    cx.font='7.5px system-ui,sans-serif'; cx.textAlign='center';
+    for(i=start;i<start+count;i++){
+      var bb2=B[i], xx=X(i);
+      if(xx<x0+6||xx>x1-6) continue;
+      if(MV.gc[i]){ cx.fillStyle='#800080'; cx.fillRect(xx-5,Y(bb2.h)-16,10,10); cx.fillStyle='#fff'; cx.fillText('GC',xx,Y(bb2.h)-8); }
+      else if(MV.dc[i]){ cx.fillStyle='#000'; cx.fillRect(xx-5,Y(bb2.h)-16,10,10); cx.fillStyle='#fff'; cx.fillText('DC',xx,Y(bb2.h)-8); }
+      if(MV.dd[i]){ cx.fillStyle='#FF9800'; cx.fillRect(xx-6,Y(bb2.l)+6,12,10); cx.fillStyle='#000'; cx.fillText('DD',xx,Y(bb2.l)+14); }
+    }
+    cx.textAlign='left';
+  }
   var pyy=vy1;
   for(i=0;i<panes.length;i++){
     var PN=panes[i], py0=pyy+5, py1=py0+PN.h;
@@ -426,42 +438,64 @@ function drawChart(){
     cx.beginPath(); cx.moveTo(x0,Math.round(py0)-2.5); cx.lineTo(x1,Math.round(py0)-2.5); cx.stroke();
     cx.font='9.5px system-ui,sans-serif'; cx.textAlign='left';
     if(PN.k==='mcdx' && S.mcdx){
-      var M=S.mcdx, q;
+      var V=S.mcdx[S.ind.mcdxMode||'r12']||S.mcdx.r12, q;
       function MY(v){ return py1-(Math.max(0,Math.min(100,v))/100)*(py1-py0); }
+      // bands
       cx.setLineDash([3,3]); cx.strokeStyle='rgba(120,123,134,0.55)';
       [75,50,25].forEach(function(bv){ cx.beginPath(); cx.moveTo(x0,MY(bv)); cx.lineTo(x1,MY(bv)); cx.stroke(); });
       cx.setLineDash([]);
-      var bw4=Math.max(1,st*0.30);
+      var bw4=Math.max(1.4,st*0.86);
       for(q=start;q<start+count;q++){
-        var pv=M.pc[q], fv=M.fc[q];
-        if(M.lcplot[q]!=null){ cx.fillStyle='#39FF14'; cx.fillRect(X(q)-bw4*1.5,MY(100),Math.max(1.4,st*0.9),2); }
-        cx.fillStyle='#FFFF00'; cx.fillRect(X(q)-bw4/2,MY(Math.max(0,fv)),bw4,MY(0)-MY(Math.max(0,fv)));
-        cx.fillStyle=(M.smaPC[q]!=null&&pv>=M.smaPC[q])?'#EB4C42':'#FFB7C5';
-        cx.fillRect(X(q)+bw4/2,MY(pv),bw4,MY(0)-MY(pv));
-        if(M.gc[q]){ cx.fillStyle='rgba(128,0,128,0.9)'; cx.fillRect(X(q)-bw4*2,MY(100),bw4*4,MY(0)-MY(100)); }
-        if(M.dc[q]){ cx.fillStyle='rgba(0,0,0,0.9)'; cx.fillRect(X(q)-bw4*2,MY(100),bw4*4,MY(0)-MY(100)); }
-        if(M.dd[q]){ cx.fillStyle='#FF9800'; cx.fillRect(X(q)-bw4*2,MY(75),bw4*4,MY(0)-MY(75));
-          cx.fillStyle='#000'; cx.font='7px system-ui,sans-serif'; cx.textAlign='center'; cx.fillText('DD',X(q),MY(75)-2); cx.textAlign='left'; }
+        var pv=V.pc[q], fp=(V.fplot?V.fplot[q]:null);
+        // stacked overlay, drawn from 0: green (locked=100) then yellow (float) then pink/red (profit)
+        if(V.lcplot[q]!=null){ cx.fillStyle='#39FF14'; cx.fillRect(X(q)-bw4/2,MY(100),bw4,MY(0)-MY(100)); }
+        if(fp!=null){ cx.fillStyle='#FFFF00'; cx.fillRect(X(q)-bw4/2,MY(fp),bw4,MY(0)-MY(fp)); }
+        if(pv!=null){ cx.fillStyle=(V.smaPC[q]!=null&&pv>=V.smaPC[q])?'#EB4C42':'#FFB7C5'; cx.fillRect(X(q)-bw4/2,MY(pv),bw4,MY(0)-MY(pv)); }
       }
-      function mline2(arr,color,wdt,dash){
+      function mline2(arr,color,wdt){
         if(!arr) return;
-        cx.strokeStyle=color; cx.lineWidth=wdt||1.1; if(dash) cx.setLineDash(dash); else cx.setLineDash([]);
-        cx.beginPath(); var st2=false;
+        cx.strokeStyle=color; cx.lineWidth=wdt||1.1; cx.setLineDash([]); cx.beginPath(); var st2=false;
         for(var q2=Math.max(0,start-1);q2<Math.min(n,start+count);q2++){
           var v2=arr[q2]; if(v2==null) continue; var yy2=MY(v2);
           if(!st2){ cx.moveTo(X(q2),yy2); st2=true; } else cx.lineTo(X(q2),yy2);
         }
-        cx.stroke(); cx.setLineDash([]);
+        cx.stroke();
       }
-      mline2(M.smaPC,'#800000',1.2); mline2(M.smaFC,'#FFAE42',1.1); mline2(M.smaLC,'#50C878',1.2);
-      mline2(M.fund,'#4FC3F7',1.1);
-      cx.font='9.5px system-ui,sans-serif'; cx.textAlign='left';
-      var ttl='MCDX+12  P '+f2(M.pc[n-1])+' · F '+f2(M.fc[n-1])+' · T '+f2(M.lc[n-1])+' · Fund '+f2(M.fund[n-1]);
-      var tw=cx.measureText(ttl).width;
-      cx.fillStyle='rgba(19,23,34,0.82)'; cx.fillRect(x0+1,py0+1,tw+6,12);
-      cx.fillStyle='#b2b5be'; cx.fillText(ttl,x0+3,py0+10);
-      cx.fillStyle='#5d606b'; cx.font='8px system-ui,sans-serif'; cx.textAlign='right';
-      cx.fillText('75',x1-2,MY(75)+3); cx.fillText('50',x1-2,MY(50)+3); cx.fillText('25',x1-2,MY(25)+3); cx.textAlign='left';
+      mline2(V.smaPC,'#800000',1.2); mline2(V.smaFC,'#FFAE42',1.1); mline2(V.smaLC,'#50C878',1.2);
+      if(V.fund) mline2(V.fund,'#4FC3F7',1.1);
+      // markers: GC purple square, DC black square, DD orange square
+      cx.font='7px system-ui,sans-serif'; cx.textAlign='center';
+      for(q=start;q<start+count;q++){
+        if(V.gc[q]){ cx.fillStyle='#800080'; cx.fillRect(X(q)-4,py0+2,8,8); cx.fillStyle='#fff'; cx.fillText('GC',X(q),py0+9); }
+        if(V.dc[q]){ cx.fillStyle='#000'; cx.fillRect(X(q)-4,py0+2,8,8); cx.fillStyle='#fff'; cx.fillText('DC',X(q),py0+9); }
+        if(V.dd[q]){ cx.fillStyle='#FF9800'; cx.fillRect(X(q)-5,MY(75)-4,10,8); cx.fillStyle='#000'; cx.fillText('DD',X(q),MY(75)+3); }
+      }
+      cx.textAlign='left';
+      // right-hand level chips (last-bar values, plot colours)
+      var chips=[
+        ['#39FF14','#000', (V.lcplot[n-1]!=null?'100.00':'—')],
+        ['#FFFF00','#000', f2(V.fplot?V.fplot[n-1]:null)],
+        [(V.smaPC[n-1]!=null&&V.pc[n-1]>=V.smaPC[n-1])?'#EB4C42':'#FFB7C5','#000', f2(V.pc[n-1])],
+        ['#800000','#fff', f2(V.smaPC[n-1])],
+        ['#FFAE42','#000', f2(V.smaFC?V.smaFC[n-1]:null)],
+        ['#50C878','#000', f2(V.smaLC[n-1])]
+      ];
+      cx.font='7.5px system-ui,sans-serif'; cx.textAlign='center';
+      for(var ci=0;ci<chips.length;ci++){
+        var cy=py0+13+ci*11, cwid=Math.min(52,x1-x0-8);
+        cx.fillStyle=chips[ci][0]; cx.fillRect(x1-cwid-2,cy,cwid,9);
+        cx.fillStyle=chips[ci][1]; cx.fillText(chips[ci][2],x1-cwid/2-2,cy+7);
+      }
+      cx.textAlign='left';
+      // table: name + classification, then Profit/Float/Trap
+      var cls=(V===S.mcdx.r12?S.mcdx.r12.cls:'');
+      var l1=V.title+(cls?(' · '+cls):'');
+      var l2='Profit '+f2(V.pc[n-1])+' · Float '+f2(V.fc[n-1])+' · Trap '+f2(V.lc[n-1]);
+      cx.font='9px system-ui,sans-serif';
+      var w1=cx.measureText(l1).width, w2=cx.measureText(l2).width;
+      cx.fillStyle='rgba(19,23,34,0.85)'; cx.fillRect(x0+1,py0+1,Math.max(w1,w2)+6,22);
+      cx.fillStyle='#e6e8ec'; cx.fillText(l1,x0+3,py0+10);
+      cx.fillStyle='#b2b5be'; cx.font='8px system-ui,sans-serif'; cx.fillText(l2,x0+3,py0+20);
     }
     if(PN.k==='loken' && S.lok){
       var LK=S.lok, L0=0, L1=20, q;
@@ -663,7 +697,7 @@ function drawChart(){
     if(S.ind.macd&&S.iMacd[idx]!=null) bits.push(chip('#29b6f6','MACD',f2(S.iMacd[idx])+' / '+f2(S.iSig[idx])));
     if(S.ind.rsi&&S.iRsi[idx]!=null) bits.push(chip('#ab47bc','RSI14',f2(S.iRsi[idx])));
     if(S.ind.ema50100&&S.iEma50[idx]!=null) bits.push(chip('#ff0000','EMA50',f2(S.iEma50[idx]))+chip('#00ffff','EMA100',f2(S.iEma100[idx])));
-    if(S.ind.mcdx&&S.mcdx) bits.push(chip('#EB4C42','PC',f2(S.mcdx.pc[idx]))+chip('#FFFF00','FC',f2(S.mcdx.fc[idx]))+chip('#39FF14','LC',f2(S.mcdx.lc[idx]))+chip('#FF9800','MCDX',S.mcdx.cls));
+    if(S.ind.mcdx&&S.mcdx){ var MV=S.mcdx[S.ind.mcdxMode||'r12']||S.mcdx.r12; bits.push(chip('#EB4C42','PC',f2(MV.pc[idx]))+chip('#FFFF00','FC',f2(MV.fc[idx]))+chip('#39FF14','LC',f2(MV.lc[idx]))+chip('#FF9800',MV.title,(S.mcdx.r12.cls||''))); }
     if(S.ind.loken&&S.lok&&S.lok.hbma[idx]!=null) bits.push(chip('#00862c','LOKEN bank',f2(S.lok.bank[idx]))+chip('#84afc9','hot',f2(S.lok.hot[idx]))+chip('#e5d75c','hbma',f2(S.lok.hbma[idx])));
     li.innerHTML=bits.join('');
   }
@@ -797,7 +831,7 @@ function renderHead(){
     '<b>المصدر:</b> شموع يومية من بانل المنصة (ياهو، معدّل لعمليات الشركات) وآخر جلسة من البورصة — نفس السلسلة اللي اتقاس عليها الكتالوج. آخر تحديث '+dAr(ASOF)+'.<br>'+'<b>الأسبوعي:</b> مجمّع من نفس الشموع اليومية (أول افتتاح، أعلى هاي، أدنى لو، آخر إغلاق، مجموع الفوليوم) — من ٢٠٠٦. النماذج المتقاسة على اليومي مش بترسم على الأسبوعي.';
 }
 var IND_KEY='egxInd_v1';
-var IND_DEF={ma10:false,ma20:false,ma50:false,ma200:false,bb:false,macd:false,rsi:false,ema50100:false,loken:false,mcdx:false};
+var IND_DEF={ma10:false,ma20:false,ma50:false,ma200:false,bb:false,macd:false,rsi:false,ema50100:false,loken:false,mcdx:false,mcdxMode:'r12'};
 function loadInd(){
   try{ var raw=localStorage.getItem(IND_KEY); if(!raw) return; var o=JSON.parse(raw); for(var k in IND_DEF){ if(typeof o[k]==='boolean') S.ind[k]=o[k]; } }catch(e){}
 }
@@ -885,91 +919,110 @@ function pSmaNa(a,n){
 }
 function computeMcdx(){
   var b=S.bars||[]; if(b.length<12) return;
-  var n=b.length, i, k;
-  function fLo(nn,i){ var lo=Infinity,s=Math.max(0,i-nn+1); for(var j=s;j<=i;j++) if(b[j].l<lo) lo=b[j].l; return lo; }
-  function fHi(nn,i){ var hi=-Infinity,s=Math.max(0,i-nn+1); for(var j=s;j<=i;j++) if(b[j].h>hi) hi=b[j].h; return hi; }
-  function fmcdx(X,i){
-    var nn=Math.max(3,Math.min(i,100));
-    var lo=fLo(nn,i), hi=fHi(nn,i);
-    var rng=hi-lo, step=(rng===0?0.01:rng)/100;
-    var v=(X-lo)/step; return Math.max(0,Math.min(100,v));
-  }
-  function fmcd(X,i){
-    var nn=Math.max(3,Math.min(i,100));
-    var lo=fLo(nn,i), hi=fHi(nn,i);
-    var rng=Math.max(hi-lo,0.01), step=rng/100;
-    var pcraw=(X-lo)/step;
-    var al = i<34?0.05 : i<=50?0.04 : i<=100?0.03 : 0.025;
-    return {raw:pcraw, al:al};
-  }
-  var pc=[],fc=[],lc=[],lcplot=[],mcdr=[],fund=[];
-  var prevRaw=null, prevPcm=null;
-  // fund sim helpers
-  function fY_series(src, N, M){
-    var alpha=M/N, out=[], prev=null;
-    for(var j=0;j<src.length;j++){
-      var v=(prev===null)?src[j]:alpha*src[j]+(1-alpha)*prev;
-      out.push(v); prev=v;
-    }
-    return out;
-  }
+  var n=b.length, i, j;
+  function fLo(nn,i){ var lo=Infinity,s=Math.max(0,i-nn+1); for(var j2=s;j2<=i;j2++) if(b[j2].l<lo) lo=b[j2].l; return lo; }
+  function fHi(nn,i){ var hi=-Infinity,s=Math.max(0,i-nn+1); for(var j2=s;j2<=i;j2++) if(b[j2].h>hi) hi=b[j2].h; return hi; }
+  function cl(x){ return Math.max(0,Math.min(100,x)); }
+  function sma2(a,nn){ var o=new Array(a.length), j2; for(j2=0;j2<a.length;j2++){
+      if(j2<nn-1){o[j2]=null;continue;}
+      var s=0,bad=false; for(var k2=j2-nn+1;k2<=j2;k2++){ if(a[k2]==null){bad=true;break;} s+=a[k2]; }
+      o[j2]=bad?null:s/nn; } return o; }
+  function crossO(a,c2,idx){ return idx>0&&a[idx]!=null&&c2[idx]!=null&&a[idx-1]!=null&&c2[idx-1]!=null&&a[idx]>c2[idx]&&a[idx-1]<=c2[idx-1]; }
+  function crossU(a,c2,idx){ return idx>0&&a[idx]!=null&&c2[idx]!=null&&a[idx-1]!=null&&c2[idx-1]!=null&&a[idx]<c2[idx]&&a[idx-1]>=c2[idx-1]; }
+  function pin(i){ return (i===2||i>=100)?100:null; }
+
+  // ---------- R12 (fmcdx, plain clamp) ----------
+  var r12={pc:[],fc:[],lc:[],lcplot:[],mcdr:[]}, prevRaw=null;
   for(i=0;i<n;i++){
-    var pm=(i<=100)?0.98:0.96, fm=(i<=100)?1.02:1.04;
-    var p=fmcdx(b[i].c*pm,i);
-    var f=fmcdx(b[i].c*fm,i);
-    pc.push(p); fc.push(f-p); lc.push(100-f);
-    lcplot.push((i===2||i>=100)?100:null);
-    // MCD12 (fmcd adaptive) profit chips, for Double Dragon
-    var o=fmcd(b[i].c*((i<=100)?0.96:0.94), i);
-    var pcm=(prevRaw===null||prevPcm===null)?null:(o.al*o.raw+(1-o.al)*prevRaw);
-    mcdr.push(pcm===null?null:Math.max(0,Math.min(100,pcm)));
-    prevRaw=o.raw; prevPcm=1;
+    var nn=Math.max(3,Math.min(i,100)), lo=fLo(nn,i), hi=fHi(nn,i);
+    var step=((hi-lo)===0?0.01:(hi-lo))/100;
+    var p=cl((b[i].c*((i<=100)?0.98:0.96)-lo)/step);
+    var f=cl((b[i].c*((i<=100)?1.02:1.04)-lo)/step);
+    r12.pc.push(p); r12.fc.push(f-p); r12.lc.push(100-f); r12.lcplot.push(pin(i)); r12.fplot=r12.fplot||[]; r12.fplot.push(f);
+    var lo2=fLo(nn,i), hi2=fHi(nn,i), rng=Math.max(hi2-lo2,0.01), st2=rng/100;
+    var raw=(b[i].c*((i<=100)?0.96:0.94)-lo2)/st2;
+    var al=i<34?0.05:i<=50?0.04:i<=100?0.03:0.025;
+    r12.mcdr.push(prevRaw===null?null:cl(al*raw+(1-al)*prevRaw));
+    prevRaw=raw;
   }
-  function sma2(a,nn){ var o=new Array(a.length), j; for(j=0;j<a.length;j++){
-      if(j<nn-1){o[j]=null;continue;}
-      var s=0,bad=false; for(var k2=j-nn+1;k2<=j;k2++){ if(a[k2]==null){bad=true;break;} s+=a[k2]; }
-      o[j]=bad?null:s/nn; } return o; }
-  var smaPC=sma2(pc,10), smaFC=sma2(fc,10), smaLC=sma2(lc,10), smaMcdr=sma2(mcdr,10);
-  // fund simulation: 3*fY(fr(close,30),5,1) - 2*fY(fY(fr(close,30),5,1),3,1)
+  // ---------- R11 (fmcdx_pc / fmcdx_fc) ----------
+  var r11={pc:[],fc:[],lc:[],lcplot:[]};
+  for(i=0;i<n;i++){
+    var N=Math.max(3,Math.min(i,100)), lo=fLo(N,i), hi=fHi(N,i);
+    var rng=(hi-lo)===0?0.0001:(hi-lo), avg=(hi+lo)/2;
+    var avg50=(fHi(50,i)+fLo(50,i))/2;
+    var sma20v=0, c20=Math.min(i+1,20); for(j=i-c20+1;j<=i;j++) sma20v+=b[j].c; sma20v/=c20;
+    var O=b[i].o, C=b[i].c, H=b[i].h, L=b[i].l;
+    var fcraw=100-(hi-C)/rng*100+25;
+    var big=(N>=100);
+    var fc1 = big ? (C>O&&L>sma20v&&L>avg&&L>avg50) : (C>O&&L>sma20v&&L>avg);
+    var fc2 = big ? (C>O&&C>sma20v&&C>avg&&C>avg50) : (C>O&&C>sma20v&&C>avg);
+    var fc3 = big ? (C>sma20v&&O>avg&&O>avg50&&C>avg50&&C>avg) : (C>sma20v&&O>avg&&C>avg);
+    var fc4 = big ? (C>=O&&H>avg&&C>avg50) : (C>=O&&H>avg&&C>avg);
+    var fcv=(fc1||fc2||fc3||fc4)?100:fcraw;
+    var floatC=cl(fcv);
+    var pc1=(C-lo)/rng*100, pc2=(C-avg)/rng*100, pc3=(pc1+pc2)/2+25;
+    var profit=cl(pc3);
+    r11.pc.push(profit); r11.fc.push(floatC-profit); r11.lc.push(Math.abs(100-floatC)); r11.lcplot.push(pin(i)); r11.fplot=r11.fplot||[]; r11.fplot.push(floatC);
+  }
+  // ---------- MCD12 (fmcd adaptive on both) ----------
+  var mcd={pc:[],fc:[],lc:[],lcplot:[]}, prevP=null, prevF=null;
+  for(i=0;i<n;i++){
+    var N2=Math.max(3,Math.min(i,100)), lo3=fLo(N2,i), hi3=fHi(N2,i);
+    var rg=Math.max(hi3-lo3,0.01), st3=rg/100;
+    var al2=i<34?0.05:i<=50?0.04:i<=100?0.03:0.025;
+    var rawP=(b[i].c*((i<=100)?0.96:0.94)-lo3)/st3;
+    var rawF=(b[i].c*((i<=100)?1.03:1.05)-lo3)/st3;
+    var pcv=prevP===null?null:cl(al2*rawP+(1-al2)*prevP);
+    var fcv2=prevF===null?null:cl(al2*rawF+(1-al2)*prevF);
+    mcd.pc.push(pcv); mcd.fc.push((pcv==null||fcv2==null)?null:(fcv2-cl(pcv)));
+    mcd.lc.push(fcv2==null?null:(100-fcv2)); mcd.lcplot.push(pin(i)); mcd.fplot=mcd.fplot||[]; mcd.fplot.push(fcv2);
+    prevP=rawP; prevF=rawF;
+  }
+  function finish(v,hasFC){
+    v.smaPC=sma2(v.pc,10); v.smaLC=sma2(v.lc,10); v.smaFC=hasFC?sma2(v.fc,10):null;
+    v.gc=new Array(n); v.dc=new Array(n);
+    for(i=0;i<n;i++){ v.gc[i]=crossO(v.smaPC,v.smaLC,i); v.dc[i]=crossU(v.smaPC,v.smaLC,i); }
+    return v;
+  }
+  finish(r12,true); finish(r11,true); finish(mcd,false);
+  // fund simulation + R12 DD/classification (unchanged)
   var frs=[]; for(i=0;i<n;i++){ var lo30=fLo(30,i), hi30=fHi(30,i); var d=(hi30-lo30); frs.push(d===0?0:(b[i].c-lo30)/d*100); }
-  var fy1=fY_series(frs,5,1), fy2=fY_series(fy1,3,1);
-  for(i=0;i<n;i++){ var s1=3*fy1[i]-2*fy2[i]; fund.push(Math.max(0,Math.min(100,s1))); }
+  function fYs(src,N3,M3){ var alpha=M3/N3, out=[], pv=null; for(var q=0;q<src.length;q++){ pv=(pv===null)?src[q]:alpha*src[q]+(1-alpha)*pv; out.push(pv);} return out; }
+  var fy1=fYs(frs,5,1), fy2=fYs(fy1,3,1), fund=[];
+  for(i=0;i<n;i++) fund.push(cl(3*fy1[i]-2*fy2[i]));
   var fundSma=sma2(fund,5);
-  var gc=[],dc=[],dd=[];
+  var smaMcdr=sma2(r12.mcdr,10);
+  r12.fund=fund; r12.fundSma=fundSma;
+  r12.dd=new Array(n); r11.dd=new Array(n); mcd.dd=new Array(n);
   for(i=0;i<n;i++){
-    gc[i]=(i>0)&&smaPC[i]!=null&&smaLC[i]!=null&&smaPC[i-1]!=null&&smaLC[i-1]!=null&&smaPC[i]>smaLC[i]&&smaPC[i-1]<=smaLC[i-1];
-    dc[i]=(i>0)&&smaPC[i]!=null&&smaLC[i]!=null&&smaPC[i-1]!=null&&smaLC[i-1]!=null&&smaPC[i]<smaLC[i]&&smaPC[i-1]>=smaLC[i-1];
-    var con1=(mcdr[i]!=null&&smaMcdr[i]!=null)?(mcdr[i]>smaMcdr[i]):false;
-    var con2=b[i].c>b[i].o;
-    var con3=(mcdr[i]!=null&&mcdr[i-1]!=null)?(mcdr[i]>75&&mcdr[i-1]<=75):false;
-    var con4=(mcdr[i]!=null&&mcdr[i-1]!=null)?(mcdr[i-1]<75&&mcdr[i]>75):false;
-    var mcdDD=con1&&con2&&con3&&con4;
-    var xc1=(smaPC[i]!=null)?(pc[i]>smaPC[i]):false;
-    var xc3=(i>0)?(pc[i]>75&&pc[i-1]<=75):false;
-    var xc4=(i>0)?(pc[i-1]<75&&pc[i]>75):false;
-    var mcdxDD=xc1||con2||(xc3&&xc4);
-    dd[i]=mcdDD&&mcdxDD;
+    var c1=(r12.mcdr[i]!=null&&smaMcdr[i]!=null)?(r12.mcdr[i]>smaMcdr[i]):false;
+    var c2=b[i].c>b[i].o;
+    var c3=(r12.mcdr[i]!=null&&r12.mcdr[i-1]!=null)?(r12.mcdr[i]>75&&r12.mcdr[i-1]<=75):false;
+    var c4=(r12.mcdr[i]!=null&&r12.mcdr[i-1]!=null)?(r12.mcdr[i-1]<75&&r12.mcdr[i]>75):false;
+    var mcdDD=c1&&c2&&c3&&c4;
+    var x1=(r12.smaPC[i]!=null)?(r12.pc[i]>r12.smaPC[i]):false;
+    var x3=(i>0)?(r12.pc[i]>75&&r12.pc[i-1]<=75):false;
+    var x4=(i>0)?(r12.pc[i-1]<75&&r12.pc[i]>75):false;
+    r12.dd[i]=mcdDD&&(x1||c2||(x3&&x4));
+    mcd.dd[i]=mcdDD;
+    r11.dd[i]=false;
   }
+  r12.title='MCDX+12'; r11.title='MCDX+11'; mcd.title='MCD 12';
+  // R12 classification
   var li=n-1;
-  var up=(smaPC[li]!=null&&smaLC[li]!=null)?smaPC[li]>smaLC[li]:false;
-  var down=(smaPC[li]!=null&&smaLC[li]!=null)?smaPC[li]<smaLC[li]:false;
-  var ftr=(fundSma[li]!=null)?fund[li]>fundSma[li]:false;
-  var fmo=fund[li]>50;
-  var pcd=pc[li]>85, lcd=lc[li]>5;
-  var pcsh=pc[li]>80, lcsh=lc[li]<=1;
-  var sh1fs=(smaPC[li]!=null)?fund[li]>smaPC[li]:false;
-  var sh1=pcsh&&lcsh&&up&&sh1fs&&ftr&&fmo;
-  var pcsh2=pc[li]>90, fcsh2=fc[li]<10, lcsh2=lc[li]<1;
-  var sh2=pcsh2&&fcsh2&&lcsh2&&(smaPC[li]!=null?pc[li]>smaPC[li]:false);
-  var sh3=pcsh2&&fcsh2&&lcsh2;
+  var up=(r12.smaPC[li]!=null&&r12.smaLC[li]!=null)?r12.smaPC[li]>r12.smaLC[li]:false;
+  var down=(r12.smaPC[li]!=null&&r12.smaLC[li]!=null)?r12.smaPC[li]<r12.smaLC[li]:false;
+  var ftr=(fundSma[li]!=null)?fund[li]>fundSma[li]:false, fmo=fund[li]>50;
+  var sh1=(r12.pc[li]>80)&&(r12.lc[li]<=1)&&up&&(r12.smaPC[li]!=null&&fund[li]>r12.smaPC[li])&&ftr&&fmo;
+  var sh2=(r12.pc[li]>90)&&(r12.fc[li]<10)&&(r12.lc[li]<1)&&(r12.smaPC[li]!=null&&r12.pc[li]>r12.smaPC[li]);
+  var sh3=(r12.pc[li]>90)&&(r12.fc[li]<10)&&(r12.lc[li]<1);
   var shold=sh1||sh2||sh3;
-  var bkr=(pc[li]>50&&pc[li]<80&&lc[li]<10&&smaPC[li]!=null&&smaLC[li]!=null)?smaPC[li]>smaLC[li]:false;
-  var acc=(pc[li]<40)&&(lc[li]>=20)&&up&&(smaLC[li]!=null?fund[li]>smaLC[li]:false)&&ftr&&fmo;
-  var dist=pcd&&lcd&&down&&!ftr&&!fmo;
-  var cls = dist?'Distribution' : shold?'Strong Hold' : bkr?'Breakout Ready' : acc?'Accumulation' : 'Neutral';
-  S.mcdx={pc:pc,fc:fc,lc:lc,lcplot:lcplot,smaPC:smaPC,smaFC:smaFC,smaLC:smaLC,
-          mcdr:mcdr,smaMcdr:smaMcdr,fund:fund,fundSma:fundSma,
-          gc:gc,dc:dc,dd:dd,cls:cls};
+  var bkr=(r12.pc[li]>50&&r12.pc[li]<80&&r12.lc[li]<10&&r12.smaPC[li]!=null&&r12.smaLC[li]!=null)?r12.smaPC[li]>r12.smaLC[li]:false;
+  var acc=(r12.pc[li]<40)&&(r12.lc[li]>=20)&&up&&(r12.smaLC[li]!=null?fund[li]>r12.smaLC[li]:false)&&ftr&&fmo;
+  var dist=(r12.pc[li]>85)&&(r12.lc[li]>5)&&down&&!ftr&&!fmo;
+  r12.cls = dist?'Distribution' : shold?'Strong Hold' : bkr?'Breakout Ready' : acc?'Accumulation' : 'Neutral';
+  S.mcdx={r12:r12,r11:r11,mcd:mcd};
 }
 function computeLoken(){
   var b=S.bars||[]; if(b.length<60) return;
@@ -1136,7 +1189,7 @@ function boot(){
     window.__ind=function(){
       var out={}, idx=(S.bars?S.bars.length:0)-1, i, k;
       function tail(arr,k2){ var o=[],j; for(j=Math.max(0,arr.length-k2);j<arr.length;j++) o.push(arr[j]==null?null:Math.round(arr[j]*100)/100); return o; }
-      if(S.mcdx){ ['pc','fc','lc','smaPC','smaFC','smaLC','mcdr','smaMcdr','fund','fundSma'].forEach(function(kk){ out['mcdx_'+kk]=tail(S.mcdx[kk],30); }); out['mcdx_cls']=S.mcdx.cls; out['mcdx_gc']=S.mcdx.gc.slice(-30); out['mcdx_dc']=S.mcdx.dc.slice(-30); out['mcdx_dd']=S.mcdx.dd.slice(-30); }
+      if(S.mcdx){ ['r12','r11','mcd'].forEach(function(vv){ var VV=S.mcdx[vv]; ['pc','fc','lc','smaPC','smaFC','smaLC'].forEach(function(kk){ if(VV[kk]) out['mcdx_'+vv+'_'+kk]=tail(VV[kk],30); }); out['mcdx_'+vv+'_gc']=VV.gc.slice(-30); out['mcdx_'+vv+'_dc']=VV.dc.slice(-30); out['mcdx_'+vv+'_dd']=VV.dd.slice(-30); }); out['mcdx_r12_cls']=S.mcdx.r12.cls; out['mcdx_r12_mcdr']=tail(S.mcdx.r12.mcdr,30); out['mcdx_r12_fund']=tail(S.mcdx.r12.fund,30); }
       if(S.lok){ ['bank','hot','hotma','hotsignal','bankma','banksignal','hbma','major','lowampsignal'].forEach(function(kk){ out[kk]=tail(S.lok[kk],30); }); }
       if(S.iMa20) out.ma20=tail(S.iMa20,30);
       if(S.iEma50) out.ema50=tail(S.iEma50,30);
@@ -1268,6 +1321,10 @@ function renderInd(){
     html='<button class="prow'+(S.ind[r.k]?' on':'')+'" type="button" data-k="'+r.k+'"><span class="pn"><span style="background:'+r.c+';display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:7px"></span>'+r.ar+'</span><span class="sw"></span></button>';
     if(r.g==='mine') mine+=html; else if(r.g==='top') top+=html; else bot+=html;
   }
+  if(S.ind.mcdx){
+    var seg='<div style="display:flex;gap:6px;padding:2px 2px 8px"><button type="button" data-mcdx="r12" class="prow'+(S.ind.mcdxMode==='r12'?' on':'')+'" style="flex:1;min-height:40px;justify-content:center">MCDX+12</button><button type="button" data-mcdx="r11" class="prow'+(S.ind.mcdxMode==='r11'?' on':'')+'" style="flex:1;min-height:40px;justify-content:center">MCDX+11</button><button type="button" data-mcdx="mcd" class="prow'+(S.ind.mcdxMode==='mcd'?' on':'')+'" style="flex:1;min-height:40px;justify-content:center">MCD 12</button></div>';
+    mine=mine+seg;
+  }
   if(el('indMine')) el('indMine').innerHTML=mine;
   if(el('indTop')) el('indTop').innerHTML=top;
   if(el('indBot')) el('indBot').innerHTML=bot;
@@ -1286,7 +1343,10 @@ if(el('indBd')) el('indBd').addEventListener('click',closeInd);
 if(el('indClose')) el('indClose').addEventListener('click',closeInd);
 ['indMine','indTop','indBot'].forEach(function(id){
   var box=el(id);
-  if(box) box.addEventListener('click',function(e){ var b=e.target.closest?e.target.closest('.prow'):null; if(!b) return; toggleInd(b.getAttribute('data-k')); });
+  if(box) box.addEventListener('click',function(e){
+    var m=e.target.closest?e.target.closest('[data-mcdx]'):null;
+    if(m){ e.preventDefault(); S.ind.mcdxMode=m.getAttribute('data-mcdx'); saveInd(); renderInd(); if(S.bars) drawChart(); return; }
+    var b=e.target.closest?e.target.closest('.prow'):null; if(!b) return; toggleInd(b.getAttribute('data-k')); });
 });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeInd(); });
 if(el('fsBtn')) el('fsBtn').addEventListener('click',function(){ if(S.fs) exitFS(); else enterFS(); });
