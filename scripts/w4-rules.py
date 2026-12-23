@@ -2281,4 +2281,102 @@ def src_rn9oyS7C(o, h, l, c, v):
     return sig
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C}
+
+def src_9TkW2vfo(o, h, l, c, v):
+    """Velocity Tracking Scalper [LabSignal] - the bullish velocity start.
+
+    Velocity is the 10-bar change divided by ATR times 10, smoothed by a 3 EMA, with acceleration
+    as its one-bar change and a quality score built from speed, acceleration, path efficiency,
+    body against relative volume, and how many of the last 10 bars ran with the direction. An up
+    condition needs velocity at least 0.10, acceleration at least 0.02, a score of 55 and a higher
+    close. Directional dominance is the EMA(5) of 20-bar up and down displacement in ATR units;
+    a regime turns up at 65 and flips only after two bars of the opposite side at 70 or more. The
+    bullish start is the first bar of an up regime with dominance still at or above 65 and an
+    up-ready bar: an up condition within 3 bars, two of the last 3 closes higher, and 0.8 ATR of
+    displacement. Not carried: the bearish side, the tracking lines, segments, pause and weakening
+    states, and the candle highlighting.
+    """
+    n = len(c)
+    VL = 10; AT = 14
+    atr = np.maximum(_atr(h, l, c, AT), 1e-9)
+    delta = np.full(n, np.nan); delta[VL:] = c[VL:] - c[:-VL]
+    vel = np.full(n, np.nan)
+    st = max(VL, AT)
+    vel[st:] = _ema(delta[st:] / (atr[st:] * VL), 3)
+    acc = np.full(n, np.nan); acc[1:] = vel[1:] - vel[:-1]
+    ch = np.zeros(n); ch[1:] = np.diff(c)
+    absc = np.abs(ch)
+    path = np.full(n, np.nan)
+    for i in range(VL, n):
+        path[i] = absc[i - VL + 1:i + 1].sum()
+    eff = np.where(path > 0, np.abs(delta) / path, 0.0)
+    avgvol = _sma(v, 20)
+    hasvol = (~np.isnan(avgvol)) & (avgvol > 0)
+    relvol = np.where(hasvol, v / np.where(avgvol > 0, avgvol, 1.0), np.nan)
+    body = np.abs(c - o) / atr
+    volEff = np.where(hasvol, np.clip(body / np.maximum(np.nan_to_num(relvol, nan=0.0), 0.1), 0.0, 1.0), 0.0)
+    vdir = np.where(vel >= 0, 1.0, -1.0)
+    cons = np.full(n, np.nan)
+    for i in range(VL, n):
+        seg = (ch[i - VL + 1:i + 1] * vdir[i]) > 0
+        cons[i] = seg.sum() / VL
+    clamp = lambda x: np.clip(x, 0.0, 1.0)
+    denom = np.where(hasvol, 90.0, 75.0)
+    score = 100.0 * (25.0 * clamp(np.abs(vel) / 0.45) + 20.0 * clamp(acc * vdir / 0.12)
+                     + 20.0 * clamp(eff) + 15.0 * volEff + 10.0 * cons) / denom
+    ok = (~np.isnan(score)) & (~np.isnan(vel))
+    upC = ok & (vel >= 0.10) & (acc >= 0.02) & (score >= 55) & np.concatenate([[False], c[1:] > c[:-1]])
+    dnC = ok & (vel <= -0.10) & (acc <= -0.02) & (score >= 55) & np.concatenate([[False], c[1:] < c[:-1]])
+    step = ch / atr
+    upsum = np.full(n, np.nan); dnsum = np.full(n, np.nan)
+    for i in range(19, n):
+        upsum[i] = np.maximum(step[i - 19:i + 1], 0).sum()
+        dnsum[i] = np.maximum(-step[i - 19:i + 1], 0).sum()
+    upDrive = np.full(n, np.nan); downDrive = np.full(n, np.nan)
+    first = 19
+    while first < n and (np.isnan(upsum[first]) or np.isnan(dnsum[first])):
+        first += 1
+    if first < n:
+        upDrive[first:] = _ema(upsum[first:], 5)
+        downDrive[first:] = _ema(dnsum[first:], 5)
+    tot = upDrive + downDrive
+    bullDom = np.where(tot > 0, 100.0 * upDrive / np.where(tot > 0, tot, 1.0), 50.0)
+    bearDom = 100.0 - bullDom
+    upcnt = np.zeros(n); dncnt = np.zeros(n)
+    for i in range(2, n):
+        upcnt[i] = (step[i - 2:i + 1] > 0).sum()
+        dncnt[i] = (step[i - 2:i + 1] < 0).sum()
+    disp = np.full(n, np.nan); disp[3:] = (c[3:] - c[:-3]) / atr[3:]
+    recentUp = np.zeros(n, dtype=bool); recentDown = np.zeros(n, dtype=bool)
+    for i in range(2, n):
+        recentUp[i] = upC[i - 2:i + 1].any()
+        recentDown[i] = dnC[i - 2:i + 1].any()
+    prevUp = np.concatenate([[False], c[1:] > c[:-1]])
+    prevDn = np.concatenate([[False], c[1:] < c[:-1]])
+    upReady = recentUp & (vel >= 0.10) & (upcnt >= 2) & (disp >= 0.8) & prevUp
+    dnReady = recentDown & (vel <= -0.10) & (dncnt >= 2) & (disp <= -0.8) & prevDn
+    regime = 0; flip = 0
+    bullReadyArr = np.zeros(n, dtype=bool)
+    for i in range(n):
+        if not ok[i]:
+            continue
+        if regime == 0:
+            regime = 1 if bullDom[i] >= 65 else (-1 if bearDom[i] >= 65 else 0)
+        else:
+            if regime == 1:
+                opp = bearDom[i] >= 70 and dnReady[i]
+            else:
+                opp = bullDom[i] >= 70 and upReady[i]
+            flip = flip + 1 if opp else 0
+            if flip >= 2:
+                regime = -regime
+                flip = 0
+        bullReadyArr[i] = (regime == 1) and (bullDom[i] >= 65) and upReady[i]
+    sig = np.zeros(n, dtype=bool)
+    for i in range(1, n):
+        if bullReadyArr[i] and ((not bullReadyArr[i - 1]) or (upC[i] and not upC[i - 1])):
+            sig[i] = True
+    return sig
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo}
