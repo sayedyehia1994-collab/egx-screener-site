@@ -61,6 +61,7 @@ COLS = [
     ('sector', 'sector'),
     ('industry', 'industry'),
     ('delay', 'update_mode'),
+    ('logoid', 'logoid'),
 ]
 
 # TradingView's English sector vocabulary, in the Arabic the site speaks.
@@ -143,7 +144,7 @@ def main():
         if not tick:
             continue
         for k in keys:
-            if k in ('ticker', 'name', 'sector', 'industry', 'delay'):
+            if k in ('ticker', 'name', 'sector', 'industry', 'delay', 'logoid'):
                 continue
             rec[k] = num(rec[k])
         sec = rec.get('sector')
@@ -164,7 +165,7 @@ def main():
     fields = keys + derived
     coverage = {}
     for k in fields:
-        if k in ('ticker', 'name', 'sector', 'industry', 'delay'):
+        if k in ('ticker', 'name', 'sector', 'industry', 'delay', 'logoid'):
             continue
         coverage[k] = sum(1 for r in out if r.get(k) is not None)
 
