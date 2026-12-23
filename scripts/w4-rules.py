@@ -1235,5 +1235,105 @@ def src_KJifsQdT(o, h, l, c, v):
             ev[i] = True; in_trade = True; entry_px = c[i]; ebar = i
     return ev
 
+def src_EXGh8zSg(o, h, l, c, v):
+    """Stillpoint | Pullback Trend Strategy - the strategy's long entry, source lines 44-140.
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT}
+    An adaptive two-pole trend line whose period speeds up on shocks (length 40, adaptivity
+    0.8), a slope filter of 0.25 ATR over 10 bars, and a dip that arms when the low touches
+    the trend line plus 0.25 side-deviation and the close stays above the 1.5-deviation
+    floor. Within 10 bars a bar that closes above the previous high, green, with slope still
+    up confirms. Vetoes: a storm (ATR above 1.8x its 50-bar baseline), a loud dip (average
+    pullback bar range above 1.1x normal) and a stop wider than 3.5 ATR.
+    Not carried: the position sizing and the runner trail. The port keeps one position at a
+    time and closes it on a close below the trend line by 2 ATR or on the entry stop, which
+    only affects how often a new setup can arm, not the forward returns measured.
+    """
+    n = len(c); length = 40.0; strength = 0.8; slopeLen = 10; minSlope = 0.25
+    devLen = 100; lip = 0.25; depth = 1.5; window = 10
+    atrLen = 14; baseLen = 50; quietMax = 1.1; stormMax = 1.8; stopBuf = 0.5; maxStop = 3.5; trailAtr = 2.0
+    atr = _atr(h, l, c, atrLen)
+    ret = np.zeros(n)
+    ret[1:] = np.log(c[1:] / c[:-1])
+    dn2 = np.where(ret < 0, ret, 0.0) ** 2
+    up2 = np.where(ret > 0, ret, 0.0) ** 2
+    rsDn = _ema(dn2, 100); rsUp = _ema(up2, 100)
+    bias = np.where(rsUp + rsDn > 0, (rsUp - rsDn) / np.where((rsUp + rsDn) == 0, np.nan, rsUp + rsDn), 0.0)
+    def soft(u):
+        return u * u / (1.0 + u * u)
+    trend = np.full(n, np.nan); per = np.full(n, np.nan)
+    p_prev = np.nan
+    for i in range(n):
+        p1 = trend[i - 1] if i >= 1 and not np.isnan(trend[i - 1]) else c[i]
+        p2 = trend[i - 2] if i >= 2 and not np.isnan(trend[i - 2]) else p1
+        brk = 0.0 if (np.isnan(atr[i]) or atr[i] == 0) else (c[i] - p1) / atr[i]
+        sUp = strength * (1.0 + bias[i]) / 2.0 * soft(max(brk, 0.0) / 2.0)
+        sDn = strength * (1.0 - bias[i]) / 2.0 * soft(max(-brk, 0.0) / 1.0)
+        tgt = max(length * (1.0 - sUp - sDn), 2.0)
+        pp = tgt if np.isnan(p_prev) else max(min(tgt, p_prev * 1.15), p_prev * 0.85)
+        per[i] = pp; p_prev = pp
+        a1 = np.exp(-1.414 * np.pi / pp)
+        c2 = 2.0 * a1 * np.cos(1.414 * np.pi / pp); c3 = -a1 * a1
+        trend[i] = c[i] if i < 2 else (1.0 - c2 - c3) * (c[i] + (c[i - 1] if i else c[i])) / 2.0 + c2 * p1 + c3 * p2
+    slope = np.full(n, np.nan)
+    for i in range(slopeLen, n):
+        if not np.isnan(trend[i]) and not np.isnan(trend[i - slopeLen]) and not np.isnan(atr[i]) and atr[i] > 0:
+            slope[i] = (trend[i] - trend[i - slopeLen]) / atr[i]
+    def rsum(x, k):
+        out = np.full(len(x), np.nan)
+        for i in range(k - 1, len(x)):
+            out[i] = x[i - k + 1:i + 1].sum()
+        return out
+    dist = c - trend
+    upSum = rsum(np.where(dist > 0, dist, 0.0), devLen); upCnt = rsum(np.where(dist > 0, 1.0, 0.0), devLen)
+    dnSum = rsum(np.where(dist < 0, -dist, 0.0), devLen); dnCnt = rsum(np.where(dist < 0, 1.0, 0.0), devLen)
+    sigUp = np.maximum(np.where(upCnt > 0, upSum / np.where(upCnt == 0, np.nan, upCnt) * 1.2533, atr), atr)
+    sigDn = np.maximum(np.where(dnCnt > 0, dnSum / np.where(dnCnt == 0, np.nan, dnCnt) * 1.2533, atr), atr)
+    atrPct = atr / c * 100.0
+    normal = np.full(n, np.nan)
+    for i in range(baseLen, n):
+        normal[i] = np.nanmean(atrPct[i - baseLen:i])
+    regime = np.where(normal > 0, atrPct / np.where(normal == 0, np.nan, normal), np.nan)
+    tr1 = np.empty(n); tr1[0] = h[0] - l[0]
+    for i in range(1, n):
+        tr1[i] = max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1]))
+    barVol = np.where(normal > 0, tr1 / c * 100.0 / np.where(normal == 0, np.nan, normal), np.nan)
+    ev = np.zeros(n, dtype=bool)
+    side = 0; age = 0; swing = np.nan; volSum = 0.0; volCnt = 0
+    in_pos = False; entry_px = np.nan
+    for i in range(1, n):
+        ready = i > max(devLen, baseLen + atrLen)
+        if in_pos:
+            if (not np.isnan(trend[i]) and c[i] < trend[i] - trailAtr * atr[i]) or c[i] < entry_px - maxStop * atr[i]:
+                in_pos = False
+            continue
+        if not ready or np.isnan(slope[i]) or np.isnan(sigDn[i]):
+            continue
+        flow = 1 if slope[i] > minSlope else (-1 if slope[i] < -minSlope else 0)
+        longLip = trend[i] + lip * sigDn[i]
+        longFlr = trend[i] - depth * sigDn[i]
+        touchL = l[i] <= longLip and l[i - 1] > (trend[i - 1] + lip * sigDn[i - 1]) and c[i] > longFlr
+        if side != 0:
+            age += 1
+            swing = min(swing, l[i]) if side == 1 else max(swing, h[i])
+            dipVol = volSum / volCnt if volCnt > 0 else np.nan
+            broke = c[i] < longFlr if side == 1 else False
+            turn = side == 1 and c[i] > h[i - 1] and c[i] > o[i] and flow == 1
+            if broke or flow == -side or age > window:
+                side = 0
+            elif turn:
+                risk = c[i] - (swing - stopBuf * atr[i])
+                storm = (not np.isnan(regime[i])) and regime[i] > stormMax
+                loud = not (not np.isnan(dipVol) and dipVol <= quietMax)
+                if not storm and not loud and not (risk > maxStop * atr[i]):
+                    ev[i] = True
+                    in_pos = True; entry_px = c[i]
+                side = 0
+            else:
+                volSum += 0.0 if np.isnan(barVol[i]) else barVol[i]; volCnt += 1
+        elif flow == 1 and touchL:
+            side = 1; age = 0; swing = l[i]
+            volSum = 0.0; volCnt = 0
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg}
