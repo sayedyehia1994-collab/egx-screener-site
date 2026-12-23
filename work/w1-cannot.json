@@ -714,5 +714,13 @@
  "mMspPm3W": {
   "reason": "ناقص — الكود بيستدعي دالة macd() من سكربت تاني (MACD DEUTER 2 colour) مش موجودة في المصدر، فمش قابل للنقل زي ما هو",
   "name": "Candlestick Trend Indicator v0.5 by JustUncleL"
+ },
+ "WZ8B1FIW": {
+  "reason": "مفيش إشارة دخول — كشف أشكال شارت ورسمها، مفيش تنبيه ولا شرط دخول في الكود",
+  "name": "Auto Chart Patterns [Trendoscope®]"
+ },
+ "qNDaKOxR": {
+  "reason": "مفيش إشارة دخول — التنبيه على «بيفوت محتمل» بعد ما اللون يختفي، علامة كشف مش توصية",
+  "name": "RSI (Kernel Optimized) | Flux Charts"
  }
 }
