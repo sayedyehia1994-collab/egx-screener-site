@@ -1,0 +1,585 @@
+/* الشارت — daily candles, Turtle channels, and the eight chart patterns that passed the measurement floor. */
+(function(){
+'use strict';
+
+/* ---------- tab bar (same order as index.html, الشارت active here) ---------- */
+var TABS=[
+ ['تحديث السوق','index.html#/list','M13 8a5 5 0 1 1-1.5-3.6M13.2 2.9v3.3H9.9'],
+ ['المؤشرات','index.html#/ind','M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z'],
+ ['الاختراق','index.html#/va','M3 12.5 12.5 3M6.5 3h6v6'],
+ ['الشارت','chart.html','M2 11.5l3.4-4 2.6 2.4 2.4-3.4 3.6 4.6M2 14h12'],
+ ['فيبوناتشي','index.html#/fib','M2.5 4h11M2.5 8h7.5M2.5 12h4'],
+ ['فلترة الأسهم','screener.html','M2 3h12L9.6 8.4V13l-3.2 1V8.4z'],
+ ['الأرشيف','archive.html','M2 5.2 8 2l6 3.2v6.4L8 14.8 2 11.6z']
+];
+document.getElementById('nav').innerHTML=TABS.map(function(t){
+ var on=t[0]==='الشارت';
+ return '<a class="sectab'+(on?' on':'')+'" href="'+t[1]+'"'+(on?' aria-current="page"':'')+
+  '><svg viewBox="0 0 16 16" aria-hidden="true"><path d="'+t[2]+'" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>'+t[0]+'</span></a>';
+}).join('');
+
+/* ---------- pattern engine: port of the catalogue rules (pattern-rules.py) ---------- */
+var K=3, ATR_N=14;
+function atrArr(h,l,c){
+  var n=c.length,tr=new Array(n),out=new Array(n),i,sum=0;
+  tr[0]=h[0]-l[0];
+  for(i=1;i<n;i++) tr[i]=Math.max(h[i]-l[i],Math.abs(h[i]-c[i-1]),Math.abs(l[i]-c[i-1]));
+  for(i=0;i<n;i++){ sum+=tr[i]; if(i>=ATR_N) sum-=tr[i-ATR_N]; out[i]=(i>=ATR_N-1)?sum/ATR_N:NaN; }
+  return out;
+}
+function pivotsOf(h,l,k){
+  var n=h.length,ph=[],pl=[],i,j,isH,isL;
+  for(i=k;i<n-k;i++){
+    isH=true; isL=true;
+    for(j=i-k;j<=i+k;j++){ if(j===i) continue; if(h[j]>=h[i]) isH=false; if(l[j]<=l[i]) isL=false; }
+    if(isH) ph.push(i); if(isL) pl.push(i);
+  }
+  return {ph:ph,pl:pl};
+}
+function mergePiv(ph,pl,h,l){
+  var m=[],i;
+  for(i=0;i<ph.length;i++) m.push([ph[i],h[ph[i]],1]);
+  for(i=0;i<pl.length;i++) m.push([pl[i],l[pl[i]],-1]);
+  m.sort(function(a,b){return (a[0]-b[0])||(a[1]-b[1])||(a[2]-b[2]);});
+  var out=[];
+  for(i=0;i<m.length;i++){
+    var q=m[i], last=out[out.length-1];
+    if(last && last[2]===q[2]){ if((q[2]===1&&q[1]>=last[1])||(q[2]===-1&&q[1]<=last[1])) out[out.length-1]=q; }
+    else out.push(q);
+  }
+  return out;
+}
+function makeCtx(o,h,l,c,v){
+  var pv=pivotsOf(h,l,K);
+  return {o:o,h:h,l:l,c:c,v:v,n:c.length,atr:atrArr(h,l,c),piv:mergePiv(pv.ph,pv.pl,h,l),ph:pv.ph,pl:pv.pl};
+}
+function crossUp(c,level,s,e){
+  var n=c.length; e=Math.min(e,n); var j=Math.max(1,s);
+  while(j<e){ if(c[j]>level && c[j-1]<=level) return j; j++; }
+  return -1;
+}
+function crossLine(c,i0,p0,slope,s,e){
+  var n=c.length; e=Math.min(e,n); var j=Math.max(1,s);
+  while(j<e){
+    var lv=p0+slope*(j-i0), lvp=p0+slope*(j-1-i0);
+    if(c[j]>lv && c[j-1]<=lvp) return j;
+    j++;
+  }
+  return -1;
+}
+function tol(x,i,p,mult,floor){
+  var a=x.atr[i]; if(!isFinite(a)||a<=0) a=p*0.02;
+  return Math.max(floor,mult*a/p);
+}
+function priorDown(c,i,bars,drop){
+  if(i<bars) return false;
+  return c[i]/c[i-bars]-1<=drop;
+}
+function twoLines(x,t){
+  var P=x.piv, hs=[],ls=[],i,q;
+  for(i=Math.max(0,t-5);i<=t;i++){ q=P[i]; (q[2]===1?hs:ls).push(q); }
+  if(hs.length<2||ls.length<2) return null;
+  var H1=hs[hs.length-2],H2=hs[hs.length-1],L1=ls[ls.length-2],L2=ls[ls.length-1];
+  if(H1[0]===H2[0]||L1[0]===L2[0]) return null;
+  return {ih1:H1[0],ph1:H1[1],ih2:H2[0],ph2:H2[1],il1:L1[0],pl1:L1[1],il2:L2[0],pl2:L2[1]};
+}
+
+function ascTriangle(x){
+  var out=[],P=x.piv,c=x.c,t,g;
+  for(t=3;t<P.length;t++){
+    g=twoLines(x,t); if(!g) continue;
+    var span=Math.max(g.ih2,g.il2)-Math.min(g.ih1,g.il1);
+    if(span<10||span>150) continue;
+    if(g.il2<=g.il1) continue;
+    if(Math.abs(g.ph2-g.ph1)/g.ph1>0.03) continue;
+    if(g.pl2<=g.pl1) continue;
+    var level=Math.max(g.ph1,g.ph2), iend=Math.max(g.ih2,g.il2);
+    var j=crossUp(c,level,iend+K,iend+K+20);
+    if(j>0) out.push({j:j,h1:[g.ih1,g.ph1],h2:[g.ih2,g.ph2],l1:[g.il1,g.pl1],l2:[g.il2,g.pl2],level:level,iend:iend});
+  }
+  return out;
+}
+function rectangle(x){
+  var out=[],P=x.piv,c=x.c,t,g;
+  for(t=3;t<P.length;t++){
+    g=twoLines(x,t); if(!g) continue;
+    var span=Math.max(g.ih2,g.il2)-Math.min(g.ih1,g.il1);
+    if(span<10||span>150) continue;
+    if(Math.abs(g.ph2-g.ph1)/g.ph1>0.04) continue;
+    if(Math.abs(g.pl2-g.pl1)/g.pl1>0.04) continue;
+    var level=Math.max(g.ph1,g.ph2), floor=Math.min(g.pl1,g.pl2);
+    var height=(level-floor)/level;
+    if(height<0.04||height>0.60) continue;
+    var iend=Math.max(g.ih2,g.il2), j=crossUp(c,level,iend+K,iend+K+20);
+    if(j>0) out.push({j:j,h1:[g.ih1,g.ph1],h2:[g.ih2,g.ph2],l1:[g.il1,g.pl1],l2:[g.il2,g.pl2],level:level,floor:floor,iend:iend});
+  }
+  return out;
+}
+function broadening(x){
+  var out=[],P=x.piv,c=x.c,t,g;
+  for(t=3;t<P.length;t++){
+    g=twoLines(x,t); if(!g) continue;
+    var span=Math.max(g.ih2,g.il2)-Math.min(g.ih1,g.il1);
+    if(span<10||span>200) continue;
+    if(g.ih2<=g.ih1||g.il2<=g.il1) continue;
+    var sh=(g.ph2-g.ph1)/(g.ih2-g.ih1), sl=(g.pl2-g.pl1)/(g.il2-g.il1);
+    if(sh<=0||sl>=0) continue;
+    var iend=Math.max(g.ih2,g.il2), j=crossLine(c,g.ih1,g.ph1,sh,iend+K,iend+K+20);
+    if(j>0) out.push({j:j,up:[g.ih1,g.ph1,sh],dn:[g.il1,g.pl1,sl],iend:iend});
+  }
+  return out;
+}
+function abcdBull(x){
+  var out=[],P=x.piv,c=x.c,t,w;
+  for(t=2;t<P.length;t++){
+    w=P.slice(t-2,t+1);
+    if(w[0][2]!==-1||w[1][2]!==1||w[2][2]!==-1) continue;
+    var A=w[0],B=w[1],C=w[2], ab=B[1]-A[1];
+    if(ab<=0) continue;
+    if(C[0]-A[0]<8||C[0]-A[0]>150) continue;
+    var retr=(B[1]-C[1])/ab;
+    if(retr<0.382||retr>0.886) continue;
+    if((C[1]-A[1])/ab < -0.1) continue;
+    var j=crossUp(c,B[1],C[0]+K,C[0]+K+15);
+    if(j>0) out.push({j:j,A:[A[0],A[1]],B:[B[0],B[1]],C:[C[0],C[1]],level:B[1]});
+  }
+  return out;
+}
+function poleFlag(x,minPole,maxFlag,minFlag,maxRetr,converging){
+  var out=[],n=x.n,c=x.c,h=x.h,l=x.l,i,p,j;
+  for(i=0;i<x.ph.length;i++){
+    p=x.ph[i];
+    if(p<22||p>=n-4) continue;
+    var lo=Infinity;
+    for(j=Math.max(0,p-20);j<=p;j++) lo=Math.min(lo,l[j]);
+    var top=h[p];
+    if(lo<=0||top/lo-1<minPole) continue;
+    var hi=top;
+    for(j=p+1;j<Math.min(n,p+maxFlag+2);j++){
+      if(j-p>=minFlag){
+        var segLow=Infinity;
+        for(var q=p+1;q<j;q++) segLow=Math.min(segLow,l[q]);
+        var ok=(top-segLow)/(top-lo)<=maxRetr;
+        if(converging && j-p>=5){
+          var first=0,last=0,f1=Infinity,l1=-Infinity,f2=Infinity,l2=-Infinity;
+          for(q=p+1;q<=p+3;q++){ f1=Math.min(f1,l[q]); l1=Math.max(l1,h[q]); }
+          for(q=j-3;q<j;q++){ f2=Math.min(f2,l[q]); l2=Math.max(l2,h[q]); }
+          first=l1-f1; last=l2-f2;
+          ok=ok && last<=0.6*first;
+        }
+        if(ok && c[j]>hi){ out.push({j:j,p:p,lo:lo,top:top,segLow:segLow}); break; }
+      }
+      if(h[j]>hi) hi=h[j];
+    }
+  }
+  return out;
+}
+function bullFlag(x){ return poleFlag(x,0.10,25,4,0.45,false); }
+function bullPennant(x){ return poleFlag(x,0.10,20,5,0.45,true); }
+function quadFit(seg){
+  var n=seg.length,i,x,x2,y,s0=n,s1=0,s2=0,s3=0,s4=0,t0=0,t1=0,t2=0;
+  for(i=0;i<n;i++){ x=i; x2=x*x; y=seg[i]; s1+=x; s2+=x2; s3+=x2*x; s4+=x2*x2; t0+=y; t1+=x*y; t2+=x2*y; }
+  function det(a,b,c,d,e,f,g,h,k){ return a*(e*k-f*h)-b*(d*k-f*g)+c*(d*h-e*g); }
+  var D=det(s4,s3,s2, s3,s2,s1, s2,s1,s0);
+  if(!isFinite(D)||Math.abs(D)<1e-12) return null;
+  var D2=det(t2,s3,s2, t1,s2,s1, t0,s1,s0);
+  var D1=det(s4,t2,s2, s3,t1,s1, s2,t0,s0);
+  var D0=det(s4,s3,t2, s3,s2,t1, s2,s1,t0);
+  return [D2/D,D1/D,D0/D];
+}
+function roundingBottom(x){
+  var out=[],c=x.c,n=x.n,i;
+  for(var q=0;q<x.pl.length;q++){
+    i=x.pl[q];
+    if(i<32||i+30>=n) continue;
+    var seg=c.slice(i-30,i+31), f=quadFit(seg);
+    if(!f) continue;
+    var a2=f[0],a1=f[1],a0=f[2];
+    if(a2<=0) continue;
+    var v=-a1/(2*a2);
+    if(v<10||v>50) continue;
+    var bot=a0+a1*v+a2*v*v;
+    var left=Math.max.apply(null,seg.slice(0,6)), right=Math.max.apply(null,seg.slice(seg.length-6));
+    if(left<=0||right<=0) continue;
+    var depth=(Math.min(left,right)-bot)/Math.min(left,right);
+    if(depth<0.08||depth>0.45) continue;
+    if(right<left*0.90) continue;
+    var ss=0;
+    for(var t2=0;t2<seg.length;t2++){ var fit=a0+a1*t2+a2*t2*t2; ss+=(seg[t2]-fit)*(seg[t2]-fit); }
+    if(Math.sqrt(ss/seg.length)>0.6*(Math.min(left,right)-bot)) continue;
+    var level=Math.max(left,right), j=crossUp(c,level,i+28,i+45);
+    if(j>0) out.push({j:j,i0:i-30,i1:i+30,a2:a2,a1:a1,a0:a0,level:level,bottom:bot});
+  }
+  return out;
+}
+function cupHandle(x){
+  var out=[],c=x.c,l=x.l,n=x.n,i,W,HL;
+  for(i=0;i<x.ph.length;i++){
+    var r=x.ph[i];
+    if(r<45||r+4>=n) continue;
+    var rim=c[r]; if(rim<=0) continue;
+    var pick=null;
+    var widths=[40,60,80,100];
+    for(var wi=0;wi<widths.length;wi++){
+      W=widths[wi];
+      if(r-W<5) continue;
+      var seg=c.slice(r-W,r+1), bi=0, mn=seg[0];
+      for(var q=1;q<seg.length;q++) if(seg[q]<mn){ mn=seg[q]; bi=q; }
+      if(bi<0.25*W||bi>0.75*W) continue;
+      var depth=(rim-mn)/rim;
+      if(depth<0.10||depth>0.40) continue;
+      var lw=Math.max(5,Math.floor(W/6)), leftMax=-Infinity;
+      for(q=r-W;q<r-W+lw;q++) leftMax=Math.max(leftMax,c[q]);
+      if(leftMax<rim*0.90) continue;
+      var cnt=0;
+      for(q=0;q<seg.length;q++) if(seg[q]-mn<=depth*rim/3) cnt++;
+      if(cnt/seg.length<0.15) continue;
+      pick={W:W,depth:depth,low:mn}; break;
+    }
+    if(!pick) continue;
+    for(HL=3;HL<=15;HL++){
+      if(r+HL>=n) break;
+      var hsMin=Infinity;
+      for(var q2=r+1;q2<=r+HL;q2++) hsMin=Math.min(hsMin,l[q2]);
+      if((rim-hsMin)/(pick.depth*rim)>0.5) break;
+      if(hsMin<rim*(1-pick.depth*0.5)) break;
+      var j=crossUp(c,rim,r+HL,r+HL+8);
+      if(j>0){ out.push({j:j,r:r,W:pick.W,depth:pick.depth,rim:rim,low:pick.low,handleLow:hsMin}); break; }
+    }
+  }
+  return out;
+}
+
+/* ---------- the eight patterns that passed the floor (n>=300, |t|>=2, both halves one side) ---------- */
+var PATS=[
+ {id:'broadening',ar:'توسع (ميجافون)',grade:'ممتاز',gc:'g3',n:1080,ex:1.02,t:3.97,h1:0.88,h2:1.16,fn:broadening},
+ {id:'asc_triangle',ar:'مثلث صاعد',grade:'جيد جدًا',gc:'g',n:2884,ex:0.80,t:5.96,h1:0.69,h2:0.91,fn:ascTriangle},
+ {id:'bull_pennant',ar:'رايه صاعدة',grade:'جيد جدًا',gc:'g',n:489,ex:0.69,t:2.00,h1:0.51,h2:0.86,fn:bullPennant},
+ {id:'rounding_bottom',ar:'قاع مستدير',grade:'جيد جدًا',gc:'g',n:1246,ex:0.62,t:2.58,h1:0.37,h2:0.88,fn:roundingBottom},
+ {id:'abcd_bull',ar:'AB=CD',grade:'جيد جدًا',gc:'g',n:3394,ex:0.61,t:4.90,h1:0.53,h2:0.68,fn:abcdBull},
+ {id:'bull_flag',ar:'علم صاعد',grade:'جيد',gc:'g2',n:3996,ex:0.57,t:4.59,h1:0.64,h2:0.50,fn:bullFlag},
+ {id:'rectangle',ar:'مستطيل (كسر لأعلى)',grade:'جيد',gc:'g2',n:2113,ex:0.54,t:3.60,h1:0.48,h2:0.59,fn:rectangle},
+ {id:'cup_handle',ar:'كوب وعروة',grade:'جيد',gc:'g2',n:3711,ex:0.54,t:4.94,h1:0.29,h2:0.78,fn:cupHandle}
+];
+
+/* ---------- chart drawing ---------- */
+var cv=document.getElementById('cv'), cx=cv.getContext('2d');
+var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var S={bars:null,up20:null,lo10:null,turtle:true,pats:true,drawings:[],ctx:null,ticker:null,asof:''};
+function f2(x){return (Math.round(x*100)/100).toFixed(2)}
+var MONTHS_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function dAr(iso){
+  var p=String(iso||'').split('-');
+  if(p.length!==3) return iso||'';
+  return parseInt(p[2],10)+' '+MONTHS_AR[parseInt(p[1],10)-1]+' '+p[0];
+}
+
+function drawShape(p,inst,g){
+  var X=g.X,Y=g.Y,st=g.st,i0=g.i0;
+  cx.lineWidth=p===g.newest?1.8:1.3;
+  cx.strokeStyle='#ffb74d';
+  cx.globalAlpha=p===g.newest?1:0.72;
+  var id=inst.id;
+  if(id==='asc_triangle'){
+    var lvl=inst.level, j=inst.j, h1=inst.h1, l1=inst.l1, l2=inst.l2, h2=inst.h2;
+    cx.beginPath(); cx.moveTo(X(h1[0]),Y(h1[1])); cx.lineTo(X(l1[0]),Y(l1[1]));
+    cx.lineTo(X(l2[0]),Y(l2[1])); cx.lineTo(X(h2[0]),Y(h2[1])); cx.closePath();
+    cx.fillStyle='rgba(255,183,77,.07)'; cx.fill();
+    cx.beginPath(); cx.moveTo(X(h1[0]),Y(lvl)); cx.lineTo(X(j),Y(lvl)); cx.stroke();
+    var slope=(l2[1]-l1[1])/(l2[0]-l1[0]);
+    cx.beginPath(); cx.moveTo(X(l1[0]),Y(l1[1])); cx.lineTo(X(j),Y(l1[1]+slope*(j-l1[0]))); cx.stroke();
+    cx.beginPath(); cx.moveTo(X(h1[0]),Y(h1[1])); cx.lineTo(X(h2[0]),Y(h2[1])); cx.stroke();
+  } else if(id==='rectangle'){
+    cx.beginPath(); cx.moveTo(X(inst.h1[0]),Y(inst.level)); cx.lineTo(X(inst.j),Y(inst.level)); cx.stroke();
+    cx.beginPath(); cx.moveTo(X(inst.l1[0]),Y(inst.floor)); cx.lineTo(X(inst.j),Y(inst.floor)); cx.stroke();
+    cx.fillStyle='rgba(255,183,77,.06)';
+    cx.fillRect(Math.min(X(inst.h1[0]),X(inst.j)),Y(inst.level),Math.abs(X(inst.j)-X(inst.h1[0])),Y(inst.floor)-Y(inst.level));
+  } else if(id==='broadening'){
+    var up=inst.up, dn=inst.dn, e=inst.j;
+    cx.beginPath(); cx.moveTo(X(up[0]),Y(up[1])); cx.lineTo(X(e),Y(up[1]+up[2]*(e-up[0]))); cx.stroke();
+    cx.beginPath(); cx.moveTo(X(dn[0]),Y(dn[1])); cx.lineTo(X(e),Y(dn[1]+dn[2]*(e-dn[0]))); cx.stroke();
+  } else if(id==='rounding_bottom'){
+    cx.beginPath();
+    for(var i=inst.i0;i<=inst.i1;i++){
+      var x=i-inst.i0, yy=inst.a0+inst.a1*x+inst.a2*x*x;
+      if(i===inst.i0) cx.moveTo(X(i),Y(yy)); else cx.lineTo(X(i),Y(yy));
+    }
+    cx.stroke();
+    cx.beginPath(); cx.moveTo(X(inst.i1-8),Y(inst.level)); cx.lineTo(X(inst.j),Y(inst.level)); cx.stroke();
+  } else if(id==='cup_handle'){
+    cx.beginPath();
+    for(var k=inst.r-inst.W;k<=inst.r;k++){
+      if(k===inst.r-inst.W) cx.moveTo(X(k),Y(S.ctx.c[k])); else cx.lineTo(X(k),Y(S.ctx.c[k]));
+    }
+    cx.stroke();
+    cx.beginPath(); cx.moveTo(X(inst.r),Y(inst.rim)); cx.lineTo(X(inst.j),Y(inst.rim)); cx.stroke();
+    cx.beginPath(); cx.moveTo(X(inst.r+1),Y(inst.handleLow)); cx.lineTo(X(inst.j-1),Y(inst.handleLow)); cx.stroke();
+  } else if(id==='bull_flag'||id==='bull_pennant'){
+    cx.beginPath(); cx.moveTo(X(inst.p-20),Y(inst.lo)); cx.lineTo(X(inst.p),Y(inst.top)); cx.stroke();
+    cx.beginPath(); cx.moveTo(X(inst.p),Y(inst.top)); cx.lineTo(X(inst.j),Y(inst.top)); cx.stroke();
+    cx.beginPath(); cx.moveTo(X(inst.p),Y(inst.segLow)); cx.lineTo(X(inst.j),Y(inst.segLow)); cx.stroke();
+    if(id==='bull_pennant'){
+      cx.beginPath(); cx.moveTo(X(inst.p),Y(inst.top)); cx.lineTo(X(inst.j),Y(inst.segLow)); cx.stroke();
+    }
+  } else if(id==='abcd_bull'){
+    cx.beginPath(); cx.moveTo(X(inst.A[0]),Y(inst.A[1])); cx.lineTo(X(inst.B[0]),Y(inst.B[1]));
+    cx.lineTo(X(inst.C[0]),Y(inst.C[1])); cx.lineTo(X(inst.j),Y(inst.B[1])); cx.stroke();
+    cx.beginPath(); cx.moveTo(X(inst.C[0]),Y(inst.level)); cx.lineTo(X(inst.j),Y(inst.level)); cx.stroke();
+  }
+  /* trigger marker */
+  var bx=X(inst.j), by=Y(S.bars[inst.j].l)+11;
+  cx.beginPath(); cx.moveTo(bx,by-6); cx.lineTo(bx-4,by+1); cx.lineTo(bx+4,by+1); cx.closePath();
+  cx.fillStyle='#ffb74d'; cx.fill();
+  cx.globalAlpha=1;
+}
+
+function drawChart(){
+  var W=cv.parentNode.clientWidth;
+  if(W<200||!S.bars) return;
+  var mob=W<520, H=mob?340:470, dpr=2;
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.height=H+'px';
+  cx.setTransform(dpr,0,0,dpr,0,0);
+  var B=S.bars, N0=B.length, NB=mob?44:80, i0=Math.max(0,N0-NB), n=N0-i0;
+  var axR=mob?40:50, axB=19, volH=mob?38:56;
+  var x0=5,x1=W-axR,y0=7,y1=H-axB-volH-5,vy0=y1+5,vy1=H-axB;
+  var hi=-Infinity,lo=Infinity,i;
+  for(i=i0;i<N0;i++){ if(B[i].h>hi) hi=B[i].h; if(B[i].l<lo) lo=B[i].l; }
+  var pad=(hi-lo)*0.05; hi+=pad; lo-=pad;
+  var st=(x1-x0)/n;
+  function X(g){return x0+(g-i0+0.5)*st}
+  function Y(p){return y1-(p-lo)/(hi-lo)*(y1-y0)}
+  cx.fillStyle='#131722'; cx.fillRect(0,0,W,H);
+  cx.font='10px system-ui,sans-serif';
+  var lc=B[N0-1].c, lcY=Y(lc);
+  for(var k=0;k<=5;k++){
+    var p=lo+(hi-lo)*k/5, y=Math.round(Y(p))+0.5;
+    cx.strokeStyle='#1e222d'; cx.lineWidth=1;
+    cx.beginPath(); cx.moveTo(x0,y); cx.lineTo(x1,y); cx.stroke();
+    if(Math.abs(y-lcY)>10){ cx.fillStyle='#787b86'; cx.textAlign='left'; cx.fillText(f2(p),x1+6,y+3.5); }
+  }
+  var placed=[],lastM=-1;
+  function place(g,label){
+    var xx=X(g);
+    if(xx<26||xx>x1-16) return;
+    for(var q=0;q<placed.length;q++) if(Math.abs(placed[q]-xx)<36) return;
+    placed.push(xx);
+    cx.strokeStyle='#1e222d'; cx.lineWidth=1;
+    cx.beginPath(); cx.moveTo(Math.round(xx)+0.5,y0); cx.lineTo(Math.round(xx)+0.5,vy1); cx.stroke();
+    cx.fillStyle='#787b86'; cx.textAlign='center'; cx.fillText(label,xx,H-5);
+  }
+  for(i=i0;i<N0;i++){ var mo=new Date(B[i].d+'T00:00:00Z').getUTCMonth(); if(mo!==lastM){ place(i,MONTHS[mo]); lastM=mo; } }
+  for(i=i0;i<N0;i+=12) place(i,String(new Date(B[i].d+'T00:00:00Z').getUTCDate()));
+  var vmax=0; for(i=i0;i<N0;i++) if(B[i].v>vmax) vmax=B[i].v;
+  for(i=i0;i<N0;i++){
+    var b=B[i], bh=vmax?b.v/vmax*(vy1-vy0):0, bw=Math.max(1.2,st*0.62);
+    cx.fillStyle=(b.c>=b.o?'rgba(38,166,154,.40)':'rgba(239,83,80,.40)');
+    cx.fillRect(X(i)-bw/2,vy1-bh,bw,bh);
+  }
+  if(S.turtle){
+    function step(arr,color){
+      cx.strokeStyle=color; cx.lineWidth=1.2; cx.globalAlpha=.9; cx.beginPath();
+      var started=false;
+      for(var q=i0;q<N0;q++){
+        var val=arr[q]; if(val==null) continue;
+        var yy=Y(val);
+        if(!started){ cx.moveTo(X(q)-st/2,yy); started=true; } else cx.lineTo(X(q)-st/2,yy);
+        cx.lineTo(X(q)+st/2,yy);
+      }
+      cx.stroke(); cx.globalAlpha=1;
+    }
+    step(S.up20,'#2962ff'); step(S.lo10,'#ff9800');
+  }
+  if(S.pats&&S.drawings.length){
+    var newest=null,q2;
+    for(q2=0;q2<S.drawings.length;q2++) if(!newest||S.drawings[q2].inst.j>newest) newest=S.drawings[q2].inst.j;
+    var g={X:X,Y:Y,st:st,i0:i0,newest:newest};
+    for(q2=0;q2<S.drawings.length;q2++){ var d=S.drawings[q2]; d.inst.id=d.pat.id; drawShape(d.pat,d.inst,g); }
+  }
+  for(i=i0;i<N0;i++){
+    var bb=B[i], x=X(i), bw2=Math.max(1.3,st*0.66), up=bb.c>=bb.o;
+    cx.strokeStyle=up?'#26a69a':'#ef5350'; cx.fillStyle=up?'#26a69a':'#ef5350'; cx.lineWidth=1;
+    cx.beginPath(); cx.moveTo(Math.round(x)+0.5,Y(bb.h)); cx.lineTo(Math.round(x)+0.5,Y(bb.l)); cx.stroke();
+    var yt=Y(Math.max(bb.o,bb.c)), yb=Y(Math.min(bb.o,bb.c));
+    cx.fillRect(x-bw2/2,yt,bw2,Math.max(1,yb-yt));
+  }
+  cx.setLineDash([3,3]); cx.strokeStyle='#26a69a'; cx.lineWidth=1;
+  cx.beginPath(); cx.moveTo(x0,lcY); cx.lineTo(x1,lcY); cx.stroke(); cx.setLineDash([]);
+  cx.fillStyle='#26a69a'; cx.fillRect(x1,lcY-8,axR,16);
+  cx.fillStyle='#131722'; cx.font='bold 10px system-ui,sans-serif'; cx.textAlign='left';
+  cx.fillText(f2(lc),x1+5,lcY+3.5);
+  cx.strokeStyle='#2a2e39'; cx.lineWidth=1;
+  cx.beginPath(); cx.moveTo(x1+0.5,0); cx.lineTo(x1+0.5,H-axB); cx.stroke();
+  cx.beginPath(); cx.moveTo(0,H-axB+0.5); cx.lineTo(W,H-axB+0.5); cx.stroke();
+  /* pattern labels */
+  cx.font='10px system-ui,sans-serif';
+  var boxes=[];
+  for(i=0;i<S.drawings.length;i++){
+    var dd=S.drawings[i], lx=X(dd.inst.j), ly=Y(S.bars[dd.inst.j].h)-14;
+    var txt=dd.pat.ar, wdt=cx.measureText(txt).width+8;
+    var box={x:lx-wdt/2,y:ly-11,w:wdt,h:14}, clash=false;
+    for(var z=0;z<boxes.length;z++){ var o=boxes[z];
+      if(box.x<o.x+o.w&&box.x+box.w>o.x&&box.y<o.y+o.h&&box.y+box.h>o.y){ clash=true; break; } }
+    if(clash||lx<30||lx>x1-30) continue;
+    boxes.push(box);
+    cx.fillStyle='rgba(19,23,34,.85)'; cx.fillRect(box.x,box.y,box.w,box.h);
+    cx.strokeStyle='rgba(255,183,77,.55)'; cx.lineWidth=1; cx.strokeRect(box.x+0.5,box.y+0.5,box.w-1,box.h-1);
+    cx.fillStyle='#ffb74d'; cx.textAlign='center'; cx.fillText(txt,lx,box.y+10);
+  }
+}
+
+/* ---------- page wiring ---------- */
+var DATA=null, NAMES=null, ASOF='';
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function refreshDrawings(){
+  if(!S.bars) { S.drawings=[]; return; }
+  var W=cv.parentNode.clientWidth||880, mob=W<520, NB=mob?44:80;
+  var i0=Math.max(0,S.bars.length-NB), cands=[], i;
+  for(i=0;i<PATS.length;i++){
+    var arr=S.insts[PATS[i].id];
+    if(!arr||!arr.length) continue;
+    var last=arr[arr.length-1];
+    if(last.j>=i0) cands.push({pat:PATS[i],inst:last});
+  }
+  cands.sort(function(a,b){return b.inst.j-a.inst.j;});
+  S.drawings=cands.slice(0,2);
+}
+
+function renderRead(){
+  var rows=[];
+  if(S.turtle){
+    rows.push('<div class="rrow"><b>قنوات السلاحف 20/10</b><span class="g">جيد</span> '+
+      'مؤشر متقاس: <bdi>+0.50</bdi> نقطة بعد 5 جلسات، <bdi>t 6.11</bdi>، <bdi>7,264</bdi> إشارة. '+
+      'أعلى 20 جلسة <bdi>'+f2(S.up20[S.up20.length-1])+'</bdi> وأدنى 10 جلسات <bdi>'+f2(S.lo10[S.lo10.length-1])+'</bdi>.</div>');
+  }
+  if(S.pats&&S.drawings.length){
+    for(var i=0;i<S.drawings.length;i++){
+      var d=S.drawings[i], p=d.pat, inst=d.inst;
+      rows.push('<div class="rrow"><b>'+p.ar+'</b><span class="g '+p.gc+'">'+p.grade+'</span> '+
+        'مرسوم على شموع '+esc(S.ticker)+' — الاختراق <bdi>'+dAr(S.bars[inst.j].d)+'</bdi>. '+
+        'الكتالوج: <bdi>'+p.n.toLocaleString('en-US')+'</bdi> حالة، فائض <bdi>'+p.ex.toFixed(2)+'</bdi> نقطة بعد 5 جلسات، '+
+        '<bdi>t '+p.t.toFixed(2)+'</bdi>، النصفين <bdi>+'+p.h1.toFixed(2)+'</bdi> و<bdi>+'+p.h2.toFixed(2)+'</bdi>.</div>');
+    }
+  } else if(S.pats){
+    rows.push('<div class="rrow">مفيش نموذج من الثمانية ظاهر في الجزء المعروض من شموع '+esc(S.ticker)+'.</div>');
+  }
+  el('read').innerHTML=rows.join('')||'<div class="rrow">—</div>';
+}
+
+function renderPanel(){
+  var html='', shown=0, i;
+  for(i=0;i<PATS.length;i++){
+    var p=PATS[i], arr=S.insts[p.id]||[], last=arr.length?arr[arr.length-1]:null;
+    var drawn=false, k;
+    for(k=0;k<S.drawings.length;k++) if(S.drawings[k].pat.id===p.id) drawn=true;
+    if(drawn) shown++;
+    var status;
+    if(!arr.length) status='<span class="nd">مش ظاهر في 250 جلسة</span>';
+    else if(drawn) status='<span class="d">مرسوم على الشارت · '+dAr(S.bars[last.j].d)+'</span>';
+    else status='<span class="nd">آخر ظهور '+dAr(S.bars[last.j].d)+'</span>';
+    html+='<div class="pat"><div class="top"><b>'+p.ar+'</b>'+
+      '<span class="g '+p.gc+' gr">'+p.grade+'</span></div>'+
+      '<div class="m"><bdi>'+p.n.toLocaleString('en-US')+'</bdi> حالة · فائض <bdi>+'+p.ex.toFixed(2)+'</bdi> نقطة بعد 5 جلسات · '+
+      '<bdi>t '+p.t.toFixed(2)+'</bdi> · النصفين <bdi>+'+p.h1.toFixed(2)+'</bdi>/<bdi>+'+p.h2.toFixed(2)+'</bdi><br>'+status+'</div></div>';
+  }
+  el('pats').innerHTML=html;
+  el('patCount').textContent=shown+' من 8 مرسومين على الشارت دلوقتي';
+}
+
+function renderHead(){
+  var b=S.bars, last=b[b.length-1], prev=b[b.length-2];
+  var chg=last.c-prev.c, chgp=prev.c?chg/prev.c*100:0, cls=chg>=0?'up':'dn';
+  var nm=(NAMES&&NAMES.names&&NAMES.names[S.ticker])?NAMES.names[S.ticker].ar:S.ticker;
+  el('lg').textContent=S.ticker.slice(0,2);
+  el('tk').textContent=S.ticker;
+  el('nm').textContent=nm; el('nm').title=nm;
+  var px=el('px'), cg=el('chg');
+  px.textContent=f2(last.c); px.className='p '+cls;
+  cg.textContent=(chg>=0?'+':'')+f2(chg)+' ('+(chgp>=0?'+':'')+chgp.toFixed(2)+'%)'; cg.className='c '+cls;
+  el('symTxt').textContent=S.ticker+' · EGX';
+  el('legSym').textContent=S.ticker+' · 1D · EGX';
+  el('legOHLC').innerHTML='O '+f2(last.o)+' &nbsp;H '+f2(last.h)+' &nbsp;L '+f2(last.l)+' &nbsp;C <span style="color:'+(last.c>=last.o?'#26a69a':'#ef5350')+'">'+f2(last.c)+'</span>'+
+    ' &nbsp;<span style="color:'+(chg>=0?'#26a69a':'#ef5350')+'">'+(chg>=0?'+':'')+f2(chg)+' ('+(chgp>=0?'+':'')+chgp.toFixed(2)+'%)</span>';
+  el('legInd').innerHTML=S.turtle?('<span class="k" style="background:#2962ff"></span><span dir="rtl">قنوات السلاحف 20/10</span><span class="l2" dir="ltr">'+f2(S.up20[S.up20.length-1])+' · '+f2(S.lo10[S.lo10.length-1])+'</span>'):'';
+  el('sess').innerHTML='آخر جلسة <b>'+dAr(ASOF||last.d)+'</b> · شموع يومية حقيقية من داتا المنصة · <b>'+b.length+'</b> جلسة للسهم ده';
+  el('foot').innerHTML='<b>حد النماذج المستخدم:</b> عدد الحالات n ≥ 300، و|t| ≥ 2، والنصفين (أول وتاني نص العينة) في نفس الاتجاه. '+
+    'ثمانية نماذج عدّت من ٢٢ اتقاسوا. الحد الأعلى بتاع كتالوج المؤشرات (5,000 حالة) مفيش نموذج وصله، فمش مستخدم هنا. '+
+    'كل الأرقام من كتالوج الأنماط المتقاس على 210 سهم و4,977 جلسة.<br>'+
+    '<b>المصدر:</b> ohlc.json (شموع يومية، آخر تحديث '+dAr(ASOF)+') — نفس ملف المنصة. الرسم بيحسب النماذج على شموع السهم نفسه كل مرة، مش صور محفوظة.';
+}
+
+function loadTicker(tk){
+  if(!DATA) return;
+  tk=(tk||'').toUpperCase();
+  if(!DATA.tickers[tk]){
+    el('sess').innerHTML='مفيش شموع للسهم <b>'+esc(tk)+'</b> في داتا المنصة.';
+    return;
+  }
+  S.ticker=tk;
+  var t=DATA.tickers[tk], i;
+  S.bars=[];
+  for(i=0;i<t.d.length;i++) S.bars.push({d:t.d[i],o:t.o[i],h:t.h[i],l:t.l[i],c:t.c[i],v:t.v[i]});
+  S.up20=new Array(S.bars.length); S.lo10=new Array(S.bars.length);
+  for(i=0;i<S.bars.length;i++){
+    if(i>=19){ var mx=-Infinity; for(var q=i-19;q<=i;q++) mx=Math.max(mx,S.bars[i-(i-q)].h); S.up20[i]=mx; }
+    if(i>=9){ var mn=Infinity; for(var q2=i-9;q2<=i;q2++) mn=Math.min(mn,S.bars[q2].l); S.lo10[i]=mn; }
+  }
+  S.ctx=makeCtx(S.bars.map(function(b){return b.o}),S.bars.map(function(b){return b.h}),
+                S.bars.map(function(b){return b.l}),S.bars.map(function(b){return b.c}),
+                S.bars.map(function(b){return b.v}));
+  S.insts={};
+  for(i=0;i<PATS.length;i++){
+    var list=[];
+    try{ list=PATS[i].fn(S.ctx)||[]; }catch(e){ list=[]; }
+    var seen={}, uniq=[];
+    for(var u=0;u<list.length;u++){ if(!seen[list[u].j]){ seen[list[u].j]=1; uniq.push(list[u]); } }
+    S.insts[PATS[i].id]=uniq;
+  }
+  el('q').value=tk;
+  try{ history.replaceState(null,'','chart.html?ticker='+encodeURIComponent(tk)); }catch(e){}
+  refreshDrawings(); renderHead(); renderRead(); renderPanel(); drawChart();
+}
+
+function boot(){
+  var reqs=[fetch('ohlc.json').then(function(r){return r.json();})];
+  reqs.push(fetch('names_ar.json').then(function(r){return r.json();}).catch(function(){return null;}));
+  Promise.all(reqs).then(function(res){
+    DATA=res[0]; NAMES=res[1]; ASOF=(DATA&&DATA.asof)||'';
+    var list=[], tk;
+    for(tk in DATA.tickers){ if(Object.prototype.hasOwnProperty.call(DATA.tickers,tk)) list.push(tk); }
+    list.sort();
+    var opts='';
+    for(var i=0;i<list.length;i++){
+      var nm=(NAMES&&NAMES.names&&NAMES.names[list[i]])?NAMES.names[list[i]].ar:'';
+      opts+='<option value="'+list[i]+'">'+esc(list[i])+(nm?' — '+esc(nm):'')+'</option>';
+    }
+    el('tickers').innerHTML=opts;
+    var m=/[?&]ticker=([A-Za-z0-9._-]+)/.exec(location.search);
+    var first=(m?m[1]:'').toUpperCase();
+    if(!first||!DATA.tickers[first]) first=DATA.tickers['MMAT']?'MMAT':list[0];
+    loadTicker(first);
+  }).catch(function(err){
+    el('sess').innerHTML='مش قادر أجيب داتا الشموع (ohlc.json). جرّب تحديث الصفحة.';
+    el('read').innerHTML='<div class="rrow">الخطأ: '+esc(err&&err.message?err.message:'fetch failed')+'</div>';
+  });
+}
+
+el('go').addEventListener('click',function(){ loadTicker(el('q').value.trim()); });
+el('q').addEventListener('change',function(){ loadTicker(el('q').value.trim()); });
+el('q').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); loadTicker(el('q').value.trim()); } });
+el('tTurtle').addEventListener('click',function(){
+  S.turtle=!S.turtle; this.classList.toggle('on',S.turtle); this.classList.toggle('off',!S.turtle);
+  this.setAttribute('aria-pressed',S.turtle?'true':'false'); renderHead(); renderRead(); drawChart();
+});
+el('tPats').addEventListener('click',function(){
+  S.pats=!S.pats; this.classList.toggle('on',S.pats); this.classList.toggle('off',!S.pats);
+  this.setAttribute('aria-pressed',S.pats?'true':'false'); renderRead(); renderPanel(); drawChart();
+});
+var rt=null;
+window.addEventListener('resize',function(){
+  clearTimeout(rt);
+  rt=setTimeout(function(){ refreshDrawings(); renderRead(); renderPanel(); drawChart(); },150);
+});
+boot();
+})();
