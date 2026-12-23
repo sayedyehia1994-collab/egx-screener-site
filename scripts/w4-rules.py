@@ -1889,4 +1889,96 @@ def src_gOBJGB3w(o, h, l, c, v):
     return ok.astype(bool)
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w}
+
+def src_I7Evdri0(o, h, l, c, v):
+    """Terminator Causal Wave Structure - the bullish Wave 3 impulse.
+
+    A seed window of the first 24 bars sets the direction (close against the first close) and the
+    first base and top. Then a two-phase causal machine: in phase 1 the top keeps extending in the
+    direction of travel, and the wave moves to phase 2 once price retraces 23.6% of the leg; in
+    phase 2 the extreme of the correction is tracked, and the wave restarts when price closes
+    beyond the top of the leg - that restart is the Wave 3 impulse, and it is the signal when the
+    direction is up. A break of the base flips the direction instead.
+    Not carried: the bearish side, the Wave 2 alert, the bullish flip alert, the legs, the fib
+    zone, the labels and the dashboard.
+    """
+    n = len(c)
+    SEED = 24; CONF = 0.236
+    if n <= SEED + 1:
+        return np.zeros(n, dtype=bool)
+    dirn = 0; phase = 1
+    waveBase = waveTop = np.nan
+    xExt = np.nan; xBar = 0; pbLow = np.nan; pbLowBar = 0; pbHigh = np.nan; pbHighBar = 0
+    seedOpen = c[0]; seedMinL = l[0]; seedMinB = 0; seedMaxH = h[0]; seedMaxB = 0
+    sig = np.zeros(n, dtype=bool)
+    for i in range(1, n):
+        if i <= SEED:
+            if l[i] < seedMinL:
+                seedMinL = l[i]; seedMinB = i
+            if h[i] > seedMaxH:
+                seedMaxH = h[i]; seedMaxB = i
+        if i == SEED:
+            dirn = 1 if c[i] >= seedOpen else -1
+            if dirn == 1:
+                waveBase = seedMinL; waveTop = seedMaxH
+            else:
+                waveBase = seedMaxH; waveTop = seedMinL
+            phase = 1; xExt = np.nan; xBar = 0
+            pbLow = l[i]; pbLowBar = i; pbHigh = h[i]; pbHighBar = i
+            continue
+        if i <= SEED or dirn == 0:
+            continue
+        if phase == 1:
+            if dirn == 1 and h[i] > waveTop:
+                waveTop = h[i]; pbLow = l[i]; pbLowBar = i
+            elif dirn == -1 and l[i] < waveTop:
+                waveTop = l[i]; pbHigh = h[i]; pbHighBar = i
+            else:
+                if np.isnan(pbLow) or l[i] < pbLow:
+                    pbLow = l[i]; pbLowBar = i
+                if np.isnan(pbHigh) or h[i] > pbHigh:
+                    pbHigh = h[i]; pbHighBar = i
+            brokeBase = (dirn == 1 and l[i] < waveBase) or (dirn == -1 and h[i] > waveBase)
+            if brokeBase:
+                prevTop = waveTop
+                dirn = -dirn
+                waveBase = prevTop
+                waveTop = l[i] if dirn == -1 else h[i]
+                phase = 1; xExt = np.nan; xBar = 0
+                pbLow = l[i]; pbLowBar = i; pbHigh = h[i]; pbHighBar = i
+            elif dirn * (waveTop - c[i]) >= CONF * abs(waveTop - waveBase):
+                phase = 2
+                if dirn == 1:
+                    xExt = l[i] if np.isnan(pbLow) else min(pbLow, l[i])
+                    xBar = i if (np.isnan(pbLow) or l[i] <= pbLow) else pbLowBar
+                else:
+                    xExt = h[i] if np.isnan(pbHigh) else max(pbHigh, h[i])
+                    xBar = i if (np.isnan(pbHigh) or h[i] >= pbHigh) else pbHighBar
+        else:
+            if dirn == 1 and (np.isnan(xExt) or l[i] < xExt):
+                xExt = l[i]; xBar = i
+            elif dirn == -1 and (np.isnan(xExt) or h[i] > xExt):
+                xExt = h[i]; xBar = i
+            beyondBase = (dirn == 1 and l[i] < waveBase) or (dirn == -1 and h[i] > waveBase)
+            beyondTop = (dirn == 1 and h[i] > waveTop) or (dirn == -1 and l[i] < waveTop)
+            if beyondBase and beyondTop:
+                beyondBase = dirn * (c[i] - waveBase) < 0
+                beyondTop = not beyondBase
+            if beyondBase:
+                prevTop = waveTop
+                dirn = -dirn
+                waveBase = prevTop
+                waveTop = h[i] if dirn == 1 else l[i]
+                phase = 1; xExt = np.nan; xBar = 0
+                pbLow = l[i]; pbLowBar = i; pbHigh = h[i]; pbHighBar = i
+            elif beyondTop:
+                waveBase = xExt
+                waveTop = h[i] if dirn == 1 else l[i]
+                phase = 1; xExt = np.nan; xBar = 0
+                pbLow = l[i]; pbLowBar = i; pbHigh = h[i]; pbHighBar = i
+                if dirn == 1:
+                    sig[i] = True
+    return sig
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0}
