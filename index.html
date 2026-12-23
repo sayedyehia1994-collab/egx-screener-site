@@ -787,6 +787,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .nhbody{display:none}
 .nhgroup.open .nhbody{display:block}
 .fchip .vt{font-size:9.5px;color:#4b5563;font-weight:600}
+.vd.rrlow{color:#8a5a00;background:#fdf6e3;border:1px solid #f0e0b8;border-radius:6px;padding:1px 6px;font-weight:700}
+.stc.stale{color:#8a5a00;border-color:#f0e0b8;background:#fdf6e3}
 .nhrow{padding:0}
 .nh1{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:11px 12px}
 .nh1 .tkr{font-weight:700;font-size:13px;color:#111827}
@@ -1743,6 +1745,8 @@ function stcOf(r){
   var t=STATE.trend&&STATE.trend.tickers?STATE.trend.tickers[r.tick]:null;
   return t||null;
 }
+function pageSessKey(){ return (STATE.lastSession&&STATE.lastSession.key)?String(STATE.lastSession.key).slice(0,10):null; }
+function chipStale(asof){ var k=pageSessKey(); if(!k||!asof) return null; var a=String(asof).slice(0,10); return (a&&a<k)?{asof:a,sess:k}:null; }
 function stcChip(r){
   var t=stcOf(r);
   if(!t) return '<span class="stc na" title="مفيش سلسلة شموع يومية للسهم ده في ملف الحالة (محتاج 230 شمعة على الأقل) — الشرح فوق القايمة.">مفيش شموع</span>';
@@ -1751,7 +1755,9 @@ function stcChip(r){
     ' · خط الإبطال '+(t.inv==null?'—':t.inv)+' · دليل الانعكاس '+(t.ev==null?'—':t.ev+'%')+
     ' · من '+(t.since||'—')+' · آخر شمعة '+(t.asof||'—');
   var d=(t.asof||'').slice(5).replace('-','/');
-  return '<span class="stc '+(up?'up':'dn')+'" title="'+tip+'">STC '+(up?'▲':'▼')+' <span class="n">'+d+'</span></span>';
+  var st=chipStale(t.asof);
+  if(st){ tip+=' · الشمعة دي أقدم من جلسة الصفحة '+st.sess+'، فالقراية مش بتاعة النهاردة'; }
+  return '<span class="stc '+(up?'up':'dn')+(st?' stale':'')+'" title="'+tip+'">STC '+(up?'▲':'▼')+' <span class="n">'+d+'</span>'+(st?'<span class="rnd">قديم</span>':'')+'</span>';
 }
 function mcdxOf(r){ return (STATE.mcdx&&STATE.mcdx.tickers)?STATE.mcdx.tickers[r.tick]:null; }
 function mcdxChip(r){
@@ -1763,7 +1769,9 @@ function mcdxChip(r){
     ' · دعم MCD '+a.mcd_price.toFixed(2)+' · نطاق '+a.lo.toFixed(2)+'–'+a.hi.toFixed(2)+
     ' · الأرقام التلاتة مقرّبة لعدد صحيح، عشان كده مجموعها ممكن يطلع 99 أو 101';
   var cls=(pc>=75?'up':(pc<=25?'dn':'fl'));
-  return '<span class="stc mcx '+cls+'" title="'+tip+'">MCDX <span class="n">'+pc+'·'+fc+'·'+lc+'</span><span class="rnd">مقرّبة</span></span>';
+  var st=chipStale(m.asof);
+  if(st){ tip+=' · الشمعة دي أقدم من جلسة الصفحة '+st.sess+'، فالقراية مش بتاعة النهاردة'; }
+  return '<span class="stc mcx '+cls+(st?' stale':'')+'" title="'+tip+'">MCDX <span class="n">'+pc+'·'+fc+'·'+lc+'</span><span class="rnd">'+(st?'قديم':'مقرّبة')+'</span></span>';
 }
 function lokenOf(r){ return (STATE.mcdx&&STATE.mcdx.tickers)?STATE.mcdx.tickers[r.tick]:null; }
 function lokenChip(r){
@@ -1856,6 +1864,13 @@ function trendLine(r){
   return '<div class="tline"><span class="tl">الترند:</span>'+trendVerdictHTML(r)+'</div>'+
          '<div class="tline"><span class="tl">الأرقام:</span>'+parts.join('<span class="sep">·</span>')+'</div>';
 }
+function rrOf(r){
+  if(!r||r.close==null||r.atr==null) return null;
+  var sp=stopPlan(r); var stop=(sp&&sp.stop!=null&&isFinite(sp.stop)&&sp.stop>0)?sp.stop:null;
+  var target=r.close+2*r.atr;
+  if(stop==null||r.close<=stop) return null;
+  return (target-r.close)/(r.close-stop);
+}
 function checklist(r){
   var c2=(r.sma50!=null&&r.sma200!=null&&r.close!=null)?!!(r.close>r.sma50&&r.sma50>r.sma200):null;
   var c3=(r.rs3!=null&&r.rs6!=null)?!!(r.rs3>0&&r.rs6>0):null;
@@ -1863,8 +1878,12 @@ function checklist(r){
   var stock=[['الاتجاه',c2],['القوة',c3],['السيولة',c4]];
   var met=stock.filter(function(x){return x[1]===true;}).length;
   var held=stock.filter(function(x){return x[1]===null;}).length;
-  var vd=(met===3)?'<span class="vd buy">فرصة شراء</span>'
-    :('<span class="vd wait">'+met+' من 3'+(held?(' ('+held+' معلّقة)'):'')+'</span>');
+  var armedNow=!!(STATE.armed&&STATE.armed.indexOf(r)>=0);
+  var rr=rrOf(r);
+  var vd=armedNow
+    ?('<span class="vd buy" title="مؤهل بعد المراحل كلها: السيولة، حالة السوق، شروط الترند، التجهيز، التفعيل — نفس اللي عدّاد المؤهلين فوق بيعدّه">فرصة شراء</span>'+
+      ((rr!=null&&rr<1.5)?('<span class="vd wait rrlow" title="العائد/المخاطرة عند الهدف 2×ATR = '+rr.toFixed(2)+' : 1 — أقل من 1.5، فالفرصة دي ضيقة حتى لو المؤهلين عدّوا">R:R '+rr.toFixed(1)+' · أقل من 1.5</span>'):''))
+    :('<span class="vd wait" title="الشروط التلاتة دي شروط السهم بس — الفرصة بتحتاج المراحل كلها لحد التفعيل، وعدّاد المؤهلين فوق هو المرجع">'+(met===3?'3 من 3 · مش مؤهل':(met+' من 3'+(held?(' ('+held+' معلّقة)'):'')))+'</span>');
   var chips=stock.map(function(x){
     var cls=x[1]===true?'ok':(x[1]===false?'no':'hold');
     var m=x[1]===true?'✓':(x[1]===false?'✗':'—');
