@@ -31,7 +31,7 @@
    },
    "picks": [
     {
-     "set": "filter",
+     "set": "badge",
      "tick": "BQDC",
      "name_ar": "",
      "votes": null,
@@ -49,10 +49,11 @@
      "result_pct": 1.54,
      "excess_pct": 1.15,
      "close": 5.28,
-     "raw_status": "OPEN"
+     "raw_status": "OPEN",
+     "session": "2026-12-23"
     },
     {
-     "set": "filter",
+     "set": "badge",
      "tick": "ZEOT",
      "name_ar": "الزيوت المستخلصة ومنتجاتها",
      "votes": null,
@@ -70,10 +71,11 @@
      "result_pct": 1.74,
      "excess_pct": 1.35,
      "close": 13.45,
-     "raw_status": "OPEN"
+     "raw_status": "OPEN",
+     "session": "2026-12-23"
     },
     {
-     "set": "filter",
+     "set": "badge",
      "tick": "SUGR",
      "name_ar": "الدلتا للسكر",
      "votes": null,
@@ -91,10 +93,11 @@
      "result_pct": -0.23,
      "excess_pct": -0.62,
      "close": 56.5,
-     "raw_status": "OPEN"
+     "raw_status": "OPEN",
+     "session": "2026-12-23"
     },
     {
-     "set": "indicator",
+     "set": "indicator_agreed",
      "tick": "ORAS",
      "name_ar": "أوراسكوم كونستراكشون بي إل سي",
      "votes": 5,
@@ -112,10 +115,11 @@
      "result_pct": null,
      "excess_pct": null,
      "close": 710.01,
-     "raw_status": "no levels"
+     "raw_status": "no levels",
+     "session": "2026-12-23"
     },
     {
-     "set": "indicator",
+     "set": "indicator_agreed",
      "tick": "SUGR",
      "name_ar": "الدلتا للسكر",
      "votes": 5,
@@ -133,10 +137,11 @@
      "result_pct": 3.3,
      "excess_pct": 2.91,
      "close": 56.5,
-     "raw_status": "WIN target"
+     "raw_status": "WIN target",
+     "session": "2026-12-23"
     },
     {
-     "set": "indicator",
+     "set": "indicator_agreed",
      "tick": "COMI",
      "name_ar": "البنك التجاري الدولي - مصر",
      "votes": 4,
@@ -154,10 +159,11 @@
      "result_pct": null,
      "excess_pct": null,
      "close": 129.97,
-     "raw_status": "triggered at close - position starts next session"
+     "raw_status": "triggered at close - position starts next session",
+     "session": "2026-12-23"
     },
     {
-     "set": "indicator",
+     "set": "indicator_agreed",
      "tick": "COSG",
      "name_ar": "القاهرة للخدمات التعليمية",
      "votes": 4,
@@ -175,10 +181,11 @@
      "result_pct": null,
      "excess_pct": null,
      "close": 1.63,
-     "raw_status": "WIN target"
+     "raw_status": "WIN target",
+     "session": "2026-12-23"
     },
     {
-     "set": "indicator",
+     "set": "indicator_agreed",
      "tick": "KZPC",
      "name_ar": "كفر الزيات للمبيدات والكيماويات",
      "votes": 4,
@@ -196,10 +203,11 @@
      "result_pct": null,
      "excess_pct": null,
      "close": 9.4,
-     "raw_status": "entry never reached"
+     "raw_status": "entry never reached",
+     "session": "2026-12-23"
     },
     {
-     "set": "indicator",
+     "set": "indicator_agreed",
      "tick": "ZEOT",
      "name_ar": "الزيوت المستخلصة ومنتجاتها",
      "votes": 4,
@@ -217,10 +225,11 @@
      "result_pct": null,
      "excess_pct": null,
      "close": 13.45,
-     "raw_status": "entry never reached"
+     "raw_status": "entry never reached",
+     "session": "2026-12-23"
     },
     {
-     "set": "indicator",
+     "set": "indicator_agreed",
      "tick": "CLHO",
      "name_ar": "مستشفى كليوباترا",
      "votes": 3,
@@ -238,10 +247,11 @@
      "result_pct": null,
      "excess_pct": null,
      "close": 12.89,
-     "raw_status": "entry never reached"
+     "raw_status": "entry never reached",
+     "session": "2026-12-23"
     },
     {
-     "set": "indicator",
+     "set": "indicator_agreed",
      "tick": "MMAT",
      "name_ar": "مرسى مرسى علم للتنمية السياحية",
      "votes": 3,
@@ -259,7 +269,8 @@
      "result_pct": null,
      "excess_pct": null,
      "close": 6.12,
-     "raw_status": "no levels"
+     "raw_status": "no levels",
+     "session": "2026-12-23"
     }
    ],
    "note": "الجلسة الأولى في السجل.",
@@ -451,7 +462,24 @@
  "running": {
   "as_of": "2026-12-23",
   "sessions": 1,
-  "filter_only": {
+  "filter_consensus": {
+   "start": null,
+   "WIN": 0,
+   "LOSS": 0,
+   "UNKNOWN": 0,
+   "VOID": 0,
+   "NO_LEVELS": 0,
+   "OPEN": 0,
+   "PENDING": 0,
+   "NOT_ARMED": 0,
+   "n": 0,
+   "resolved": 0,
+   "rate_pct": null,
+   "rate_visible": false,
+   "min_resolved_to_show": 10
+  },
+  "badge": {
+   "start": "2026-12-23",
    "WIN": 0,
    "LOSS": 0,
    "UNKNOWN": 0,
@@ -472,6 +500,7 @@
    "mark_n": 3
   },
   "indicator_agreed": {
+   "start": "2026-12-23",
    "WIN": 1,
    "LOSS": 0,
    "UNKNOWN": 0,
@@ -491,5 +520,5 @@
    "ZEOT"
   ]
  },
- "updated_at": "2026-12-23T15:23:04+02:00"
+ "updated_at": "2026-12-23T15:26:23+02:00"
 }
