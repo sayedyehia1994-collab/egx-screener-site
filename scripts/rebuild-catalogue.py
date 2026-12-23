@@ -23,7 +23,7 @@ RECLASS = ('sC964a3T,9g9B9AO3,ugHzM4NL,aFoKRaW9,G95dt3YT,cnIDZdHx,2dczJLTP,wwEc1
            'TYaoUZnz,RhqyGZRa,lffdnPNU,FY7UcQA5,5QYtHorM,UvxnqGVA,dWwoEOUD,DunzAA3H,'
            '8aiFzuZq,wnpN0kbA')
 BATCHES = ('res_batch5', 'res_batch6', 'res_batch7', 'res_batch7b', 'res_batch8',
-           'res_batch9', 'res_batch10', 'res_w3', 'res_w2', 'res_w1')
+           'res_batch9', 'res_batch10', 'res_w3', 'res_w2', 'res_w1', 'res_w4')
 DESC_PORTS = ('9hJzElOK,AQZIHzhv,MZN8CIGL,12PrFd2Q,Ays45bdt,gcKT4xDB,HmncKUQc')
 CANNOT = {'Devils Mark': 'مفيش شرط دخول: من الكود المصدري ده رسم، مش إشارة',
           "Howell US Treasury Devil's Cross (Slope vs Curvature)":
@@ -57,6 +57,7 @@ CANNOT_IDS = {
     '05krIkqn': 'انحراف على قناة انحدار مثبتة من تاريخ ثابت، بلا إشارة دخول في الكود',
     'g9vQFn8c': 'تعريف النطاق محتاج رحلة بين الربع الخارجي والربع التاني، والمحاكاة أعطت 11 إشارة في عشرين سنة',
     'vUUxTsgl': 'حد بيانات مش اختيار نقل: بروفايل الفوليوم بيتبني من فريم أصغر جوه كل شمعة يومية، فالسلسلة اليومية ملهاش توزيع يتاخد منه ذيل',
+    'egER4uKx': 'حد بيانات: معدل الفوليوم الشراء والبيع بييجي من فريم أصغر جوه الشمعة (tvta.requestUpAndDownVolume)، والسلسلة اليومية ملهاش تفصيل جوه الشمعة',
     't8hwpcnU': 'بيرسم بس، مفيش شرط دخول في الكود',
     'xJXcUb6P': 'بيرسم بس، مفيش شرط دخول في الكود',
     'vvPhQQGD': 'بيرسم بس، مفيش شرط دخول في الكود',
@@ -66,6 +67,20 @@ CANNOT_IDS = {
     'p9urntBM': 'نطاقات مضبوطة على ساعة الأسبوع، ملهاش معنى على شمعة يومية',
 }
 # one rule published three times: keep the first, note the twins
+UNREPRODUCIBLE = {
+    '9x8zQNEz': 'الكود اللي طلع الرقم مش موجود عندنا، فالرقم مش قابل لإعادة التشغيل',
+    'C4ukhG7B': 'الكود اللي طلع الرقم مش موجود عندنا، فالرقم مش قابل لإعادة التشغيل',
+    'Pz4wgt4P': 'الكود اللي طلع الرقم مش موجود عندنا، فالرقم مش قابل لإعادة التشغيل',
+    'QS0AKjMf': 'الكود اللي طلع الرقم مش موجود عندنا، فالرقم مش قابل لإعادة التشغيل',
+    'QacHr3zD': 'الكود اللي طلع الرقم مش موجود عندنا، فالرقم مش قابل لإعادة التشغيل',
+    'f32tC1JZ': 'الكود اللي طلع الرقم مش موجود عندنا، فالرقم مش قابل لإعادة التشغيل',
+    'hkaxq2BB': 'الكود اللي طلع الرقم مش موجود عندنا، فالرقم مش قابل لإعادة التشغيل',
+    'idjMKQIF': 'الكود اللي طلع الرقم مش موجود عندنا، فالرقم مش قابل لإعادة التشغيل',
+    'kMkVYj2N': 'الكود اللي طلع الرقم مش موجود عندنا، فالرقم مش قابل لإعادة التشغيل',
+    'oRkidaBl': 'الكود اللي طلع الرقم مش موجود عندنا، فالرقم مش قابل لإعادة التشغيل',
+    'u0igi8zn': 'الكود اللي طلع الرقم مش موجود عندنا، فالرقم مش قابل لإعادة التشغيل',
+}
+
 DUPLICATES = {'RdDADdk0': 'W4GotYRG', 'JcYYJnn0': 'W4GotYRG',
               'sXBQDN4E': 'Dp1vgBXu',      # same sweep rule, worker 1 found both
               'aGDcf4pR': 'MAdeg6nk'}      # same rule, identical figures
@@ -183,6 +198,22 @@ def main():
     print('FINAL graded %d | tier2 %d | weak %d | ports %d | instruments %d | dupes %d | total %d' % (
         len(c['rows']), c['tier_two']['count'], c['removed_weak']['count'],
         c['description_ports']['count'], c['removed_instruments']['count'], c['duplicates']['count'], tot))
+
+    # rows whose figure we cannot re-run: the module that produced it was never received.
+    # The figure stays visible with the number it was measured at, and the row says plainly
+    # that nobody can reproduce it rather than looking equal to the rows that can.
+    doc = json.load(open(cur, encoding='utf-8'))
+    unhit = 0
+    for k in ('rows', 'tier_two', 'removed_weak', 'description_ports', 'removed_instruments', 'duplicates'):
+        arr = doc['catalogue'][k] if isinstance(doc['catalogue'][k], list) else doc['catalogue'][k]['rows']
+        for r in arr:
+            why = UNREPRODUCIBLE.get(r['id'])
+            if why and 'مش قابل لإعادة التشغيل' not in (r.get('line') or ''):
+                r['line'] = (r.get('line') or '') + ' · ' + why
+                r['unreproducible'] = True
+                unhit += 1
+    json.dump(doc, open(cur, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('marked unreproducible', unhit)
 
     # longer horizons and the play label, from whatever the recompute has finished so far.
     # This runs last, on the file as written, so nothing after it can overwrite the text.
