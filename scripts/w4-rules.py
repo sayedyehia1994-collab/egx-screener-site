@@ -1049,5 +1049,69 @@ def src_AtyphGSJ(o, h, l, c, v):
             ev[i] = True
     return ev
 
+def src_t5HlVUml(o, h, l, c, v):
+    """Volume Voids, Tested [Quanty] - the "Void entry" alert.
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ}
+    A 48-row volume profile over the trailing 200 bars, volume spread evenly inside each
+    candle, refreshed every 12 closed bars. A void is a run of at least two interior rows
+    below 0.55 x the mean row volume, bounded by rows at or above the mean. The alert fires
+    on the first confirmed close that lands inside a void after closing outside it, and the
+    script then stops watching for 12 bars while its sample window runs.
+    Not carried: the probability table, the boxes, and the random-prior control sample
+    (which only feeds the table, never the entry).
+    """
+    n = len(c); length = 200; cutoff = 0.55; STEP = 12; ROWS = 48; horizon = 12
+    ev = np.zeros(n, dtype=bool)
+    zones = []
+    refreshed = -10 ** 9
+    born = None
+    unit = _atr(h, l, c, 14)
+    for i in range(n):
+        if i < length:
+            continue
+        if born is not None and i - born == horizon:
+            born = None
+        if born is None and not np.isnan(unit[i]) and unit[i] > 0:
+            prev = c[i - 1]
+            for (lo_, hi_) in zones:
+                inside = c[i] > lo_ and c[i] < hi_
+                if inside and (prev <= lo_ or prev >= hi_):
+                    ev[i] = True
+                    born = i
+                    break
+        if i - refreshed >= STEP and not np.isnan(h[i - length + 1]):
+            floorP = l[i - length + 1:i + 1].min()
+            ceilP = h[i - length + 1:i + 1].max()
+            tick = (ceilP - floorP) / ROWS
+            zones = []
+            if tick > 0:
+                wl = l[i - length + 1:i + 1]; wh = h[i - length + 1:i + 1]; wv = v[i - length + 1:i + 1]
+                first = np.clip(np.floor((wl - floorP) / tick).astype(int), 0, ROWS - 1)
+                last = np.clip(np.floor((wh - floorP) / tick).astype(int), 0, ROWS - 1)
+                base = floorP + np.arange(ROWS) * tick
+                ov = np.maximum(0.0, np.minimum(wh[:, None], base[None, :] + tick) - np.maximum(wl[:, None], base[None, :]))
+                span = wh - wl
+                dens = np.where(span > 0, wv / np.where(span == 0, np.nan, span), 0.0)
+                bins = (dens[:, None] * ov).sum(axis=0)
+                single = last == first
+                if single.any():
+                    np.add.at(bins, first[single], wv[single])
+                avg = bins.mean()
+                if avg > 0:
+                    above = np.where(bins >= avg)[0]
+                    if above.size and above[-1] - above[0] >= 3:
+                        left = int(above[0]); right = int(above[-1])
+                        start = None
+                        for j in range(left + 1, right + 1):
+                            if bins[j] < avg * cutoff:
+                                if start is None:
+                                    start = j
+                            elif start is not None:
+                                if j - start >= 2:
+                                    zones.append((floorP + start * tick, floorP + j * tick))
+                                start = None
+            refreshed = i
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml}
