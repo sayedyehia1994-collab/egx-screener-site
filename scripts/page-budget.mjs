@@ -137,14 +137,25 @@ async function measure(page) {
   }
 }
 
+/* One measurement is not a verdict: the same commit has measured 4.5 s and 6.8 s on a loaded
+   machine. Each page is measured three times and the median decides; the individual runs are
+   printed beside it so a wide spread is visible instead of hidden behind one number. */
+const RUNS = 3;
+const median = (xs) => { const a = xs.slice().sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
+
 const results = [];
 let failed = false;
 for (const p of PAGES) {
   if (!fs.existsSync(path.join(ROOT, p))) continue;
-  const r = await measure(p);
+  const runs = [];
+  for (let i = 0; i < RUNS; i++) runs.push(await measure(p));
+  const bytesMed = median(runs.map((r) => r.bytes));
+  const ttiMed = median(runs.map((r) => r.ttiMs || 0));
+  const r = { ...runs[0], bytes: bytesMed, ttiMs: ttiMed,
+              runs: runs.map((x) => ({ bytes: x.bytes, ttiMs: x.ttiMs, fcpMs: x.fcpMs, requests: x.requests })) };
   const over = [];
-  if (r.bytes > BUDGET.bytes) over.push(`transferred ${(r.bytes / 1048576).toFixed(2)} MB > 1.00 MB by ${((r.bytes - BUDGET.bytes) / 1024).toFixed(0)} KB`);
-  if (r.ttiMs != null && r.ttiMs > BUDGET.tti) over.push(`time to interactive ${r.ttiMs} ms > 5000 ms by ${r.ttiMs - BUDGET.tti} ms`);
+  if (bytesMed > BUDGET.bytes) over.push(`transferred ${(bytesMed / 1048576).toFixed(2)} MB (median of ${RUNS}) > 1.00 MB by ${((bytesMed - BUDGET.bytes) / 1024).toFixed(0)} KB`);
+  if (ttiMed > BUDGET.tti) over.push(`time to interactive ${ttiMed} ms (median of ${RUNS}) > 5000 ms by ${ttiMed - BUDGET.tti} ms`);
   r.over = over;
   if (over.length) failed = true;
   results.push(r);
@@ -155,7 +166,9 @@ if (AS_JSON) {
   console.log(JSON.stringify({ budget: BUDGET, results }, null, 1));
 } else {
   for (const r of results) {
-    console.log(`${r.page}: ${(r.bytes / 1048576).toFixed(2)} MB, ${r.requests} requests, FCP ${r.fcpMs} ms, TTI ${r.ttiMs} ms, ${r.domNodes} nodes, ${r.longTasks} long tasks`);
+    const ttis = r.runs.map((x) => x.ttiMs).join(' / ');
+    const spread = Math.max(...r.runs.map((x) => x.ttiMs)) - Math.min(...r.runs.map((x) => x.ttiMs));
+    console.log(`${r.page}: ${(r.bytes / 1048576).toFixed(2)} MB, ${r.requests} requests, FCP ${r.fcpMs} ms, TTI ${r.ttiMs} ms (median of ${RUNS}: ${ttis} ms, spread ${spread} ms), ${r.domNodes} nodes`);
     if (r.over.length) {
       console.error(`  OVER BUDGET on ${r.page}: ${r.over.join('; ')}`);
       console.error('  heaviest: ' + r.top.map((t) => `${t.name} ${(t.size / 1024).toFixed(0)} KB`).join(', '));
