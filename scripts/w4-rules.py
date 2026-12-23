@@ -3396,4 +3396,72 @@ def src_GE7tSQK1(o, h, l, c, v):
     return sig.astype(bool)
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv, 'Uz2AJ0i4': src_Uz2AJ0i4, 'VTPMMOrx': src_VTPMMOrx, 'R8g2YHdg': src_R8g2YHdg, 'zX3fvduH': src_zX3fvduH, 'OQs2lVvr': src_OQs2lVvr, 'vcsWo8mh': src_vcsWo8mh, 'WhBzgfDu': src_WhBzgfDu, 'Hvk5WzPi': src_Hvk5WzPi, 'Qt7fqntR': src_Qt7fqntR, 'qIKR3tbN': src_qIKR3tbN, 'AqXxNS7j': src_AqXxNS7j, '48ZWvclR': src_48ZWvclR, 'L0AIiLvH': src_L0AIiLvH, 'o50NYLAZ': src_o50NYLAZ, 'GE7tSQK1': src_GE7tSQK1}
+def src_CLk71Qgy(o, h, l, c, v):
+    """Machine Learning Adaptive SuperTrend [AlgoAlpha] - the bullish trend shift.
+
+    Ported from the author's own source, input defaults: ATR length 10, factor 3, training length
+    100, initial centroid guesses at the 75th, 50th and 25th percentile of the ATR range.
+    Each bar the last 100 ATR(10) values are clustered into three centroids by k-means (the source
+    runs it to convergence), the current ATR is assigned to its nearest centroid, and that centroid
+    becomes the ATR of a SuperTrend with factor 3 on hl2. The author's own bullish alert is
+    ta.crossunder(dir, 0), i.e. the trend flipping to his -1 state, which is the entry measured.
+    Not carried: the fills, the labels, the cluster table and the volatility-shift alerts.
+    """
+    n = len(c)
+    atr = _atr(h, l, c, 10)
+    P = 100
+    hl2 = (h + l) / 2.0
+    dirs = np.ones(n)
+    st = np.full(n, np.nan)
+    ub_prev = np.nan
+    lb_prev = np.nan
+    st_prev = np.nan
+    dir_prev = 1
+    for t in range(n):
+        if t < P - 1 or not np.isfinite(atr[t]) or atr[t] <= 0:
+            continue
+        w = atr[t - P + 1:t + 1]
+        if np.isnan(w).any():
+            continue
+        lo, hi = w.min(), w.max()
+        a = lo + (hi - lo) * 0.75
+        b = lo + (hi - lo) * 0.50
+        cc = lo + (hi - lo) * 0.25
+        for _ in range(50):
+            d1 = np.abs(w - a); d2 = np.abs(w - b); d3 = np.abs(w - cc)
+            m1 = (d1 < d2) & (d1 < d3)
+            m2 = (d2 < d1) & (d2 < d3)
+            m3 = (d3 < d1) & (d3 < d2)
+            na_ = w[m1].mean() if m1.any() else np.nan
+            nb_ = w[m2].mean() if m2.any() else np.nan
+            nc_ = w[m3].mean() if m3.any() else np.nan
+            if np.isnan(na_) or np.isnan(nb_) or np.isnan(nc_):
+                break
+            if abs(na_ - a) < 1e-12 and abs(nb_ - b) < 1e-12 and abs(nc_ - cc) < 1e-12:
+                a, b, cc = na_, nb_, nc_
+                break
+            a, b, cc = na_, nb_, nc_
+        cen = np.array([a, b, cc])
+        assigned = cen[int(np.argmin(np.abs(cen - atr[t])))]
+        upperBand = hl2[t] + 3.0 * assigned
+        lowerBand = hl2[t] - 3.0 * assigned
+        pu = ub_prev if np.isfinite(ub_prev) else upperBand
+        pl_ = lb_prev if np.isfinite(lb_prev) else lowerBand
+        lowerBand = lowerBand if (lowerBand > pl_ or c[t - 1] < pl_) else pl_
+        upperBand = upperBand if (upperBand < pu or c[t - 1] > pu) else pu
+        if not np.isfinite(st_prev):
+            d_ = 1
+        elif st_prev == pu:
+            d_ = -1 if c[t] > upperBand else 1
+        else:
+            d_ = 1 if c[t] < lowerBand else -1
+        st_cur = lowerBand if d_ == -1 else upperBand
+        dirs[t] = d_
+        st[t] = st_cur
+        ub_prev, lb_prev, st_prev = upperBand, lowerBand, st_cur
+    sig = np.zeros(n, dtype=bool)
+    sig[1:] = (dirs[1:] == -1) & (dirs[:-1] == 1)
+    return sig.astype(bool)
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv, 'Uz2AJ0i4': src_Uz2AJ0i4, 'VTPMMOrx': src_VTPMMOrx, 'R8g2YHdg': src_R8g2YHdg, 'zX3fvduH': src_zX3fvduH, 'OQs2lVvr': src_OQs2lVvr, 'vcsWo8mh': src_vcsWo8mh, 'WhBzgfDu': src_WhBzgfDu, 'Hvk5WzPi': src_Hvk5WzPi, 'Qt7fqntR': src_Qt7fqntR, 'qIKR3tbN': src_qIKR3tbN, 'AqXxNS7j': src_AqXxNS7j, '48ZWvclR': src_48ZWvclR, 'L0AIiLvH': src_L0AIiLvH, 'o50NYLAZ': src_o50NYLAZ, 'GE7tSQK1': src_GE7tSQK1, 'CLk71Qgy': src_CLk71Qgy}
