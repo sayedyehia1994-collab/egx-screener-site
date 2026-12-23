@@ -63,6 +63,7 @@ EXIT CODES
 """
 
 import argparse
+import calendar
 import csv
 import gzip
 import json
@@ -94,6 +95,57 @@ def nearest_ratio(factor, tol):
         if abs(factor / f - 1) <= tol and (best is None or abs(factor / f - 1) < abs(factor / best - 1)):
             best = f
     return best
+
+
+def rows_from_history(bars):
+    """Rows for the panel from a Mubasher history block, plus the dates with no range.
+
+    The source prints a close it trusts and sometimes no high/low for the same session. Such a
+    bar is carried with high = low = close, so no arithmetic downstream sees a hole, and its
+    date is returned so the levels builder can refuse to compute across it. The open is the
+    previous close, which is what the exchange publishes; nothing here invents an auction open.
+    """
+    rows, no_range = [], []
+    for b in bars:
+        d = b.get('date')
+        c = b.get('close')
+        if not d or c is None:
+            continue
+        try:
+            ts = int(calendar.timegm(time.strptime(d, '%Y-%m-%d')))   # UTC midnight, so the
+            # date the source printed is the date the panel prints, whatever the runner's TZ is
+        except Exception:
+            continue
+        h = b.get('high')
+        l = b.get('low')
+        if h is None or l is None:
+            h = l = c
+            no_range.append(d)
+        o = b.get('open')
+        if o is None:
+            o = c
+        rows.append([ts, float(o), float(h), float(l), float(c), int(b.get('volume') or 0)])
+    rows.sort(key=lambda r: r[0])
+    return rows, no_range
+
+
+def load_history(path):
+    """The names the history file carries, keyed by ticker. Absent file means none."""
+    try:
+        with open(path, encoding='utf-8') as fh:
+            doc = json.load(fh)
+    except FileNotFoundError:
+        return {}
+    except Exception as exc:                       # noqa: BLE001 - reported, not swallowed
+        print('panel: history file %s is unreadable (%s); every name goes to the source'
+              % (path, repr(exc)[:120]), file=sys.stderr)
+        return {}
+    names = doc.get('names') or {}
+    keep = {}
+    for t, rec in names.items():
+        if isinstance(rec, dict) and rec.get('bars'):
+            keep[t] = rec['bars']
+    return keep
 
 
 def fetch_raw(ticker, cache_dir, retries=4, timeout=25):
@@ -335,6 +387,10 @@ def main(argv=None):
                          'nothing now is a fetch failure, not a delisting')
     ap.add_argument('--allow-partial', action='store_true',
                     help='write the panel even if some tickers failed to fetch')
+    ap.add_argument('--history', default='history.json',
+                    help='Mubasher history for the names the main source cannot serve')
+    ap.add_argument('--range-missing-out', default='history-range-missing.json',
+                    help='sessions carried with a close but no high/low, per name')
     ap.add_argument('--max-lost-share', type=float, default=0.05,
                     help='stop the run when more than this share of the names that carried a series '
                          'last run come back empty (default 0.05 = five percent)')
@@ -342,11 +398,23 @@ def main(argv=None):
 
     tickers = read_tickers(args)
     data, failures, skipped, log = {}, [], [], []
+    history = load_history(args.history)
+    range_missing = {}
+    from_history = []
 
     def work(ticker):
         try:
-            payload = fetch_raw(ticker, args.cache_dir)
-            rows, splits = extract(payload, ticker)
+            if ticker in history:
+                # carried exactly as the source prints it: its series is not adjusted the way
+                # the main source's is, so the split rules must not rewrite it
+                rows, no_range = rows_from_history(history[ticker])
+                if no_range:
+                    range_missing[ticker] = no_range
+                from_history.append(ticker)
+                splits = []
+            else:
+                payload = fetch_raw(ticker, args.cache_dir)
+                rows, splits = extract(payload, ticker)
             if len(rows) < 60:
                 raise PanelBuildError('SHORT_SERIES: %s has only %d bars' % (ticker, len(rows)))
             return ticker, rows, splits, None
@@ -361,8 +429,22 @@ def main(argv=None):
                 else:
                     failures.append(err)
                 continue
-            log.extend(repair(rows, splits, ticker))
+            if ticker in history:
+                pass          # no repair: the history is the source of record for this name
+            else:
+                log.extend(repair(rows, splits, ticker))
             data[ticker] = rows
+
+    if from_history:
+        print('panel: %d names carried from the history file (%s)%s'
+              % (len(from_history), ', '.join(sorted(from_history)[:6]),
+                 ' ...' if len(from_history) > 6 else ''))
+    if range_missing:
+        with open(args.range_missing_out, 'w', encoding='utf-8') as fh:
+            json.dump({t: {'sessions': len(d), 'last': d[-1], 'dates': d[-20:]}
+                       for t, d in sorted(range_missing.items())}, fh, indent=1)
+        print('panel: %d names carry sessions with a close but no range -> %s'
+              % (len(range_missing), args.range_missing_out))
 
     # A name the source serves can still come back 404 inside a full build. Yahoo answers 404
     # intermittently while six requests are in flight: GTWL returned 404 twice in a row inside a

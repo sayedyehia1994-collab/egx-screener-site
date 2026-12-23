@@ -157,6 +157,29 @@ def main():
                 print('quarantine: %s kept out of levels (%s)' % (_t, _e.get('since')))
     except FileNotFoundError:
         pass
+    # A session the history source prints with a close and no high/low is a session with no
+    # range: pivots taken from it would be pivots of a gap. A name whose lookback window holds
+    # one of those gets no levels at all, and is named here instead of being given a number.
+    no_levels = {}
+    rmp = os.path.join(os.path.dirname(a.out) or '.', 'history-range-missing.json')
+    try:
+        with open(rmp, encoding='utf-8') as f:
+            _rm = json.load(f)
+    except FileNotFoundError:
+        _rm = {}
+    for _t, _rec in _rm.items():
+        bars = series.get(_t)
+        if not bars:
+            continue
+        window_start = bars[-LOOKBACK][0] if len(bars) >= LOOKBACK else bars[0][0]
+        bad = [d for d in (_rec.get('dates') or []) if d >= window_start]
+        if bad:
+            series.pop(_t, None)
+            no_levels[_t] = {'reason': 'session with a close but no high/low inside the %d-session '
+                                       'lookback' % LOOKBACK, 'sessions': _rec.get('sessions'),
+                             'last': _rec.get('last')}
+            print('levels: %s not computable (%s, last %s)' % (_t, no_levels[_t]['reason'],
+                                                               _rec.get('last')))
     tickers = run(series)
     if not tickers:
         die('no ticker had enough bars to build levels')
@@ -175,6 +198,8 @@ def main():
         'count': len(tickers),
         'tickers': tickers,
     }
+    if no_levels:
+        out['not_computable'] = no_levels
 
     want = None
     if a.signals and os.path.exists(a.signals):
