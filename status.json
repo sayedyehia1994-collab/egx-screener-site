@@ -1,17 +1,19 @@
 {
- "last_attempt_at": "2026-12-23T15:15:50+00:00",
- "last_attempt_status": "success",
+ "last_attempt_at": "2026-12-23T17:33:11+00:00",
+ "last_attempt_status": "failed",
  "last_success_at": "2026-12-23T16:52:25Z",
  "session": "2026-12-23",
  "session_closed": true,
  "signals_asof": "2026-12-23",
- "workflow_run": "51365077784",
+ "workflow_run": "51394451175",
  "freshness": {
   "expected": "2026-12-23",
+  "calendar_expected": null,
+  "red_after": null,
+  "state": null,
   "checked_at": "2026-12-23T16:52:25Z",
   "ok": true,
   "stale": [],
-  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-23",
@@ -61,7 +63,7 @@
  },
  "screener": {
   "asof": "2026-12-23T17:15:50+02:00",
-  "age_minutes": 0,
+  "age_minutes": 137,
   "names": 299,
   "state": "fresh",
   "limit_minutes": 720

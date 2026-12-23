@@ -135,6 +135,10 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
+  "GTWL": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
   "HALN": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"

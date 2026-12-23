@@ -424,6 +424,10 @@
    "code": "NO_SERIES",
    "detail": "GTHE has no Yahoo series (404 on 2 attempts)"
   },
+  "GTWL": {
+   "code": "NO_SERIES",
+   "detail": "GTWL has no Yahoo series (404 on 2 attempts)"
+  },
   "HALN": {
    "code": "NO_SERIES",
    "detail": "HALN has no Yahoo series (404 on 2 attempts)"
