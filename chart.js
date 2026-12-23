@@ -488,11 +488,12 @@ function dAr(iso){
   if(p.length!==3) return iso||'';
   return parseInt(p[2],10)+' '+MONTHS_AR[parseInt(p[1],10)-1]+' '+p[0];
 }
+function withB(u){ if(!window.__BUILD) return u; return u+(u.indexOf('?')>-1?'&':'?')+'b='+encodeURIComponent(window.__BUILD); }
 function fetchJSON(url,ms){
   return new Promise(function(resolve,reject){
     var done=false;
     var to=setTimeout(function(){ if(!done){done=true; reject(new Error('timeout'));} },ms||20000);
-    fetch(url,{cache:'no-store'}).then(function(r){
+    fetch(withB(url),{cache:'no-store'}).then(function(r){
       if(!r.ok) throw new Error('HTTP '+r.status);
       return r.json();
     }).then(function(j){ if(!done){done=true;clearTimeout(to);resolve(j);} })
@@ -709,7 +710,7 @@ function boot(){
     el('tickers').innerHTML=opts;
     var m=/[?&]ticker=([A-Za-z0-9._-]+)/.exec(location.search);
     var first=(m?m[1]:'').toUpperCase();
-    if(!first||IDX.tickers.indexOf(first)<0) first=(IDX.tickers.indexOf('MMAT')>=0)?'MMAT':list[0];
+    if(!first) first=(IDX.tickers.indexOf('MMAT')>=0)?'MMAT':list[0];
     start(first);
   }).catch(function(e){
     showError('مش قادر أفتح صفحة الشارت', e&&e.message?e.message:'network');
@@ -806,6 +807,47 @@ if(el('fsQ')){
   el('fsQ').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); var b=el('fsRes').querySelector('button[data-t]'); if(b){ el('fsRes').hidden=true; var t=b.getAttribute('data-t'); el('fsQ').value=''; start(t); } } });
 }
 if(el('fsRes')) el('fsRes').addEventListener('click',function(e){ var b=e.target.closest?e.target.closest('button[data-t]'):null; if(!b) return; var t=b.getAttribute('data-t'); el('fsRes').hidden=true; el('fsQ').value=''; start(t); });
+function tfAr(){ return S.tf==='W'?'أسبوعي':(S.tf==='4H'?'٤ ساعات':'يومي'); }
+function analysisLine(){
+  var parts=[(S.ticker||'')+' — '+tfAr()], b=S.bars, v=S.view, i, px='';
+  if(b&&v){ i=Math.min(b.length-1, v.start+v.count-1); if(b[i]) px=f2(b[i].c); }
+  if(px) parts.push(px);
+  var pn='';
+  if(S.sel){ var p=patById(S.sel); if(p) pn=p.ar; }
+  else if(S.drawings&&S.drawings.length) pn=S.drawings[0].pat.ar;
+  if(pn) parts.push(pn);
+  return parts.join(' — ');
+}
+function legacyCopy(t){
+  try{
+    var ta=document.createElement('textarea'); ta.value=t; ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;top:-1000px;left:0;opacity:0'; document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0,t.length);
+    var ok=document.execCommand('copy'); document.body.removeChild(ta); return !!ok;
+  }catch(e){ return false; }
+}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(t).then(function(){ return true; }).catch(function(){ return legacyCopy(t); });
+  }
+  return Promise.resolve(legacyCopy(t));
+}
+var toastT=null;
+function showToast(txt,status){
+  var w=el('toast'); if(!w) return;
+  el('toastTxt').textContent=txt;
+  el('toastSt').textContent=status||'';
+  w.hidden=false;
+  clearTimeout(toastT); toastT=setTimeout(function(){ w.hidden=true; },9000);
+}
+function doAnalyze(){
+  var t=analysisLine();
+  copyText(t).then(function(ok){ showToast(t, ok?'اتنسخ ✓':'دوس «انسخ»'); });
+}
+if(el('anBtn')) el('anBtn').addEventListener('click',doAnalyze);
+if(el('fsAn')) el('fsAn').addEventListener('click',doAnalyze);
+if(el('toastCp')) el('toastCp').addEventListener('click',function(){ var t=el('toastTxt').textContent; copyText(t).then(function(ok){ el('toastSt').textContent=ok?'اتنسخ ✓':'مقدرتش أنسخ'; }); });
+if(el('toast')) el('toast').addEventListener('click',function(e){ if(e.target.id!=='toastCp'){ el('toast').hidden=true; } });
 if(el('tfW')) el('tfW').addEventListener('click',function(){ applyTF('W'); });
 if(el('tfD')) el('tfD').addEventListener('click',function(){ applyTF('D'); });
 if(el('tf4H')) el('tf4H').addEventListener('click',function(){ applyTF('4H'); });
