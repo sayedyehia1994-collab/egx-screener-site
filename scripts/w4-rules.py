@@ -972,5 +972,51 @@ def src_o6ITfsST(o, h, l, c, v):
                 ev[i] = True
     return ev
 
+def src_YMj4Li94(o, h, l, c, v):
+    """TREND REVERSAL HUNTER PRO [Kelly carter] - the "VZ BUY Alert", source sections 02-06.
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST}
+    5-bar swing structure on a 200 EMA trend. The buy needs the same bar to close above the
+    last confirmed swing high, close above EMA200, and carry one piece of evidence: a sweep
+    of the last swing low that closes back above it, a bullish RSI divergence at the last two
+    swing lows, or a lower wick at least 1.5x the body on a green bar. A trade stays open
+    until price reaches 3 ATR above entry, so the signal cannot repeat inside one trade.
+    Not carried: the sell side, the zone boxes, the target drawings.
+    """
+    n = len(c); pv = 5
+    ema = _ema(c, 200)
+    d = np.zeros(n); d[1:] = np.diff(c)
+    up = np.where(d > 0, d, 0.0); dn = np.where(d < 0, -d, 0.0)
+    ru = _rma(up, 14); rd = _rma(dn, 14)
+    rsi = 100.0 - 100.0 / (1.0 + ru / np.where(rd == 0, np.nan, rd))
+    atr = _atr(h, l, c, 14)
+    ph = _pivot_high(h, pv, pv); plo = _pivot_low(l, pv, pv)
+    ev = np.zeros(n, dtype=bool)
+    lastHigh = np.nan; lastLow = np.nan
+    prevPL = np.nan; prevPLrsi = np.nan
+    active = False; tstart = -1; tp3 = np.nan
+    for i in range(n):
+        div = False
+        if not np.isnan(plo[i]):
+            cur = rsi[i - pv] if i >= pv else np.nan
+            if not np.isnan(prevPL) and plo[i] < prevPL and not np.isnan(cur) and not np.isnan(prevPLrsi) and cur > prevPLrsi:
+                div = True
+            prevPL = plo[i]; prevPLrsi = cur
+            lastLow = plo[i]
+        if not np.isnan(ph[i]):
+            lastHigh = ph[i]
+        if active and h[i] >= tp3:
+            active = False
+        if np.isnan(lastHigh) or np.isnan(lastLow) or i == 0 or np.isnan(ema[i]):
+            continue
+        brk = c[i] > lastHigh and c[i - 1] <= lastHigh
+        sweep = l[i] < lastLow and c[i] > lastLow
+        body = max(abs(c[i] - o[i]), 1e-9)
+        lower_wick = min(o[i], c[i]) - l[i]
+        rej = lower_wick >= body * 1.5 and c[i] > o[i]
+        if (not active) and brk and c[i] > ema[i] and (sweep or div or rej):
+            ev[i] = True
+            active = True; tstart = i; tp3 = c[i] + atr[i] * 3.0
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94}
