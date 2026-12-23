@@ -14,10 +14,15 @@ name: Daily data refresh
 # the page can say the data is not current instead of showing a stale session as fresh.
 on:
   schedule:
-    # after the exchange publishes the session (report ~16:06 Cairo) and after the
-    # bulletin carries every listed stock's close: this is the run that must leave the
-    # signals on the same session as the page.
-    - cron: '45 16 * * 0-4'
+    # The session's data has to be on the page the same evening, and GitHub's scheduled
+    # delivery is not a promise: on 2026-12-23 the 03:30 slot arrived at 10:40 and the 16:45
+    # slot never fired at all, so the page only moved because someone dispatched the run by
+    # hand. The chain therefore offers the scheduler twelve chances across the evening
+    # (15:00-20:00 UTC, every 30 minutes) instead of one. Every attempt is idempotent: the
+    # data files are byte-stable for a session and the session record is patched only when it
+    # does not already carry this asof, so a repeat run commits nothing and a later run
+    # repairs an earlier one that failed.
+    - cron: '*/30 15-20 * * 0-4'
     # before the session opens (05:30 Cairo), so the day starts on the previous close
     # with everything refreshed.
     - cron: '30 3 * * 0-4'
@@ -368,8 +373,11 @@ jobs:
               'last_attempt_at': now.isoformat(timespec='seconds'),
               # index.html tests for 'success'; it used to be written as 'ok', so the page's
               # live-session branch could never fire even on a clean run
-              'last_attempt_status': ('success' if agree else
-                                      ('stale_layers' if ok else 'failed')),
+              # 'session_missing' is the case where the run itself was fine but the session
+              # the calendar expects never arrived: the page must not call that success.
+              'last_attempt_status': ('session_missing' if fresh.get('state') == 'session_missing'
+                                      else ('success' if agree else
+                                            ('stale_layers' if ok else 'failed'))),
               'last_success_at': now.isoformat(timespec='seconds') if agree else prev.get('last_success_at'),
               'session': session,
               'session_closed': (cairo.hour * 60 + cairo.minute) >= (14 * 60 + 30),
@@ -377,6 +385,9 @@ jobs:
               'workflow_run': os.environ.get('GITHUB_RUN_ID'),
               'freshness': {
                   'expected': fresh.get('expected'),
+                  'calendar_expected': fresh.get('calendar_expected'),
+                  'red_after': fresh.get('red_after'),
+                  'state': fresh.get('state'),
                   'checked_at': fresh.get('checked_at'),
                   'ok': fresh.get('ok'),
                   'stale': stale,

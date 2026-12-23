@@ -9,6 +9,12 @@ name: Freshness watchdog
 # producer lands a current file, instead of leaving the page marked stale until the next
 # cron six hours later.
 on:
+  # Its own slot, because the case it now has to catch is the one where the data run never
+  # fired at all: without this, a day with no refresh leaves status.json untouched and the
+  # page keeps showing yesterday as if it were today. It starts at 15:15 UTC so the first
+  # refresh attempt (15:00) has had time to finish.
+  schedule:
+    - cron: '15,45 15-20 * * 0-4'
   workflow_run:
     workflows: ["Daily data refresh"]
     types: [completed]
@@ -83,6 +89,13 @@ jobs:
               f = json.load(open('freshness.json', encoding='utf-8'))
           except Exception:
               sys.exit('freshness.json was not written: cannot show which layer is behind')
+          print('FRESHNESS %s: data carries %s, calendar expects %s, red after %s'
+                % (str(f.get('state')).upper(), f.get('expected'), f.get('calendar_expected'),
+                   f.get('red_after')))
+          if f.get('state') == 'session_missing':
+              print('SESSION MISSING: no run produced the session that was due (%s). status.json '
+                    'says session_missing and the page shows red until a run lands it.'
+                    % f.get('calendar_expected'))
           print('STALE LAYERS behind %s: %s' % (f.get('expected'), ', '.join(f.get('stale') or []) or 'unknown'))
           for name, v in (f.get('files') or {}).items():
               if v.get('state') != 'fresh':
