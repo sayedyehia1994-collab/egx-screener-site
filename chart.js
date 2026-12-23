@@ -732,6 +732,20 @@ function fetchJSON(url,ms){
   });
 }
 function setStatus(html){ var s=el('sess'); if(s) s.innerHTML=html; }
+function showNoData(tk,why){
+  var b=el('noData'); if(!b) return;
+  var t=el('ndTitle'), w=el('ndWhy');
+  if(t) t.textContent='مفيش شارت للسهم '+tk;
+  if(w) w.textContent=why||'السهم ده مش داخل داتا الشموع في المنصة.';
+  b.hidden=false;
+  var lg=el('leg'); if(lg) lg.style.visibility='hidden';
+  var rt=el('ndRetry');
+  if(rt&&!rt._wired){ rt._wired=1; rt.addEventListener('click',function(){ var q=el('q'); if(q){ q.focus(); try{q.select();}catch(e){} q.scrollIntoView({block:'center'}); } }); }
+}
+function hideNoData(){
+  var b=el('noData'); if(b) b.hidden=true;
+  var lg=el('leg'); if(lg) lg.style.visibility='';
+}
 function showError(title,detail){
   setStatus('<b>'+esc(title)+'</b>'+(detail?' — '+esc(detail):''));
   var rd=el('read');
@@ -1166,9 +1180,12 @@ function start(tk){
   if(!IDX) return;
   if(IDX.tickers.indexOf(tk)<0){
     setStatus('مفيش شموع للسهم <b>'+esc(tk)+'</b> في داتا المنصة.');
-    el('read').innerHTML='<div class="rrow">جرّب كود سهم تاني من الخانة فوق.</div>';
+    el('read').innerHTML='<div class="rrow">السهم ده مش داخل داتا الشموع في المنصة، فمفيش شارت يتعرض. '+
+      '<a href="index.html">ارجع لفلاتر الأسهم</a> واختار سهم تاني.</div>';
+    showNoData(tk,'السهم ده مش داخل داتا الشموع في المنصة ('+(IDX.tickers.length)+' سهم من '+((IDX&&IDX.universe)||'٢٩٩')+' عندهم شموع). اختار سهم تاني من فلترة الأسهم.');
     return;
   }
+  hideNoData();
   setStatus('بنزّل شارت <b>'+esc(tk)+'</b>…');
   el('q').value=tk;
   var seq=++S.reqSeq;
@@ -1177,10 +1194,12 @@ function start(tk){
     var got=rowsToBars(rows);
     if(got.length<30){
       setStatus('مفيش داتا كفاية للسهم <b>'+esc(tk)+'</b> — لقيت <b>'+got.length+'</b> جلسة بس.');
+      showNoData(tk,'داتا الشموع ناقصة — لقيت '+got.length+' جلسة بس، والرسم محتاج ٣٠ على الأقل.');
       var rd0=el('read'); if(rd0) rd0.innerHTML='<div class="rrow">السهم ده داتا شموعه ناقصة في المنصة، فمش هينفع نرسمه. جرّب سهم تاني من الخانة فوق.</div>';
       var pi0=el('patInfo'); if(pi0) pi0.innerHTML='<b>مفيش نماذج</b> · داتا السهم ناقصة.';
       return;
     }
+    hideNoData();
     S.ticker=tk; S.barsDaily=got; S.barsW=weeklyBars(S.barsDaily); S.more=!!rows.more;
     try{ applyTF(S.tf); }catch(err){ showError('مش قادر أرسم شارت '+esc(tk),'الداتا شكلها ناقص'); }
     try{ history.replaceState(null,'','chart.html?ticker='+encodeURIComponent(tk)); }catch(e){}
