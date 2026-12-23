@@ -1157,5 +1157,83 @@ def src_84bfhiw3(o, h, l, c, v):
             last_sig = i; active = False; pbar = -1
     return ev
 
+def src_KJifsQdT(o, h, l, c, v):
+    """SU | ANEGO Swing Reversal - the strategy's long entry, source lines 60-150.
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3}
+    Five independent buy cases on completed daily bars: (1) choppiness(14) crossing below 60,
+    (2) CCI(20) crossing below 0 while the vortex VI- is higher than three bars ago,
+    (3) Fisher transform(9) crossing above -1.5, (4) KST(10/15/20/30, SMA 10/10/10/15)
+    crossing above 0 while close is below the zero-lag EMA(14), (5) close crossing above the
+    lower envelope (SMA20 less 3%). One position at a time: it leaves on a close below SMA8,
+    a 4% stop, a 20% target or 20 sessions.
+    Not carried: the script's own backtest start date (Dec 2016) - the rule is measured over
+    the whole panel; the sizing, commission and next-open fill.
+    """
+    n = len(c); n1L = 14; c1L = 60.0; n2L = 20; n3L = 14; n4L = 9; c4L = -1.5
+    r1, r2, r3, r4 = 10, 15, 20, 30
+    m1 = m2 = m3 = 10; m4 = 15
+    n6L = 14; n7L = 20; n7P = 3.0; maL = 8
+    tr = np.empty(n); tr[0] = h[0] - l[0]
+    for i in range(1, n):
+        tr[i] = max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1]))
+    def rolling_sum(x, k):
+        out = np.full(len(x), np.nan)
+        for i in range(k - 1, len(x)):
+            out[i] = x[i - k + 1:i + 1].sum()
+        return out
+    hh = _highest(h, n1L); ll = _lowest(l, n1L)
+    chop = 100.0 * np.log10(rolling_sum(tr, n1L) / np.where((hh - ll) == 0, np.nan, hh - ll)) / np.log10(n1L)
+    tp = (h + l + c) / 3.0
+    sma_tp = _sma(tp, n2L)
+    mad = np.full(n, np.nan)
+    for i in range(n2L - 1, n):
+        mad[i] = np.abs(tp[i - n2L + 1:i + 1] - sma_tp[i]).mean()
+    cci = (tp - sma_tp) / np.where(mad == 0, np.nan, 0.015 * mad)
+    vtr = rolling_sum(tr, n3L)
+    vabs = np.full(n, np.nan)
+    for i in range(n3L - 1, n):
+        vabs[i] = np.abs(l[i - n3L + 1:i + 1] - h[i - n3L:i]).sum() if i >= n3L else np.nan
+    vortex = vabs / np.where(vtr == 0, np.nan, vtr)
+    hl2 = (h + l) / 2.0
+    hi4 = _highest(hl2, n4L); lo4 = _lowest(hl2, n4L)
+    fv = np.zeros(n); ff = np.zeros(n)
+    for i in range(n):
+        x = 0.66 * ((hl2[i] - lo4[i]) / max(hi4[i] - lo4[i], 0.001) - 0.5) + 0.67 * (fv[i - 1] if i else 0.0)
+        x = 0.999 if x > 0.99 else (-0.999 if x < -0.99 else x)
+        fv[i] = x
+        ff[i] = 0.5 * np.log((1.0 + x) / max(1.0 - x, 0.001)) + 0.5 * (ff[i - 1] if i else 0.0)
+    def roc(k):
+        out = np.full(n, np.nan); out[k:] = (c[k:] / c[:-k] - 1.0) * 100.0
+        return out
+    kst = (1.0 * _sma(roc(r1), m1) + 2.0 * _sma(roc(r2), m2) + 3.0 * _sma(roc(r3), m3) + 4.0 * _sma(roc(r4), m4))
+    avg8 = _sma(c, maL)
+    lag = (n6L - 1) // 2
+    zsrc = np.empty(n); zsrc[:] = np.nan
+    zsrc[lag:] = c[lag:] + (c[lag:] - c[:-lag])
+    zlema = _ema(np.nan_to_num(zsrc), n6L)
+    env = _sma(c, n7L) * (1.0 - n7P / 100.0)
+    ev = np.zeros(n, dtype=bool)
+    in_trade = False; entry_px = np.nan; ebar = -1
+    for i in range(1, n):
+        if in_trade:
+            if (h[i] >= entry_px * 1.20 or l[i] <= entry_px * 0.96
+                    or i - ebar >= 20
+                    or (not np.isnan(avg8[i]) and c[i] < avg8[i] and c[i - 1] >= avg8[i - 1])):
+                in_trade = False
+            continue
+        if np.isnan(chop[i]) or np.isnan(chop[i - 1]) or np.isnan(cci[i]) or np.isnan(cci[i - 1]):
+            continue
+        c1 = chop[i] < c1L and chop[i - 1] >= c1L
+        c2 = cci[i] < 0.0 and cci[i - 1] >= 0.0
+        c3 = (not np.isnan(vortex[i]) and not np.isnan(vortex[i - 3]) and vortex[i] > vortex[i - 3])
+        c4 = (not np.isnan(ff[i]) and not np.isnan(ff[i - 1]) and ff[i] > c4L and ff[i - 1] <= c4L)
+        c5 = (not np.isnan(kst[i]) and not np.isnan(kst[i - 1]) and kst[i] > 0.0 and kst[i - 1] <= 0.0)
+        c6 = (not np.isnan(zlema[i]) and c[i] < zlema[i])
+        c7 = (not np.isnan(env[i]) and not np.isnan(env[i - 1]) and c[i] > env[i] and c[i - 1] <= env[i - 1])
+        buy = c1 or (c2 and c3) or c4 or (c5 and c6) or c7
+        if buy:
+            ev[i] = True; in_trade = True; entry_px = c[i]; ebar = i
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT}
