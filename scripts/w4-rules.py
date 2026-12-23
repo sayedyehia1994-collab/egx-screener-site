@@ -3212,4 +3212,32 @@ def src_Qt7fqntR(o, h, l, c, v):
     return sig.astype(bool)
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv, 'Uz2AJ0i4': src_Uz2AJ0i4, 'VTPMMOrx': src_VTPMMOrx, 'R8g2YHdg': src_R8g2YHdg, 'zX3fvduH': src_zX3fvduH, 'OQs2lVvr': src_OQs2lVvr, 'vcsWo8mh': src_vcsWo8mh, 'WhBzgfDu': src_WhBzgfDu, 'Hvk5WzPi': src_Hvk5WzPi, 'Qt7fqntR': src_Qt7fqntR}
+def src_qIKR3tbN(o, h, l, c, v):
+    """Fibonacci Bollinger Bands - the close coming back inside the lowest band.
+
+    Ported from the author's own source, input defaults: length 200, source hlc3, multiplier 3.0.
+    basis = vwma(hlc3, 200); dev = 3 * stdev(hlc3, 200); the bands sit at 0.236, 0.382, 0.5, 0.618,
+    0.764 and 1.0 of dev either side of the basis. The author plots the bands and publishes no
+    signal and no alert, so the entry measured is the standard reading of a band chart: the close
+    crossing back above the lowest band (the 1.0 band below the basis) after trading below it.
+    That is my reading, not a line in the source.
+    Not carried: the other ten bands, their fills, and any exit.
+    """
+    n = len(c)
+    src = (h + l + c) / 3.0
+    L = 200
+    num = np.full(n, np.nan); den = np.full(n, np.nan)
+    for i in range(L - 1, n):
+        w = src[i - L + 1:i + 1]; vv = v[i - L + 1:i + 1]
+        sw = vv.sum()
+        if sw > 0:
+            num[i] = (w * vv).sum(); den[i] = sw
+    basis = np.where(den > 0, num / den, np.nan)
+    dev = 3.0 * _stdev(src, L)
+    lower6 = basis - dev
+    sig = np.zeros(n, dtype=bool)
+    sig[1:] = (c[1:] > lower6[1:]) & (c[:-1] <= lower6[:-1])
+    return sig.astype(bool)
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv, 'Uz2AJ0i4': src_Uz2AJ0i4, 'VTPMMOrx': src_VTPMMOrx, 'R8g2YHdg': src_R8g2YHdg, 'zX3fvduH': src_zX3fvduH, 'OQs2lVvr': src_OQs2lVvr, 'vcsWo8mh': src_vcsWo8mh, 'WhBzgfDu': src_WhBzgfDu, 'Hvk5WzPi': src_Hvk5WzPi, 'Qt7fqntR': src_Qt7fqntR, 'qIKR3tbN': src_qIKR3tbN}
