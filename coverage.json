@@ -4,50 +4,18 @@
  "note": "every name in the universe, whether we can compute from it, and why not when we cannot; a name that traded and has no history is a gap we own, a name that did not trade is correctly absent",
  "counts": {
   "universe": 290,
-  "computable": 209,
+  "computable": 250,
   "thin": 0,
-  "no_bars": 81,
-  "no_bars_traded": 49,
-  "no_bars_suspended": 32
+  "no_bars": 40,
+  "no_bars_traded": 6,
+  "no_bars_suspended": 34
  },
  "names": {
-  "ACAP": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 289881,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
   "ACFR": {
    "state": "no_bars",
    "bars": 0,
    "traded": false,
    "volume": 0,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "ACTF": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 3488786,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "ADRI": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 5963692,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "AIDC": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 31590736,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -59,27 +27,11 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
-  "ALEX": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 1128,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
   "ALXD": {
    "state": "no_bars",
    "bars": 0,
    "traded": false,
    "volume": 0,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "AMII": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 2221549,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -91,14 +43,6 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
-  "APPC": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 325,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
   "APPF": {
    "state": "no_bars",
    "bars": 0,
@@ -107,59 +51,19 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
-  "BONY": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 20511663,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
   "BQDC": {
    "state": "no_bars",
    "bars": 0,
    "traded": true,
    "volume": 9836155,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
+   "reason": "the source series is shorter than 60 bars",
+   "source_code": "SHORT_SERIES"
   },
   "CID": {
    "state": "no_bars",
    "bars": 0,
    "traded": false,
    "volume": 0,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "CPME": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 587320,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "CRST": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 304218210,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "DCRC": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 82,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "DGTZ": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 40505,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -195,14 +99,6 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
-  "EITP": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 91,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
   "ELAB": {
    "state": "no_bars",
    "bars": 0,
@@ -227,30 +123,6 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
-  "GGRN": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 3493855,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "GOUR": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 238324,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "GPIM": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 2557162,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
   "GROV": {
    "state": "no_bars",
    "bars": 0,
@@ -259,45 +131,13 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
-  "GTEX": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": false,
-   "volume": 0,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "GTHE": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 1006,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "GTWL": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 514704,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
   "HALN": {
    "state": "no_bars",
    "bars": 0,
    "traded": true,
    "volume": 618937,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "HBCO": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 166360,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
+   "reason": "the source series is shorter than 60 bars",
+   "source_code": "SHORT_SERIES"
   },
   "HDST": {
    "state": "no_bars",
@@ -307,35 +147,19 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
-  "IRAX": {
+  "ICLE": {
    "state": "no_bars",
    "bars": 0,
    "traded": false,
    "volume": 0,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
+   "reason": "the source series is shorter than 60 bars",
+   "source_code": "SHORT_SERIES"
   },
   "KNGC": {
    "state": "no_bars",
    "bars": 0,
    "traded": false,
    "volume": 0,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "KORA": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 23799410,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "KRDI": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 80902272,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -346,6 +170,14 @@
    "volume": 128081,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
+  },
+  "MISR": {
+   "state": "no_bars",
+   "bars": 0,
+   "traded": true,
+   "volume": 1,
+   "reason": "the source series is shorter than 60 bars",
+   "source_code": "SHORT_SERIES"
   },
   "MITR": {
    "state": "no_bars",
@@ -360,8 +192,8 @@
    "bars": 0,
    "traded": true,
    "volume": 3772713,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
+   "reason": "the source series is shorter than 60 bars",
+   "source_code": "SHORT_SERIES"
   },
   "MMHC": {
    "state": "no_bars",
@@ -379,22 +211,6 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
-  "NAPR": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 12102,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "NARE": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 82049,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
   "NBCC": {
    "state": "no_bars",
    "bars": 0,
@@ -403,21 +219,13 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
-  "NBKE": {
+  "NDRL": {
    "state": "no_bars",
    "bars": 0,
-   "traded": true,
-   "volume": 610,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "NCGC": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 275,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
+   "traded": false,
+   "volume": 0,
+   "reason": "the source series is shorter than 60 bars",
+   "source_code": "SHORT_SERIES"
   },
   "NFCI": {
    "state": "no_bars",
@@ -443,22 +251,6 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
-  "PACH": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 1,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "PHGC": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 7935965,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
   "PMSC": {
    "state": "no_bars",
    "bars": 0,
@@ -475,14 +267,6 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
-  "QNBE": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 32412,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
   "RMTV": {
    "state": "no_bars",
    "bars": 0,
@@ -490,6 +274,14 @@
    "volume": 0,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
+  },
+  "SAIB": {
+   "state": "no_bars",
+   "bars": 0,
+   "traded": false,
+   "volume": 0,
+   "reason": "the source series is shorter than 60 bars",
+   "source_code": "SHORT_SERIES"
   },
   "SIEG": {
    "state": "no_bars",
@@ -507,21 +299,13 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
-  "SMPP": {
+  "SPHT": {
    "state": "no_bars",
    "bars": 0,
-   "traded": true,
-   "volume": 3,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "SNFI": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 125,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
+   "traded": false,
+   "volume": 0,
+   "reason": "the source series is shorter than 60 bars",
+   "source_code": "SHORT_SERIES"
   },
   "SPRK": {
    "state": "no_bars",
@@ -531,123 +315,11 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
-  "SUCE": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 7534,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "TANM": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 2222558,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "TAQA": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 456995,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "TORA": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 5524,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
   "TOUR": {
    "state": "no_bars",
    "bars": 0,
    "traded": false,
    "volume": 0,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "TWSA": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 1194735,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "TYCN": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 378586,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "UBEE": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 9083,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "UPMS": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 9832,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "UTOP": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 1749,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "VALU": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 337623,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "VERT": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 688881,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "VLMR": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 72965,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "VLMRA": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 162232,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "WATP": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 241,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },

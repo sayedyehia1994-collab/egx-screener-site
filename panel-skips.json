@@ -292,81 +292,61 @@
   "ZMID"
  ],
  "skipped": {
-  "ACAP": {
-   "code": "NO_SERIES",
-   "detail": "ACAP has no Yahoo series (404 on 2 attempts)"
+  "BQDC": {
+   "code": "SHORT_SERIES",
+   "detail": "BQDC has only 38 bars"
+  },
+  "HALN": {
+   "code": "SHORT_SERIES",
+   "detail": "HALN has only 47 bars"
+  },
+  "ICLE": {
+   "code": "SHORT_SERIES",
+   "detail": "ICLE has only 37 bars"
+  },
+  "MISR": {
+   "code": "SHORT_SERIES",
+   "detail": "MISR has only 18 bars"
+  },
+  "MLIC": {
+   "code": "SHORT_SERIES",
+   "detail": "MLIC has only 15 bars"
+  },
+  "NDRL": {
+   "code": "SHORT_SERIES",
+   "detail": "NDRL has only 4 bars"
+  },
+  "SAIB": {
+   "code": "SHORT_SERIES",
+   "detail": "SAIB has only 24 bars"
+  },
+  "SPHT": {
+   "code": "SHORT_SERIES",
+   "detail": "SPHT has only 16 bars"
   },
   "ACFR": {
    "code": "NO_SERIES",
    "detail": "ACFR has no Yahoo series (404 on 2 attempts)"
   },
-  "ACTF": {
-   "code": "NO_SERIES",
-   "detail": "ACTF has no Yahoo series (404 on 2 attempts)"
-  },
-  "ADRI": {
-   "code": "NO_SERIES",
-   "detail": "ADRI has no Yahoo series (404 on 2 attempts)"
-  },
-  "AIDC": {
-   "code": "NO_SERIES",
-   "detail": "AIDC has no Yahoo series (404 on 2 attempts)"
-  },
   "AIH": {
    "code": "NO_SERIES",
    "detail": "AIH has no Yahoo series (404 on 2 attempts)"
-  },
-  "ALEX": {
-   "code": "NO_SERIES",
-   "detail": "ALEX has no Yahoo series (404 on 2 attempts)"
   },
   "ALXD": {
    "code": "NO_SERIES",
    "detail": "ALXD has no Yahoo series (404 on 2 attempts)"
   },
-  "AMII": {
-   "code": "NO_SERIES",
-   "detail": "AMII has no Yahoo series (404 on 2 attempts)"
-  },
   "ANCC": {
    "code": "NO_SERIES",
    "detail": "ANCC has no Yahoo series (404 on 2 attempts)"
-  },
-  "APPC": {
-   "code": "NO_SERIES",
-   "detail": "APPC has no Yahoo series (404 on 2 attempts)"
   },
   "APPF": {
    "code": "NO_SERIES",
    "detail": "APPF has no Yahoo series (404 on 2 attempts)"
   },
-  "BONY": {
-   "code": "NO_SERIES",
-   "detail": "BONY has no Yahoo series (404 on 2 attempts)"
-  },
-  "BQDC": {
-   "code": "NO_SERIES",
-   "detail": "BQDC has no Yahoo series (404 on 2 attempts)"
-  },
   "CID": {
    "code": "NO_SERIES",
    "detail": "CID has no Yahoo series (404 on 2 attempts)"
-  },
-  "CPME": {
-   "code": "NO_SERIES",
-   "detail": "CPME has no Yahoo series (404 on 2 attempts)"
-  },
-  "CRST": {
-   "code": "NO_SERIES",
-   "detail": "CRST has no Yahoo series (404 on 2 attempts)"
-  },
-  "DCRC": {
-   "code": "NO_SERIES",
-   "detail": "DCRC has no Yahoo series (404 on 2 attempts)"
-  },
-  "DGTZ": {
-   "code": "NO_SERIES",
-   "detail": "DGTZ has no Yahoo series (404 on 2 attempts)"
   },
   "EEP": {
    "code": "NO_SERIES",
@@ -384,10 +364,6 @@
    "code": "NO_SERIES",
    "detail": "EGWA has no Yahoo series (404 on 2 attempts)"
   },
-  "EITP": {
-   "code": "NO_SERIES",
-   "detail": "EITP has no Yahoo series (404 on 2 attempts)"
-  },
   "ELAB": {
    "code": "NO_SERIES",
    "detail": "ELAB has no Yahoo series (404 on 2 attempts)"
@@ -400,61 +376,17 @@
    "code": "NO_SERIES",
    "detail": "GEOS has no Yahoo series (404 on 2 attempts)"
   },
-  "GGRN": {
-   "code": "NO_SERIES",
-   "detail": "GGRN has no Yahoo series (404 on 2 attempts)"
-  },
-  "GOUR": {
-   "code": "NO_SERIES",
-   "detail": "GOUR has no Yahoo series (404 on 2 attempts)"
-  },
-  "GPIM": {
-   "code": "NO_SERIES",
-   "detail": "GPIM has no Yahoo series (404 on 2 attempts)"
-  },
   "GROV": {
    "code": "NO_SERIES",
    "detail": "GROV has no Yahoo series (404 on 2 attempts)"
-  },
-  "GTEX": {
-   "code": "NO_SERIES",
-   "detail": "GTEX has no Yahoo series (404 on 2 attempts)"
-  },
-  "GTHE": {
-   "code": "NO_SERIES",
-   "detail": "GTHE has no Yahoo series (404 on 2 attempts)"
-  },
-  "GTWL": {
-   "code": "NO_SERIES",
-   "detail": "GTWL has no Yahoo series (404 on 2 attempts)"
-  },
-  "HALN": {
-   "code": "NO_SERIES",
-   "detail": "HALN has no Yahoo series (404 on 2 attempts)"
-  },
-  "HBCO": {
-   "code": "NO_SERIES",
-   "detail": "HBCO has no Yahoo series (404 on 2 attempts)"
   },
   "HDST": {
    "code": "NO_SERIES",
    "detail": "HDST has no Yahoo series (404 on 2 attempts)"
   },
-  "IRAX": {
-   "code": "NO_SERIES",
-   "detail": "IRAX has no Yahoo series (404 on 2 attempts)"
-  },
   "KNGC": {
    "code": "NO_SERIES",
    "detail": "KNGC has no Yahoo series (404 on 2 attempts)"
-  },
-  "KORA": {
-   "code": "NO_SERIES",
-   "detail": "KORA has no Yahoo series (404 on 2 attempts)"
-  },
-  "KRDI": {
-   "code": "NO_SERIES",
-   "detail": "KRDI has no Yahoo series (404 on 2 attempts)"
   },
   "LKGP": {
    "code": "NO_SERIES",
@@ -464,10 +396,6 @@
    "code": "NO_SERIES",
    "detail": "MITR has no Yahoo series (404 on 2 attempts)"
   },
-  "MLIC": {
-   "code": "NO_SERIES",
-   "detail": "MLIC has no Yahoo series (404 on 2 attempts)"
-  },
   "MMHC": {
    "code": "NO_SERIES",
    "detail": "MMHC has no Yahoo series (404 on 2 attempts)"
@@ -476,25 +404,9 @@
    "code": "NO_SERIES",
    "detail": "NAMI has no Yahoo series (404 on 2 attempts)"
   },
-  "NAPR": {
-   "code": "NO_SERIES",
-   "detail": "NAPR has no Yahoo series (404 on 2 attempts)"
-  },
-  "NARE": {
-   "code": "NO_SERIES",
-   "detail": "NARE has no Yahoo series (404 on 2 attempts)"
-  },
   "NBCC": {
    "code": "NO_SERIES",
    "detail": "NBCC has no Yahoo series (404 on 2 attempts)"
-  },
-  "NBKE": {
-   "code": "NO_SERIES",
-   "detail": "NBKE has no Yahoo series (404 on 2 attempts)"
-  },
-  "NCGC": {
-   "code": "NO_SERIES",
-   "detail": "NCGC has no Yahoo series (404 on 2 attempts)"
   },
   "NFCI": {
    "code": "NO_SERIES",
@@ -508,14 +420,6 @@
    "code": "NO_SERIES",
    "detail": "OCAP has no Yahoo series (404 on 2 attempts)"
   },
-  "PACH": {
-   "code": "NO_SERIES",
-   "detail": "PACH has no Yahoo series (404 on 2 attempts)"
-  },
-  "PHGC": {
-   "code": "NO_SERIES",
-   "detail": "PHGC has no Yahoo series (404 on 2 attempts)"
-  },
   "PMSC": {
    "code": "NO_SERIES",
    "detail": "PMSC has no Yahoo series (404 on 2 attempts)"
@@ -523,10 +427,6 @@
   "POCO": {
    "code": "NO_SERIES",
    "detail": "POCO has no Yahoo series (404 on 2 attempts)"
-  },
-  "QNBE": {
-   "code": "NO_SERIES",
-   "detail": "QNBE has no Yahoo series (404 on 2 attempts)"
   },
   "RMTV": {
    "code": "NO_SERIES",
@@ -540,77 +440,13 @@
    "code": "NO_SERIES",
    "detail": "SINA has no Yahoo series (404 on 2 attempts)"
   },
-  "SMPP": {
-   "code": "NO_SERIES",
-   "detail": "SMPP has no Yahoo series (404 on 2 attempts)"
-  },
-  "SNFI": {
-   "code": "NO_SERIES",
-   "detail": "SNFI has no Yahoo series (404 on 2 attempts)"
-  },
   "SPRK": {
    "code": "NO_SERIES",
    "detail": "SPRK has no Yahoo series (404 on 2 attempts)"
   },
-  "SUCE": {
-   "code": "NO_SERIES",
-   "detail": "SUCE has no Yahoo series (404 on 2 attempts)"
-  },
-  "TANM": {
-   "code": "NO_SERIES",
-   "detail": "TANM has no Yahoo series (404 on 2 attempts)"
-  },
-  "TAQA": {
-   "code": "NO_SERIES",
-   "detail": "TAQA has no Yahoo series (404 on 2 attempts)"
-  },
-  "TORA": {
-   "code": "NO_SERIES",
-   "detail": "TORA has no Yahoo series (404 on 2 attempts)"
-  },
   "TOUR": {
    "code": "NO_SERIES",
    "detail": "TOUR has no Yahoo series (404 on 2 attempts)"
-  },
-  "TWSA": {
-   "code": "NO_SERIES",
-   "detail": "TWSA has no Yahoo series (404 on 2 attempts)"
-  },
-  "TYCN": {
-   "code": "NO_SERIES",
-   "detail": "TYCN has no Yahoo series (404 on 2 attempts)"
-  },
-  "UBEE": {
-   "code": "NO_SERIES",
-   "detail": "UBEE has no Yahoo series (404 on 2 attempts)"
-  },
-  "UPMS": {
-   "code": "NO_SERIES",
-   "detail": "UPMS has no Yahoo series (404 on 2 attempts)"
-  },
-  "UTOP": {
-   "code": "NO_SERIES",
-   "detail": "UTOP has no Yahoo series (404 on 2 attempts)"
-  },
-  "VALU": {
-   "code": "NO_SERIES",
-   "detail": "VALU has no Yahoo series (404 on 2 attempts)"
-  },
-  "VERT": {
-   "code": "NO_SERIES",
-   "detail": "VERT has no Yahoo series (404 on 2 attempts)"
-  },
-  "VLMR": {
-   "code": "NO_SERIES",
-   "detail": "VLMR has no Yahoo series (404 on 2 attempts)"
-  },
-  "VLMRA": {
-   "code": "NO_SERIES",
-   "detail": "VLMRA has no Yahoo series (404 on 2 attempts)"
-  },
-  "WATP": {
-   "code": "NO_SERIES",
-   "detail": "WATP has no Yahoo series (404 on 2 attempts)"
   },
   "YAYT": {
    "code": "NO_SERIES",

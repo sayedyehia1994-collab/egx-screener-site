@@ -2,7 +2,7 @@
  "schema": "egx-history-v1",
  "source": "mubasher",
  "source_note": "Mubasher Info companyPrices/chartData. Personal use with attribution; no commercial use without written permission.",
- "generated_at": "2026-12-23T18:33:44Z",
+ "generated_at": "2026-12-23T22:01:12Z",
  "window": {
   "from": "2024-12-23",
   "to": null
@@ -187925,7 +187925,7 @@
    ],
    "refused": [],
    "gaps": [],
-   "first": "2019-01-02",
+   "first": "2001-05-16",
    "last": "2026-12-23"
   },
   "VLMRA": {
@@ -224471,7 +224471,7 @@
    ],
    "refused": [],
    "gaps": [],
-   "first": "2019-01-02",
+   "first": "2006-11-22",
    "last": "2026-12-23"
   },
   "NDRL": {
@@ -229707,7 +229707,7 @@
    ],
    "refused": [],
    "gaps": [],
-   "first": "2019-01-02",
+   "first": "2006-02-14",
    "last": "2026-12-23"
   }
  },
