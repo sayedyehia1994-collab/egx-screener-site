@@ -710,5 +710,9 @@
  "POrDlSAK": {
   "reason": "مفيش إشارة دخول — فقاعات فوليوم وتمييز نشاط مؤسسي/أفراد، بدون شرط دخول",
   "name": "Smart Money Volume Activity [AlgoAlpha]"
+ },
+ "mMspPm3W": {
+  "reason": "ناقص — الكود بيستدعي دالة macd() من سكربت تاني (MACD DEUTER 2 colour) مش موجودة في المصدر، فمش قابل للنقل زي ما هو",
+  "name": "Candlestick Trend Indicator v0.5 by JustUncleL"
  }
 }
