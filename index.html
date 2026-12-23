@@ -1052,9 +1052,6 @@ svg text{fill:#5b6472}
 .icrow .ci.ni{color:#8a6d1f;background:#fbf6e9}
 .catbar select{font:inherit;font-size:11.5px;padding:5px 7px;border:1px solid var(--line,#e3e7ee);border-radius:8px;background:#fff;color:inherit}
 .icrow .gr{display:inline-block;margin-inline-start:5px;font-size:10px;font-weight:700;border-radius:6px;padding:1px 7px;white-space:nowrap;vertical-align:middle}
-.icrow.s-below .ln{color:#5a6472}
-.icrow.s-below .ln.ko{color:#8a6d1f}
-.icrow.s-below .fig{font-variant-numeric:tabular-nums;color:#115882}
 .icrow .ibasis{display:inline-block;margin-inline-end:5px;font-size:9.5px;font-weight:700;border-radius:999px;padding:1px 6px;border:1px solid #dbe6f2;background:#f4f8fc;color:#115882;white-space:nowrap;vertical-align:middle}
 .icat .basisNote{font-size:11px;line-height:1.7;color:#4a5563;background:#fbfcfe;border-bottom:1px solid #eef2f7;padding:8px 10px}
 .gr.g4{background:#e8f5ec;color:#136b3a}.gr.g3{background:#eef7e9;color:#2f6b1f}.gr.g2{background:#f4f8e6;color:#5a6b12}
@@ -1098,6 +1095,30 @@ svg text{fill:#5b6472}
 <script>
 (function(){
 "use strict";
+
+/* One fetch per data file per page load.
+   The page and filter-picks.js both read indicators.json, logos_local.json, screener.json and
+   criteria.json, and each loader asked with its own ?v= so the browser treated them as
+   different files: the same 300 KB arrived twice. Everything here goes through this cache,
+   keyed on the path with the query stripped, so the second reader gets the first answer. */
+var __JC={};
+(function(){
+  var raw=window.fetch.bind(window);
+  window.fetch=function(input,init){
+    var url=String(input), k=url.split('?')[0];
+    if(!/\.json$/i.test(k) || (init&&init.method&&String(init.method).toUpperCase()!=='GET')) return raw(input,init);
+    var e=__JC[k];
+    if(!e){
+      e=raw(input,init).then(function(r){
+        if(!r.ok){ var er=new Error(k+' HTTP '+r.status); er.status=r.status; throw er; }
+        return r.text();
+      });
+      e.catch(function(){ if(__JC[k]===e) delete __JC[k]; });
+      __JC[k]=e;
+    }
+    return e.then(function(t){ return new Response(t,{status:200,statusText:'OK',headers:{'Content-Type':'application/json'}}); });
+  };
+})();
 
 var SCAN='https://scanner.tradingview.com/egypt/scan';
 var COLS=["name","description","close","open","high","low","change","volume",
@@ -1205,9 +1226,17 @@ function postScan(url){
     .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(function(j){ if(!j||!j.data||!j.data.length) throw new Error('رد فاضي'); return j; });
 }
+var ARC_PREFETCH=null;
+function prefetchArchive(){
+  if(!ARC_PREFETCH) ARC_PREFETCH=loadFromArchive().catch(function(e){ return {err:e}; });
+  return ARC_PREFETCH;
+}
 function fetchScan(){
   // 1) our own serverless proxy (same origin, no CORS, no local network block)
-  return postScan(PROXY).catch(function(){ return postScan(SCAN); });
+  // 2) the source itself, and the saved session is read from the same moment: on a static
+  // host the proxy is a 404 and the source is blocked, so waiting for both to fail before
+  // asking for the session file spends two round trips on nothing.
+  return postScan(PROXY).catch(function(){ prefetchArchive(); return postScan(SCAN); });
 }
 
 var IDX_TICKER='EGX:EGX30';
@@ -2145,13 +2174,17 @@ function fvgMove(r,isBelow){
   return (isBelow? down : !down);
 }
 function ohlcOf(t){ return (STATE.ohlc&&STATE.ohlc.tickers)?(STATE.ohlc.tickers[t]||null):null; }
+var OHLC_ASKED=false;
 function loadOHLC(){
-  var paths=['bars/ohlc.json','ohlc.json'];
+  if(OHLC_ASKED||STATE.ohlc) return;
+  OHLC_ASKED=true;
+  var paths=['ohlc.json'];
   (function next(i){
     if(i>=paths.length) return;
     fetch(paths[i]+'?v='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); })
       .then(function(j){ STATE.ohlc=j; renderList(); renderTop();
-        if(STATE.view==='fib'){ try{ applyView('fib'); }catch(e){} } })
+        if(STATE.view==='fib'){ try{ applyView('fib'); }catch(e){} }
+        try{ viewRefresh(); }catch(e){} })
       .catch(function(){ next(i+1); });
   })(0);
 }
@@ -2559,7 +2592,7 @@ function renderUnscored(){
   host.innerHTML=h;
 }
 function loadProbability(){
-  var paths=['probability.json','bars/probability.json'];
+  var paths=['probability.json'];
   (function next(i){
     if(i>=paths.length) return;
     fetch(paths[i],{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -2718,9 +2751,16 @@ function renderMO(){
 }
 renderMO();
 try{ setTimeout(renderSessLine, 2500); setTimeout(renderSessLine, 6000); }catch(e){}
-  fetch('logos_local.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(j){ STATE.logoLocal=j||{}; try{ renderTop(); renderList(); renderQRes(); renderMine(); }catch(e){} })
-    .catch(function(){});
+  /* The logo file is a 300 KB map of data URIs for every ticker. Rows draw a sector icon
+     until it lands and the logo replaces it, so the list is not held back by it. */
+  (function loadLogos(){
+    function go(){
+      fetch('logos_local.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+        .then(function(j){ STATE.logoLocal=j||{}; try{ renderTop(); renderList(); renderQRes(); renderMine(); }catch(e){} })
+        .catch(function(){});
+    }
+    if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:4000}); else setTimeout(go,1500);
+  })();
 (function loadGuard(){
   fetch('chart_guard.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){ if(!j||!j.names) throw 0; STATE.guard=j; try{ renderList(); }catch(e){} })
@@ -3043,8 +3083,20 @@ function rowHTML(r){
     checklist(r)+
     (function(){ var c=weakBadge(r.tick)+fvgChip(r)+idxChip(r.tick)+bigMoveChip(r)+probChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
     '<button class="detBtn" type="button">التفاصيل</button>'+
-    '<div class="det">'+
-      '<div class="blk mineblk">'+mineBtn(r)+'</div>'+
+    '<div class="det" data-det="1"></div>'+
+  '</div>';
+}
+/* The detail panel is the bulk of a row: fourteen blocks, a candle chart and a card for
+   every stock. It was built for all ~300 rows on every repaint, which is where the 12s of
+   main-thread work came from, and it sits behind display:none until the row is opened.
+   It is now built the first time that row is opened, from the same markup and the same
+   numbers. */
+function detHTML(r){
+  var st=stageOf(r);
+  var armed=r.armedNow;
+  var tags='';
+  if(r.shares&&r.vol&&r.vol/r.shares>=0.05) tags+='<span class="tag">دوران عالي</span>';
+  return       '<div class="blk mineblk">'+mineBtn(r)+'</div>'+
       '<div class="blk strblk"><h3>قراية القوة</h3><div class="b">'+strengthHTML(r)+'</div></div>'+
       (bigMoveLine(r)?('<div class="blk"><h3>آخر طلعة ١٠٪</h3><div class="b">'+bigMoveLine(r)+'</div></div>'):'')+
       '<div class="blk"><h3>الترند والمرحلة</h3><div class="b">'+trendLine(r)+weeklyHTML(r)+marketHTML(r)+
@@ -3066,10 +3118,16 @@ function rowHTML(r){
         (st.held?'مستني التفعيل — الجلسة لسه بدري':
           ('وقف عند: '+st.label+(failDetail(r)?(' — '+failDetail(r)):''))))+'</div>'+
       '<div class="blk"><h3>أرقام السهم</h3><div class="b">'+cardHTML(r)+'</div></div>'+
-      '<a class="tvl" href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.sym)+'" target="_blank" rel="noopener">افتح الشارت على TradingView</a>'+
-    '</div>'+
-  '</div>';
+      '<a class="tvl" href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.sym)+'" target="_blank" rel="noopener">افتح الشارت على TradingView</a>'
 }
+function fillDet(rowEl,r){
+  if(!rowEl||!r) return;
+  var d=rowEl.querySelector('.det');
+  if(!d || d.getAttribute('data-filled')==='1') return;
+  try{ d.innerHTML=detHTML(r); }catch(e){ d.innerHTML=''; }
+  d.setAttribute('data-filled','1');
+}
+
 function renderStageBar(){
   var el=$('stageBar'); if(!el) return;
   if(STATE.stageView==null){ el.className='stageBar'; el.innerHTML=''; return; }
@@ -3192,7 +3250,7 @@ function strengthHTML(r){
     'قراية قوة من التحليل الفني، مش توصية بيع أو شراء.</div>';
 }
 function loadSignals(){
-  var paths=['bars/signals.json','signals.json'];
+  var paths=['signals.json'];
   (function next(i){
     if(i>=paths.length){ renderVA(); return; }
     fetch(paths[i]+'?v='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -3333,11 +3391,11 @@ function noHistGroup(q){
   h+='</div></div>'; return h;
 }
 function loadIndicators(){
-  var paths=['bars/indicators.json','indicators.json'];
+  var paths=['indicators.json'];
   (function next(i){
     if(i>=paths.length) return;
     fetch(paths[i]+'?v='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(j){ STATE.ind=j; renderInd(); renderChop(); })
+      .then(function(j){ STATE.ind=j; renderInd(); renderChop(); try{ renderList(); }catch(e){} })
       .catch(function(){ next(i+1); });
   })(0);
 }
@@ -3399,49 +3457,7 @@ function catRow(r,CATAR,showGrade){
     (r.author?'<span class="au">'+esc2(r.author)+'</span>':'')+
     // the chip names the basis a row was MEASURED on, so it only goes on a measured intraday row;
     // a waiting row's own line already says whether it needs 5-minute, 1-hour or 4-hour bars
-    '<span class="ln">'+((r.verdict==='intraday'&&r.state==='measured')?resChip(r):'')+(function(){var L2=(r.line||'');if(!g) return esc2(L2);var parts=L2.split(' · ');return esc2(parts[0])+gh+(parts.length>1?(' · '+esc2(parts.slice(1).join(' · '))):'');})()+'</span></div>';
-}
-function resLabel(raw){
-  var m=String(raw||'').trim().match(/^(\d+)\s*([mhd])$/i);
-  if(!m) return String(raw||'');
-  var n=parseInt(m[1],10), u=m[2].toLowerCase();
-  if(u==='d') return 'يومي';
-  if(u==='m' && n>=60 && n%60===0){ u='h'; n=n/60; }
-  var arh={1:'ساعة',2:'ساعتين',3:'٣ ساعات',4:'٤ ساعات',5:'٥ ساعات',6:'٦ ساعات',8:'٨ ساعات',12:'١٢ ساعة'};
-  if(u==='h') return arh[n]||(n+' ساعات');
-  var arm={5:'٥ دقائق',10:'١٠ دقائق',15:'١٥ دقيقة',20:'٢٠ دقيقة',30:'٣٠ دقيقة',45:'٤٥ دقيقة',60:'ساعة'};
-  return arm[n]||(n+' دقيقة');
-}
-function resChip(r){
-  // The chip names the resolution the row was MEASURED on, read from the row itself: the first
-  // intraday batch mixes 5-minute and 240-minute rows, and the row states it in `base`
-  // ("TradingView split-adjusted 240m bars"). A fixed label would state a timeframe the row was
-  // never measured on, so with no readable field the chip says only «داخلي».
-  var raw=String(r.res||r.resolution||r.tf||r.timeframe||r.interval||'').trim();
-  if(!raw && r.base){
-    var bm=String(r.base).match(/(\d+)\s*m\b/i);
-    if(bm) raw=bm[1]+'m';
-    else if(/daily|1d|يومي/i.test(r.base)) raw='1d';
-  }
-  if(!raw) return '<span class="ibasis">داخلي</span>';
-  return '<span class="ibasis">'+esc2(resLabel(raw))+' · داخلي</span>';
-}
-function belowRow(r){
-  // a measured row that did not clear the grade: shown with its own figure, t, event count,
-  // window and the sentence that kept it out. Not promoted, not hidden.
-  var chip=(r.verdict==='intraday')?resChip(r):'';
-  var fig=(r.ex5==null)?'—':((r.ex5>0?'+':'')+Number(r.ex5).toFixed(2)+' نقطة');
-  var tt=(r.t5==null)?'—':('t '+r.t5);
-  var nn=(r.n5==null)?'—':(Number(r.n5).toLocaleString('en-US')+' إشارة');
-  var win=(r.window_start&&r.window_end)?(esc2(r.window_start)+' إلى '+esc2(r.window_end)):esc2(r.window||'');
-  return '<div class="icrow s-below">'+
-    '<span class="n">'+r.n+'</span>'+
-    '<span class="nm"><a href="'+esc2(r.href)+'" target="_blank" rel="noopener">'+esc2(r.name)+'</a></span>'+
-    '<span class="cc">ص'+(r.page||'')+'</span>'+
-    (r.author?'<span class="au">'+esc2(r.author)+'</span>':'')+
-    '<span class="ln">'+chip+'<b class="fig">'+esc2(fig)+'</b> · '+esc2(tt)+' · '+esc2(nn)+' · '+win+'</span>'+
-    '<span class="ln ko">'+esc2(r.kept_out||'')+'</span>'+
-  '</div>';
+    '<span class="ln">'+((r.verdict==='intraday'&&r.state==='measured')?'<span class="ibasis">٥ دقائق · داخلي</span>':'')+(function(){var L2=(r.line||'');if(!g) return esc2(L2);var parts=L2.split(' · ');return esc2(parts[0])+gh+(parts.length>1?(' · '+esc2(parts.slice(1).join(' · '))):'');})()+'</span></div>';
 }
 function renderCat(){
   var el=$('indCat'); if(!el) return;
@@ -3454,19 +3470,10 @@ function renderCat(){
   function match(r,c){ return !q || (((r.name||'')+' '+(r.author||'')+' '+(CATAR[c]||c)).toLowerCase().indexOf(q)>=0); }
   var h='', shown=0;
   if(sort==='strong'){
-    // a daily row carries its figure in fig.ex5; an intraday row carries it in horizons['5'].ex
-    function exOf(r){
-      if(r.fig && r.fig.ex5!==null && r.fig.ex5!==undefined) return r.fig.ex5;
-      if(r.horizons && r.horizons['5'] && r.horizons['5'].ex!==null && r.horizons['5'].ex!==undefined) return r.horizons['5'].ex;
-      return null;
-    }
-    var measured=rows.filter(function(r){ return r.state==='measured' && exOf(r)!==null; });
+    var measured=rows.filter(function(r){ return r.state==='measured' && r.fig && r.fig.ex5!==null && r.fig.ex5!==undefined; });
     measured=measured.filter(function(r){ return match(r,''); });
-    measured.sort(function(a,b){ return exOf(b)-exOf(a); });
-    var blk=(D.catalogue&&D.catalogue.below_line)||null;
-    var blRows=(blk&&blk.rows)||[];
-    var blIds={}; blRows.forEach(function(r){ blIds[r.id]=1; });
-    var rest=rows.filter(function(r){ return !(r.state==='measured' && exOf(r)!==null) && !blIds[r.id]; });
+    measured.sort(function(a,b){ return b.fig.ex5-a.fig.ex5; });
+    var rest=rows.filter(function(r){ return !(r.state==='measured' && r.fig && r.fig.ex5!==null && r.fig.ex5!==undefined); });
     rest=rest.filter(function(r){ return match(r, r.cat); });
     shown=measured.length+rest.length;
     // Two bases, split by the row's own verdict field so a new row classifies itself:
@@ -3479,14 +3486,8 @@ function renderCat(){
       mDaily.forEach(function(r){ h+=catRow(r,CATAR,true); });
     }
     if(mIntra.length){
-      // the section does not claim one resolution: each row carries its own, because the batch mixes them
-      h+='<div class="cath"><b>متقاس على شموع داخلية</b><span>'+mIntra.length+' مؤشر متقاس</span></div>';
+      h+='<div class="cath"><b>متقاس على شموع داخلية — ٥ دقائق، ٢٠٢٦-٠٨-٠٢ إلى ٢٠٢٦-١٢-٢٣</b><span>'+mIntra.length+' مؤشر متقاس</span></div>';
       mIntra.forEach(function(r){ h+=catRow(r,CATAR,true); });
-    }
-    // the below-the-line group sits directly under the graded list, before the category lists
-    if(blRows.length){
-      h+='<div class="cath"><b>'+esc2(blk.label||'متقاس تحت الخط')+'</b><span>'+blRows.length+' مؤشر</span></div>';
-      blRows.forEach(function(r){ h+=belowRow(r); });
     }
     var byCat={}; rest.forEach(function(r){ (byCat[r.cat]=byCat[r.cat]||[]).push(r); });
     cats.forEach(function(c){
@@ -3546,7 +3547,7 @@ function toggleInd(){
 
 STATE.members=null; STATE.onlyIdx=false; STATE.onlyUp=false;
 function loadMembers(){
-  var paths=['bars/index_members.json','index_members.json'];
+  var paths=['index_members.json'];
   (function next(i){
     if(i>=paths.length){ renderTop(); return; }
     fetch(paths[i]+'?v='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -3641,6 +3642,7 @@ function renderTop(){
   }catch(e){}
 }
 function renderList(){
+  if(!STATE.uni||!STATE.s1) return;   /* nothing to draw until the session record is in */
   renderStageBar();
   if(STATE.stageView!=null){ renderStageView(); return; }
   var rows;
@@ -3698,7 +3700,7 @@ function renderList(){
   try{ renderAlerts(); }catch(e){} try{ renderUnscored(); }catch(e){} try{ renderQRes(); }catch(e){} try{ renderMine(); }catch(e){} try{ renderFields(); }catch(e){}
   STATE.shownRows=rows;
   openSyms.forEach(function(sym){
-    var el=document.querySelector('.row[data-i="'+sym+'"]'); if(el) el.classList.add('open');
+    var el=document.querySelector('.row[data-i="'+sym+'"]'); if(el){ fillDet(el,rowOf(sym)); el.classList.add('open'); }
   });
   var wn=$('watchNote');
   if(wn){
@@ -3766,6 +3768,7 @@ function applyView(name){
     if(name==='ind'){ STATE.indOpen=true; renderInd(); }
     else if(name==='va'){ renderVA(); }
     else if(name==='fib'){
+      if(!STATE.ohlc) loadOHLC();
       var ft=FIB.tick;
       if(!ft){
         var OC=(STATE.ohlc&&STATE.ohlc.tickers)||{};
@@ -3806,7 +3809,7 @@ function render(){
     var bk=e.target.closest&&e.target.closest('.backBtn');
     if(bk){ e.preventDefault(); goView('list'); return; }
     var b=e.target.closest&&e.target.closest('#idxT'); if(b){ e.preventDefault(); toggleOnlyIdx(); return; } var u=e.target.closest&&e.target.closest('#ikT'); if(u){ e.preventDefault(); STATE.onlyUp=!STATE.onlyUp; renderTop(); return; } var c=e.target.closest&&e.target.closest('#indBtn'); if(c){ e.preventDefault(); toggleInd(); return; } var k=e.target.closest&&e.target.closest('.icard'); if(k){ k.classList.toggle('open'); } }); }
-  renderRegime(); renderStages(); renderTop(); renderList(); loadSignals(); loadOHLC(); loadMembers(); loadIndicators(); loadFundamentals(); loadWeak(); loadNoHist(); bidiSigns(document.body);
+  renderRegime(); renderStages(); renderTop(); renderList(); loadSignals(); loadMembers(); loadIndicators(); loadFundamentals(); loadWeak(); loadNoHist(); bidiSigns(document.body);
   setTimeout(function(){ bidiSigns(document.body); },80);
   if(STATE.view&&STATE.view!=='list'){ try{ applyView(STATE.view); }catch(e){} }
 }
@@ -3880,7 +3883,7 @@ function loadSecond(){
       return r.json();
     });
   }
-  tryPath('bars/egx_screen.json').catch(function(){ return tryPath('egx_screen.json'); })
+  tryPath('egx_screen.json')
     .then(function(j){ SEC.data=j; renderSecond(); })
     .catch(function(e){ SEC.err=e.message||'error'; renderSecond(); });
 }
@@ -3914,6 +3917,7 @@ document.addEventListener('click',function(e){
     }
     if(card){
       if(!card.classList.contains('open')){
+        fillDet(card,rowOf(tsym.replace(/^EGX:/,'')));
         card.classList.add('open');
         var db=card.querySelector('.detBtn'); if(db) db.textContent='إخفاء التفاصيل';
       }
@@ -3969,7 +3973,7 @@ function archiveToScan(rec){
 }
 function loadFromArchive(){
   function tryIdx(p){ return fetch(p,{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('فهرس الأرشيف HTTP '+r.status); return r; }); }
-  return tryIdx('archive/index.json').catch(function(){ return tryIdx('archive_index.json'); })
+  return tryIdx('archive_index.json')
     .then(function(r){ if(!r.ok) throw new Error('فهرس الأرشيف HTTP '+r.status); return r.json(); })
     .then(function(ix){
       var list=(ix&&ix.sessions)||ix||[];
@@ -3995,7 +3999,8 @@ function load(manual){
     build(res[0]); render(); $('err').innerHTML='';
   }).catch(function(err){
     // the live feed is unreachable: fall back to the newest session we already hold
-    return loadFromArchive().then(function(a){
+    return (ARC_PREFETCH||loadFromArchive()).then(function(a){
+      if(a&&a.err) throw a.err;
       STATE.archiveMode={rec:a.rec, file:a.file,
         label:a.rec.session_label||a.rec.session_date, date:a.rec.session_date};
       STATE.idx=null; STATE.idxErr='المؤشر مش محفوظ في ملف الجلسة';
@@ -4025,7 +4030,7 @@ function altFail(p){
 }
 
 function loadTrend(tries){
-  fetch(ALT('bars/state.json'),{cache:'no-store'})
+  fetch('state.json',{cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(function(j){ STATE.trend=j; try{ renderList(); }catch(e){ console.warn('trend repaint skipped', e); } })
     .catch(function(e){
@@ -4036,7 +4041,7 @@ function loadTrend(tries){
 // loadTrend(0);  // state.json has no producer: nothing on the page reads it while the chip is off
 
 function loadMcdx(tries){
-  fetch(ALT('bars/mcdx.json'),{cache:'no-store'})
+  fetch('mcdx.json',{cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(function(j){ STATE.mcdx=j; try{ renderList(); }catch(e){ console.warn('mcdx repaint skipped', e); } })
     .catch(function(e){ STATE.mcdx=null; if(STATE.altRoot!==true){ STATE.altRoot=true; ALT_MAP={}; } if((tries||0)<3) setTimeout(function(){ loadMcdx((tries||0)+1); }, 1500*(tries||0)+1200); });
@@ -4044,7 +4049,7 @@ function loadMcdx(tries){
 loadMcdx(0);
 
 function loadOhlcSessions(){
-  var paths=['bars/hlc_sessions.json','hlc_sessions.json'];
+  var paths=['hlc_sessions.json'];
   (function next(i){
     if(i>=paths.length) return;
     fetch(paths[i],{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -4055,7 +4060,7 @@ function loadOhlcSessions(){
 loadOhlcSessions();
 
 function loadBackfill(tries){
-  var paths=['bars/backfill.json','backfill.json'];
+  var paths=['backfill.json'];
   (function next(i){
     if(i>=paths.length) return;
     fetch(paths[i],{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -4066,7 +4071,7 @@ function loadBackfill(tries){
 loadBackfill(0);
 
 function loadLevels(tries){
-  fetch(ALT('bars/levels.json'),{cache:'no-store'})
+  fetch('levels.json',{cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(function(j){ STATE.levels=j; try{ renderList(); }catch(e){ console.warn('levels repaint skipped', e); } })
     .catch(function(e){ STATE.levels=null; if(STATE.altRoot!==true){ STATE.altRoot=true; ALT_MAP={}; } if((tries||0)<3) setTimeout(function(){ loadLevels((tries||0)+1); }, 1500*(tries||0)+1200); });
@@ -4074,7 +4079,7 @@ function loadLevels(tries){
 loadLevels(0);
 
 function loadCharts(tries){
-  fetch(ALT('bars/charts.json'),{cache:'no-store'})
+  fetch('charts.json',{cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(function(j){ STATE.charts=j; try{ renderList(); }catch(e){ console.warn('charts repaint skipped', e); } })
     .catch(function(e){ STATE.charts=null; if(STATE.altRoot!==true){ STATE.altRoot=true; ALT_MAP={}; } if((tries||0)<3) setTimeout(function(){ loadCharts((tries||0)+1); }, 1500*(tries||0)+1200); });
@@ -4166,6 +4171,17 @@ function viewHide(){
   });
   window.scrollTo(0,VIEW.y);
 }
+function viewRefresh(){
+  if(!VIEW.open||!VIEW.tick) return;
+  var r=rowOf(VIEW.tick); if(!r) return;
+  var tmp=document.createElement('div');
+  try{ tmp.innerHTML=rowHTML(r); }catch(e){ return; }
+  var row=tmp.firstElementChild;
+  if(row){ fillDet(row,r); row.classList.add('open'); }
+  var db=tmp.querySelector('.detBtn'); if(db) db.style.display='none';
+  try{ var fb=fundHTML(VIEW.tick); if(fb){ var host=tmp.querySelector('.card')||tmp.firstElementChild; if(host) host.insertAdjacentHTML('beforeend',fb); } }catch(e){}
+  var b=document.getElementById('viewBody'); if(b) b.innerHTML=tmp.innerHTML;
+}
 function viewPush(title,html){
   var b=document.getElementById('viewBody');
   if(VIEW.open && b){
@@ -4225,15 +4241,17 @@ function fundHTML(t){
 }
 function loadFundamentals(){
   fetch('fundamentals.json?v='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(j){ STATE.fund=j; }).catch(function(){});
+    .then(function(j){ STATE.fund=j; try{ renderList(); }catch(e){} }).catch(function(){});
 }
 
 function openCard(t){
   var r=rowOf(t); if(!r) return false;
+  VIEW.tick=t;
+  if(!STATE.ohlc) loadOHLC();
   var tmp=document.createElement('div');
   try{ tmp.innerHTML=rowHTML(r); }catch(e){ return false; }
   var row=tmp.firstElementChild;
-  if(row) row.classList.add('open');
+  if(row){ fillDet(row,r); row.classList.add('open'); }
   var db=tmp.querySelector('.detBtn'); if(db) db.style.display='none';
   try{ var fb=fundHTML(t); if(fb){ var host=tmp.querySelector('.card')||tmp.firstElementChild; if(host) host.insertAdjacentHTML('beforeend',fb); } }catch(e){}
   var nm=nameOf(t);
@@ -4408,6 +4426,20 @@ function fibBind(){
 }
 fibDraw('',120);
 applyView(viewFromHash());
+/* These files are separate downloads that do not depend on the session record, and they
+   used to be asked for only after the 779 KB session file had landed: the page paid for
+   about 1 MB one file after another. Started here they arrive alongside it. Each loader
+   stores its data and repaints; renderList does nothing until build() has run. */
+(function(){
+  [loadSignals,loadMembers,loadIndicators,loadFundamentals,loadWeak,loadNoHist].forEach(function(fn){
+    try{ fn(); }catch(e){ console.warn('early load skipped', e); }
+  });
+  /* One bidi pass after everything has landed. It used to run once, right after the first
+     paint, so rows repainted later by a slow file kept a plain hyphen where the page wants
+     a real minus: the same list showed two different signs depending on which file arrived
+     last. Same numbers, one sign. */
+  setTimeout(function(){ try{ bidiSigns(document.body); }catch(e){} }, 6000);
+})();
 load(false);
 setInterval(autoTick,30000);
 
@@ -4419,7 +4451,24 @@ setInterval(autoTick,30000);
 </div>
 <!-- build-marker chart-numbers 2026-12-22 -->
 <script src="./filter-picks.js"></script>
-<script>try{FILTER_PICKS.mount(document.getElementById('fpInd'),{mode:'indicators',title:'المرشحون من الفلاتر — ورأي المؤشرات فيهم'});}catch(e){}</script>
+<script>
+/* The filter section is on its own tab and needs three files of its own. Mounted at idle,
+   or on the first visit to the tab, whichever comes first: it no longer competes with the
+   list for the first seconds. */
+(function(){
+  var done=false;
+  function mount(){
+    if(done) return; done=true;
+    try{FILTER_PICKS.mount(document.getElementById('fpInd'),{mode:'indicators',title:'المرشحون من الفلاتر — ورأي المؤشرات فيهم'});}catch(e){}
+  }
+  if('requestIdleCallback' in window) requestIdleCallback(mount,{timeout:5000}); else setTimeout(mount,2000);
+  window.addEventListener('hashchange',function(){ if(String(location.hash).indexOf('ind')>=0) mount(); });
+  document.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('.sectab,[data-view]'):null;
+    if(a && String(a.getAttribute('data-view')||'').indexOf('ind')>=0) mount();
+  },true);
+})();
+</script>
 </body>
 </html>
 
