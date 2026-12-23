@@ -254,6 +254,9 @@ def main():
     # daily here"), which is wrong for a script that was never tied to a market. These rows
     # replace it with what the port actually does and does not carry.
     ROW_NOTES = {
+        'C3MlAWCw': 'SSL Hybrid (Mihkel00) · بيسلاين HMA ٦٠ وخط SSL2 محسوب على JMA ٥، ونطاق ATR = WMA للـtrue range ١٤ · '
+                    'الإشارة هي «استمرار صاعد»: السعر جوه النطاق تحت خط SSL2 وفوق البيسلاين وفوق SSL2 في نفس الوقت، وأول شمعة يتحقق فيها الشرط · '
+                    'مش منقول: خط الخروج HMA ١٥ وجدول المخاطر والإشارات الحمراء',
         '31up9Ozt': 'سوبرترند مع فوليوم نسبي (Flux Charts) · فلتر الـKDE مقفول افتراضياً، فاللي فاضل هو سوبرترند '
                     'ATR ١٠ × ٣ والإشارة لما الإغلاق يعدّي خط السوبرترند لفوق · '
                     'مش منقول: حسابات KDE والفوليوم النسبي والشفافية على الشارت',
