@@ -134,6 +134,14 @@ table.cat .len{display:block;font-size:10.5px;color:var(--dim);direction:ltr;uni
 .pitem .v b{color:var(--ink)}
 .pempty{font-size:12.5px;color:var(--dim);padding:8px 2px}
 @media (max-width:560px){.pitem{grid-template-columns:auto 1fr;grid-auto-rows:auto}.pitem .v{grid-column:2}}
+/* measured filters table */
+.fcounts{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.fcounts .fchip{font-size:11.5px;font-weight:700;border:1px solid var(--line);background:#f7f9fc;
+  border-radius:999px;padding:3px 10px;color:var(--dim)}
+.fcounts .fchip b{color:var(--ink);font-variant-numeric:tabular-nums}
+table.ftab{min-width:640px}
+table.ftab td:first-child{font-weight:600}
+table.ftab td.n{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -149,6 +157,7 @@ table.cat .len{display:block;font-size:10.5px;color:var(--dim);direction:ltr;uni
 <div class="seg" role="tablist">
   <button type="button" class="on" id="segFilter">الفلترة</button>
   <button type="button" id="segCriteria">المعايير <span id="critCount"></span></button>
+  <button type="button" id="segFilters">الفلاتر <span id="filtCount"></span></button>
 </div>
 
 <nav class="sectabs" aria-label="أقسام الموقع">
@@ -219,6 +228,19 @@ table.cat .len{display:block;font-size:10.5px;color:var(--dim);direction:ltr;uni
     <tbody id="cbody"><tr><td class="empty" colspan="5">بنجيب قايمة المعايير…</td></tr></tbody>
   </table></div>
   <div class="catnote" id="cnote"></div>
+</div>
+</div>
+
+<div id="viewFilters" hidden>
+<div class="card">
+  <h2>الفلاتر المُقاسة</h2>
+  <div class="hint">كل فلتر هنا اتقاس على اللوحة المصححة: العائد الزائد هو زيادة السهم على متوسط السوق بعد 5 جلسات من إشارة الفلتر، و t هو ثبات النتيجة، وعدد الإشارات هو حجم العينة. الترتيب بالعائد الزائد تنازلي.</div>
+  <div class="fcounts" id="fCounts">…</div>
+  <div class="tw"><table class="ftab" id="ftbl">
+    <thead><tr><th>الفلتر</th><th>الدرجة</th><th class="n">العائد الزائد 5 جلسات</th><th class="n">t</th><th class="n">عدد الإشارات</th><th class="n">20 جلسة</th></tr></thead>
+    <tbody id="fbody"><tr><td class="empty" colspan="6">بنجيب الفلاتر…</td></tr></tbody>
+  </table></div>
+  <div class="catnote" id="fnote">الضعيف والضعيف جدًا واللي دليله مش كفاية مش معروضين كتوصية.</div>
 </div>
 </div>
 
@@ -616,6 +638,7 @@ function load(){
 load();
 loadValidity();
 loadSignals();
+loadFilters();
 // the session the reading is computed on comes from signals.json's own asof, never typed in
 (function(){
   fetch('signals.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
@@ -724,16 +747,39 @@ function renderCriteria(){
 document.getElementById('cq').addEventListener('input',renderCriteria);
 document.getElementById('cgroup').addEventListener('change',renderCriteria);
 document.getElementById('cstate').addEventListener('change',renderCriteria);
-document.getElementById('segFilter').addEventListener('click',function(){
-  document.getElementById('segFilter').classList.add('on');
-  document.getElementById('segCriteria').classList.remove('on');
-  document.getElementById('viewFilter').hidden=false; document.getElementById('viewCriteria').hidden=true;
-});
-document.getElementById('segCriteria').addEventListener('click',function(){
-  document.getElementById('segCriteria').classList.add('on');
-  document.getElementById('segFilter').classList.remove('on');
-  document.getElementById('viewFilter').hidden=true; document.getElementById('viewCriteria').hidden=false;
-});
+function showSeg(which){
+  ['Filter','Criteria','Filters'].forEach(function(k){
+    var b=document.getElementById('seg'+k), v=document.getElementById('view'+k);
+    if(b) b.classList.toggle('on', k===which);
+    if(v) v.hidden = (k!==which);
+  });
+}
+document.getElementById('segFilter').addEventListener('click',function(){ showSeg('Filter'); });
+document.getElementById('segCriteria').addEventListener('click',function(){ showSeg('Criteria'); });
+document.getElementById('segFilters').addEventListener('click',function(){ showSeg('Filters'); });
+
+// ---- measured filters (filters.json) -----------------------------------
+var GCLS={'ممتاز':'g4','جيد جدا':'g3','جيد':'g2','مقبول':'g1','ضعيف':'g0','ضعيف جدا':'gn'};
+function gcls2(g){ return GCLS[String(g||'').replace('ً','ا').replace('جدًا','جدا')] || 'gu'; }
+function loadFilters(){
+  fetch('filters.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+    if(!d||!d.catalogue) return;
+    var rows=d.catalogue.slice().sort(function(x,y){ return (y.ex5||0)-(x.ex5||0); });
+    var c=d.counts||{}, order=['ممتاز','جيد جدًا','جيد','مقبول'];
+    document.getElementById('fCounts').innerHTML=order.filter(function(k){ return c[k]; })
+      .map(function(k){ return '<span class="fchip">'+esc(k)+' <b>'+c[k]+'</b></span>'; }).join('');
+    document.getElementById('fbody').innerHTML=rows.map(function(r){
+      var t20=(r.ex20!=null)?fmtNum(r.ex20,2):'—';
+      return '<tr><td>'+esc(r.name_ar||r.id)+'</td>'
+        +'<td><span class="grade '+gcls2(r.grade)+'">'+esc(r.grade)+'</span></td>'
+        +'<td class="n up">'+fmtNum(r.ex5,2)+'</td>'
+        +'<td class="n">'+fmtNum(r.t5,2)+'</td>'
+        +'<td class="n">'+(r.n5!=null?Number(r.n5).toLocaleString('en-US'):'—')+'</td>'
+        +'<td class="n">'+t20+'</td></tr>';
+    }).join('');
+    var fc=document.getElementById('filtCount'); if(fc) fc.textContent='('+rows.length+')';
+  }).catch(function(){});
+}
 loadCriteria();
 })();
 </script>

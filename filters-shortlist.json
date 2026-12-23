@@ -1,0 +1,145 @@
+{
+ "asof": "2026-12-22",
+ "note": "liquid names only (55 of 209 on this session)",
+ "section1": {
+  "title": "اختراق مؤكد",
+  "rule": "any of: 55-session channel break, 20-session break, break with 1.4x volume; and no warning",
+  "stocks": [
+   {
+    "ticker": "MMAT",
+    "why": [
+     "اختراق قناة 55 جلسة",
+     "اختراق أعلى 20 جلسة",
+     "اختراق بفوليوم 1.4×"
+    ],
+    "also": [
+     "داخل 5% من أعلى 52 أسبوع",
+     "فوق البولنجر العلوي",
+     "ثلاث شموع بيضاء",
+     "جلستين +2%",
+     "+3% بفوليوم 1.5×"
+    ]
+   },
+   {
+    "ticker": "EASB",
+    "why": [
+     "اختراق أعلى 20 جلسة",
+     "اختراق بفوليوم 1.4×"
+    ],
+    "also": [
+     "فوق البولنجر العلوي",
+     "ثلاث شموع بيضاء",
+     "جلستين +2%",
+     "+3% بفوليوم 1.5×"
+    ]
+   },
+   {
+    "ticker": "SUGR",
+    "why": [
+     "اختراق أعلى 20 جلسة",
+     "اختراق بفوليوم 1.4×"
+    ],
+    "also": [
+     "ثلاث شموع بيضاء",
+     "+3% بفوليوم 1.5×",
+     "انقلاب Parabolic SAR"
+    ]
+   }
+  ]
+ },
+ "section2": {
+  "title": "مرشحين",
+  "rule": "at least one selective filter (<=10% of names) and no warning",
+  "stocks": [
+   {
+    "ticker": "KZPC",
+    "why": [
+     "ثلاث شموع بيضاء",
+     "انقلاب Parabolic SAR"
+    ]
+   },
+   {
+    "ticker": "EGTS",
+    "why": [
+     "ثلاث شموع بيضاء",
+     "+3% بفوليوم 1.5×"
+    ]
+   },
+   {
+    "ticker": "ENGC",
+    "why": [
+     "ثلاث شموع بيضاء",
+     "جلستين +2%"
+    ]
+   },
+   {
+    "ticker": "COMI",
+    "why": [
+     "فوق البولنجر العلوي"
+    ]
+   },
+   {
+    "ticker": "ETRS",
+    "why": [
+     "داخل 5% من أعلى 52 أسبوع"
+    ]
+   },
+   {
+    "ticker": "NCCW",
+    "why": [
+     "+3% بفوليوم 1.5×"
+    ]
+   },
+   {
+    "ticker": "NIPH",
+    "why": [
+     "انقلاب Parabolic SAR"
+    ]
+   },
+   {
+    "ticker": "ZEOT",
+    "why": [
+     "انقلاب Parabolic SAR"
+    ]
+   },
+   {
+    "ticker": "ETEL",
+    "why": [
+     "ثلاث شموع بيضاء"
+    ]
+   },
+   {
+    "ticker": "ICFC",
+    "why": [
+     "ثلاث شموع بيضاء"
+    ]
+   },
+   {
+    "ticker": "MPCI",
+    "why": [
+     "ثلاث شموع بيضاء"
+    ]
+   },
+   {
+    "ticker": "PRDC",
+    "why": [
+     "ثلاث شموع بيضاء"
+    ]
+   }
+  ]
+ },
+ "excluded_by_warnings": [
+  {
+   "ticker": "CNFN",
+   "why": "درو داون 20-35%"
+  },
+  {
+   "ticker": "KABO",
+   "why": "درو داون 20-35%"
+  },
+  {
+   "ticker": "MPRC",
+   "why": "درو داون 20-35%"
+  }
+ ]
+}
