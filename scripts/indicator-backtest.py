@@ -213,6 +213,31 @@ def persistence(pn, ev, window):
                 mae=round(float(np.mean(mae)), 2) if mae else None)
 
 
+def baseline_touch(pn, window, horizons=(20, 30, 50), span=40):
+    """The bar every row's touch odds are compared against.
+
+    On the same panel, the same session window and the same entry rule (next bar's open), what
+    share of all liquid stock-sessions touch +20%, +30% or +50% at any point inside the next
+    forty sessions. This is the base rate: a row whose odds match it has shown nothing.
+    """
+    G = pn['G']
+    m = pn['m']
+    ent = np.full((pn['n'], m), np.nan)
+    ent[:, :m - 1] = G['open'][:, 1:]
+    hi = np.full((pn['n'], m), -np.inf)
+    for k in range(1, span + 1):
+        shifted = np.full((pn['n'], m), np.nan)
+        shifted[:, :m - k] = G['high'][:, k:]
+        with np.errstate(invalid='ignore'):
+            hi = np.maximum(hi, shifted / ent - 1.0)
+    ok = np.isfinite(hi) & pn['liquid'] & window[None, :]
+    out = {'n': int(ok.sum()), 'span': span}
+    for t in horizons:
+        out['t%d' % t] = round(float((hi[ok] >= t / 100.0).mean()), 3) if ok.any() else None
+    return out
+
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--panel', required=True)
@@ -246,7 +271,11 @@ def main():
         for k, v in res.items():
             if v.get('kind') == 'descriptive':
                 print(k, {kk: vv for kk, vv in v.items() if kk != 'kind'})
+    base = baseline_touch(pn, window)
+    print('base rate (any liquid stock, %d sessions):' % base['span'],
+          {k: base[k] for k in base if k.startswith('t')})
     res['_meta'] = dict(window_start=pn['dates'][lo], window_end=pn['dates'][-1],
+                        base_touch=base,
                         sessions=int(window.sum()), tickers=pn['n'], clip=CLIP)
     if a.out:
         json.dump(res, open(a.out, 'w'), indent=1)

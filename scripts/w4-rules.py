@@ -2605,4 +2605,61 @@ def src_DkE7UniD(o, h, l, c, v):
     return sig.astype(bool)
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD}
+def src_og7JPrRA(o, h, l, c, v):
+    """CM_Williams_Vix_Fix (ChrisMoody) - the Williams Vix Fix spiking into its sell zone.
+
+    Ported from the author's own source, input defaults: lookback 22, Bollinger length 20,
+    multiplier 2.0, percentile lookback 50, high percentile 0.85.
+    wvf = (highest(close,22) - low) / highest(close,22) * 100; upper band = sma(wvf,20) +
+    2*stdev(wvf,20); rangeHigh = highest(wvf,50) * 0.85. The author colours the bar lime when
+    wvf >= upperBand or wvf >= rangeHigh, i.e. the panic spike that marks a bottom, and that is
+    the entry measured - the first bar of the spike, not every bar of it.
+    Not carried: the percentile low line, the bands' drawing, and any exit.
+    """
+    n = len(c)
+    pd = 22
+    hh = _highest(c, pd)
+    wvf = (hh - l) / hh * 100.0
+    sdev = 2.0 * _stdev(wvf, 20)
+    mid = _sma(wvf, 20)
+    upper = mid + sdev
+    rh = _highest(wvf, 50) * 0.85
+    hot = (wvf >= upper) | (wvf >= rh)
+    sig = np.zeros(n, dtype=bool)
+    sig[1:] = hot[1:] & ~hot[:-1]
+    return sig.astype(bool)
+
+
+def src_n8ss8BID(o, h, l, c, v):
+    """UT Bot Alerts (QuantNomad) - the buy label.
+
+    Ported from the author's own source, input defaults: key value 1, ATR period 10, Heikin Ashi
+    signals off (so the source is the plain close).
+    The trailing stop ratchets with a 1xATR(10) band; pos tracks which side the close is on;
+    ema(src,1) is the close itself, so the author's "above" is the close crossing over the stop.
+    Buy = close above the stop and the cross happening on that bar.
+    Not carried: the Heikin Ashi mode, the bar colouring and the sell side.
+    """
+    n = len(c)
+    atr = _atr(h, l, c, 10)
+    nLoss = atr
+    stop = np.zeros(n)
+    for i in range(n):
+        if i == 0:
+            stop[i] = 0.0
+            continue
+        p = stop[i - 1]
+        if c[i] > p and c[i - 1] > p:
+            stop[i] = max(p, c[i] - nLoss[i]) if np.isfinite(nLoss[i]) else p
+        elif c[i] < p and c[i - 1] < p:
+            stop[i] = min(p, c[i] + nLoss[i]) if np.isfinite(nLoss[i]) else p
+        elif c[i] > p:
+            stop[i] = c[i] - nLoss[i] if np.isfinite(nLoss[i]) else p
+        else:
+            stop[i] = c[i] + nLoss[i] if np.isfinite(nLoss[i]) else p
+    sig = np.zeros(n, dtype=bool)
+    sig[1:] = (c[1:] > stop[1:]) & (c[1:] > stop[:-1]) & (c[:-1] <= stop[:-1])
+    return sig.astype(bool)
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID}

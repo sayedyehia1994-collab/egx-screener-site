@@ -51,6 +51,14 @@ def fmt_line(r, note, meta):
     if s40.get('t20') is not None:
         head += ' · احتمال لمس +20%%: %d%% · +30%%: %d%% · +50%%: %d%% جوه 40 جلسة' % (
             round(s40['t20'] * 100), round(s40['t30'] * 100), round(s40['t50'] * 100))
+        bt = meta.get('base_touch') or {}
+        if bt.get('t20') is not None:
+            head += ' · القاعدة على نفس الداتا: %d%% / %d%% / %d%%' % (
+                round(bt['t20'] * 100), round(bt['t30'] * 100), round(bt['t50'] * 100))
+            head += ' (الفرق: %+d / %+d / %+d نقطة)' % (
+                round((s40['t20'] - bt['t20']) * 100),
+                round((s40['t30'] - bt['t30']) * 100),
+                round((s40['t50'] - bt['t50']) * 100))
     mfe, mae = s5.get('mfe5'), s5.get('mae5')
     if mfe is not None and mae is not None:
         # what the trade offered inside the five sessions after the signal, before it came back:
