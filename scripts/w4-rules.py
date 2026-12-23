@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""w4-rules.py - catalogue rows 1-250 that were still waiting, ported from their own Pine source.
+
+Each rule is a line-by-line port of the bullish condition in the script's Pine source, fetched
+from pine-facade (scriptAccess open_no_auth) with the script's own input defaults. The docstring
+names what is ported and what a daily OHLCV panel cannot carry. Long side only; the harness
+(scripts/indicator-backtest.py) owns entry timing, horizons and the excess benchmark.
+"""
+import numpy as np
+
+
+def _rma(x, n):
+    out = np.full(len(x), np.nan)
+    if len(x) <= n:
+        return out
+    a = np.nanmean(x[:n])
+    out[n - 1] = a
+    for i in range(n, len(x)):
+        a = (a * (n - 1) + x[i]) / n
+        out[i] = a
+    return out
+
+
+def kQ7uMLMD(o, h, l, c, v):
+    """Adaptive RSI Reversal Signals V2. Ported from source lines 24-75.
+
+    myRSI = 50 + 50*(close - rma(close,14)) / (max(rma(|dclose|,14),1e-10)*13)
+    support = 50 - 50*tanh(1/sqrt(13)); buy = previous bar RSI below support and red,
+    this bar green and closing above the previous bar's open.
+    """
+    n = 14
+    d = np.full(len(c), np.nan)
+    d[1:] = np.abs(np.diff(c))
+    mid = _rma(c, n)
+    vol = _rma(np.nan_to_num(d, nan=0.0), n)
+    den = np.maximum(vol, 1e-10) * (n - 1.0)
+    rsi = 50.0 + 50.0 * ((c - mid) / den)
+    support = 50.0 - 50.0 * np.tanh(1.0 / np.sqrt(n - 1.0))
+    red = c < o
+    green = c > o
+    sig = np.zeros(len(c), dtype=bool)
+    sig[1:] = (rsi[:-1] < support) & red[:-1] & green[1:] & (c[1:] > o[:-1])
+    return sig
+
+
+
+def src_1XC4X75D(o, h, l, c, v):
+    """Strong OB + Test-Auto Signals [JPT]. Ported from source lines 40-55.
+
+    A pivot high (16 bars each side) is remembered; the event is the first close above it
+    after a close at or below it, and the level is then cleared until the next pivot.
+    The order-block retest layer is not ported: its zones need the box bookkeeping and the
+    BUY-retest signal is a second, separate condition in the same script.
+    """
+    n = len(c)
+    L = 16
+    ev = np.zeros(n, dtype=bool)
+    last = np.nan
+    for i in range(2 * L + 1, n):
+        p = i - L
+        # pivot high at index p: high[p] is the max of the 2L+1 window centred on p
+        lo = max(0, p - L); hi = min(n, p + L + 1)
+        seg = h[lo:hi]
+        if seg.size == 2 * L + 1 and h[p] == seg.max() and h[p] > h[lo:p].max(initial=-np.inf):
+            last = h[p]
+        if not np.isnan(last) and c[i] > last and c[i - 1] <= last:
+            ev[i] = True
+            last = np.nan
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D}
