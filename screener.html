@@ -249,6 +249,22 @@ function vol(v){
 function pct(v,d){ if(v==null||isNaN(v)) return '—'; var s=(v>0?'+':(v<0?'−':'')); return s+fmtNum(Math.abs(v),d==null?2:d)+'%'; }
 
 var DATA=null, IDX={}, rows=[], view=[];
+var BAD={}, BADWHY={};   // names the platform's own validity check flagged
+function loadValidity(){
+  fetch('bar-check.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(b){
+    if(!b) return;
+    var q=b.quarantined||[];
+    q.forEach(function(t){ BAD[t]=1; BADWHY[t]='محجوز من التحقق لأن بياناته مش سليمة'; });
+    var w=b.weak||{};
+    Object.keys(w).forEach(function(t){ BAD[t]=1; BADWHY[t]='بيانات ضعيفة: '+((w[t]||{}).why||''); });
+    (b.reported_for_repair||[]).forEach(function(x){
+      if(!x||!x.t) return;
+      BAD[x.t]=1;
+      BADWHY[x.t]='عليه بلاغ طبعة سعر بايظة'+(x.d?(' في '+x.d):'');
+    });
+    renderPreset();
+  }).catch(function(){});
+}
 
 // ---- filter definitions -------------------------------------------------
 // kind: num (single min), range (min/max), sel (select), text
@@ -477,6 +493,8 @@ function renderPreset(){
   var pick=rows.filter(function(r){
     return r.rsi!=null && r.rsi>70 && r.dist_52w!=null && r.dist_52w>=-10 && (r.volume||0)>0;
   });
+  var blocked=pick.filter(function(r){ return BAD[r.ticker]; });
+  pick=pick.filter(function(r){ return !BAD[r.ticker]; });
   pick.sort(function(a,b){
     var x=(a.dist_52w==null?-999:a.dist_52w), y=(b.dist_52w==null?-999:b.dist_52w);
     if(y!==x) return y-x;
@@ -493,7 +511,9 @@ function renderPreset(){
       +'<span class="v">RSI <b>'+fmtNum(r.rsi,1)+'</b></span>'
       +'<span class="v">من القمة <b>'+fmtNum(r.dist_52w,1)+'%</b> · حجم نسبي <b>'+fmtNum(r.relvol,2)+'</b></span>'
       +'</div>';
-  }).join(''):'<div class="pempty">مفيش سهم مطابق للقاعدة دلوقتي. ده مش عطل: القاعدة بتطلب سهم قوي وصاعد فعلاً، وفي جلسات مفيش ولا واحد.</div>';
+  }).join(''):'<div class="pempty"><b>مفيش سهم عدّى بشروط سليمة النهاردة.</b>'
+      +(blocked.length?('<br>'+blocked.map(function(r){ return esc(r.ticker)+': '+esc(BADWHY[r.ticker]||'بياناته مش سليمة'); }).join(' · ')+' — عدّى الأرقام بس اتشال من هنا.'):'')
+      +'</div>';
 }
 function render(){
   renderPreset();
@@ -542,7 +562,7 @@ function load(){
   });
 }
 load();
-
+loadValidity();
 // ---- criteria catalogue ------------------------------------------------
 var CRIT=null;
 var TYPELAB={numeric:'رقم',text:'نص',enum:'اختيار',boolean:'نعم/لا',list:'قايمة',unknown:'—'};
