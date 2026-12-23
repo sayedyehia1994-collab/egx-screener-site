@@ -81,6 +81,55 @@ CANNOT_IDS = {
     'p9urntBM': 'نطاقات مضبوطة على ساعة الأسبوع، ملهاش معنى على شمعة يومية',
 }
 # one rule published three times: keep the first, note the twins
+CANNOT_DRAWING = {
+    'Tu69YiBd': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'fTzKHK5U': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'XON5cbpe': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'EqyJqWSA': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'MNoaGbgQ': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'Cv6YIeIy': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'g2opr37e': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'oNIy8cAb': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    '5Lb6ZLPx': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'aF0e6lT2': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'tnYeuMPR': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'B5alPHSB': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'XTglp3NU': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'BSAYWuhD': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    '9wv6xeli': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'mqB3dADO': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'uODlrgj9': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'ShVRkDCG': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'LM6LoxAE': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    '2r30NHCu': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    '8eJLVJAq': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    '5cWIRwBY': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'yM3Qp72j': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'cDXZ35s9': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'x1FoGdBY': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'JfQZd0QO': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'o1bkjHMi': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'mueZNQbq': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    '1mbGQBMU': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    '5fZDu2ZE': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    '2bBVnW08': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'OxLq79Ah': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    '9Y3IXFnM': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'STVhDQca': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'n4uM6e4o': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'bZCCr4dt': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'nLG0J2gk': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'D9aU07Yf': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'wxIyJM5o': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'ACmBANjQ': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'Y1oXOPPy': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    '29pDRhKc': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'YoaY3Aa8': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    '2le3NM8e': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'ASBM80T4': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+    'BAb4pcfq': 'بيرسم أو بيطبع أرقام بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر',
+}
+
 UNREPRODUCIBLE = {
     '9x8zQNEz': 'الكود اللي طلع الرقم مش موجود عندنا، فالرقم مش قابل لإعادة التشغيل',
     'C4ukhG7B': 'الكود اللي طلع الرقم مش موجود عندنا، فالرقم مش قابل لإعادة التشغيل',
@@ -153,6 +202,8 @@ def main():
     doc = json.load(open(cur, encoding='utf-8'))
     hit = 0
     for r in doc['catalogue']['rows']:
+        if r['id'] in CANNOT_DRAWING:
+            r['state'] = 'cannot'; r['verdict'] = 'cannot'; r['line'] = CANNOT_DRAWING[r['id']]; hit += 1
         if r['id'] in CANNOT_IDS:
             r['state'] = 'cannot'; r['verdict'] = 'cannot'; r['line'] = CANNOT_IDS[r['id']]; hit += 1
         if r['name'] in CANNOT:
