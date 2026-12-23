@@ -861,5 +861,91 @@ def src_oLgqb17S(o, h, l, c, v):
             ev[i] = True
     return ev
 
+def _ema_nan(x, k):
+    out = np.full(len(x), np.nan); a = None; al = 2.0 / (k + 1.0)
+    for i, xv in enumerate(x):
+        if np.isnan(xv):
+            out[i] = a if a is not None else np.nan
+            continue
+        a = xv if a is None else a + al * (xv - a); out[i] = a
+    return out
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S}
+
+def _highest(x, n):
+    out = np.full(len(x), np.nan)
+    for i in range(n - 1, len(x)):
+        out[i] = x[i - n + 1:i + 1].max()
+    return out
+
+
+def _lowest(x, n):
+    out = np.full(len(x), np.nan)
+    for i in range(n - 1, len(x)):
+        out[i] = x[i - n + 1:i + 1].min()
+    return out
+
+
+def src_i55tluhn(o, h, l, c, v):
+    """Vortex - Sentiment Blender [NICK789] - the "Bullish move supported" alert, source lines 20-80.
+
+    A composite oscillator: pressure = DMI balance and smoothed body balance; momentum =
+    ATR-scaled ROC and normalised MACD histogram; volume = CMF and OBV balance; timing =
+    stochastic and Bollinger %B. direction x volume quality x 100 is EMA(3) smoothed, and the
+    bullish alert fires the first bar the composite holds above +20 while pressure and
+    momentum are both above 0.05 and volume flow is not opposing.
+    Not carried: the reversal-warning branch, the pane drawing and the table.
+    """
+    n = len(c); L = 14; sLen = 3; sigLen = 7; thr = 20.0; fast = 7
+    def soft(x):
+        return x / (1.0 + np.abs(x))
+    atr = _atr(h, l, c, L)
+    up = np.zeros(n); dn = np.zeros(n)
+    for i in range(1, n):
+        hd = h[i] - h[i - 1]; ld = l[i - 1] - l[i]
+        up[i] = hd if (hd > ld and hd > 0) else 0.0
+        dn[i] = ld if (ld > hd and ld > 0) else 0.0
+    diP = 100.0 * _rma(up, L) / atr; diM = 100.0 * _rma(dn, L) / atr
+    den = diP + diM
+    diBal = np.where(np.isnan(den) | (den == 0), 0.0, (diP - diM) / np.where(den == 0, np.nan, den))
+    rng = np.where((h - l) == 0, np.nan, h - l)
+    bodyBal = _ema(np.nan_to_num((c - o) / rng), fast)
+    roc = np.full(n, np.nan); roc[L:] = (c[L:] / c[:-L] - 1.0) * 100.0
+    atrPct = 100.0 * atr / np.abs(c)
+    scaledROC = soft(roc / (atrPct * np.sqrt(L)))
+    mac = _ema(c, L) - _ema(c, 2 * L)
+    macHist = mac - _ema(mac, fast)
+    scaledMACD = soft(macHist / _ema_nan(np.abs(macHist), 3 * L))
+    volAvg = _sma(v, L)
+    clv = np.nan_to_num((2 * c - h - l) / rng)
+    moneyVol = _sma(v * clv, L)
+    chg = np.zeros(n); chg[1:] = np.diff(c)
+    signed = _sma(v * np.sign(chg), L)
+    fastVol = _sma(v, fast)
+    cmf = moneyVol / volAvg; obv = signed / volAvg
+    volOsc = np.nan_to_num((fastVol - volAvg) / volAvg)
+    hh = _highest(h, L); ll = _lowest(l, L)
+    stoch = 100.0 * (c - ll) / np.where((hh - ll) == 0, np.nan, hh - ll)
+    stochScore = np.nan_to_num(stoch / 50.0 - 1.0)
+    bbMid = _sma(c, L); bbSd = _stdev(c, L)
+    bbHi = bbMid + 2 * bbSd; bbLo = bbMid - 2 * bbSd
+    bandScore = np.nan_to_num(np.clip(2 * (c - bbMid) / np.where((bbHi - bbLo) == 0, np.nan, bbHi - bbLo), -1, 1))
+    pressure = (diBal + bodyBal) / 2.0
+    mom = (scaledROC + scaledMACD) / 2.0
+    flow = (cmf + obv) / 2.0
+    direction = (pressure + mom) / 2.0
+    checkFlow = ~np.isnan(flow)
+    aligned = np.nan_to_num(flow) * np.sign(direction)
+    q = np.where(aligned > 0.05, 1.0, np.where(aligned < -0.05, 0.6, 0.85)) * np.clip(1 + volOsc * 0.5, 0.75, 1.0)
+    quality = np.where(checkFlow, q, 1.0)
+    raw = direction * quality * 100.0
+    comp = _ema_nan(raw, sLen)
+    warmed = np.arange(n) >= 3 * L
+    bull = warmed & (pressure > 0.05) & (mom > 0.05) & (comp >= thr) & ((~checkFlow) | (flow >= -0.05))
+    ev = np.zeros(n, dtype=bool)
+    for i in range(1, n):
+        if bull[i] and not bull[i - 1]:
+            ev[i] = True
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn}

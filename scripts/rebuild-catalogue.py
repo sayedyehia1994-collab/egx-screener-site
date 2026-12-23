@@ -30,6 +30,10 @@ CANNOT = {'Devils Mark': 'مفيش شرط دخول: من الكود المصدر
               'مفيش شرط دخول: منحنى عائد 2s10s، مش إشارة على سهم'}
 # from worker 2's source reading: ids and the reason it gave, carried as written
 CANNOT_IDS = {
+    'qTiMvM1h': 'تنبيه على نافذة زمنية (ساعة جان) بس، مفيش شرط سعر في الكود',
+    'nK3hDadL': 'بيشتغل على بلوكات ساعات جوه اليوم، والشمعة اليومية ملهاش ساعات',
+    'qzsIGZvW': 'أداة تنبيهات جاهزة على تقاطعات أي مصدر ومتوسط، مفيش قاعدة دخول خاصة بالسكربت',
+    'hA6GNuSx': 'حاسبة حجم مركز وستوب وبتطلع JSON للتنبيه، مفيش شرط دخول',
     '6KaPknjI': 'محتاج عرض سوق أسترالي: request.security على 40 سهم ASX',
     'Zsdwvpxw': 'جدول قطاعات أسترالي: request.security على سموك ASX',
     'iw5sInV9': 'سكرينر أمريكي: فيد request.seed وبيانات مالية أمريكية وSPY',
