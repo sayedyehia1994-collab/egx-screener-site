@@ -945,9 +945,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div class="metaLine" id="meta">بنجيب البيانات…</div>
 </section>
 
-<!-- «المنصة بتقول إيه» — the one screen: filters and indicators side by side
-     (filter-picks.js). Keep these three lines: the section is mounted from here. -->
-<div id="fpTop"></div>
 <div class="top10" id="top10"></div>
 
 <div class="hot" id="hot"></div>
@@ -4576,29 +4573,6 @@ setInterval(autoTick,30000);
   document.addEventListener('click',function(e){
     var a=e.target.closest?e.target.closest('.sectab,[data-view]'):null;
     if(a && String(a.getAttribute('data-view')||'').indexOf('ind')>=0) mount();
-  },true);
-})();
-</script>
-<script src="./filter-picks.js"></script>
-<script>
-/* The overview needs the filter section's own files. It mounts at idle, or on the first
-   visit to the filter tab, so it never competes with the list for the first seconds. */
-(function(){
-  var done=false;
-  function mount(){
-    if(done) return; done=true;
-    try{FILTER_PICKS.mountOverview(document.getElementById('fpTop'),{title:'المنصة بتقول إيه'});}catch(e){}
-  }
-  /* Mounted when it is looked at: the section sits below the list, so a reader who never
-     scrolls to it never pays for its three files and its table. */
-  var host=document.getElementById('fpTop');
-  if(host&&'IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){ for(var i=0;i<es.length;i++){ if(es[i].isIntersecting){ io.disconnect(); mount(); } } },{rootMargin:'300px'});
-    io.observe(host);
-  } else { setTimeout(mount,2000); }
-  document.addEventListener('click',function(e){
-    var a=e.target.closest?e.target.closest('.sectab,[data-view]'):null;
-    if(a && String(a.getAttribute('data-view')||'').indexOf('filter')>=0) mount();
   },true);
 })();
 </script>
