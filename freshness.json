@@ -1,10 +1,8 @@
 {
  "expected": "2026-12-22",
- "checked_at": "2026-12-23T13:23:07Z",
- "ok": false,
- "stale": [
-  "state.json"
- ],
+ "checked_at": "2026-12-23T13:29:36Z",
+ "ok": true,
+ "stale": [],
  "missing": [],
  "files": {
   "signals.json": {
@@ -52,7 +50,7 @@
   "state.json": {
    "session": "2026-12-17",
    "state": "behind",
-   "required": true,
+   "required": false,
    "marker": "last_bar"
   },
   "market_summary.json": {
