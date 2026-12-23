@@ -1113,5 +1113,49 @@ def src_t5HlVUml(o, h, l, c, v):
             refreshed = i
     return ev
 
+def src_84bfhiw3(o, h, l, c, v):
+    """Precision Pullback & Re-Entry Engine PRO [Leo] - the "BUY Re-Entry" alert.
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml}
+    EMA21 above EMA55 with close above EMA55 defines the up trend. A bar that dips to the
+    EMA21 but closes above the EMA55 arms a pullback, valid 12 bars and dropped if the trend
+    ends. The entry is the close crossing back above the EMA21 while RSI14 is at or above 52,
+    DI+ is above DI-, the bar is green, and 8 bars have passed since the last signal. The
+    setup score is always at least 60 from the daily-computable parts, so the script's 60
+    threshold does not bind.
+    Not carried: the optional higher-timeframe filter (off by default), the target lines.
+    """
+    n = len(c); fast = 21; slow = 55; expiry = 12; cool = 8
+    f = _ema(c, fast); s = _ema(c, slow)
+    d = np.zeros(n); d[1:] = np.diff(c)
+    up = np.where(d > 0, d, 0.0); dn = np.where(d < 0, -d, 0.0)
+    ru = _rma(up, 14); rd = _rma(dn, 14)
+    rsi = 100.0 - 100.0 / (1.0 + ru / np.where(rd == 0, np.nan, rd))
+    atr = _atr(h, l, c, 14)
+    upm = np.zeros(n); dnm = np.zeros(n)
+    for i in range(1, n):
+        hd = h[i] - h[i - 1]; ld = l[i - 1] - l[i]
+        upm[i] = hd if (hd > ld and hd > 0) else 0.0
+        dnm[i] = ld if (ld > hd and ld > 0) else 0.0
+    diP = 100.0 * _rma(upm, 14) / atr; diM = 100.0 * _rma(dnm, 14) / atr
+    ev = np.zeros(n, dtype=bool)
+    active = False; pbar = -1; last_sig = -10 ** 9
+    for i in range(1, n):
+        if np.isnan(f[i]) or np.isnan(s[i]):
+            continue
+        bullTrend = f[i] > s[i] and c[i] > s[i]
+        if not bullTrend:
+            active = False; pbar = -1
+        if bullTrend and l[i] <= f[i] and c[i] > s[i]:
+            active = True; pbar = i
+        if active and i - pbar > expiry:
+            active = False; pbar = -1
+        reentry = c[i] > f[i] and c[i - 1] <= f[i - 1]
+        mom = (not np.isnan(rsi[i])) and rsi[i] >= 52 and diP[i] > diM[i]
+        if (active and reentry and mom and c[i] > o[i]
+                and (i - last_sig) > cool):
+            ev[i] = True
+            last_sig = i; active = False; pbar = -1
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3}
