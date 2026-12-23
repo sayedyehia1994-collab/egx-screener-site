@@ -1,7 +1,7 @@
 {
  "schema": "chart-guard-v1",
  "built_from": "charts.json",
- "charts_asof": "2026-12-20",
+ "charts_asof": "2026-12-23",
  "rule": "A single session moving 30% or more is either a recorded corporate action or a bad splice. Where the EGX corporate-action record gives a factor, the series is back-adjusted by it and drawn; where it does not, the chart is not drawn and the reason is printed.",
  "names": {
   "BIOC": {
@@ -102,6 +102,18 @@
    "index_move_pct": -2.98,
    "sessions_before_asof": 198,
    "record": "السجل فيه ICLE بتاريخ 2026-02-23 بعامل 2.601186 قريب من الحركة دي، لكن باقي السلسلة رقم واحد مكرر (15.76 لمدة 199 جلسة)، فمفيش حاجة ترسم أصلاً."
+  },
+  "ORAS": {
+   "action": "stop",
+   "date": "2026-12-23",
+   "ratio": 10.0,
+   "nearest_split": "10:1",
+   "split_error_pct": 0.0,
+   "from": 71.05,
+   "to": 710.5,
+   "move_pct": 900.0,
+   "index_move_pct": null,
+   "sessions_before_asof": 0
   }
  },
  "adjustments": {

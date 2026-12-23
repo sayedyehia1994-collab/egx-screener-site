@@ -900,7 +900,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 </div>
 <div class="list" id="list"></div>
 
-
 <div class="second" id="second">
   <button class="secHead" id="secHead" type="button" aria-expanded="false"><b>رأي تاني</b><span>سكانر مستقل على نفس الأسهم</span></button>
   <div class="secBody" id="secBody"></div>
@@ -918,7 +917,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div class="cons" id="indCons"></div>
 <div class="catbar"><input id="catQ" type="search" placeholder="فلتر بالاسم أو النوع أو المؤلف" autocomplete="off"><select id="catSort"><option value="strong">الأقوى أولاً</option><option value="cat">بالنوع</option></select><span class="catn" id="catN"></span></div>
 <div class="icat" id="indCat"></div>
-
 
 </div>
 
@@ -1783,9 +1781,10 @@ function stcOf(r){
   return t||null;
 }
 function stcChip(r){
-  // The Smart Trend Candles chip is off the card: state.json has no producer anywhere and was
-  // last written by hand on 2026-12-17, so the chip showed five-session-old states. Put the chip
-  // back only when something in the chain writes bars/state.json again.
+  // The Smart Trend Candles chip is off the card: it read state.json, which no producer in this
+  // repo ever wrote and which was last written by hand on 2026-12-17, so the chip showed
+  // five-session-old states. state.json is gone; the chip comes back only when a producer in the
+  // daily chain writes a current state file.
   return '';
   var t=stcOf(r);
   if(!t) return '<span class="stc na" title="مفيش سلسلة شموع يومية للسهم ده في ملف الحالة (محتاج 230 شمعة على الأقل) — الشرح فوق القايمة.">مفيش شموع</span>';
@@ -1948,7 +1947,6 @@ function gaugeHTML(v){
     '<span class="gmeta"><em class="gword w-'+band+'">'+w+'</em></span></span>';
 }
 
-
 /* ---------- analysis view (added 2026-12-21) ---------- */
 function arDate(iso){
   var m=String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -2064,7 +2062,6 @@ function condHTML(r){
      'يرجع للفلتر لما يعدّي الشرط اللي فوق (وكل اللي بعده) في جلسة واحدة.')+'</div>';
   return h;
 }
-
 
 /* ---------- charts (added 2026-12-21) ---------- */
 function bfOf(t){ return (STATE.backfill&&STATE.backfill.tickers)?(STATE.backfill.tickers[t]||null):null; }
@@ -3063,7 +3060,6 @@ function chartCap(r){
     (appended?(' + جلسة <b>'+STATE.lastSession.label+'</b> من الفيد المباشر'):'')+'.')+'</div>';
 }
 
-
 function chgCell(r){
   var v=r.chg;
   var cls=(v==null)?'fl':(v>0?'up':(v<0?'dn':'fl'));
@@ -3341,7 +3337,6 @@ function renderChop(){
     tools+' <span class="n">محسوبة على جلسة '+esc2(s.asof)+'</span>';
 }
 
-
 STATE.ind=null; STATE.indOpen=false;
 /* ---------- weak data: the reading is not clean, the name stays in place ---------- */
 var WEAK=null;
@@ -3516,7 +3511,6 @@ function renderCat(){
 }
 function bindCat(){ var q=$('catQ'); if(q&&!q._b){ q._b=1; q.addEventListener('input',function(){ renderCat(); }); }
   var s=$('catSort'); if(s&&!s._b){ s._b=1; s.addEventListener('change',function(){ renderCat(); }); } }
-
 
 function renderCons(){
   var el=$('indCons'); if(!el) return;
@@ -3733,7 +3727,6 @@ function trendCoverageNote(){
   if(shown.length) out+= shownMissing?(' من الـ'+shown.length+' سهم اللي تحت، <b>'+shownMissing+'</b> من غير السلسلة.'):(' الـ'+shown.length+' سهم اللي تحت كلهم عندهم السلسلة.');
   return out;
 }
-
 
 
 /* ---------- separate views: one page per tab (2026-12-22) ---------- */
@@ -4031,17 +4024,6 @@ function altFail(p){
   if(STATE.altRoot!==true && ALT_MAP[p]!==root){ STATE.altRoot=true; ALT_MAP={}; return root; }
   return null;
 }
-
-function loadTrend(tries){
-  fetch('state.json',{cache:'no-store'})
-    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
-    .then(function(j){ STATE.trend=j; try{ renderList(); }catch(e){ console.warn('trend repaint skipped', e); } })
-    .catch(function(e){
-      STATE.trend=null;
-      if((tries||0)<3) setTimeout(function(){ loadTrend((tries||0)+1); }, 1500*(tries||0)+1200);
-    });
-}
-// loadTrend(0);  // state.json has no producer: nothing on the page reads it while the chip is off
 
 function loadMcdx(tries){
   fetch('mcdx.json',{cache:'no-store'})
@@ -4476,7 +4458,6 @@ setInterval(autoTick,30000);
 <script>try{FILTER_PICKS.mountOverview(document.getElementById('fpTop'),{title:'المنصة بتقول إيه'});}catch(e){}</script>
 </body>
 </html>
-
 
 
 
