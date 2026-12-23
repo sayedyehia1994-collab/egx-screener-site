@@ -34,7 +34,7 @@ MANIFEST = [
     ('mcdx.json',           'last_bar',    True),
     ('market_summary.json', 'session_date', True),
     ('chart_guard.json',    'charts_asof', False),
-    ('index_series.json',   'window_to',   False),   # the file carries window.to, never a ticker asof
+    ('index_series.json',   'window_to',   True),    # the page draws the EGX30 line from it; it has a producer now
     ('hlc_sessions.json',   'last_session', False),
 ]
 
