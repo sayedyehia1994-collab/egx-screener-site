@@ -143,6 +143,39 @@ def main():
                 'count': len(weak),
                 'rows': weak,
             }
+            # below-line group: every measured row that carries a real figure but did not clear
+            # the grade. The graded list stays as it is; these sit directly under it, labelled,
+            # with the figure, t, event count and window plus the line saying what kept them out.
+            bl = []
+            _seen_bl = set()
+            for r in weak + tier2:
+                if r['id'] in _seen_bl:
+                    continue
+                _seen_bl.add(r['id'])
+                t5 = r.get('t5'); n5 = r.get('n5'); ex5 = r.get('ex5')
+                strong = (t5 is not None and abs(float(t5)) >= a.tier2_t
+                          and n5 is not None and int(n5) >= a.tier2_n)
+                f = figure(r['name'])
+                if strong:
+                    why_out = ('الرقم تحت خط +0.40 · الدليل قوي (t ≥ %s و ≥ %s إشارة) فمكانه الرف تحت الخط'
+                               % (a.tier2_t, format(a.tier2_n, ',')))
+                else:
+                    why_out = ('الرقم تحت خط +0.40 · الدليل تحت سقف الرف (t ≥ %s و ≥ %s إشارة)'
+                               % (a.tier2_t, format(a.tier2_n, ',')))
+                bl.append(dict(r, ex5=ex5, t5=t5, n5=n5,
+                               window=(f or {}).get('window'),
+                               window_start=(f or {}).get('window_start'),
+                               window_end=(f or {}).get('window_end'),
+                               kept_out=why_out))
+            cat['below_line'] = {
+                'why': 'measured rows with a real figure that did not clear the grade. Not promoted, '
+                       'not hidden: the graded list stays at the top and this group sits under it, '
+                       'each row readable with its figure, t, event count, window and what kept it out.',
+                'label': 'متقاس تحت الخط',
+                'min_ex': a.min_ex,
+                'count': len(bl),
+                'rows': bl,
+            }
             cat['tier_two'] = {
                 'why': 'a small effect with real evidence: the figure is under the graded line but the '
                        't-stat is at least %s on at least %s events. Shown below the graded list, '
