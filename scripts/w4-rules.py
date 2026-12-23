@@ -113,4 +113,33 @@ def src_abYJownq(o, h, l, c, v):
     return ev
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq}
+def src_jsOKY0XZ(o, h, l, c, v):
+    """Swing Volume Confirmation - the "Volume confirmation" event, source lines 45-72.
+
+    confirm = volume>0, close>open, close>high[1], close in the top third of the bar's range,
+    RVOL (volume / SMA(volume,50) of the previous bar) at least 1.0, and a volume dry-up in the
+    three bars before (SMA(volume,5)/SMA(volume,50) below 0.8). All defaults as published.
+    The distribution warning is a separate bearish event and is not part of the long event.
+    """
+    n = len(c)
+    avg = np.full(n, np.nan); short = np.full(n, np.nan)
+    for i in range(n):
+        if i >= 49: avg[i] = v[i - 49:i + 1].mean()
+        if i >= 4: short[i] = v[i - 4:i + 1].mean()
+    dry = np.where(avg > 0, short / avg, np.nan)
+    ev = np.zeros(n, dtype=bool)
+    rng = h - l
+    loc = np.where(rng > 0, (c - l) / np.where(rng > 0, rng, 1), 0.5)
+    for i in range(60, n):
+        if not (v[i] > 0 and c[i] > o[i] and c[i] > h[i - 1] and loc[i] >= 0.67):
+            continue
+        if not (avg[i - 1] > 0 and v[i] / avg[i - 1] >= 1.0):
+            continue
+        window = dry[max(0, i - 3):i]
+        if not (window.size and np.nanmin(window) < 0.8):
+            continue
+        ev[i] = True
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ}
