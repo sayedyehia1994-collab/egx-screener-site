@@ -256,4 +256,29 @@ def src_fVXAyEp9(o, h, l, c, v):
     return ev
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9}
+def src_dQ4I3ERQ(o, h, l, c, v):
+    """Market Structure Map - the "BOS up" event, source lines 60-120.
+
+    A 5-bar pivot high sets the break level (a newer swing replaces it and re-arms the level).
+    The event is the first close above that level, and the level is disarmed until a newer
+    pivot arrives. CHoCH is the same break when the last break was downward; both are the
+    bullish structure break, so the port takes the union as the long event.
+    """
+    n = len(c)
+    L = 5
+    ev = np.zeros(n, dtype=bool)
+    brk = np.nan; brk_idx = -1; broken = True
+    for i in range(2 * L + 1, n):
+        p = i - L
+        lo = max(0, p - L); hi = min(n, p + L + 1)
+        seg = h[lo:hi]
+        if seg.size == 2 * L + 1 and h[p] == seg.max() and h[p] > h[lo:p].max(initial=-np.inf):
+            if brk_idx < 0 or p >= brk_idx:
+                brk = h[p]; brk_idx = p; broken = False
+        if not broken and not np.isnan(brk) and c[i] > brk:
+            broken = True
+            ev[i] = True
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ}
