@@ -303,7 +303,9 @@ jobs:
           session = asof or session
           st = {
               'last_attempt_at': now.isoformat(timespec='seconds'),
-              'last_attempt_status': ('ok' if agree else
+              # index.html tests for 'success'; it used to be written as 'ok', so the page's
+              # live-session branch could never fire even on a clean run
+              'last_attempt_status': ('success' if agree else
                                       ('stale_layers' if ok else 'failed')),
               'last_success_at': now.isoformat(timespec='seconds') if agree else prev.get('last_success_at'),
               'session': session,
