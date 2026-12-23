@@ -266,7 +266,7 @@ var PATS=[
 var cv=document.getElementById('cv'), cx=cv.getContext('2d');
 var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var S={bars:null,up20:null,lo10:null,turtle:true,pats:true,insts:{},drawings:[],ctx:null,ticker:null,
-       view:null,more:false,loadingOld:false,asof:'',reqSeq:0,tf:'D',barsDaily:null,barsW:null,sel:null,fs:false,ind:{ma10:false,ma20:false,ma50:false,ma200:false,bb:false,macd:false,rsi:false}};
+       view:null,more:false,loadingOld:false,asof:'',reqSeq:0,tf:'D',barsDaily:null,barsW:null,sel:null,fs:false,ind:{ma10:false,ma20:false,ma50:false,ma200:false,bb:false,macd:false,rsi:false,ema50100:false}};
 function f2(x){return (Math.round(x*100)/100).toFixed(2)}
 function defaultView(){
   var W=cv.parentNode.clientWidth||880, mob=W<520;
@@ -499,6 +499,7 @@ function drawChart(){
   if(S.ind.ma20) oline(S.iMa20,'#ffd54f',1.1);
   if(S.ind.ma50) oline(S.iMa50,'#ba68c8',1.1);
   if(S.ind.ma200) oline(S.iMa200,'#cfd8dc',1.1);
+  if(S.ind.ema50100){ oline(S.iEma50,'#ff0000',1); oline(S.iEma100,'#00ffff',1); }
   if(S.pats&&S.drawings.length){
     var newest=null,q2;
     for(q2=0;q2<S.drawings.length;q2++) if(newest===null||S.drawings[q2].inst.j>newest) newest=S.drawings[q2].inst.j;
@@ -560,6 +561,7 @@ function drawChart(){
     if(S.ind.bb&&S.iBbU[idx]!=null) bits.push(chip('#78909c','بولنجر 20/2',f2(S.iBbL[idx])+' – '+f2(S.iBbU[idx])));
     if(S.ind.macd&&S.iMacd[idx]!=null) bits.push(chip('#29b6f6','MACD',f2(S.iMacd[idx])+' / '+f2(S.iSig[idx])));
     if(S.ind.rsi&&S.iRsi[idx]!=null) bits.push(chip('#ab47bc','RSI14',f2(S.iRsi[idx])));
+    if(S.ind.ema50100&&S.iEma50[idx]!=null) bits.push(chip('#ff0000','EMA50',f2(S.iEma50[idx]))+chip('#00ffff','EMA100',f2(S.iEma100[idx])));
     li.innerHTML=bits.join('');
   }
   var zb=el('zoomLbl'); if(zb) zb.textContent=count+' شمعة';
@@ -692,7 +694,7 @@ function renderHead(){
     '<b>المصدر:</b> شموع يومية من بانل المنصة (ياهو، معدّل لعمليات الشركات) وآخر جلسة من البورصة — نفس السلسلة اللي اتقاس عليها الكتالوج. آخر تحديث '+dAr(ASOF)+'.<br>'+'<b>الأسبوعي:</b> مجمّع من نفس الشموع اليومية (أول افتتاح، أعلى هاي، أدنى لو، آخر إغلاق، مجموع الفوليوم) — من ٢٠٠٦. النماذج المتقاسة على اليومي مش بترسم على الأسبوعي.';
 }
 var IND_KEY='egxInd_v1';
-var IND_DEF={ma10:false,ma20:false,ma50:false,ma200:false,bb:false,macd:false,rsi:false};
+var IND_DEF={ma10:false,ma20:false,ma50:false,ma200:false,bb:false,macd:false,rsi:false,ema50100:false};
 function loadInd(){
   try{ var raw=localStorage.getItem(IND_KEY); if(!raw) return; var o=JSON.parse(raw); for(var k in IND_DEF){ if(typeof o[k]==='boolean') S.ind[k]=o[k]; } }catch(e){}
 }
@@ -733,6 +735,7 @@ function computeInd(){
   for(i=0;i<c.length;i++) hist[i]=macd[i]-sig[i];
   S.iMacd=macd; S.iSig=sig; S.iHist=hist;
   S.iRsi=rsiArr(c,14);
+  S.iEma50=emaArr(c,50); S.iEma100=emaArr(c,100);
 }
 function weekKey(iso){
   var p=String(iso).split('-'); if(p.length!==3) return iso;
@@ -951,6 +954,7 @@ function fsSearch(){
   box.hidden=false;
 }
 var IND_ROWS=[
+ {k:'ema50100',ar:'EMA 50/100',g:'mine',c:'#ff0000'},
  {k:'ma10',ar:'متوسط ١٠',g:'top',c:'#f06292'},
  {k:'ma20',ar:'متوسط ٢٠',g:'top',c:'#ffd54f'},
  {k:'ma50',ar:'متوسط ٥٠',g:'top',c:'#ba68c8'},
@@ -960,12 +964,13 @@ var IND_ROWS=[
  {k:'rsi',ar:'RSI ١٤',g:'bot',c:'#ab47bc'}
 ];
 function renderInd(){
-  var top='', bot='', i, r, html;
+  var mine='', top='', bot='', i, r, html;
   for(i=0;i<IND_ROWS.length;i++){
     r=IND_ROWS[i];
     html='<button class="prow'+(S.ind[r.k]?' on':'')+'" type="button" data-k="'+r.k+'"><span class="pn"><span style="background:'+r.c+';display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:7px"></span>'+r.ar+'</span><span class="sw"></span></button>';
-    if(r.g==='top') top+=html; else bot+=html;
+    if(r.g==='mine') mine+=html; else if(r.g==='top') top+=html; else bot+=html;
   }
+  if(el('indMine')) el('indMine').innerHTML=mine;
   if(el('indTop')) el('indTop').innerHTML=top;
   if(el('indBot')) el('indBot').innerHTML=bot;
 }
@@ -981,7 +986,7 @@ if(el('indBtn')) el('indBtn').addEventListener('click',function(e){ e.preventDef
 if(el('fsInd')) el('fsInd').addEventListener('click',function(e){ e.preventDefault(); openInd(); });
 if(el('indBd')) el('indBd').addEventListener('click',closeInd);
 if(el('indClose')) el('indClose').addEventListener('click',closeInd);
-['indTop','indBot'].forEach(function(id){
+['indMine','indTop','indBot'].forEach(function(id){
   var box=el(id);
   if(box) box.addEventListener('click',function(e){ var b=e.target.closest?e.target.closest('.prow'):null; if(!b) return; toggleInd(b.getAttribute('data-k')); });
 });
@@ -1087,16 +1092,19 @@ function analysisData(){
   if(ma20!=null){ pairs++; if(c>=ma20) above++; else below++; }
   if(ma50!=null){ pairs++; if(c>=ma50) above++; else below++; }
   if(ma200!=null){ pairs++; if(c>=ma200) above++; else below++; }
-  var score=0;
-  if(ma20!=null) score+=(c>=ma20?1:-1);
-  if(ma50!=null) score+=(c>=ma50?1:-1);
-  if(ma200!=null) score+=(c>=ma200?1:-1);
-  if(slope!=null) score+=(slope>0?1:-1);
-  if(hh===true&&hl===true) score+=1; else if(hh===false&&hl===false) score-=1;
-  var trend=score>=2?'up':(score<=-2?'down':'flat');
+  var maScore=0;
+  if(ma20!=null) maScore+=(c>=ma20?1:-1);
+  if(ma50!=null) maScore+=(c>=ma50?1:-1);
+  if(ma200!=null) maScore+=(c>=ma200?1:-1);
+  if(slope!=null) maScore+=(slope>0?1:-1);
+  var pivScore=(hh===true&&hl===true)?1:((hh===false&&hl===false)?-1:0);
+  var score=maScore+pivScore, trend;
+  if(maScore<0&&pivScore>0) trend='mixed_down';
+  else if(maScore>0&&pivScore<0) trend='mixed_up';
+  else trend=(score>=2?'up':(score<=-2?'down':'flat'));
   return {c:c,ma10:ma10,ma20:ma20,ma50:ma50,ma200:ma200,slope:slope,hh:hh,hl:hl,
           lo20:lo20,hi20:hi20,res:res,sup:sup,vToday:vols[n-1],v20:v20,v60:v60,outIdx:outIdx,
-          above:above,below:below,pairs:pairs,score:score,trend:trend,n:n,lastDate:last.d};
+          above:above,below:below,pairs:pairs,score:score,maScore:maScore,pivScore:pivScore,trend:trend,n:n,lastDate:last.d};
 }
 function isoNums(s){ return String(s).replace(/[0-9][0-9.,+\-%]*/g,function(m){ return '\u2066'+m+'\u2069'; }); }
 function analysisText(){
@@ -1105,13 +1113,27 @@ function analysisText(){
   var txt=[], spk=[];
   var tf=tfAr();
   // 1) الاتجاه
-  var trAr=d.trend==='up'?'صاعد':(d.trend==='down'?'هابط':'عرضي');
-  var maTxt=[], maSpk=[];
-  if(d.pairs>0){ maTxt.push('السعر فوق '+d.above+' من '+d.pairs+' متوسطات'); maSpk.push('السعر فوق '+spInt(d.above)+' من '+spInt(d.pairs)+' متوسطات'); }
-  if(d.slope!=null){ maTxt.push('متوسط ٢٠ '+(d.slope>0?'طالع':'نازل')+' على آخر ١٠ جلسات'); maSpk.push('متوسط عشرين جلسة '+(d.slope>0?'طالع':'نازل')+' على آخر عشر جلسات'); }
-  if(d.hh!=null&&d.hl!=null){ var piv=(d.hh&&d.hl)?'قمم وقيعان أعلى':((!d.hh&&!d.hl)?'قمم وقيعان أقل':'قمم وقيعان متلخبطة'); maTxt.push(piv); maSpk.push(piv); }
-  txt.push('الاتجاه '+trAr+': '+maTxt.join('، ')+'.');
-  spk.push('الاتجاه '+trAr+'. '+maSpk.join('، ')+'.');
+  function abovePhrase(){
+    if(!d.pairs) return 'مفيش متوسطات محسوبة';
+    if(d.above===0) return 'السعر تحت '+(d.pairs===4?'الأربعة كلهم':spInt(d.pairs)+' متوسطات');
+    if(d.above===d.pairs) return 'السعر فوق '+(d.pairs===4?'الأربعة كلهم':spInt(d.pairs)+' متوسطات');
+    return 'السعر فوق '+spInt(d.above)+' من '+spInt(d.pairs);
+  }
+  var slopeTxt=(d.slope==null)?'':('متوسط ٢٠ '+(d.slope>0?'طالع':'نازل')+' على آخر ١٠ جلسات');
+  var slopeSpk=(d.slope==null)?'':('متوسط عشرين جلسة '+(d.slope>0?'طالع':'نازل')+' على آخر عشر جلسات');
+  var pivTxt=(d.hh!=null&&d.hl!=null)?((d.hh&&d.hl)?'قمم وقيعان أعلى':((!d.hh&&!d.hl)?'قمم وقيعان أقل':'قمم وقيعان متلخبطة')):'';
+  if(d.trend==='mixed_down'||d.trend==='mixed_up'){
+    var mMix=(d.trend==='mixed_down')?'أعلى':'أقل';
+    txt.push('الاتجاه: إشارات متضاربة — '+abovePhrase()+(slopeTxt?' و'+slopeTxt:'')+'، بس القمم والقيعان لسه '+mMix+'.');
+    spk.push('الاتجاه: إشارات متضاربة. '+abovePhrase()+(slopeSpk?' و'+slopeSpk:'')+'، بس القمم والقيعان لسه '+mMix+'.');
+  } else {
+    var trAr=d.trend==='up'?'صاعد':(d.trend==='down'?'هابط':'عرضي');
+    var parts=[abovePhrase()], partsS=[abovePhrase()];
+    if(slopeTxt){ parts.push(slopeTxt); partsS.push(slopeSpk); }
+    if(pivTxt){ parts.push(pivTxt); partsS.push(pivTxt); }
+    txt.push('الاتجاه '+trAr+': '+parts.join('، ')+'.');
+    spk.push('الاتجاه '+trAr+'. '+partsS.join('، ')+'.');
+  }
   // 2) قوة الحركة
   if(d.vToday>0&&d.v20>0){
     var r=d.vToday/d.v20;
@@ -1139,8 +1161,15 @@ function analysisText(){
   }
   // 4) الخلاصة
   var volUp=(d.vToday>0&&d.v20>0)?(d.vToday/d.v20):null;
+  var narrow=(d.c>0&&((d.res-d.sup)/d.c)<0.01);
   var concl, conclS;
-  if(d.trend==='down'){
+  if(narrow){
+    concl='السهم محصور في نطاق ضيق بين '+f2(d.sup)+' و'+f2(d.res)+' — استنى خروج منه.';
+    conclS='السهم محصور في نطاق ضيق بين '+spPrice(d.sup)+' و'+spPrice(d.res)+'. استنى خروج منه.';
+  } else if(d.trend==='mixed_down'||d.trend==='mixed_up'){
+    concl='إشارات متضاربة — استنى وضوح: فوق '+f2(d.res)+' أو تحت '+f2(d.sup)+'.';
+    conclS='إشارات متضاربة. استنى وضوح: فوق '+spPrice(d.res)+'، أو تحت '+spPrice(d.sup)+'.';
+  } else if(d.trend==='down'){
     if(volUp!=null&&volUp<0.7){ concl='استنى — مفيش سبب تدخل: الاتجاه هابط والهبوط على فوليوم ضعيف.'; conclS='استنى. مفيش سبب تدخل. الاتجاه هابط والهبوط على فوليوم ضعيف.'; }
     else { concl='ابعد دلوقتي — الاتجاه هابط، والكلام يتغير لو قفل فوق '+f2(d.res)+'.'; conclS='ابعد دلوقتي. الاتجاه هابط، والكلام يتغير لو قفل فوق '+spPrice(d.res)+'.'; }
   } else if(d.trend==='up'){
@@ -1152,8 +1181,14 @@ function analysisText(){
   txt.push('الخلاصة: '+concl);
   spk.push('الخلاصة. '+conclS);
   // 5) اللي يغيّر الكلام
-  txt.push('اللي يغيّر الكلام: فوق '+f2(d.res)+'، وتحت '+f2(d.sup)+'.');
-  spk.push('اللي يغيّر الكلام: مستوى فوق '+spPrice(d.res)+'، ومستوى تحت '+spPrice(d.sup)+'.');
+  if(narrow){
+    txt.push('اللي يغيّر الكلام: خروج من النطاق '+f2(d.sup)+' – '+f2(d.res)+'.');
+    spk.push('اللي يغيّر الكلام: خروج من النطاق بين '+spPrice(d.sup)+' و'+spPrice(d.res)+'.');
+  } else {
+    var upNote=(d.c>=d.res)?' (السعر عند أعلى قمة في ٢٠ جلسة)':'';
+    txt.push('اللي يغيّر الكلام: فوق '+f2(d.res)+upNote+'، وتحت '+f2(d.sup)+'.');
+    spk.push('اللي يغيّر الكلام: مستوى فوق '+spPrice(d.res)+(upNote?'. السعر عند أعلى قمة في عشرين جلسة':'')+'، ومستوى تحت '+spPrice(d.sup)+'.');
+  }
   return {txt:isoNums(txt.join(' ')), spk:spk.join(' '), trend:d.trend};
 }
 var SPK={on:false,u:null,voice:null};
