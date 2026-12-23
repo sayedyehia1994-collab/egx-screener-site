@@ -3041,7 +3041,7 @@ function rowHTML(r){
     '<div class="det">'+
       '<div class="blk mineblk">'+mineBtn(r)+'</div>'+
       '<div class="blk strblk"><h3>قراية القوة</h3><div class="b">'+strengthHTML(r)+'</div></div>'+
-      '<div class="blk"><h3>آخر طلعة ١٠٪</h3><div class="b">'+bigMoveLine(r)+'</div></div>'+
+      (bigMoveLine(r)?('<div class="blk"><h3>آخر طلعة ١٠٪</h3><div class="b">'+bigMoveLine(r)+'</div></div>'):'')+
       '<div class="blk"><h3>الترند والمرحلة</h3><div class="b">'+trendLine(r)+weeklyHTML(r)+marketHTML(r)+
         (ikTxt(r.tick)?('<div class="ikline">'+esc(ikTxt(r.tick))+'</div>'):'')+
         (r.stageWhy?'<div class="why">خرج هنا: <b>'+r.stageWhy+'</b></div>':'')+'</div></div>'+
