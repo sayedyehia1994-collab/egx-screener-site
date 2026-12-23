@@ -337,7 +337,8 @@ jobs:
           # Add every file that exists. A missing artifact is a reason to fix the step that
           # should have written it, not a reason to publish nothing: git add on an absent
           # path exits 128 and took the whole commit down with it (run 23).
-          for f in signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json; do
+          DATA_FILES="signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json"
+          for f in $DATA_FILES; do
             if [ -f "$f" ]; then git add "$f"; else echo "not present this run: $f"; fi
           done
           for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
@@ -356,7 +357,22 @@ jobs:
             # leaving a green run whose data nobody can see (run 9 did exactly that).
             pushed=0
             for i in 1 2 3 4 5; do
-              git pull --rebase --autostash origin main || true
+              if ! git pull --rebase --autostash origin main; then
+                # A rebase that conflicts on a one-line snapshot (screener.json, ohlc.json,
+                # status.json) leaves the tree stuck and every later push fails the same way: that
+                # is how run 27 lost a whole session. Abort it and rebuild the commit on the remote
+                # tip with only the files this chain owns, so nothing the page builder or the
+                # screener wrote gets reverted.
+                echo "pull --rebase failed on attempt $i; rebuilding the commit on the remote tip" >&2
+                git rebase --abort 2>/dev/null || true
+                git fetch origin main || true
+                git reset --mixed origin/main || true
+                for f in $DATA_FILES; do [ -f "$f" ] && git add "$f"; done
+                for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do [ -f "$f" ] && git add "$f"; done
+                if ! git diff --cached --quiet; then
+                  git commit -m "data: session ${SESSION:-$(date -u +%F)}"
+                fi
+              fi
               if git push; then echo "pushed on attempt $i"; pushed=1; break; fi
               sleep 5
             done
