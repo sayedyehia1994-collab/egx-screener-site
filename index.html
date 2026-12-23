@@ -154,6 +154,8 @@ input[type=search]:focus{border-color:#f1f4f9}
 .grid div span{display:block;min-width:0;font-size:10.5px;white-space:normal;overflow-wrap:anywhere;line-height:1.55}
 .grid div b{display:block;margin-top:1px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .grid b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.tvIco{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;margin-inline-start:6px;border:1px solid var(--line);border-radius:6px;font-size:10px;color:#787b86;text-decoration:none;vertical-align:middle}
+.tkw[data-tick]{cursor:pointer}
 .tvl{display:inline-block;margin-top:9px;font-size:12px;color:#0054b4;text-decoration:none;
   border:1px solid #f1f4f9;padding:6px 10px;border-radius:8px;background:#f1f4f9}
 
@@ -841,12 +843,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div class="autoline" id="autoLine"></div>
 <div class="srcnote">بيانات الأسعار التاريخية: مباشر (Mubasher)</div>
 <nav class="sectabs" id="sectabs" aria-label="أقسام الصفحة">
+<a class="sectab" href="chart.html" id="tabChart" onclick="var o=document.querySelector('.row.open .tkw[data-tick]')||document.querySelector('.row .tkw[data-tick]');if(o){this.href='chart.html?ticker='+encodeURIComponent(o.getAttribute('data-tick'));}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V9M6 13V5M10 13V7M14 13V3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><span>الشارت</span></a>
   <a class="sectab on" href="#/list" data-view="list" aria-current="page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M13.2 2.9v3.3H9.9" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>تحديث السوق</span></a>
   <a class="sectab" href="#/ind" data-view="ind"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>المؤشرات</span></a>
   <a class="sectab" href="#/va" data-view="va"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.5 12.5 3M6.5 3h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>الاختراق</span></a>
   <a class="sectab" href="#/fib" data-view="fib"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h7.5M2.5 12h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span>فيبوناتشي</span></a>
   <a class="sectab" href="screener.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12L9.6 8.4V13l-3.2 1V8.4z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg><span>فلترة الأسهم</span></a>
-  <a class="sectab" href="archive.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.2 8 2l6 3.2v6.4L8 14.8 2 11.6z" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M2 5.2 8 8.4l6-3.2M8 8.4v6.4" stroke="currentColor" stroke-width="1.2" fill="none"/></svg><span>الأرشيف</span></a>
+    <a class="sectab" href="archive.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.2 8 2l6 3.2v6.4L8 14.8 2 11.6z" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M2 5.2 8 8.4l6-3.2M8 8.4v6.4" stroke="currentColor" stroke-width="1.2" fill="none"/></svg><span>الأرشيف</span></a>
 </nav>
 
 <section id="fsBlock" dir="rtl" aria-label="اختيار الفلاتر">
@@ -3174,7 +3177,7 @@ function rowHTML(r){
   var tags='';
   if(r.shares&&r.vol&&r.vol/r.shares>=0.05) tags+='<span class="tag">دوران عالي</span>';
   return '<div class="row'+(armed?' armed':'')+'" data-i="'+r.sym+'">'+
-    '<div class="r1">'+logoHTML(r)+'<span class="tkw"><span class="tkr">'+r.tick+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span></span>'+
+    '<div class="r1">'+logoHTML(r)+'<span class="tkw" data-tick="'+esc(r.tick)+'" title="افتح الشارت بتاعنا"><span class="tkr">'+r.tick+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span><a class="tvIco" href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.sym)+'" target="_blank" rel="noopener" title="TradingView" aria-label="TradingView">TV</a></span>'+
       '<span class="px">'+num(r.close)+'</span>'+
       chgCell(r)+
       sparkSVG(r)+gaugeHTML(r.score)+'</div>'+
@@ -4035,6 +4038,11 @@ document.addEventListener('click',function(e){
   if(btn){ e.preventDefault(); var r0=btn.closest('.row');
     if(r0) openCard(String(r0.getAttribute('data-i')||'').replace(/^EGX:/,''));
     return; }
+  var tkc=e.target.closest?e.target.closest('.tkw'):null;
+  if(tkc && !(e.target.closest&&e.target.closest('.tvIco'))){
+    var tkv=tkc.getAttribute('data-tick');
+    if(tkv){ e.preventDefault(); e.stopPropagation(); location.href='chart.html?ticker='+encodeURIComponent(tkv); return; }
+  }
   var rw=e.target.closest?e.target.closest('.row'):null;
   if(rw && !(e.target.closest&&e.target.closest('a,button,.chip,.head,.mineBtn,.qhit')) && !(rw.closest&&rw.closest('#viewBody'))){
     e.preventDefault();

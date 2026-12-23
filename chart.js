@@ -267,6 +267,7 @@ var cv=document.getElementById('cv'), cx=cv.getContext('2d');
 var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var S={bars:null,up20:null,lo10:null,turtle:true,pats:true,insts:{},drawings:[],ctx:null,ticker:null,
        view:null,more:false,loadingOld:false,asof:'',reqSeq:0,tf:'D',barsDaily:null,barsW:null,sel:null,fs:false,ind:{ma10:false,ma20:false,ma50:false,ma200:false,bb:false,macd:false,rsi:false,ema50100:false,loken:false,mcdx:false,mcdxMode:'r12'}};
+function f1(v){ return (v==null||isNaN(v))?'—':Number(v).toFixed(1); }
 function f2(x){return (Math.round(x*100)/100).toFixed(2)}
 function defaultView(){
   var W=cv.parentNode.clientWidth||880, mob=W<520;
@@ -461,8 +462,9 @@ function drawChart(){
         }
         cx.stroke();
       }
-      mline2(V.smaPC,'#800000',1.2); mline2(V.smaFC,'#FFAE42',1.1); mline2(V.smaLC,'#50C878',1.2);
-      if(V.fund) mline2(V.fund,'#4FC3F7',1.1);
+      mline2(V.smaPC,'#800000',1.2); mline2(V.smaLC,'#50C878',1.2);
+      if(S.ind.mcdxSmaFC) mline2(V.smaFC,'#FFAE42',1.1);
+      if(V.fund && S.ind.mcdxFund) mline2(V.fund,'#4FC3F7',1.1);
       // markers: GC purple square, DC black square, DD orange square
       cx.font='7px system-ui,sans-serif'; cx.textAlign='center';
       for(q=start;q<start+count;q++){
@@ -471,31 +473,35 @@ function drawChart(){
         if(V.dd[q]){ cx.fillStyle='#FF9800'; cx.fillRect(X(q)-5,MY(75)-4,10,8); cx.fillStyle='#000'; cx.fillText('DD',X(q),MY(75)+3); }
       }
       cx.textAlign='left';
-      // right-hand level chips (last-bar values, plot colours)
-      var chips=[
-        ['#39FF14','#000', (V.lcplot[n-1]!=null?'100.00':'—')],
-        ['#FFFF00','#000', f2(V.fplot?V.fplot[n-1]:null)],
-        [(V.smaPC[n-1]!=null&&V.pc[n-1]>=V.smaPC[n-1])?'#EB4C42':'#FFB7C5','#000', f2(V.pc[n-1])],
-        ['#800000','#fff', f2(V.smaPC[n-1])],
-        ['#FFAE42','#000', f2(V.smaFC?V.smaFC[n-1]:null)],
-        ['#50C878','#000', f2(V.smaLC[n-1])]
-      ];
-      cx.font='7.5px system-ui,sans-serif'; cx.textAlign='center';
-      for(var ci=0;ci<chips.length;ci++){
-        var cy=py0+13+ci*11, cwid=Math.min(52,x1-x0-8);
-        cx.fillStyle=chips[ci][0]; cx.fillRect(x1-cwid-2,cy,cwid,9);
-        cx.fillStyle=chips[ci][1]; cx.fillText(chips[ci][2],x1-cwid/2-2,cy+7);
+      // axis-style level labels at their real positions (like TradingView)
+      cx.font='8px system-ui,sans-serif'; cx.textAlign='right';
+      function lvl(v,color,txt){
+        if(v==null||isNaN(v)) return;
+        var yy=MY(v); if(yy<py0+2||yy>py1-2) return;
+        cx.fillStyle='rgba(19,23,34,0.75)'; cx.fillRect(x1-42,yy-4,42,9);
+        cx.fillStyle=color; cx.fillText(txt||f2(v),x1-2,yy+3);
       }
+      lvl(100,'#39FF14','100.00');
+      lvl(75,'#FFFF00','75.00');
+      lvl(V.fplot?V.fplot[n-1]:null,'#FFFF00');
+      lvl(V.smaLC?V.smaLC[n-1]:null,'#50C878');
+      lvl(V.pc[n-1],(V.smaPC[n-1]!=null&&V.pc[n-1]>=V.smaPC[n-1])?'#EB4C42':'#FFB7C5');
+      lvl(V.smaPC[n-1],'#800000');
       cx.textAlign='left';
-      // table: name + classification, then Profit/Float/Trap
-      var cls=(V===S.mcdx.r12?S.mcdx.r12.cls:'');
-      var l1=V.title+(cls?(' · '+cls):'');
-      var l2='Profit '+f2(V.pc[n-1])+' · Float '+f2(V.fc[n-1])+' · Trap '+f2(V.lc[n-1]);
+      // table box (Profit / Float / Trap / classification)
+      var clsT=(V===S.mcdx.r12?S.mcdx.r12.cls:'');
+      var rowsT=[['Profit: '+f1(V.pc[n-1]),'#FFFF00'],['Float: '+f1(V.fc[n-1]),'#FFFF00'],['Trap: '+f1(V.lc[n-1]),'#39FF14'],[clsT||'—','rgba(120,123,134,0.85)']];
+      var bw5=Math.min(74,(x1-x0)*0.34), bx5=x1-bw5-50;
+      cx.font='8px system-ui,sans-serif'; cx.textAlign='left';
+      for(var ri=0;ri<rowsT.length;ri++){
+        var ry=py0+3+ri*11;
+        cx.fillStyle=rowsT[ri][1]; cx.fillRect(bx5,ry,bw5,10);
+        cx.fillStyle='#0b0e14'; cx.fillText(rowsT[ri][0],bx5+3,ry+8);
+      }
       cx.font='9px system-ui,sans-serif';
-      var w1=cx.measureText(l1).width, w2=cx.measureText(l2).width;
-      cx.fillStyle='rgba(19,23,34,0.85)'; cx.fillRect(x0+1,py0+1,Math.max(w1,w2)+6,22);
-      cx.fillStyle='#e6e8ec'; cx.fillText(l1,x0+3,py0+10);
-      cx.fillStyle='#b2b5be'; cx.font='8px system-ui,sans-serif'; cx.fillText(l2,x0+3,py0+20);
+      var l1b=V.title;
+      cx.fillStyle='rgba(19,23,34,0.85)'; var w1b=cx.measureText(l1b).width; cx.fillRect(x0+1,py0+1,w1b+6,11);
+      cx.fillStyle='#e6e8ec'; cx.fillText(l1b,x0+3,py0+9);
     }
     if(PN.k==='loken' && S.lok){
       var LK=S.lok, L0=0, L1=20, q;
