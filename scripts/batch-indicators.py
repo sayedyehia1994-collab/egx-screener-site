@@ -506,3 +506,96 @@ EVENTS.update({
     'sC964a3T': regime_transition,
     '6uh8RiNs': supertrend_settings,
 })
+
+
+# ---- batch six: five from the stock queue (SMC / liquidity family) ----
+
+# x3fbryON - Fair Value Gaps (FVG)
+# A gap is the imbalance left when the low of a candle sits above the high of the candle
+# two bars back (bullish). An event is the close back inside that gap after price returns
+# to it: the retest the script marks.
+def fvg_retest(o, h, l, c, v, lookback=40):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    gaps = []          # (index of the middle candle, gap low, gap high)
+    for i in range(2, n):
+        if l[i] > h[i-2]:
+            gaps.append((i, h[i-2], l[i]))
+    gaps = gaps[-lookback:]
+    for i in range(1, n):
+        for gi, glo, ghi in gaps:
+            if gi >= i: continue
+            if l[i] <= ghi and c[i] > glo and c[i] > c[i-1]:
+                out[i] = True; break
+    return out
+
+# d533X18t - Inverse Fair Value Gaps (IFVG) - Retest
+# A gap that price closed through becomes the opposite kind of zone. An event is the first
+# close back to it from the other side that holds.
+def ifvg_retest(o, h, l, c, v, lookback=40):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    filled = []        # (index it was filled, gap low, gap high, direction)
+    for i in range(2, n):
+        if l[i] > h[i-2]:                     # bullish gap
+            for j in range(i+1, min(n, i+15)):
+                if c[j] < h[i-2]:             # closed through it: now inverse, resistance
+                    filled.append((j, h[i-2], l[i], -1)); break
+        if h[i] < l[i-2]:                     # bearish gap
+            for j in range(i+1, min(n, i+15)):
+                if c[j] > l[i-2]:
+                    filled.append((j, h[i], l[i-2], 1)); break
+    filled = filled[-lookback:]
+    for i in range(1, n):
+        for fi, glo, ghi, dr in filled:
+            if fi >= i: continue
+            if dr == 1 and l[i] <= ghi and c[i] > ghi:
+                out[i] = True; break
+            if dr == -1 and h[i] >= glo and c[i] < glo:
+                out[i] = True; break
+    return out
+
+# WRpivNsX - Order Block Zones [AshiAlgo]
+# Zone-based blocks: the last opposite candle before a displacement candle, kept as a zone
+# between its open and close. An event is a retest of the zone that closes back out of it.
+def ob_zone_retest(o, h, l, c, v, lookback=50):
+    n = len(c); out = np.zeros(n, dtype=bool)
+    zones = []
+    for i in range(1, n):
+        if c[i] > o[i] and c[i-1] < o[i-1]:
+            zones.append((i-1, min(o[i-1], c[i-1]), max(o[i-1], c[i-1])))
+    zones = zones[-lookback:]
+    for i in range(1, n):
+        for zi, zlo, zhi in zones:
+            if zi >= i - 1: continue
+            if l[i] <= zhi and l[i] >= zlo and c[i] > zhi:
+                out[i] = True; break
+    return out
+
+# X9xUcktm - Liquidity Sweeps & Stop Hunts
+# A sweep takes out the prior swing low and closes back above it: the stop hunt. Long side
+# only, matching how every other rule here is measured.
+def sweep_stop_hunt(o, h, l, c, v, n=20):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    for i in range(n + 1, m):
+        low_n = l[i-n:i].min()
+        if l[i] < low_n and c[i] > low_n:
+            out[i] = True
+    return out
+
+# Rt19FSDQ - Smart Money Fakeout Detector
+# A break of the prior 20-session high that closes back below it: the breakout failed.
+# The event is that close, which the script marks as a fakeout.
+def fakeout_detector(o, h, l, c, v, n=20):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    for i in range(n + 1, m):
+        high_n = h[i-n:i].max()
+        if h[i] > high_n and c[i] < high_n and c[i] > o[i]:
+            out[i] = True
+    return out
+
+EVENTS.update({
+    'x3fbryON': fvg_retest,
+    'd533X18t': ifvg_retest,
+    'WRpivNsX': ob_zone_retest,
+    'X9xUcktm': sweep_stop_hunt,
+    'Rt19FSDQ': fakeout_detector,
+})
