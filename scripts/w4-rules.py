@@ -3108,4 +3108,72 @@ def src_WhBzgfDu(o, h, l, c, v):
     return out
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv, 'Uz2AJ0i4': src_Uz2AJ0i4, 'VTPMMOrx': src_VTPMMOrx, 'R8g2YHdg': src_R8g2YHdg, 'zX3fvduH': src_zX3fvduH, 'OQs2lVvr': src_OQs2lVvr, 'vcsWo8mh': src_vcsWo8mh, 'WhBzgfDu': src_WhBzgfDu}
+def src_Hvk5WzPi(o, h, l, c, v):
+    """Smart Money Breakout Channels [AlgoAlpha] - the bullish channel breakout.
+
+    Ported from the author's own source, input defaults: normalisation length 100, box detection
+    length 14, nested channels off, strong closes on.
+    normalizedPrice = (close - lowest(low,100)) / (highest(high,100) - lowest(low,100));
+    vol = stdev(normalizedPrice, 14); upper and lower are the bar offsets of the highest and lowest
+    vol inside 15 bars, rescaled to 0..1; a channel is created when upper crosses above lower with
+    the duration since the opposite cross above 10 bars, and it is drawn from the highest high to
+    the lowest low of that stretch. A bullish breakout is the bar the strong close (the average of
+    open and close) gets above a channel's top while nested channels are off, which is exactly the
+    author's alert.
+    Not carried: the volume-delta gauge (it needs intraday volume the daily panel does not have),
+    the box drawing, the bearish breakouts and the channel removal bookkeeping beyond the break.
+    """
+    n = len(c)
+    L_ = 100
+    LEN = 14
+    lo100 = _lowest(l, L_)
+    hi100 = _highest(h, L_)
+    rng = np.where((hi100 - lo100) > 0, hi100 - lo100, np.nan)
+    npz = (c - lo100) / rng
+    vol = _stdev(npz, LEN)
+    upper = np.full(n, np.nan)
+    lower = np.full(n, np.nan)
+    for t in range(n):
+        w = vol[max(0, t - LEN):t + 1]
+        if len(w) < 2 or np.isnan(w).any():
+            continue
+        k = len(w)
+        i_max = k - 1 - int(np.argmax(w[::-1]))
+        i_min = k - 1 - int(np.argmax((w[::-1]) == w.min()))
+        upper[t] = (-(k - 1 - i_max) + LEN) / LEN
+        lower[t] = (-(k - 1 - i_min) + LEN) / LEN
+    cross_ul = np.zeros(n, dtype=bool)
+    cross_lu = np.zeros(n, dtype=bool)
+    for t in range(1, n):
+        if not (np.isfinite(upper[t]) and np.isfinite(lower[t]) and np.isfinite(upper[t-1]) and np.isfinite(lower[t-1])):
+            continue
+        cross_ul[t] = upper[t] > lower[t] and upper[t-1] <= lower[t-1]
+        cross_lu[t] = lower[t] > upper[t] and lower[t-1] <= upper[t-1]
+    boxes = []
+    sig = np.zeros(n, dtype=bool)
+    last_lu = -1
+    for t in range(1, n):
+        if cross_lu[t]:
+            last_lu = t
+        if cross_ul[t] and last_lu >= 0:
+            dur = t - last_lu
+            if dur > 10:
+                top = h[last_lu:t + 1].max()
+                bot = l[last_lu:t + 1].min()
+                boxes.append((top, bot))
+        if not boxes:
+            continue
+        strong_close = (o[t] + c[t]) / 2.0
+        keep = []
+        for top, bot in boxes:
+            if strong_close > top:
+                sig[t] = True
+            elif strong_close < bot:
+                pass
+            else:
+                keep.append((top, bot))
+        boxes = keep
+    return sig.astype(bool)
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv, 'Uz2AJ0i4': src_Uz2AJ0i4, 'VTPMMOrx': src_VTPMMOrx, 'R8g2YHdg': src_R8g2YHdg, 'zX3fvduH': src_zX3fvduH, 'OQs2lVvr': src_OQs2lVvr, 'vcsWo8mh': src_vcsWo8mh, 'WhBzgfDu': src_WhBzgfDu, 'Hvk5WzPi': src_Hvk5WzPi}
