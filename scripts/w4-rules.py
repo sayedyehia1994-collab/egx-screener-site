@@ -1608,4 +1608,40 @@ def src_BssuTLg0(o, h, l, c, v):
     return ev
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0}
+
+def src_ndTQ9Kuc(o, h, l, c, v):
+    """99webdesigns - Multi-Timeframe Break of Structure / Market Structure Shift, bullish side.
+
+    marketStructure(len=7, confirmed by close): a pivot high over 7 bars each side arms the
+    level, and the first close above it is a bullish BOS when the last break was also up, or a
+    bullish MSS when it flips the trend up. Pivot lows arm the down side the same way, and a
+    break consumes its level until the next pivot. The signal is the bullish BOS or bullish MSS
+    on the chart timeframe. Not carried: the second and third timeframe slots, whose defaults
+    are 60 and 240 minutes - both below the daily chart, so the script itself disables them
+    there (allowLTF is off by default) - the swing labels, the break lines and the sell side.
+    """
+    n = len(c)
+    L = 7
+    ph = _pivot_high(h, L, L)
+    pl = _pivot_low(l, L, L)
+    swHi = np.nan; swLo = np.nan
+    hiTaken = True; loTaken = True
+    trend = 0
+    sig = np.zeros(n, dtype=bool)
+    for i in range(n):
+        if not np.isnan(ph[i]):
+            swHi = ph[i]; hiTaken = False
+        if not np.isnan(pl[i]):
+            swLo = pl[i]; loTaken = False
+        evt = 0
+        if (not hiTaken) and (not np.isnan(swHi)) and c[i] > swHi:
+            evt = 2 if trend < 0 else 1
+            trend = 1; hiTaken = True
+        elif (not loTaken) and (not np.isnan(swLo)) and c[i] < swLo:
+            evt = -2 if trend > 0 else -1
+            trend = -1; loTaken = True
+        if evt == 1 or evt == 2:
+            sig[i] = True
+    return sig
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc}

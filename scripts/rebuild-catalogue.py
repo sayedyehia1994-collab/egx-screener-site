@@ -226,6 +226,25 @@ def main():
              'مكتوب لسوق تاني واتظبط على اليومي هنا'])
         print('  applied', b)
 
+    # per-row note: the batch note is a general one ("written for another market, adapted to
+    # daily here"), which is wrong for a script that was never tied to a market. These rows
+    # replace it with what the port actually does and does not carry.
+    ROW_NOTES = {
+        'ndTQ9Kuc': 'النص الأصلي مش مربوط بسوق معين · الفريمين التانيين (60 و240 دقيقة) تحت اليومي '
+                    'فمش شغالين هنا · الإشارة كلها من فريم اليومي',
+    }
+    docn = json.load(open(cur, encoding='utf-8'))
+    n_note = 0
+    for r in docn['catalogue']['rows']:
+        nt = ROW_NOTES.get(r['id'])
+        if nt and r['state'] == 'measured':
+            r['line'] = (r.get('line') or '').replace(
+                'مكتوب لسوق تاني واتظبط على اليومي هنا', nt)
+            n_note += 1
+    if n_note:
+        json.dump(docn, open(cur, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('row notes replaced', n_note)
+
     if a.disposition and os.path.exists(a.disposition):
         dis = json.load(open(a.disposition, encoding='utf-8'))
         doc = json.load(open(cur, encoding='utf-8')); hit2 = 0
