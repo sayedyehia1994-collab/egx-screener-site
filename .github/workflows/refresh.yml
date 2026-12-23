@@ -63,13 +63,22 @@ jobs:
           open('/tmp/session.txt', 'w').write(rec.get('session_date') or newest[:-5])
           print('universe', len(ticks), 'from', newest)
           PY
+          # Names the exchange lists that the newest snapshot does not carry yet. HALN listed
+          # on the board after that snapshot was built: it trades (854,409 shares on
+          # 2026-12-22) and sits outside every percentage on the page until it is fetched.
+          # This only adds names to the universe; nothing the page computes changes shape.
+          if [ -f universe-extra.txt ]; then
+            cat /tmp/tickers.txt universe-extra.txt | grep -E '^[A-Z]{3,6}$' | sort -u > /tmp/tickers.all
+            mv /tmp/tickers.all /tmp/tickers.txt
+            echo "universe after universe-extra.txt: $(wc -l < /tmp/tickers.txt) names"
+          fi
 
       - name: Build the panel
         run: |
           # --previous: a name that carried a series last run and comes back empty now is
           # a fetch failure, not a delisting (GTWL left the panel exactly this way).
           python3 scripts/build-panel.py --tickers-file /tmp/tickers.txt --out /tmp/panel.csv.gz \
-            --cache-dir /tmp/raw --previous ohlc.json
+            --cache-dir /tmp/raw --previous ohlc.json --skips-out panel-skips.json
 
       - name: Fetch the session tape from the scanner
         run: python3 scripts/fetch_scan.py --out /tmp/scan.json
@@ -89,6 +98,13 @@ jobs:
           # weak-data.json is the per-name flag the page shows as بيانات ضعيفة: a name whose
           # recent bars were filled with a carried-forward close, or whose close sat outside
           # its own range. It is shown, not hidden, and not presented as a clean reading.
+
+      # The ledger the coverage question needs: who is in the universe, who we can compute
+      # from, and for everyone else the reason their fetch gave. A name that traded and has
+      # no history is a gap we own; a name that did not trade is correctly absent.
+      - name: Write the coverage ledger
+        run: python3 scripts/coverage.py --panel /tmp/panel.csv.gz --universe /tmp/tickers.txt \
+               --scan /tmp/scan.json --skips panel-skips.json --out coverage.json
 
       - name: Refresh the data files and correct the session record
         run: python3 scripts/refresh-signals.py --panel /tmp/panel.csv.gz --names scripts/ticker-names.csv --out . --archive-dir .
@@ -241,7 +257,7 @@ jobs:
         run: |
           git config user.name "egx-screener-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json fundamentals.json fundamentals-history.jsonl probability.json
+          git add signals.json indicators.json ohlc.json status.json freshness.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json
           for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
             [ -f "$f" ] && git add "$f"
           done
