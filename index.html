@@ -856,6 +856,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   <div class="metaLine" id="meta">بنجيب البيانات…</div>
 </section>
 
+<!-- «المنصة بتقول إيه» — the one screen: filters and indicators side by side
+     (filter-picks.js). Keep these three lines: the section is mounted from here. -->
+<div id="fpTop"></div>
 <div class="top10" id="top10"></div>
 
 <div class="hot" id="hot"></div>
@@ -4469,6 +4472,8 @@ setInterval(autoTick,30000);
   },true);
 })();
 </script>
+<script src="./filter-picks.js"></script>
+<script>try{FILTER_PICKS.mountOverview(document.getElementById('fpTop'),{title:'المنصة بتقول إيه'});}catch(e){}</script>
 </body>
 </html>
 
