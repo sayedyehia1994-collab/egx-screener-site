@@ -321,4 +321,42 @@ def src_NktVBct2(o, h, l, c, v):
     return ev
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2}
+def src_hcrvrGbc(o, h, l, c, v):
+    """KS_QuantEdge - the "Bullish Breakout", source lines 37-62.
+
+    A 14-bar pivot high seeds a falling trendline: upper decays by slopeHigh each bar, where
+    slopeHigh = ATR(14)/14 at the bar the pivot was confirmed. The projected level is
+    liveUpper = upper - slopeHigh*14, and the event is the first close above it; a new pivot
+    resets the level. Only the trendline breakout is ported, not the EMAs, ADR or the card.
+    """
+    n = len(c)
+    L = 14
+    tr = np.zeros(n)
+    for i in range(1, n):
+        tr[i] = max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1]))
+    atr = np.full(n, np.nan)
+    for i in range(L - 1, n):
+        atr[i] = tr[i - L + 1:i + 1].mean()
+    ev = np.zeros(n, dtype=bool)
+    upper = np.nan; slope_hi = np.nan; broken = False
+    for i in range(2 * L, n):
+        p = i - L
+        lo = max(0, p - L); hi = min(n, p + L + 1)
+        seg = h[lo:hi]
+        new_ph = seg.size == 2 * L + 1 and h[p] == seg.max() and h[p] > h[lo:p].max(initial=-np.inf)
+        if new_ph:
+            upper = h[p]
+            if not np.isnan(atr[i]):
+                slope_hi = atr[i] / L * 1.0
+            broken = False
+        elif not np.isnan(upper) and not np.isnan(slope_hi):
+            upper = upper - slope_hi
+        if not np.isnan(upper) and not np.isnan(slope_hi) and not broken:
+            live = upper - slope_hi * L
+            if c[i] > live:
+                ev[i] = True
+                broken = True
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc}
