@@ -760,8 +760,22 @@ document.getElementById('segFilters').addEventListener('click',function(){ showS
 var GCLS={'ممتاز':'g4','جيد جدا':'g3','جيد':'g2','مقبول':'g1','ضعيف':'g0','ضعيف جدا':'gn'};
 function gcls2(g){ return GCLS[String(g||'').replace('ً','ا').replace('جدًا','جدا')] || 'gu'; }
 function loadFilters(){
-  fetch('filters.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
-    if(!d||!d.catalogue) return;
+  Promise.all([
+    fetch('filters.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }),
+    fetch('screener.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }),
+    fetch('signals.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; })
+  ]).then(function(a){
+    var d=a[0], screen=a[1], signals=a[2];
+    var filterSession=String((d&&d.asof)||'').slice(0,10);
+    var screenSession=String((screen&&screen.asof)||'').slice(0,10);
+    var signalSession=String((signals&&signals.asof)||'').slice(0,10);
+    if(!d||!d.catalogue||!filterSession||!screenSession||!signalSession||filterSession!==screenSession||filterSession!==signalSession){
+      var counts=document.getElementById('fCounts'); if(counts) counts.innerHTML='';
+      var body=document.getElementById('fbody');
+      if(body) body.innerHTML='<tr><td class="empty" colspan="6">الفلاتر المُقاسة مش متحدثة على جلسة البيانات الحالية، فتم إخفاء النتائج القديمة.</td></tr>';
+      var fc=document.getElementById('filtCount'); if(fc) fc.textContent='';
+      return;
+    }
     var rows=d.catalogue.slice().sort(function(x,y){ return (y.ex5||0)-(x.ex5||0); });
     var c=d.counts||{}, order=['ممتاز','جيد جدًا','جيد','مقبول'];
     document.getElementById('fCounts').innerHTML=order.filter(function(k){ return c[k]; })
@@ -776,7 +790,12 @@ function loadFilters(){
         +'<td class="n">'+t20+'</td></tr>';
     }).join('');
     var fc=document.getElementById('filtCount'); if(fc) fc.textContent='('+rows.length+')';
-  }).catch(function(){});
+  }).catch(function(){
+    var counts=document.getElementById('fCounts'); if(counts) counts.innerHTML='';
+    var body=document.getElementById('fbody');
+    if(body) body.innerHTML='<tr><td class="empty" colspan="6">مش قادرين نتحقق إن نتائج الفلاتر على جلسة البيانات الحالية؛ أخفينا النتائج القديمة.</td></tr>';
+    var fc=document.getElementById('filtCount'); if(fc) fc.textContent='';
+  });
 }
 loadCriteria();
 })();

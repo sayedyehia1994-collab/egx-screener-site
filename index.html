@@ -916,8 +916,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     return out+'</div>';
   }
   function loadFS(){
-  fetch('filters-shortlist.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
-    if(!d) return;
+  Promise.all([
+    fetch('filters-shortlist.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }),
+    fetch('screener.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }),
+    fetch('signals.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; })
+  ]).then(function(a){
+    var d=a[0], screen=a[1], signals=a[2];
+    var block=document.getElementById('fsBlock');
+    if(!block) return;
+    var filterSession=String((d&&d.asof)||'').slice(0,10);
+    var screenSession=String((screen&&screen.asof)||'').slice(0,10);
+    var signalSession=String((signals&&signals.asof)||'').slice(0,10);
+    if(!filterSession||!screenSession||!signalSession||filterSession!==screenSession||filterSession!==signalSession){
+      block.hidden=true;
+      return;
+    }
+    block.hidden=false;
     var host=document.getElementById('fsBody');
     if(!host) return;
     var combo=d.strong_combo||{};
@@ -940,7 +954,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
         if(t){ t.hidden=false; b.style.display='none'; }
       });
     });
-  }).catch(function(){});
+  }).catch(function(){
+    var block=document.getElementById('fsBlock'); if(block) block.hidden=true;
+  });
   }
   loadFS();
   window.addEventListener('egx-logos-ready',function(){ try{ loadFS(); }catch(e){} });
