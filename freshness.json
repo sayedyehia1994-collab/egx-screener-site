@@ -1,9 +1,8 @@
 {
  "expected": "2026-12-22",
- "checked_at": "2026-12-23T13:17:15Z",
+ "checked_at": "2026-12-23T13:22:46Z",
  "ok": false,
  "stale": [
-  "mcdx.json",
   "state.json"
  ],
  "missing": [],
@@ -45,8 +44,8 @@
    "marker": "ticker_asof"
   },
   "mcdx.json": {
-   "session": "2026-12-17",
-   "state": "behind",
+   "session": "2026-12-22",
+   "state": "fresh",
    "required": true,
    "marker": "last_bar"
   },
