@@ -779,3 +779,99 @@ EVENTS.update({
     'Xk7XksEx': stoch_rsi_cross,
     'lWsY4Unm': proven_pivots,
 })
+
+
+# ---- batch nine: five more ----
+
+# UjEaxLlD - MA Reflected Candles & Structure Breakout (Auto Length)
+# Price above an auto-length mean (length = the fastest of 10/20/50 that price has held for
+# 20 sessions) and a close above the prior 20-session high.
+def ma_reflected_breakout(o, h, l, c, v, n=20):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    hh = _rollmax(h, n)
+    s10 = _sma(c, 10); s20 = _sma(c, 20); s50 = _sma(c, 50)
+    for i in range(60, m):
+        if not np.isfinite(hh[i]): continue
+        above = [x[i] for x in (s10, s20, s50) if np.isfinite(x[i]) and c[i] > x[i]]
+        if above and c[i] > hh[i]:
+            out[i] = True
+    return out
+
+# KhecQPIM - EMA Crossover Auto Signals
+# EMA(9) crossing above EMA(21) while the 200-session mean is rising.
+def ema_cross_auto(o, h, l, c, v):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    def ema(x, n):
+        a = np.full(len(x), np.nan)
+        if len(x) < n: return a
+        k = 2.0 / (n + 1)
+        a[n-1] = x[:n].mean()
+        for i in range(n, len(x)):
+            a[i] = x[i] * k + a[i-1] * (1 - k)
+        return a
+    e9 = ema(c, 9); e21 = ema(c, 21); s200 = _sma(c, 200)
+    for i in range(210, m):
+        if np.isfinite(e9[i]) and np.isfinite(e21[i]) and np.isfinite(s200[i]) and np.isfinite(s200[i-10]):
+            if e9[i-1] <= e21[i-1] and e9[i] > e21[i] and s200[i] > s200[i-10]:
+                out[i] = True
+    return out
+
+# 05krIkqn - Anchored Regression Channel Oscillator
+# The oscillator is the close's distance from an anchored regression line, in residual
+# standard deviations; the event is it crossing up through zero from below.
+def anchored_regression_osc(o, h, l, c, v, n=60):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    x = np.arange(n) - (n - 1) / 2.0
+    denom = float((x * x).sum())
+    z = np.full(m, np.nan)
+    for i in range(n - 1, m):
+        y = c[i-n+1:i+1]
+        if not np.all(np.isfinite(y)): continue
+        slope = float((x * (y - y.mean())).sum()) / denom
+        fit = y.mean() + slope * x
+        sd = float(np.std(y - fit))
+        if sd > 0:
+            z[i] = (c[i] - fit[-1]) / sd
+    for i in range(n, m):
+        if np.isfinite(z[i]) and np.isfinite(z[i-1]) and z[i-1] < 0 <= z[i]:
+            out[i] = True
+    return out
+
+# 31bKNJU9 - Support & Resistance Zones [AshiAlgo]
+# The nearest zone above the close is the resistance, the nearest below is the support; the
+# event is a close that clears the resistance with the previous close still under it.
+def sr_zone_break(o, h, l, c, v, width=3, look=180):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    ph = [i for i in range(width, m - width) if h[i] == h[i-width:i+width+1].max()]
+    for i in range(look, m):
+        cand = [p for p in ph if i - look <= p < i]
+        if not cand: continue
+        above = [h[p] for p in cand if h[p] > c[i-1]]
+        if not above: continue
+        res = min(above)
+        if c[i] > res:
+            out[i] = True
+    return out
+
+# 2fWLVhrL - Value Zone Trend [QuantAlgo]
+# A value zone is the mean +- 1 ATR(20); the event is the close leaving the zone upward after
+# three sessions inside it.
+def value_zone_trend(o, h, l, c, v, n=20):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    s = _sma(c, n); a = _atr(h, l, c, n)
+    for i in range(n + 3, m):
+        if not (np.isfinite(s[i]) and np.isfinite(a[i])): continue
+        up = s[i] + a[i]; lo = s[i] - a[i]
+        inside = all(np.isfinite(s[j]) and np.isfinite(a[j]) and (s[j] - a[j]) <= c[j] <= (s[j] + a[j])
+                     for j in (i-3, i-2, i-1))
+        if inside and c[i] > up:
+            out[i] = True
+    return out
+
+EVENTS.update({
+    'UjEaxLlD': ma_reflected_breakout,
+    'KhecQPIM': ema_cross_auto,
+    '05krIkqn': anchored_regression_osc,
+    '31bKNJU9': sr_zone_break,
+    '2fWLVhrL': value_zone_trend,
+})

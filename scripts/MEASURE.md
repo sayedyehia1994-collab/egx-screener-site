@@ -129,3 +129,21 @@ is marked «غير مؤكد» and is not treated as established.
 - **Adaptation is disclosed.** If the published description carries a part we do not
   reproduce, the row says which part. The figure is then ours, not the author's result, and
   the note says so.
+
+## 8. Verification before a row is applied
+
+The user's constraint is that speed must not touch accuracy: a "strong" that turns out weak
+because it was measured badly is worse than a slow answer. So every batch that arrives from a
+worker is verified before it goes on the page:
+
+1. A sample is drawn: one row in ten, or five rows per batch, whichever is larger.
+2. Each sampled row is re-run by the catalogue owner with the harness, from the worker's own
+   rule file, and the numbers compared.
+3. If a sampled row does not reproduce, the **whole batch is rejected** and reported back. Not
+   cherry-picked: a batch that fails anywhere is not trustworthy anywhere.
+
+Two consequences for a worker:
+- Send the rule file with the numbers. A number without its rule is not accepted, however good
+  it looks: it cannot be reproduced and therefore cannot be verified.
+- Reproducibility means the same input gives the same output: no randomness, no wall-clock
+  dependence, no hand-tuned parameter that is not in the file.
