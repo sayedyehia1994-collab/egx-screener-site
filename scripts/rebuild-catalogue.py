@@ -205,6 +205,8 @@ def main():
     ap.add_argument('--asof', default='2026-12-22')
     ap.add_argument('--disposition', default='', help='JSON id -> {reason,name} to mark cannot')
     ap.add_argument('--catalogue-out', default='', help='also write the catalogue block to this path; this is the file the refresh pipeline reads and re-embeds into indicators.json')
+    ap.add_argument('--intraday-batch', default='', help='closed intraday batch json applied after the grade filter')
+    ap.add_argument('--intraday-csv', default='scripts/indicator-results-intraday.csv')
     a = ap.parse_args()
 
     cur = a.out
@@ -272,6 +274,15 @@ def main():
 
     print(run([sys.executable, 'scripts/filter-catalogue.py', '--in', cur, '--out', cur,
                '--results', a.csv, '--min-ex', '0.40']).splitlines()[-1])
+
+    # intraday batch: closed batches from the intraday worker are applied after the grade filter,
+    # because their figures come from its own bars (5m and 240m), not from the daily panel. The
+    # verdict is left alone, so an intraday measured row stays in the intraday section.
+    if a.intraday_batch:
+        for line in run([sys.executable, 'scripts/apply-intraday.py', '--batch', a.intraday_batch,
+                         '--in', cur, '--out', cur, '--csv', a.intraday_csv, '--asof', a.asof]
+                        ).splitlines()[-2:]:
+            print('  ' + line)
 
     # duplicates: one rule published more than once counts once
     doc = json.load(open(cur, encoding='utf-8')); c = doc['catalogue']
