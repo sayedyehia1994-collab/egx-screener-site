@@ -69,4 +69,27 @@ def src_1XC4X75D(o, h, l, c, v):
     return ev
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D}
+def src_hmcO01SL(o, h, l, c, v):
+    """Double Top Reversal PRO [Leo] - the bullish BUY signal only, source lines 101-158.
+
+    sh = pivothigh(high, 5, 5) remembered as lastSH; bullBreak = crossover(close, lastSH);
+    the script's bullBOS and bullCHOCH together are exactly that break, and buySignal adds
+    the candle confirmation (close > open, its default). The double-top breakdown and the
+    labels are bearish or cosmetic and are not part of the long event.
+    """
+    n = len(c)
+    L = 5
+    ev = np.zeros(n, dtype=bool)
+    last = np.nan
+    for i in range(2 * L + 1, n):
+        p = i - L
+        lo = max(0, p - L); hi = min(n, p + L + 1)
+        seg = h[lo:hi]
+        if seg.size == 2 * L + 1 and h[p] == seg.max() and h[p] > h[lo:p].max(initial=-np.inf):
+            last = h[p]
+        if not np.isnan(last) and c[i] > last and c[i - 1] <= last and c[i] > o[i]:
+            ev[i] = True
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL}
