@@ -142,4 +142,58 @@ def src_jsOKY0XZ(o, h, l, c, v):
     return ev
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ}
+def src_GwtVDVFT(o, h, l, c, v):
+    """Volume Z-Score Bars - the "Bullish Extra High Relative Volume" alert, source lines 157-222.
+
+    z = (volume - SMA(volume,20)) / StDev(volume,20); event when z > 3.0 and the bar closed at
+    or above its open. The colouring and the plain high-volume alerts are the same series at
+    lower thresholds and are not separate events.
+    """
+    n = len(c)
+    L = 20
+    ev = np.zeros(n, dtype=bool)
+    for i in range(L - 1, n):
+        w = v[i - L + 1:i + 1]
+        mu = w.mean(); sd = w.std(ddof=1) if w.size > 1 else 0.0
+        if sd <= 0:
+            continue
+        z = (v[i] - mu) / sd
+        if z > 3.0 and c[i] >= o[i]:
+            ev[i] = True
+    return ev
+
+
+def src_Z65ubq9i(o, h, l, c, v):
+    """SUPPLY & DEMAND ZONES PRO [V6] - the demand-retest BUY, source lines 55-150.
+
+    A 10-bar pivot low opens a demand zone: top = max(open, close) of the pivot bar,
+    bottom = its low. The zone dies on a close below its bottom or once it has produced a
+    buy. The buy is a bar that trades into the zone (low <= top and high >= bottom) and
+    closes above its top, with close above the 200 EMA, on a confirmed bar.
+    """
+    n = len(c)
+    L = 10
+    ema = np.full(n, np.nan)
+    k = 2.0 / 201.0
+    a = None
+    for i, x in enumerate(c):
+        a = x if a is None else a + k * (x - a)
+        ema[i] = a
+    ev = np.zeros(n, dtype=bool)
+    top = bot = None
+    used = True
+    for i in range(2 * L, n):
+        p = i - L
+        lo = max(0, p - L); hi = min(n, p + L + 1)
+        seg = l[lo:hi]
+        if seg.size == 2 * L + 1 and l[p] == seg.min() and l[p] < l[lo:p].min(initial=np.inf):
+            top = max(o[p], c[p]); bot = l[p]; used = False
+        if top is not None and c[i] < bot:
+            top = bot = None; used = True
+        if top is not None and not used and l[i] <= top and h[i] >= bot and c[i] > top and c[i] > ema[i]:
+            ev[i] = True
+            used = True
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i}
