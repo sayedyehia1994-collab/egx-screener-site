@@ -499,13 +499,14 @@ function fetchJSON(url,ms){
       .catch(function(e){ if(!done){done=true;clearTimeout(to);reject(e);} });
   });
 }
-function setStatus(html){ el('sess').innerHTML=html; }
+function setStatus(html){ var s=el('sess'); if(s) s.innerHTML=html; }
 function showError(title,detail){
-  setStatus('<b>'+esc(title)+'</b> — '+esc(detail||''));
-  el('read').innerHTML='<div class="rrow"><b>مش قادر أجيب داتا الشموع.</b> يمكن النت قطع أو الصفحة اتفتحت على شبكة ضعيفة. '+
+  setStatus('<b>'+esc(title)+'</b>'+(detail?' — '+esc(detail):''));
+  var rd=el('read');
+  if(rd) rd.innerHTML='<div class="rrow"><b>مش قادر أجيب داتا الشموع.</b> يمكن النت قطع أو الصفحة اتفتحت على شبكة ضعيفة. '+
     '<button class="chip" id="retry" type="button">حاول تاني</button></div>';
-  el('pats').innerHTML='<div class="pat"><div class="m">مفيش نماذج — الداتا ما وصلتش.</div></div>';
-  el('patCount').textContent='—';
+  var pi=el('patInfo'); if(pi) pi.innerHTML='<b>مفيش نماذج</b> · الداتا ما وصلتش.';
+  var pl=el('patList'); if(pl) pl.innerHTML='';
   var b=el('retry');
   if(b) b.addEventListener('click',function(){ start(CUR||'MMAT'); });
 }
@@ -639,8 +640,14 @@ function buildSeries(tk,bars,more){
   renderHead(); renderRead(); renderPanel(); drawChart();
 }
 function rowsToBars(rows){
-  var out=[], i;
-  for(i=0;i<rows.i.length;i++) out.push({d:IDX.dates[rows.i[i]],o:rows.o[i],h:rows.h[i],l:rows.l[i],c:rows.c[i],v:rows.v[i]});
+  var out=[], i, d, o, h, l, c, v, ok;
+  if(!rows||!rows.i||!rows.c) return out;
+  for(i=0;i<rows.i.length;i++){
+    d=IDX&&IDX.dates?IDX.dates[rows.i[i]]:null;
+    o=+rows.o[i]; h=+rows.h[i]; l=+rows.l[i]; c=+rows.c[i]; v=+(rows.v?rows.v[i]:0);
+    ok=!!d&&isFinite(o)&&isFinite(h)&&isFinite(l)&&isFinite(c)&&h>=l&&c>0;
+    if(ok) out.push({d:d,o:o,h:h,l:l,c:c,v:isFinite(v)?v:0});
+  }
   return out;
 }
 function loadOlder(){
@@ -672,8 +679,15 @@ function start(tk){
   var seq=++S.reqSeq;
   fetchJSON('chart-data/'+encodeURIComponent(tk)+'.json',20000).then(function(rows){
     if(seq!==S.reqSeq) return;
-    S.ticker=tk; S.barsDaily=rowsToBars(rows); S.barsW=weeklyBars(S.barsDaily); S.more=!!rows.more;
-    applyTF(S.tf);
+    var got=rowsToBars(rows);
+    if(got.length<30){
+      setStatus('مفيش داتا كفاية للسهم <b>'+esc(tk)+'</b> — لقيت <b>'+got.length+'</b> جلسة بس.');
+      var rd0=el('read'); if(rd0) rd0.innerHTML='<div class="rrow">السهم ده داتا شموعه ناقصة في المنصة، فمش هينفع نرسمه. جرّب سهم تاني من الخانة فوق.</div>';
+      var pi0=el('patInfo'); if(pi0) pi0.innerHTML='<b>مفيش نماذج</b> · داتا السهم ناقصة.';
+      return;
+    }
+    S.ticker=tk; S.barsDaily=got; S.barsW=weeklyBars(S.barsDaily); S.more=!!rows.more;
+    try{ applyTF(S.tf); }catch(err){ showError('مش قادر أرسم شارت '+esc(tk),'الداتا شكلها ناقص'); }
     try{ history.replaceState(null,'','chart.html?ticker='+encodeURIComponent(tk)); }catch(e){}
   }).catch(function(e){
     if(seq!==S.reqSeq) return;
