@@ -1,6 +1,6 @@
 {
  "expected": "2026-12-22",
- "checked_at": "2026-12-23T03:58:59Z",
+ "checked_at": "2026-12-23T10:46:39Z",
  "ok": false,
  "stale": [
   "mcdx.json",
