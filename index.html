@@ -4164,7 +4164,14 @@ function loadBackfill(tries){
       .catch(function(){ next(i+1); });
   })(0);
 }
-loadBackfill(0);
+/* backfill.json carries the series of the names charts.json does not: 54 of them, and their
+   sparkline in the list comes from it, so it cannot wait for a card. It is 36 KB gzipped and
+   nothing on the first screen waits for it, so it loads after the first paint instead of with
+   the page. */
+(function(){
+  function go(){ loadBackfill(0); }
+  if('requestIdleCallback' in window) requestIdleCallback(go,{timeout:3000}); else setTimeout(go,1200);
+})();
 
 function loadLevels(tries){
   fetch('levels.json',{cache:'no-store'})
