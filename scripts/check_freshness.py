@@ -28,7 +28,6 @@ MANIFEST = [
     ('charts.json',         'asof',        True),
     ('levels.json',         'ticker_asof', True),
     ('mcdx.json',           'last_bar',    True),
-    ('state.json',          'last_bar',    False),  # no producer anywhere; the card's chip is off until one exists
     ('market_summary.json', 'session_date', True),
     ('chart_guard.json',    'charts_asof', False),
     ('index_series.json',   'window_to',   False),   # the file carries window.to, never a ticker asof
