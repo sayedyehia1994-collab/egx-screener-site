@@ -1385,5 +1385,46 @@ def src_6RLPGwCh(o, h, l, c, v):
                 zones.append((topBase, lowBase, i, True, unit))
     return ev
 
+def src_cfjM9WzO(o, h, l, c, v):
+    """Market Tree - Holiday Edition - the "NICE list" alert.
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh}
+    Four scored checks on every bar: close above EMA50 with EMA20 above it, RSI14 above 55,
+    ADX14 above 20 with DI+ over DI-, and close in the top fifth of the 20-bar range. Each
+    adds +1, each bearish mirror subtracts 1. The alert fires the first bar the score reaches
+    +3, which is the script's own bullish verdict line.
+    Not carried: the bearish side, the weather/snow decoration and the table.
+    """
+    n = len(c)
+    f = _ema(c, 20); s = _ema(c, 50)
+    d = np.zeros(n); d[1:] = np.diff(c)
+    up = np.where(d > 0, d, 0.0); dn = np.where(d < 0, -d, 0.0)
+    ru = _rma(up, 14); rd = _rma(dn, 14)
+    rsi = 100.0 - 100.0 / (1.0 + ru / np.where(rd == 0, np.nan, rd))
+    atr = _atr(h, l, c, 14)
+    upm = np.zeros(n); dnm = np.zeros(n)
+    for i in range(1, n):
+        hd = h[i] - h[i - 1]; ld = l[i - 1] - l[i]
+        upm[i] = hd if (hd > ld and hd > 0) else 0.0
+        dnm[i] = ld if (ld > hd and ld > 0) else 0.0
+    diP = 100.0 * _rma(upm, 14) / atr; diM = 100.0 * _rma(dnm, 14) / atr
+    dx = 100.0 * np.abs(diP - diM) / np.where((diP + diM) == 0, np.nan, diP + diM)
+    adx = _rma(np.nan_to_num(dx), 14)
+    hh = _highest(h, 20); ll = _lowest(l, 20)
+    ev = np.zeros(n, dtype=bool)
+    prev = 0
+    for i in range(n):
+        if np.isnan(s[i]) or np.isnan(hh[i]) or np.isnan(adx[i]):
+            continue
+        pos = (c[i] - ll[i]) / (hh[i] - ll[i]) if hh[i] > ll[i] else 0.5
+        s1 = 1 if (c[i] > s[i] and f[i] > s[i]) else (-1 if (c[i] < s[i] and f[i] < s[i]) else 0)
+        s2 = 1 if rsi[i] > 55 else (-1 if rsi[i] < 45 else 0)
+        s3 = (1 if diP[i] > diM[i] else -1) if adx[i] > 20 else 0
+        s4 = 1 if pos >= 0.8 else (-1 if pos <= 0.2 else 0)
+        score = s1 + s2 + s3 + s4
+        if score >= 3 and prev < 3:
+            ev[i] = True
+        prev = score
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO}
