@@ -122,6 +122,20 @@ def main():
         print('freshness: cannot tell which session to expect (no signals asof)')
         return 1
 
+    # A producer that exits 3 has said "the exchange has not published this session yet".
+    # That is a skip, not a stale layer: the file is behind because the document it is built
+    # from does not exist, and calling it stale would turn an honest wait into a warning.
+    pending = None
+    pending_path = os.path.join(a.root, 'market-summary-pending.json')
+    if os.path.exists(pending_path):
+        try:
+            with open(pending_path, encoding='utf-8') as fh:
+                pend = json.load(fh)
+            if pend.get('session') == expect:
+                pending = pend.get('session')
+        except Exception:
+            pending = None
+
     files, stale, missing = {}, [], []
     for name, marker, required in MANIFEST:
         path = os.path.join(a.root, name)
@@ -148,9 +162,11 @@ def main():
             state = 'behind'
         else:
             state = 'ahead'
+        if state == 'behind' and name == 'market_summary.json' and pending:
+            state = 'skipped'
         files[name] = {'session': got, 'state': state, 'required': required,
                        'marker': marker}
-        if required and state != 'fresh':
+        if required and state not in ('fresh', 'skipped'):
             stale.append(name)
 
     ok = not stale and not missing
