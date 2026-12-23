@@ -238,6 +238,9 @@ var CSS=[
 '.fp .fpo-names b{color:#374151;font-weight:600}',
 '.fp .fpo-badge{font-size:9px;font-weight:700;color:#0f6b2e;background:#e7f6ec;border:1px solid #b7e4c7;border-radius:999px;padding:0 6px;white-space:nowrap}',
 '.fp .fpo-note{font-size:10.5px;color:#6b7280;line-height:1.9;margin-top:8px}',
+'.fp .fp-liq{font-size:11px;color:#1d4ed8;background:#eef4fd;border:1px solid #dbe7f8;border-radius:8px;padding:3px 9px;display:inline-block;margin:4px 0 6px}',
+'.fp .fpo-lul{font-size:10.5px;color:#5b6472;background:#f7f9fc;border:1px solid #e6ebf2;border-radius:8px;padding:5px 9px;margin-top:8px;line-height:1.8}',
+'.fp .fpo-w{font-size:10.5px;color:#8a5a00;background:#fff8e8;border:1px solid #f3e2bb;border-radius:8px;padding:5px 9px;margin-top:8px;line-height:1.8}',
 '.fp .fpo-tier{display:flex;align-items:baseline;gap:8px;margin:10px 2px 5px;font-size:10.5px;color:#5b6472}',
 '.fp .fpo-tier b{color:#1d4ed8;font-weight:700}',
 '.fp .fpo-tier span{color:#8a93a0}',
@@ -425,9 +428,9 @@ function slRows(SL,ENR,SIG){
   ((SL.section2&&SL.section2.stocks)||[]).forEach(function(s){ add(s,2); });
   function lv(x){ return x.st?(x.st.lvl==='قوي'?0:(x.st.lvl==='متوسط'?1:2)):3; }
   out.sort(function(a,b){
+    if(a.sec!==b.sec) return a.sec-b.sec;
     if(a.combo!==b.combo) return a.combo?-1:1;
     if(lv(a)!==lv(b)) return lv(a)-lv(b);
-    if(a.sec!==b.sec) return a.sec-b.sec;
     return String(a.t)<String(b.t)?-1:(String(a.t)>String(b.t)?1:0);
   });
   return out;
@@ -469,6 +472,8 @@ function ovHTML(SL,C,SIG,opts){
   h+='<div class="fp-meta">قايمة الفلاتر على جلسة <b>'+esc(dTag(tapeD))+'</b> · <b>'+rows.length+'</b> سهم'+
      (nCombo?(' · <b>'+nCombo+'</b> بشارة تركيبة قوية'):'')+
      (sigD&&sigD!==tapeD?(' · قراية المؤشرات من جلسة <b>'+esc(dTag(sigD))+'</b>'):'')+'</div>';
+  var liq=/liqu?id[^()]*\((\d+)\s*of\s*(\d+)/i.exec(String(SL.note||''));
+  if(liq) h+='<div class="fp-liq">الأسهم السائلة فقط ('+iso(liq[1])+' من '+iso(liq[2])+')</div>';
   h+='<div class="fp-rule"><b>الفلاتر المتقاسة هي اللي اختارت الأسهم دي، مش ترتيب من عندنا.</b> '+
      'كل صف بيوري الشروط اللي السهم عدّاها في قايمة الفلاتر، وجنبها رأي المؤشرات: '+
      '<b>قوي</b> = 3 على الأقل معاه ومفيش ولا واحد ضده، <b>متوسط</b> = 2 على الأقل معاه ومش أكتر من واحد ضده، غير كده <b>ضعيف</b>. '+
@@ -477,8 +482,26 @@ function ovHTML(SL,C,SIG,opts){
      '<b>الترتيب:</b> صاحب الشارة الأول، وبعده قراية المؤشرات (قوي ثم متوسط ثم ضعيف ثم مفيش قراية). '+
      '<b>اتفاق الفلاتر والمؤشرات وصف لما الاتنين بيشوفوه، مش توصية.</b></div>';
   if(!rows.length){ h+='<div class="fp-empty">قايمة الفلاتر فاضية على الجلسة دي.</div>'; }
-  else rows.forEach(function(o,i){ h+=slRowHTML(o,i,C,opts.names); });
-  h+='<div class="fpo-note">دوس على أي سهم يفتح بطاقته. القايمة الكاملة بشروطها في بلوك الفلاتر فوق، وتفاصيل كل مؤشر في تاب المؤشرات.</div>';
+  else{
+    var secNow=0, k=0;
+    rows.forEach(function(o){
+      if(o.sec!==secNow){
+        secNow=o.sec; k=0;
+        var secObj=(secNow===1?SL.section1:SL.section2)||{};
+        var cnt=rows.filter(function(y){ return y.sec===secNow; }).length;
+        h+='<div class="fpo-tier"><b>'+esc(secObj.title||(secNow===1?'اختراق مؤكد':'مرشحين'))+'</b><span>'+cnt+' أسهم</span></div>';
+      }
+      h+=slRowHTML(o,k,C,opts.names); k++;
+    });
+  }
+  if(combo.line_under_list) h+='<div class="fpo-lul">'+esc(combo.line_under_list)+'</div>';
+  var EX=(SL.excluded_by_warnings||[]).filter(function(x){ return x&&x.ticker; });
+  if(EX.length){
+    var reasons=[]; EX.forEach(function(x){ var w=String(x.why||''); if(w&&reasons.indexOf(w)<0) reasons.push(w); });
+    h+='<div class="fpo-w">اتشالوا بالتحذيرات: '+EX.map(function(x){ return esc(x.ticker); }).join(' · ')+
+       (reasons.length?(' ('+esc(reasons.join(' · '))+')'):'')+'</div>';
+  }
+  h+='<div class="fpo-note">دوس على أي سهم يفتح بطاقته. الشروط كاملة في تاب فلترة الأسهم، وتفاصيل كل مؤشر في تاب المؤشرات.</div>';
   h+='<div class="fp-foot"><b>الأرقام من فين:</b> filters-shortlist.json (قايمة الفلاتر المتقاسة) · screener.json (السعر والاسم واللوجو) · signals.json (قراية القوة). '+
      'مفيش رقم مكتوب هنا، ومفيش درجة مركّبة من عندنا.</div>';
   return '<div class="fp">'+h+'</div>';
