@@ -25,8 +25,14 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--keep', default=KEEP)
     ap.add_argument('--results', default='', help='indicator-results.csv; enables the grade filter')
-    ap.add_argument('--min-ex', dest='min_ex', type=float, default=0.20,
-                    help='a measured row whose figure is below this leaves the visible list')
+    ap.add_argument('--min-ex', dest='min_ex', type=float, default=0.40,
+                    help='a measured row whose figure is below this leaves the graded list')
+    ap.add_argument('--tier2-t', dest='tier2_t', type=float, default=4.0,
+                    help='tier two: figure below min-ex but t at or above this...')
+    ap.add_argument('--tier2-n', dest='tier2_n', type=int, default=5000,
+                    help='...and at least this many events')
+    ap.add_argument('--from-weak', action='store_true',
+                    help='also re-sort rows already in removed_weak into tier two')
     a = ap.parse_args()
 
     doc = json.load(open(a.inp, encoding='utf-8'))
@@ -73,20 +79,54 @@ def main():
                     return None
                 return fig[max(cands, key=len)]
             keep2 = []
+            tier2 = list(cat.get('tier_two', {}).get('rows') or [])
+            def qualifies(f):
+                t = float(f['t5']) if f.get('t5') else 0.0
+                n = int(float(f['n5'])) if f.get('n5') else 0
+                return t >= a.tier2_t and n >= a.tier2_n
             for r in cat['rows']:
                 f = figure(r['name'])
                 if r['state'] == 'measured' and f and float(f['ex5']) < a.min_ex:
-                    weak.append(dict(r, ex5=float(f['ex5']), t5=(float(f['t5']) if f.get('t5') else None),
-                                     removed_reason='figure below the survive threshold'))
+                    rec = dict(r, ex5=float(f['ex5']), t5=(float(f['t5']) if f.get('t5') else None),
+                               n5=(int(float(f['n5'])) if f.get('n5') else None))
+                    if qualifies(f):
+                        rec['removed_reason'] = 'small but real: t and event count hold'
+                        tier2.append(rec)
+                    else:
+                        rec['removed_reason'] = 'figure below the survive threshold'
+                        weak.append(rec)
                 else:
                     keep2.append(r)
+            if a.from_weak and cat.get('removed_weak'):
+                still = []
+                for r in cat['removed_weak']['rows']:
+                    t = r.get('t5') or 0.0
+                    n = r.get('n5') or 0
+                    if t >= a.tier2_t and n >= a.tier2_n:
+                        r['removed_reason'] = 'small but real: t and event count hold'
+                        tier2.append(r)
+                    else:
+                        still.append(r)
+                cat['removed_weak']['rows'] = still
+                cat['removed_weak']['count'] = len(still)
             cat['rows'] = keep2
             cat['removed_weak'] = {
-                'why': 'measured, and the figure came in below +0.20 (ضعيف or ضعيف جدا). Removed from the '
-                       'visible list, kept with its figure so a re-measurement can bring it back.',
+                'why': 'measured, and the figure came in below the graded line without the evidence to sit '
+                       'on the small-but-real shelf either. Kept with its figure so a re-measurement can '
+                       'bring it back.',
                 'min_ex': a.min_ex,
                 'count': len(weak),
                 'rows': weak,
+            }
+            cat['tier_two'] = {
+                'why': 'a small effect with real evidence: the figure is under the graded line but the '
+                       't-stat is at least %s on at least %s events. Shown below the graded list, '
+                       'labelled, never mixed into it.' % (a.tier2_t, a.tier2_n),
+                'label': 'أثر حقيقي بس صغير',
+                'min_t': a.tier2_t,
+                'min_n': a.tier2_n,
+                'count': len(tier2),
+                'rows': tier2,
             }
             st = Counter(r['state'] for r in cat['rows'])
             cat['counts'] = [[k, st[k]] for k in ('waiting', 'waiting_intraday', 'cannot', 'measured') if k in st]

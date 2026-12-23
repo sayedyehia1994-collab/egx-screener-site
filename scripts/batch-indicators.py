@@ -875,3 +875,91 @@ EVENTS.update({
     '31bKNJU9': sr_zone_break,
     '2fWLVhrL': value_zone_trend,
 })
+
+
+# ---- batch ten: five more ----
+
+# X7Dohim0 - Support and Resistance Scorecard
+# Five yes/no tests, one point each: above SMA20, above SMA50, above SMA200, within 5% of the
+# 52-week high, and a positive 20-session return. The event is the session the score reaches
+# five from below.
+def sr_scorecard(o, h, l, c, v):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    s20 = _sma(c, 20); s50 = _sma(c, 50); s200 = _sma(c, 200)
+    for i in range(260, m):
+        if not (np.isfinite(s20[i]) and np.isfinite(s50[i]) and np.isfinite(s200[i])): continue
+        hi52 = c[i-249:i+1].max()
+        score = sum([c[i] > s20[i], c[i] > s50[i], c[i] > s200[i],
+                     hi52 > 0 and c[i] >= 0.95 * hi52, c[i] > c[i-20]])
+        if i > 0:
+            hi52p = c[i-250:i].max()
+            prev = sum([c[i-1] > s20[i-1], c[i-1] > s50[i-1], c[i-1] > s200[i-1],
+                        hi52p > 0 and c[i-1] >= 0.95 * hi52p, c[i-1] > c[i-21]])
+            if score == 5 and prev < 5:
+                out[i] = True
+    return out
+
+# Nbuylk7G - Expected Range Map
+# The session's expected travel is ATR(14). The event is a close more than half an expected
+# range above the previous close with the day going with it.
+def expected_range_map(o, h, l, c, v, n=14, k=0.5):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    a = _atr(h, l, c, n)
+    for i in range(n + 1, m):
+        if np.isfinite(a[i]) and c[i] > c[i-1] + k * a[i] and c[i] > o[i]:
+            out[i] = True
+    return out
+
+# aPNVgKvJ - Range DNA
+# A narrow-range session (its range in the bottom fifth of the last 100) followed by a close
+# above that session's high: the coil releases.
+def range_dna(o, h, l, c, v, look=100):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    rng = np.where(c > 0, (h - l) / c, np.nan)
+    for i in range(look, m):
+        w = rng[i-look:i]
+        w = w[np.isfinite(w)]
+        if w.size < 50 or not np.isfinite(rng[i-1]): continue
+        if rng[i-1] <= np.quantile(w, 0.2) and c[i] > h[i-1]:
+            out[i] = True
+    return out
+
+# t51m9Maz - Volatility Regime - Forward Range Statistics
+# Realised 20-session volatility crossing above its own 100-session median while price holds
+# above the 50-session mean: the regime change the script measures forward from.
+def volatility_regime(o, h, l, c, v):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    r = np.zeros(m); r[1:] = np.log(c[1:] / np.where(c[:-1] > 0, c[:-1], np.nan))
+    rv = np.full(m, np.nan)
+    for i in range(20, m):
+        w = r[i-19:i+1]
+        if np.all(np.isfinite(w)):
+            rv[i] = float(np.std(w))
+    s50 = _sma(c, 50)
+    for i in range(130, m):
+        if not (np.isfinite(rv[i]) and np.isfinite(rv[i-1]) and np.isfinite(s50[i])): continue
+        med = np.nanmedian(rv[i-100:i])
+        if not np.isfinite(med): continue
+        if rv[i-1] <= med < rv[i] and c[i] > s50[i]:
+            out[i] = True
+    return out
+
+# koWkCXPJ - Genuine Breakout/Breakdown Detector
+# A close above the prior 20-session high that the session's volume confirms: at least 1.5
+# times the 20-session average.
+def genuine_breakout(o, h, l, c, v, n=20, k=1.5):
+    m = len(c); out = np.zeros(m, dtype=bool)
+    hh = _rollmax(h, n); av = _sma(v, n)
+    for i in range(n + 1, m):
+        if np.isfinite(hh[i]) and np.isfinite(av[i]) and av[i] > 0:
+            if c[i] > hh[i] and v[i] >= k * av[i]:
+                out[i] = True
+    return out
+
+EVENTS.update({
+    'X7Dohim0': sr_scorecard,
+    'Nbuylk7G': expected_range_map,
+    'aPNVgKvJ': range_dna,
+    't51m9Maz': volatility_regime,
+    'koWkCXPJ': genuine_breakout,
+})
