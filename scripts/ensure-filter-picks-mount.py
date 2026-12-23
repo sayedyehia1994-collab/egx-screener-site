@@ -4,10 +4,13 @@
 screener.html and index.html are hand-maintained, and more than one agent edits them. An edit
 made from a copy taken before the mount existed silently drops the lines that load
 filter-picks.js, and the ranked filter list disappears from the live page. This puts them back
-when they are missing and changes nothing else. Run by
-.github/workflows/filter-picks-guard.yml after every push.
+when they are missing and changes nothing else.
+
+Safety rule: the page is read, patched in memory, then read again immediately before the write.
+If the file changed in between, nothing is written and the run fails, because pushing a page
+read before someone else's commit is the same fault this guard exists to repair.
 """
-import os, sys
+import hashlib, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -37,13 +40,21 @@ PAGES = [
 ]
 
 
+def read_bytes(path):
+    with open(path, 'rb') as f:
+        data = f.read()
+    return data, hashlib.sha256(data).hexdigest()
+
+
 def main():
+    rc = 0
     for spec in PAGES:
         path = os.path.join(ROOT, spec['page'])
         if not os.path.exists(path):
             print('%s: missing, skipped' % spec['page'])
             continue
-        html = open(path, encoding='utf-8').read()
+        raw, before = read_bytes(path)
+        html = raw.decode('utf-8')
         if spec['marker'] in html and 'filter-picks.js' in html:
             print('%s: mount present, nothing to do' % spec['page'])
             continue
@@ -53,9 +64,17 @@ def main():
             continue
         html = html.replace(spec['anchor'], spec['div'] + spec['anchor'], 1)
         html = html.replace('</body>', spec['load'] + '</body>', 1)
-        open(path, 'w', encoding='utf-8').write(html)
+        _, now = read_bytes(path)
+        if now != before:
+            print('%s: ABORT - the file changed while it was being patched (%s -> %s); nothing written. '
+                  'A newer commit owns this page; the guard will run again on it.'
+                  % (spec['page'], before[:12], now[:12]), file=sys.stderr)
+            rc = 1
+            continue
+        with open(path, 'wb') as f:
+            f.write(html.encode('utf-8'))
         print('%s: mount restored' % spec['page'])
-    return 0
+    return rc
 
 
 if __name__ == '__main__':
