@@ -2184,4 +2184,101 @@ def src_VW50jcG8(o, h, l, c, v):
     return out
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8}
+
+def _cf_q(z, s, k):
+    z2 = z * z; z3 = z2 * z
+    return z + (z2 - 1.0) * s / 6.0 + (z3 - 3.0 * z) * k / 24.0 - (2.0 * z3 - 5.0 * z) * s * s / 36.0
+
+
+def _cf_dq(z, s, k):
+    z2 = z * z
+    return 1.0 + z * s / 3.0 + (z2 - 1.0) * k / 8.0 - (6.0 * z2 - 5.0) * s * s / 36.0
+
+
+def _cf_mono(s, k, z_in, z_out):
+    for z in (-z_out, -z_in, 0.0, z_in, z_out):
+        if _cf_dq(z, s, k) <= 0.05:
+            return False
+    qa = k / 8.0 - s * s / 6.0
+    if qa > 1e-12:
+        zmin = -(s / 3.0) / (2.0 * qa)
+        if -z_out < zmin < z_out and _cf_dq(zmin, s, k) <= 0.05:
+            return False
+    lo_out = _cf_q(-z_out, s, k); lo_in = _cf_q(-z_in, s, k)
+    hi_in = _cf_q(z_in, s, k); hi_out = _cf_q(z_out, s, k)
+    return lo_out < lo_in < 0.0 < hi_in < hi_out
+
+
+def src_rn9oyS7C(o, h, l, c, v):
+    """Cornish-Fisher Tail-Risk Envelope - the close above the upper inner band.
+
+    Bands are centred on a geometric EMA of log price (20 bars), scaled by log-return volatility
+    (20 bars) times the square root of the 3-bar horizon, and shaped by a Cornish-Fisher expansion
+    of the bias-corrected skewness and excess kurtosis of log returns over 100 bars. Where that
+    expansion is not monotonic in the tail, the moments are damped by a bisection until it is.
+    The signal is a confirmed close above the upper 95% inner band.
+    Not carried: the lower side, the Gaussian reference, the VaR-anchored variant, the HUD, the
+    empirical-coverage readout and the outer-band exhaustion markers.
+    """
+    n = len(c)
+    z_in = 1.95996; z_out = 2.57583
+    VL = 20; ML = 100; H = 3
+    logret = np.full(n, np.nan)
+    ok = (c[1:] > 0) & (c[:-1] > 0)
+    lr = np.full(n - 1, np.nan)
+    lr[ok] = np.log(c[1:][ok] / c[:-1][ok])
+    logret[1:] = lr
+    logpx = np.where(c > 0, np.log(np.where(c > 0, c, 1.0)), np.nan)
+    geo = np.exp(_ema(logpx, VL))
+    # rolling sums of the log returns for the O(1) moment windows
+    x = np.nan_to_num(logret, nan=0.0)
+    valid = ~np.isnan(logret)
+    cs1 = np.concatenate([[0.0], np.cumsum(x)])
+    cs2 = np.concatenate([[0.0], np.cumsum(x * x)])
+    cs3 = np.concatenate([[0.0], np.cumsum(x * x * x)])
+    cs4 = np.concatenate([[0.0], np.cumsum(x * x * x * x)])
+    cv = np.concatenate([[0], np.cumsum(valid.astype(int))])
+    def win(cs, i, L):
+        return cs[i + 1] - cs[i + 1 - L]
+    sig = np.zeros(n, dtype=bool)
+    for i in range(n):
+        if i < ML or i < VL:
+            continue
+        if cv[i + 1] - cv[i + 1 - VL] < VL or cv[i + 1] - cv[i + 1 - ML] < ML:
+            continue
+        S1 = win(cs1, i, VL); S2 = win(cs2, i, VL)
+        m = S1 / VL
+        var = max(S2 / VL - m * m, 0.0)
+        vol_h = np.sqrt(var) * np.sqrt(H)
+        S1 = win(cs1, i, ML); S2 = win(cs2, i, ML)
+        S3 = win(cs3, i, ML); S4 = win(cs4, i, ML)
+        nn = float(ML)
+        mu = S1 / nn
+        sd = np.sqrt(max(S2 / nn - mu * mu, 0.0))
+        if sd <= 1e-12 or not np.isfinite(geo[i]) or np.isnan(vol_h):
+            continue
+        m3 = S3 - 3.0 * mu * S2 + 3.0 * mu * mu * S1 - nn * mu ** 3
+        m4 = S4 - 4.0 * mu * S3 + 6.0 * mu * mu * S2 - 4.0 * mu ** 3 * S1 + nn * mu ** 4
+        s3 = m3 / sd ** 3
+        s4 = m4 / sd ** 4
+        g1 = nn / ((nn - 1.0) * (nn - 2.0)) * s3
+        g2 = (nn * (nn + 1.0) / ((nn - 1.0) * (nn - 2.0) * (nn - 3.0)) * s4
+              - 3.0 * (nn - 1.0) * (nn - 1.0) / ((nn - 2.0) * (nn - 3.0)))
+        lam = 1.0
+        if not _cf_mono(g1, g2, z_in, z_out):
+            lo = 0.0; hi = 1.0
+            for _ in range(8):
+                mid = 0.5 * (lo + hi)
+                if _cf_mono(mid * g1, mid * g2, z_in, z_out):
+                    lo = mid
+                else:
+                    hi = mid
+            lam = lo
+        q_in_up = _cf_q(z_in, lam * g1, lam * g2)
+        inner_up = geo[i] * np.exp(q_in_up * vol_h)
+        if c[i] > inner_up:
+            sig[i] = True
+    return sig
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C}
