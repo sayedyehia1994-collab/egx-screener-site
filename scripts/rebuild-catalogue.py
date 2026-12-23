@@ -24,8 +24,7 @@ RECLASS = ('sC964a3T,9g9B9AO3,ugHzM4NL,aFoKRaW9,G95dt3YT,cnIDZdHx,2dczJLTP,wwEc1
            '8aiFzuZq,wnpN0kbA')
 BATCHES = ('res_batch5', 'res_batch6', 'res_batch7', 'res_batch7b', 'res_batch8',
            'res_batch9', 'res_batch10', 'res_w3', 'res_w2', 'res_w1')
-DESC_PORTS = ('9hJzElOK,AQZIHzhv,Vq7RRlzN,MZN8CIGL,6bvNaqRs,12PrFd2Q,Ays45bdt,gcKT4xDB,'
-              'HmncKUQc,OpzHJ2ia,UdGxQHU6,FJu2lrvy,YL3IoseV,2QWeQmfO')
+DESC_PORTS = ('9hJzElOK,AQZIHzhv,MZN8CIGL,12PrFd2Q,Ays45bdt,gcKT4xDB,HmncKUQc')
 CANNOT = {'Devils Mark': 'مفيش شرط دخول: من الكود المصدري ده رسم، مش إشارة',
           "Howell US Treasury Devil's Cross (Slope vs Curvature)":
               'مفيش شرط دخول: منحنى عائد 2s10s، مش إشارة على سهم'}
