@@ -305,6 +305,48 @@ def main():
                         ).splitlines()[-3:]:
             print('  ' + line)
 
+    # flat marker: a t under one in absolute value means the figure is not distinguishable from
+    # zero. The number stays exactly as measured; the row just says so beside it.
+    import csv as _csv
+    _t5 = {}
+    try:
+        for r in _csv.DictReader(open(a.csv, encoding='utf-8')):
+            if r.get('indicator') and r.get('t5'):
+                _t5[r['indicator']] = float(r['t5'])
+    except Exception:
+        _t5 = {}
+    def _t5_of(row):
+        h = (row.get('horizons') or {}).get('5') or {}
+        if h.get('t') is not None:
+            return float(h['t'])
+        if row.get('t') is not None:
+            return float(row['t'])
+        if row['name'] in _t5:
+            return _t5[row['name']]
+        cands = [k for k in _t5 if row['name'].startswith(k)]
+        if cands:
+            return _t5[max(cands, key=len)]
+        return None
+    docf = json.load(open(cur, encoding='utf-8'))
+    flat = 0
+    for bucket in ('rows', 'tier_two', 'removed_weak'):
+        arr = docf['catalogue'][bucket]
+        arr = arr if isinstance(arr, list) else arr['rows']
+        for r in arr:
+            if r.get('state') not in ('measured', 'insufficient'):
+                continue
+            t = _t5_of(r)
+            if t is None or abs(t) >= 1.0:
+                continue
+            if 'مسطّح' in (r.get('line') or ''):
+                continue
+            r['line'] = (r.get('line') or '') + ' · مسطّح: |t| أقل من ١، الرقم مش مختلف عن صفر'
+            r['flat'] = True
+            flat += 1
+    if flat:
+        json.dump(docf, open(cur, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('flat markers added', flat)
+
     # duplicates: one rule published more than once counts once
     doc = json.load(open(cur, encoding='utf-8')); c = doc['catalogue']
     dupes = []

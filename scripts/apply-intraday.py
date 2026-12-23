@@ -80,7 +80,7 @@ def main():
         if st == 'measured':
             r['state'] = 'measured'
             r['line'] = rec['line_ar']
-            for k in ('base', 'window', 'res', 'resolution', 'horizons'):
+            for k in ('base', 'window', 'res', 'resolution', 'horizons', 'n', 'ex', 't', 'med', 'hit'):
                 if k in rec:
                     r[k] = rec[k]
             r['measured_batch'] = B.get('batch_id')
@@ -103,7 +103,7 @@ def main():
         elif st == 'insufficient':
             r['state'] = 'insufficient'
             r['line'] = rec['line_ar']
-            for k in ('base', 'window', 'res', 'resolution', 'horizons'):
+            for k in ('base', 'window', 'res', 'resolution', 'horizons', 'n', 'ex', 't', 'med', 'hit'):
                 if k in rec:
                     r[k] = rec[k]
             r['measured_batch'] = B.get('batch_id')
