@@ -185,7 +185,10 @@ UNREPRODUCIBLE = {
 
 DUPLICATES = {'RdDADdk0': 'W4GotYRG', 'JcYYJnn0': 'W4GotYRG',
               'sXBQDN4E': 'Dp1vgBXu',      # same sweep rule, worker 1 found both
-              'aGDcf4pR': 'MAdeg6nk'}      # same rule, identical figures
+              'aGDcf4pR': 'MAdeg6nk',      # same rule, identical figures
+              'Urzp1QUL': 'LdRlQEAp'}      # Apex Cascade Suite vs Strategy: same params
+                                           # (ST 14/3.0 + 30/5.5, EMA200), same cascade
+                                           # entry and same state machine
 
 
 def run(cmd):
@@ -353,15 +356,41 @@ def main():
     # duplicates: one rule published more than once counts once
     doc = json.load(open(cur, encoding='utf-8')); c = doc['catalogue']
     dupes = []
+    # figures of the twin, so a duplicate row can point at the result measured once
+    twin_fig = {}
+    for bucket in ('rows', 'tier_two', 'removed_weak'):
+        src = c['rows'] if bucket == 'rows' else c[bucket]['rows']
+        for r in src:
+            twin_fig[r['id']] = r
     for bucket in ('rows', 'tier_two', 'removed_weak'):
         src = c['rows'] if bucket == 'rows' else c[bucket]['rows']
         keep = []
         for r in src:
             if r['id'] in DUPLICATES:
-                dupes.append(dict(r, twin_of=DUPLICATES[r['id']],
-                                  why='same rule as %s, published separately' % DUPLICATES[r['id']]))
-            else:
-                keep.append(r)
+                tw = DUPLICATES[r['id']]
+                t = twin_fig.get(tw) or {}
+                ref = {'id': tw, 'state': t.get('state'), 'grade': t.get('grade'),
+                       'value': t.get('value'), 't': t.get('t'), 'events': t.get('events')}
+                fig = ''
+                if ref['value'] is not None:
+                    fig = ' (%+.2f' % ref['value']
+                    if ref['t'] is not None:
+                        fig += ' · t %.2f' % ref['t']
+                    if ref['events'] is not None:
+                        fig += ' · %d حدث' % ref['events']
+                    fig += ')'
+                note = 'نفس قاعدة %s — النتيجة مقاسة هناك%s' % (tw, fig)
+                # the row stays in the list so nobody hunts for it and finds it gone,
+                # but it stops being a waiting row and never carries a second figure
+                r['state'] = 'duplicate'
+                r['duplicate_of'] = tw
+                r['twin_result'] = ref
+                r['note'] = note
+                if note not in (r.get('line') or ''):
+                    r['line'] = ((r.get('line') or '') + ' · ' + note).strip(' ·')
+                dupes.append(dict(r, twin_of=tw, note=note,
+                                  why='same rule as %s, published separately' % tw))
+            keep.append(r)
         if bucket == 'rows':
             c['rows'] = keep
         else:
@@ -420,6 +449,48 @@ def main():
     # This runs last, on the file as written, so nothing after it can overwrite the text.
     print(run([sys.executable, 'scripts/apply-horizons.py', '--in', cur, '--out', cur,
                '--recalc', os.path.join(a.work, 'recalc')]))
+
+    # duplicates, applied last so nothing after this rewrites the pointer line.
+    # One rule published twice is measured once: the second row stays in the list so nobody
+    # hunts for it and finds it gone, says which row carries the figure, and carries no figure
+    # of its own, so the same rule never shows two numbers.
+    docd = json.load(open(cur, encoding='utf-8')); cd = docd['catalogue']
+    idx = {}
+    for k in ('rows', 'tier_two', 'removed_weak', 'duplicates'):
+        arr = cd[k] if isinstance(cd[k], list) else cd[k]['rows']
+        for r in arr:
+            idx.setdefault(r['id'], r)
+    import re as _re
+    n_dup = 0
+    for k in ('rows', 'tier_two', 'removed_weak', 'duplicates'):
+        arr = cd[k] if isinstance(cd[k], list) else cd[k]['rows']
+        for r in arr:
+            tw = DUPLICATES.get(r['id'])
+            if not tw:
+                continue
+            t = idx.get(tw) or {}
+            tl = t.get('line') or ''
+            m = _re.search(r'([+-]\d+\.\d+) نقطة بعد (\d+) جلسات · t ([+-]?\d+\.\d+) · ([\d,]+) إشارة', tl)
+            fig = ''
+            ref = {'id': tw, 'state': t.get('state')}
+            if m:
+                ref.update(value=float(m.group(1)), t=float(m.group(3)),
+                           events=int(m.group(4).replace(',', '')))
+                fig = ' (%+.2f · t %.2f · %s حدث)' % (ref['value'], ref['t'], m.group(4))
+            note = 'نفس قاعدة %s — النتيجة مقاسة هناك%s' % (tw, fig)
+            if not r.get('orig_line') and not (r.get('line') or '').startswith('نفس قاعدة'):
+                r['orig_line'] = r.get('line') or ''
+            r['state'] = 'duplicate'
+            r['duplicate_of'] = tw
+            r['twin_result'] = ref
+            r['note'] = note
+            r['line'] = note
+            n_dup += 1
+    st = _C(r['state'] for r in cd['rows'])
+    cd['counts'] = [[k2, st[k2]] for k2 in ('waiting', 'waiting_intraday', 'cannot', 'measured',
+                                            'insufficient', 'duplicate') if k2 in st]
+    json.dump(docd, open(cur, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('duplicate rows marked', n_dup)
     if a.catalogue_out:
         doc2 = json.load(open(cur, encoding='utf-8'))
         json.dump(doc2['catalogue'], open(a.catalogue_out, 'w', encoding='utf-8'),
