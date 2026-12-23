@@ -148,7 +148,7 @@ function compute(D){
   function passing(k){ return out.filter(function(x){ return x.cnt>=k; }); }
   while(cut>CFG.minCut && passing(cut).length<CFG.minNames) cut--;
   var list=passing(cut).slice(0,CFG.maxNames);
-  return {error:null, asof:S.asof||null, universe:out.length, skipped:skipped,
+  return {error:null, asof:S.asof||null, universe:out.length, skipped:skipped, all:out,
           totalWeight:Math.round(TW*100)/100, weights:W, cut:cut, list:list,
           maxCnt:(out[0]?out[0].cnt:0), names:D.names, logos:D.logos, logoids:logoids,
           sigAsof:(D.signals&&D.signals.asof)||null,
@@ -222,7 +222,25 @@ var CSS=[
 '.fp .fp-link{display:inline-block;margin-top:8px;font-size:11.5px;color:#1d4ed8;text-decoration:none;border:1px solid #cfe0f8;border-radius:999px;padding:4px 11px;background:#f7fbff}',
 '.fp .fp-link:hover{background:#eef4fd}',
 '.fp .fp-empty{font-size:12px;color:#5b6472;line-height:1.9;padding:6px 2px}',
-'.fp .fp-err{background:#fdecec;border:1px solid #fbd5d5;color:#a51b12;border-radius:10px;padding:9px 11px;font-size:12px}'
+'.fp .fp-err{background:#fdecec;border:1px solid #fbd5d5;color:#a51b12;border-radius:10px;padding:9px 11px;font-size:12px}',
+'.fp .fpo-head{display:grid;grid-template-columns:22px 30px minmax(0,1fr) 66px 60px 96px 128px;gap:4px 10px;font-size:9.5px;color:#8a93a0;padding:0 10px 4px;letter-spacing:.2px}',
+'.fp .fpo-head span:nth-child(6),.fp .fpo-head span:nth-child(7){text-align:center;font-weight:700;color:#5b6472}',
+'.fp .fpo-row{display:grid;grid-template-columns:22px 30px minmax(0,1fr) 66px 60px 96px 128px;gap:3px 10px;align-items:center;background:#fff;border:1px solid #e6ebf2;border-radius:10px;padding:7px 9px;cursor:pointer;text-align:start;font:inherit;color:inherit;width:100%}',
+'.fp .fpo-row:hover{border-color:#bcd3f2;background:#fbfdff}',
+'.fp .fpo-row.t0{border-color:#cbe7d6;background:#fbfefc}',
+'.fp .fpo-f{display:flex;flex-direction:column;align-items:center;line-height:1.25}',
+'.fp .fpo-f b{font-size:12.5px;font-variant-numeric:tabular-nums}',
+'.fp .fpo-f em{font-style:normal;font-size:9.5px;color:#8a93a0}',
+'.fp .fpo-i{display:flex;flex-direction:column;align-items:center;gap:2px}',
+'.fp .fpo-i em{font-style:normal;font-size:9.5px;color:#6b7280;white-space:nowrap}',
+'.fp .fpo-names{grid-column:3/8;font-size:10.5px;color:#6b7280;line-height:1.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+'.fp .fpo-names b{color:#374151;font-weight:600}',
+'.fp .fpo-badge{font-size:9px;font-weight:700;color:#0f6b2e;background:#e7f6ec;border:1px solid #b7e4c7;border-radius:999px;padding:0 6px;white-space:nowrap}',
+'.fp .fpo-note{font-size:10.5px;color:#6b7280;line-height:1.9;margin-top:8px}',
+'.fp .fpo-tier{display:flex;align-items:baseline;gap:8px;margin:10px 2px 5px;font-size:10.5px;color:#5b6472}',
+'.fp .fpo-tier b{color:#1d4ed8;font-weight:700}',
+'.fp .fpo-tier span{color:#8a93a0}',
+'@media (max-width:760px){.fp .fpo-head{display:none}.fp .fpo-row{grid-template-columns:20px 28px minmax(0,1fr) 58px;grid-auto-rows:auto}.fp .fpo-f,.fp .fpo-i{grid-column:3/5;flex-direction:row;gap:8px;justify-content:flex-start}.fp .fpo-names{grid-column:2/5;white-space:normal}}'
 ].join('\n');
 
 /* ---------- render ---------- */
@@ -385,6 +403,96 @@ FP.mount=function(el,opts){
 FP.conditions=CONDS;
 FP.load=function(){ return Promise.all([jget('screener.json'),jget('criteria.json'),jget(CFG.barCheck),jget('signals.json'),jget('indicators.json'),jget('names_ar.json'),jget('logos_local.json')]).then(function(a){ return {screener:a[0],criteria:a[1],barcheck:a[2],signals:a[3],indicators:a[4],names:(a[5]&&a[5].names)||{},logos:a[6]||{}}; }); };
 FP.compute=compute;
+
+
+
+/* ---------- «المنصة بتقول إيه»: one row per stock, both judgements side by side ----------
+   No combined score: a stock sits in a tier by what the two sources actually say, and the tier
+   decides the order. Filters decide with the count of the twelve conditions they pass (and the
+   weight total); the indicators decide with their own reading (قوي / متوسط / ضعيف, how many
+   agreed, how many disagreed, and which). A stock with no signal series says «مفيش قراية» and is
+   never counted as a zero. */
+var TIER_AR=['اتفاق: الفلاتر والمؤشرات شايفينه قوي','الفلاتر قوية والمؤشرات متوسطة','الفلاتر بس — مفيش قراية قوة من المؤشرات','المؤشرات بس — الفلاتر تحت الحد'];
+
+function tierOf(x,cut){
+  var fp=x.cnt>=cut, lvl=x.st?x.st.lvl:null;
+  if(fp&&lvl==='قوي') return 0;
+  if(fp&&lvl==='متوسط') return 1;
+  if(fp) return 2;
+  if(lvl==='قوي') return 3;
+  return -1;
+}
+
+function overview(C){
+  var uni=[];
+  (C.all||[]).forEach(function(x){ var t=tierOf(x,C.cut); if(t>=0) uni.push({x:x,tier:t}); });
+  uni.sort(function(a,b){
+    if(a.tier!==b.tier) return a.tier-b.tier;
+    if(b.x.cnt!==a.x.cnt) return b.x.cnt-a.x.cnt;
+    if(b.x.score!==a.x.score) return b.x.score-a.x.score;
+    return String(a.x.t)<String(b.x.t)?-1:(String(a.x.t)>String(b.x.t)?1:0);
+  });
+  return uni;
+}
+
+function ovRowHTML(o,i,C){
+  var x=o.x, r=x.row, cls=chCls(r.change);
+  var st=x.st;
+  var h='<div class="fpo-row'+(o.tier===0?' t0':'')+'" data-open="'+esc(x.t)+'" role="button" tabindex="0">';
+  h+='<span class="fp-rk">'+(i+1)+'</span>';
+  h+=logoHTML(x.t,C.logos,C.logoids);
+  h+='<span class="fp-tkw"><b>'+esc(x.t)+'</b><i>'+esc(nmOf(x.t,C.names)||r.name_ar||r.name||'')+'</i></span>';
+  h+='<span class="fp-px">'+n(r.price,2)+'</span>';
+  h+='<span class="fp-ch '+cls+'">'+pctOf(r.change)+'</span>';
+  h+='<span class="fpo-f"><b>'+iso(x.cnt+'/'+CONDS.length)+'</b><em>وزن '+n(x.score,2)+'</em></span>';
+  if(st){
+    h+='<span class="fpo-i"><span class="fp-st '+st.cls+'">'+esc(st.lvl)+'</span><em>'+'معاه '+st.ag.length+' · ضده '+st.an.length+'</em></span>';
+    h+='<span class="fpo-names" title="'+esc('مع: '+(st.ag.join('، ')||'مفيش')+' · ضد: '+(st.an.join('، ')||'مفيش'))+'"><b>مع:</b> '+esc(st.ag.join('، ')||'مفيش')+' · <b>ضد:</b> '+esc(st.an.join('، ')||'مفيش')+
+       (x.picks.length?(' · <b>مؤشر متقاس اختاره:</b> '+esc(x.picks.map(function(p){return p.name;}).join('، '))):'')+'</span>';
+  } else {
+    h+='<span class="fpo-i"><span class="fp-st n">مفيش قراية</span><em>مفيش سلسلة إشارات</em></span>';
+    h+='<span class="fpo-names">'+(x.picks.length?('<b>مؤشر متقاس اختاره:</b> '+esc(x.picks.map(function(p){return p.name;}).join('، '))):'مفيش إشارة من المؤشرات المتقاسة')+'</span>';
+  }
+  h+='</div>';
+  return h;
+}
+
+function ovHTML(C,opts){
+  var uni=overview(C);
+  var both=uni.filter(function(o){return o.tier===0;}).length;
+  var h='<h3 class="fp-h">'+esc(opts.title||'المنصة بتقول إيه')+'</h3>';
+  h+='<div class="fp-meta">جلسة <b>'+esc(dTag(C.asof))+'</b> · <b>'+uni.length+'</b> سهم فيهم اتفاق بين الاتنين أو واحد منهم قوي'+
+     ' · <b>'+both+'</b> سهم الفلاتر والمؤشرات متفقين عليهم · من <b>'+C.universe+'</b> سهم بعد الاستبعاد</div>';
+  h+='<div class="fp-rule"><b>اتفاق الفلاتر والمؤشرات وصف لما الاتنين بيشوفوه، مش توصية.</b> '+
+     'العمود الأول: كام شرط من '+CONDS.length+' عدّاه السهم في تاب الفلترة، ومجموع أوزانهم. '+
+     'العمود التاني: قراية القوة من إشارات المؤشرات — <b>قوي</b> = 3 على الأقل معاه ومفيش ولا واحد ضده، <b>متوسط</b> = 2 على الأقل معاه ومش أكتر من واحد ضده، غير كده <b>ضعيف</b>. '+
+     'السهم اللي مفيش له سلسلة إشارات مكتوب «مفيش قراية» ومش محسوب صفر. '+
+     '<b>الترتيب:</b> اللي الاتنين متفقين عليه الأول، وبعده اللي الفلاتر شايفاه قوي والمؤشرات متوسطة، وبعده الفلاتر لوحدها، وبعده المؤشرات لوحدها — وجوه كل درجة، عدد الشروط ثم الوزن.</div>';
+  h+='<div class="fpo-head"><span></span><span></span><span>السهم</span><span>السعر</span><span>التغير</span><span>الفلاتر</span><span>المؤشرات</span></div>';
+  if(!uni.length){ h+='<div class="fp-empty">مفيش سهم في درجة اتفاق النهاردة.</div>'; }
+  else uni.forEach(function(o,i){
+    if(i===0||uni[i-1].tier!==o.tier) h+='<div class="fpo-tier"><b>'+esc(TIER_AR[o.tier]||'')+'</b><span>'+uni.filter(function(z){return z.tier===o.tier;}).length+' سهم</span></div>';
+    h+=ovRowHTML(o,i,C);
+  });
+  var rest=C.all.length-uni.length;
+  h+='<div class="fpo-note">دوس على أي سهم يفتح بطاقته. وفيه <b>'+rest+'</b> سهم إشاراتهم أضعف من كده — موجودين في تاب الفلترة وتاب المؤشرات.</div>';
+  h+='<div class="fp-foot"><b>الأرقام من فين:</b> نفس ملفات المنصة (screener.json · criteria.json · signals.json · indicators.json · bar-check.json). مفيش رقم مكتوب هنا، ومفيش درجة مركّبة من عندنا: الترتيب على اللي كل مصدر بيقوله لوحده.</div>';
+  return '<div class="fp">'+h+'</div>';
+}
+
+FP.mountOverview=function(el,opts){
+  if(!el) return;
+  opts=opts||{};
+  try{
+    if(!document.getElementById('fpCss')){
+      var st=document.createElement('style'); st.id='fpCss'; st.appendChild(document.createTextNode(CSS));
+      (document.head||document.documentElement).appendChild(st);
+    }
+    el.innerHTML='<div class="fp"><div class="fp-empty">بنجهّز قراية المنصة…</div></div>';
+    FP.load().then(function(D){ el.innerHTML=ovHTML(FP.compute(D),opts); })
+      .catch(function(e){ el.innerHTML='<div class="fp"><div class="fp-err">القسم مش راضي يتحمّل: '+esc((e&&e.message)||e)+'</div></div>'; });
+  }catch(e){}
+};
 
 if(typeof window!=='undefined') window.FILTER_PICKS=FP;
 })();
