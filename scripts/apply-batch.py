@@ -31,6 +31,13 @@ def fmt_line(r, note, meta):
     sign = '+' if (ex or 0) >= 0 else ''
     head = 'متقاس: %s%.2f نقطة بعد 5 جلسات · t %s · %s إشارة · %s إلى %s' % (
         sign, ex, s5['t'], '{:,}'.format(s5['n']), meta.get('window_start',''), meta.get('window_end',''))
+    h1, h2 = s5.get('h1'), s5.get('h2')
+    if h1 is not None and h2 is not None:
+        head += ' · النص الأول %+.2f والنص التاني %+.2f' % (h1, h2)
+        if (h1 > 0) != (h2 > 0):
+            head += ' (الاتنين مش في نفس الاتجاه: الرقم كله من نص واحد)'
+    else:
+        head += ' · مفيش تقسيم نصين للصف ده'
     return head + (' · ' + note if note else '')
 
 
