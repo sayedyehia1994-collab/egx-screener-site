@@ -145,7 +145,12 @@ jobs:
           set -e
           if [ "$rc" = "3" ]; then
             echo "market summary: the exchange has not published this session's report yet; the previous file stays"
-          elif [ "$rc" != "0" ]; then
+            # the freshness check reads this and calls the layer "skipped" rather than stale:
+            # nothing is wrong, the document simply does not exist yet.
+            python3 -c "import json,sys; json.dump({'session': sys.argv[1], 'state': 'not_published', 'reason': 'the exchange has not published the daily report for this session yet'}, open('market-summary-pending.json', 'w'))" "$SESSION"
+          elif [ "$rc" = "0" ]; then
+            rm -f market-summary-pending.json
+          else
             echo "market summary: the producer failed with exit $rc" >&2
             exit "$rc"
           fi
