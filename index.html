@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%23131722%27/%3E%3Cpath d=%27M6 22l6-8 5 5 9-11%27 stroke=%27%2326a69a%27 stroke-width=%273%27 fill=%27none%27 stroke-linecap=%27round%27/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f7f9">
 <title>فلتر البورصة المصرية</title>
@@ -765,7 +766,9 @@ html{scroll-padding-top:64px}
 
 /* tabs + no-boost pass 7 */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-.sectabs{flex-wrap:nowrap !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sectabs{flex-wrap:nowrap !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  padding-inline-end:18px !important;scroll-padding-inline-end:18px;scroll-snap-type:x proximity}
+.sectabs .sectab{scroll-snap-align:center}
 .sectabs::-webkit-scrollbar{display:none}
 .sectab{flex:0 0 auto !important;white-space:nowrap !important;min-width:max-content}
 @media (max-width:430px){
@@ -1147,7 +1150,7 @@ svg text{fill:#5b6472}
 .gr.g4{background:#e8f5ec;color:#136b3a}.gr.g3{background:#eef7e9;color:#2f6b1f}.gr.g2{background:#f4f8e6;color:#5a6b12}
 .gr.g1{background:#fdf7e3;color:#8a6d1f}.gr.g0{background:#fbf1e6;color:#9a5a1f}.gr.gn{background:#fbecec;color:#a51c33}
 .icrow.s-measured .ln{color:#1e614e;font-weight:600}
-.icrow.s-cannot .ln{color:#a51c33}
+.icrow.s-cannot .ln{color:#5b6472}
 .icrow.s-wait .ln,.icrow.s-waiti .ln{color:#8a6d1f}
 @media (max-width:560px){.icrow{grid-template-columns:26px 1fr;font-size:11.5px}.icrow .cc{display:none}}
 
@@ -1322,6 +1325,8 @@ function prefetchArchive(){
   return ARC_PREFETCH;
 }
 function fetchScan(){
+  var staticHost=/github\.io$/i.test(location.hostname)||location.protocol==='file:';
+  if(staticHost) return postScan(SCAN);
   // 1) our own serverless proxy (same origin, no CORS, no local network block)
   // 2) the source itself, and the saved session is read from the same moment: on a static
   // host the proxy is a 404 and the source is blocked, so waiting for both to fail before
@@ -3544,19 +3549,29 @@ function gradeOf(f){
   if(f.t!==null && f.t!==undefined && Math.abs(f.t)<2) g[0]=g[0]+' · غير مؤكد';
   return g;
 }
-function catRow(r,CATAR,showGrade){
-  var cls=r.state==='measured'?'s-measured':(r.state==='cannot'?'s-cannot':(r.state==='waiting_intraday'?'s-waiti':'s-wait'));
+function plainLine(L){
+  if(!L) return '';
+  if(/دليل غير كاف/.test(L)){
+    var m=/([\d,]{3,})\s*إشارة/.exec(L);
+    var n=m?m[1]:'';
+    return 'دليل ضعيف — '+(n?n+' إشارة، ':'')+'الفرق مش مختلف عن الصفر';
+  }
+  return L;
+}
+function catRow(r,CATAR,showGrade,seq){
+  var zonesOnly=/(كشف مناطق|بلا شرط دخول)/.test(r.line||'');
+  var cls=zonesOnly?'s-wait':(r.state==='measured'?'s-measured':(r.state==='cannot'?'s-cannot':(r.state==='waiting_intraday'?'s-waiti':'s-wait')));
   var L={'gold':'ذهب','crypto':'كريبتو','forex':'فوركس','futures':'عقود آجلة','options':'أوبشنز','foreign index/ticker':'سوق أجنبي'};
   var inst=L[r.inst]||'أسهم';
   var g=showGrade? gradeOf(r.fig):null;
   var gh=g? '<span class="gr '+g[1]+'">'+g[0]+'</span>' : '';
-  return '<div class="icrow '+cls+'"><span class="n">'+r.n+'</span>'+
+  return '<div class="icrow '+cls+'"><span class="n">'+((seq===null||seq===undefined)?r.n:seq)+'</span>'+
     '<span class="nm"><a href="'+esc2(r.href)+'" target="_blank" rel="noopener">'+esc2(r.name)+'</a></span>'+
     '<span class="cc">ص'+(r.page||'')+'</span>'+
     (r.author?'<span class="au">'+esc2(r.author)+'</span>':'')+
     // the chip names the basis a row was MEASURED on, so it only goes on a measured intraday row;
     // a waiting row's own line already says whether it needs 5-minute, 1-hour or 4-hour bars
-    '<span class="ln">'+((r.verdict==='intraday'&&r.state==='measured')?'<span class="ibasis">٥ دقائق · داخلي</span>':'')+(function(){var L2=(r.line||'');if(!g) return esc2(L2);var parts=L2.split(' · ');return esc2(parts[0])+gh+(parts.length>1?(' · '+esc2(parts.slice(1).join(' · '))):'');})()+'</span></div>';
+    '<span class="ln">'+((r.verdict==='intraday'&&r.state==='measured')?'<span class="ibasis">٥ دقائق · داخلي</span>':'')+(function(){var L2=plainLine(r.line||'');if(!g) return esc2(L2);var parts=L2.split(' · ');return esc2(parts[0])+gh+(parts.length>1?(' · '+esc2(parts.slice(1).join(' · '))):'');})()+'</span></div>';
 }
 function renderCat(){
   var el=$('indCat'); if(!el) return;
@@ -3567,7 +3582,7 @@ function renderCat(){
   var cats=['Liquidity','Support and resistance','Moving averages','Oscillators','Momentum','Volume','Volatility','Trend and structure','Market internals','Uncategorised'];
   var CATAR={'Liquidity':'سيولة','Support and resistance':'دعم ومقاومة','Moving averages':'متوسطات','Oscillators':'مذبذبات','Momentum':'زخم','Volume':'فوليوم','Volatility':'تقلب','Trend and structure':'اتجاه وهيكل','Market internals':'مؤشرات سوق','Uncategorised':'غير مصنّف'};
   function match(r,c){ return !q || (((r.name||'')+' '+(r.author||'')+' '+(CATAR[c]||c)).toLowerCase().indexOf(q)>=0); }
-  var h='', shown=0;
+  var h='', shown=0, seqn=0;
   if(sort==='strong'){
     var measured=rows.filter(function(r){ return r.state==='measured' && r.fig && r.fig.ex5!==null && r.fig.ex5!==undefined; });
     measured=measured.filter(function(r){ return match(r,''); });
@@ -3582,17 +3597,17 @@ function renderCat(){
     var mIntra=measured.filter(function(r){ return r.verdict==='intraday'; });
     if(mDaily.length){
       h+='<div class="cath"><b>متقاس على لوحة اليومي — ٢٠٠٧ إلى ٢٠٢٦</b><span>'+mDaily.length+' مؤشر متقاس</span></div>';
-      mDaily.forEach(function(r){ h+=catRow(r,CATAR,true); });
+      mDaily.forEach(function(r){ h+=catRow(r,CATAR,true,++seqn); });
     }
     if(mIntra.length){
       h+='<div class="cath"><b>متقاس على شموع داخلية — ٥ دقائق، ٢٠٢٦-٠٨-٠٢ إلى ٢٠٢٦-١٢-٢٣</b><span>'+mIntra.length+' مؤشر متقاس</span></div>';
-      mIntra.forEach(function(r){ h+=catRow(r,CATAR,true); });
+      mIntra.forEach(function(r){ h+=catRow(r,CATAR,true,++seqn); });
     }
     var byCat={}; rest.forEach(function(r){ (byCat[r.cat]=byCat[r.cat]||[]).push(r); });
     cats.forEach(function(c){
       var list=byCat[c]||[]; if(!list.length) return;
       h+='<div class="cath"><b>'+(CATAR[c]||c)+'</b><span>'+list.length+' لسه</span></div>';
-      list.forEach(function(r){ h+=catRow(r,CATAR,false); });
+      list.forEach(function(r){ h+=catRow(r,CATAR,false,++seqn); });
     });
   } else {
     var byCat2={}; rows.forEach(function(r){ (byCat2[r.cat]=byCat2[r.cat]||[]).push(r); });
@@ -3601,7 +3616,7 @@ function renderCat(){
       if(!list.length) return;
       shown+=list.length;
       h+='<div class="cath"><b>'+(CATAR[c]||c)+'</b><span>'+list.length+' مؤشر</span></div>';
-      list.forEach(function(r){ h+=catRow(r,CATAR,true); });
+      list.forEach(function(r){ h+=catRow(r,CATAR,true,++seqn); });
     });
   }
   // one line, said once for both bases, directly under the tab header
@@ -3872,6 +3887,8 @@ function applyView(name){
     else { x.classList.remove('on'); x.removeAttribute('aria-current'); }
   });
   document.documentElement.setAttribute('data-view',name);
+  var fsb=document.getElementById('fsBlock');
+  if(fsb) fsb.style.display=(name==='list')?'':'none';
   try{
     if(name==='ind'){ STATE.indOpen=true; renderInd(); }
     else if(name==='va'){ renderVA(); }
