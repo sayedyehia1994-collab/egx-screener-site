@@ -31,10 +31,10 @@ jobs:
 
       - name: Commit when it had to be restored
         run: |
-          if git diff --quiet -- screener.html; then echo "nothing to restore"; exit 0; fi
+          if git diff --quiet -- screener.html index.html; then echo "nothing to restore"; exit 0; fi
           git config user.name "filter-picks-guard"
           git config user.email "actions@users.noreply.github.com"
-          git add screener.html
+          git add -- screener.html index.html
           git commit -m "screener: restore the filter-consensus mount an edit dropped"
           pushed=0
           for i in 1 2 3 4 5; do
