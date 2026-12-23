@@ -3240,4 +3240,100 @@ def src_qIKR3tbN(o, h, l, c, v):
     return sig.astype(bool)
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv, 'Uz2AJ0i4': src_Uz2AJ0i4, 'VTPMMOrx': src_VTPMMOrx, 'R8g2YHdg': src_R8g2YHdg, 'zX3fvduH': src_zX3fvduH, 'OQs2lVvr': src_OQs2lVvr, 'vcsWo8mh': src_vcsWo8mh, 'WhBzgfDu': src_WhBzgfDu, 'Hvk5WzPi': src_Hvk5WzPi, 'Qt7fqntR': src_Qt7fqntR, 'qIKR3tbN': src_qIKR3tbN}
+def src_AqXxNS7j(o, h, l, c, v):
+    """Chandelier Exit (everget) - the flip to long.
+
+    Ported from the author's own source, input defaults: ATR period 22, multiplier 3.0, extremes
+    from the close.
+    longStop = highest(close,22) - 3*ATR(22), ratcheted up while the previous close is above it;
+    shortStop = lowest(close,22) + 3*ATR(22), ratcheted down while the previous close is below it;
+    dir turns 1 when the close is above the previous shortStop and -1 when it is below the previous
+    longStop. Buy = the bar dir turns 1, which is the author's label.
+    Not carried: the stop line drawing, the highlighter and the sell side.
+    """
+    n = len(c)
+    atr = 3.0 * _atr(h, l, c, 22)
+    hh = _highest(c, 22); ll = _lowest(c, 22)
+    longStop = hh - atr; shortStop = ll + atr
+    ls = np.array(longStop, dtype=float); ss = np.array(shortStop, dtype=float)
+    for i in range(1, n):
+        if np.isfinite(ls[i - 1]) and c[i - 1] > ls[i - 1]:
+            ls[i] = max(longStop[i], ls[i - 1])
+        if np.isfinite(ss[i - 1]) and c[i - 1] < ss[i - 1]:
+            ss[i] = min(shortStop[i], ss[i - 1])
+    d = np.ones(n)
+    for i in range(1, n):
+        if np.isfinite(ss[i - 1]) and c[i] > ss[i - 1]:
+            d[i] = 1
+        elif np.isfinite(ls[i - 1]) and c[i] < ls[i - 1]:
+            d[i] = -1
+        else:
+            d[i] = d[i - 1]
+    sig = np.zeros(n, dtype=bool)
+    sig[1:] = (d[1:] == 1) & (d[:-1] == -1)
+    return sig.astype(bool)
+
+
+def src_48ZWvclR(o, h, l, c, v):
+    """EMA 20/50/100/200 - the fast average crossing above the second one.
+
+    The source plots four EMAs and publishes no signal and no alert. The entry measured is the
+    standard reading of such a stack: EMA20 crossing above EMA50, the first step of a bullish order.
+    That is my reading, not a line in the source.
+    Not carried: the 100 and 200 averages, the colours and any exit.
+    """
+    n = len(c)
+    e20 = _ema(c, 20); e50 = _ema(c, 50)
+    sig = np.zeros(n, dtype=bool)
+    sig[1:] = (e20[1:] > e50[1:]) & (e20[:-1] <= e50[:-1])
+    return sig.astype(bool)
+
+
+def src_L0AIiLvH(o, h, l, c, v):
+    """Pivot Point Supertrend - the buy signal.
+
+    Ported from the author's own source, input defaults: pivot period 2, ATR factor 3, ATR period 10.
+    Pivot highs and lows (2 bars each side) feed a weighted centre (centre = (centre*2 + lastPivot)/3),
+    the bands sit 3*ATR(10) either side of it and ratchet the way a SuperTrend does, and the trend
+    turns 1 above the previous upper band. The author's alert is the trend turning 1, which is the
+    entry measured.
+    Not carried: the pivot labels, the centre line and the sell side.
+    """
+    n = len(c)
+    prd = 2
+    atr = _atr(h, l, c, 10)
+    ph = np.full(n, np.nan); pl = np.full(n, np.nan)
+    for j in range(prd, n - prd):
+        if h[j] == h[j - prd:j + prd + 1].max():
+            ph[j + prd] = h[j]
+        if l[j] == l[j - prd:j + prd + 1].min():
+            pl[j + prd] = l[j]
+    center = np.full(n, np.nan)
+    cur = np.nan
+    for t in range(n):
+        last = ph[t] if np.isfinite(ph[t]) else (pl[t] if np.isfinite(pl[t]) else np.nan)
+        if np.isfinite(last):
+            cur = last if not np.isfinite(cur) else (cur * 2 + last) / 3.0
+        center[t] = cur
+    Up = center - 3.0 * atr
+    Dn = center + 3.0 * atr
+    tup = np.array(Up, dtype=float); tdn = np.array(Dn, dtype=float)
+    for i in range(1, n):
+        if np.isfinite(tup[i - 1]) and c[i - 1] > tup[i - 1]:
+            tup[i] = max(Up[i], tup[i - 1]) if np.isfinite(Up[i]) else tup[i - 1]
+        if np.isfinite(tdn[i - 1]) and c[i - 1] < tdn[i - 1]:
+            tdn[i] = min(Dn[i], tdn[i - 1]) if np.isfinite(Dn[i]) else tdn[i - 1]
+    trend = np.ones(n)
+    for i in range(1, n):
+        if np.isfinite(tdn[i - 1]) and c[i] > tdn[i - 1]:
+            trend[i] = 1
+        elif np.isfinite(tup[i - 1]) and c[i] < tup[i - 1]:
+            trend[i] = -1
+        else:
+            trend[i] = trend[i - 1]
+    sig = np.zeros(n, dtype=bool)
+    sig[1:] = (trend[1:] == 1) & (trend[:-1] == -1)
+    return sig.astype(bool)
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv, 'Uz2AJ0i4': src_Uz2AJ0i4, 'VTPMMOrx': src_VTPMMOrx, 'R8g2YHdg': src_R8g2YHdg, 'zX3fvduH': src_zX3fvduH, 'OQs2lVvr': src_OQs2lVvr, 'vcsWo8mh': src_vcsWo8mh, 'WhBzgfDu': src_WhBzgfDu, 'Hvk5WzPi': src_Hvk5WzPi, 'Qt7fqntR': src_Qt7fqntR, 'qIKR3tbN': src_qIKR3tbN, 'AqXxNS7j': src_AqXxNS7j, '48ZWvclR': src_48ZWvclR, 'L0AIiLvH': src_L0AIiLvH}
