@@ -2430,4 +2430,49 @@ def src_hMJl6kNC(o, h, l, c, v):
     return sig.astype(bool)
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC}
+def src_nqQ1DT5a(o, h, l, c, v):
+    """Squeeze Momentum Indicator [LazyBear] - the squeeze release with momentum turning up.
+
+    Ported from the author's own source, input defaults: BB basis = sma(close, 20), deviation
+    = 1.5 * stdev(close, 20); the source multiplies the deviation by multKC (1.5) and never by
+    mult (2.0), so the 2.0 input does nothing - kept as published, not corrected.
+    KC: ma = sma(close, 20), rangema = sma(true range, 20), upperKC = ma + 1.5 * rangema,
+    lowerKC = ma - 1.5 * rangema. Squeeze on when the Bollinger bands sit inside the Keltner
+    channels. val = linreg(close - avg(avg(highest(high,20), lowest(low,20)), sma(close,20)), 20, 0).
+    The author publishes no signal and no alert, so the entry measured here is the release of the
+    squeeze with momentum positive and rising: squeeze on yesterday, off today, val > 0 and
+    val above its previous bar. That is the common reading of this indicator, not a line in the
+    source. Not carried: the histogram colour states, the short side and any exit.
+    """
+    n = len(c)
+    length = 20
+    basis = _sma(c, length)
+    dev = 1.5 * _stdev(c, length)
+    upperBB = basis + dev
+    lowerBB = basis - dev
+    ma = _sma(c, length)
+    tr = np.empty(n); tr[0] = h[0] - l[0]
+    for i in range(1, n):
+        tr[i] = max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1]))
+    rangema = _sma(tr, length)
+    upperKC = ma + 1.5 * rangema
+    lowerKC = ma - 1.5 * rangema
+    sqzOn = (lowerBB > lowerKC) & (upperBB < upperKC)
+    hh = _highest(h, length)
+    ll = _lowest(l, length)
+    mid = (hh + ll) / 2.0
+    y = c - (mid + ma) / 2.0
+    val = np.full(n, np.nan)
+    for i in range(length - 1, n):
+        w = y[i - length + 1:i + 1]
+        if np.isnan(w).any():
+            continue
+        x = np.arange(length, dtype=float)
+        b, a = np.polyfit(x, w, 1)
+        val[i] = a + b * (length - 1)
+    sig = np.zeros(n, dtype=bool)
+    sig[1:] = (sqzOn[:-1]) & (~sqzOn[1:]) & (val[1:] > 0) & (val[1:] > val[:-1])
+    return sig.astype(bool)
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a}

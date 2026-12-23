@@ -223,6 +223,24 @@ def main():
                'The classifier keyed on the example instrument in the description instead of the '
                'subject the script measures.']).splitlines()[0])
 
+    # rows that come from the usage-ordered scripts index rather than the 42 listing pages.
+    # They join the same catalogue, keep the index's own category, and start as waiting rows.
+    qr = os.path.join(a.work, 'queue-rows.json')
+    if os.path.exists(qr):
+        extra = json.load(open(qr, encoding='utf-8'))
+        doc0 = json.load(open(cur, encoding='utf-8')); c0 = doc0['catalogue']
+        have = {r['id'] for r in c0['rows']}
+        nxt = max([r.get('n') or 0 for r in c0['rows']] + [0]) + 1
+        added = 0
+        for r in extra:
+            if r['id'] in have:
+                continue
+            r = dict(r); r['n'] = nxt; nxt += 1
+            c0['rows'].append(r); have.add(r['id']); added += 1
+        if added:
+            json.dump(doc0, open(cur, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        print('queue rows added', added)
+
     for b in BATCHES:
         p = os.path.join(a.work, b + '.json')
         if not os.path.exists(p):
@@ -261,6 +279,11 @@ def main():
                     'شموع يومية متتالية وبيتقرأ متأخر جروب واحد · مش منقول: جانب البيع والأقواس ولوحة الأوزان',
         'ndTQ9Kuc': 'النص الأصلي مش مربوط بسوق معين · الفريمين التانيين (60 و240 دقيقة) تحت اليومي '
                     'فمش شغالين هنا · الإشارة كلها من فريم اليومي',
+        'nqQ1DT5a': 'النص الأصلي مش مربوط بسوق معين · المؤلف مش منزّل إشارة ولا تنبيه في السكربت، فالدخول '
+                    'المقاس هو خروج السكويز والمومنتيوم موجب وصاعد (سكويز امبارح وفكّ النهاردة وval فوق صفر '
+                    'وفوق اللي قبله) — ده تفسيري للاستخدام الشائع مش سطر في النص · الانحراف في النص مضروب في '
+                    'multKC 1.5 مش في mult 2.0 فالمعامل ٢ مش شغال، سيبتها زي ما نزلت · مش منقول: ألوان '
+                    'الهيستوجرام وجانب البيع والخروج',
     }
     docn = json.load(open(cur, encoding='utf-8'))
     n_note = 0
@@ -449,6 +472,83 @@ def main():
     # This runs last, on the file as written, so nothing after it can overwrite the text.
     print(run([sys.executable, 'scripts/apply-horizons.py', '--in', cur, '--out', cur,
                '--recalc', os.path.join(a.work, 'recalc')]))
+
+    # grades, on Sayed's scale (2026-12-23), written into the first part of the row line because
+    # that is what the page shows and index.html is not mine to change.
+    # دليل غير كافٍ: t < 4, whatever the figure - the figure and t stay written, it is not a grade.
+    # ممتاز ≥ +0.90, جيد جدا ≥ +0.60, جيد ≥ +0.40: all with t ≥ 4 and ≥ 5,000 signals.
+    # مقبول: positive below +0.40 with t ≥ 4 and ≥ 5,000 signals.
+    # ضعيف: negative with t ≥ 4 and above -0.40. ضعيف جدا: ≤ -0.40 with t ≥ 4.
+    # ضعيف and ضعيف جدا are removed from the list, as Sayed asked; the shelf keeps the record.
+    docg = json.load(open(cur, encoding='utf-8')); cg = docg['catalogue']
+    import re as _rg
+    def _nums(line):
+        m = _rg.search(r'([+-]\d+\.\d+) نقطة بعد \d+ جلسات · t ([+-]?\d+\.\d+) · ([\d,]+) إشارة', line or '')
+        if not m:
+            return None, None, None
+        return float(m.group(1)), float(m.group(2)), int(m.group(3).replace(',', ''))
+    def _grade(v, t, n):
+        if v is None or t is None:
+            return None
+        if abs(t) < 4:
+            return 'دليل غير كافٍ'
+        if n is None or n < 5000:
+            return 'دليل غير كافٍ'
+        if v >= 0.90:
+            return 'ممتاز'
+        if v >= 0.60:
+            return 'جيد جدا'
+        if v >= 0.40:
+            return 'جيد'
+        if v >= 0:
+            return 'مقبول'
+        if v > -0.40:
+            return 'ضعيف'
+        return 'ضعيف جدا'
+    # measured rows parked on a shelf come back first, so every measured row is graded once
+    back = []
+    for shelf in ('tier_two', 'removed_weak'):
+        arr = cg[shelf]['rows']
+        keep = []
+        for r in arr:
+            if r.get('state') == 'measured':
+                for k in ('removed_reason', 'ex5', 't5', 'n5'):
+                    r.pop(k, None)
+                back.append(r)
+            else:
+                keep.append(r)
+        cg[shelf]['rows'] = keep; cg[shelf]['count'] = len(keep)
+    cg['rows'].extend(back)
+    gcount = {}
+    out_weak = []
+    keep_rows = []
+    for r in cg['rows']:
+        if r.get('state') != 'measured':
+            keep_rows.append(r); continue
+        v, t, n = _nums(r.get('line'))
+        g = _grade(v, t, n)
+        body = _rg.sub(r'^(ممتاز|جيد جدا|جيد|مقبول|ضعيف جدا|ضعيف|دليل غير كافٍ) · ', '', r.get('line') or '')
+        if g:
+            r['grade'] = g
+            r['line'] = g + ' · ' + body
+            gcount[g] = gcount.get(g, 0) + 1
+        else:
+            r['line'] = body
+        if g in ('ضعيف', 'ضعيف جدا'):
+            out_weak.append(r)
+        else:
+            keep_rows.append(r)
+    cg['rows'] = keep_rows
+    if out_weak:
+        cg['removed_weak']['rows'].extend(out_weak)
+        cg['removed_weak']['count'] = len(cg['removed_weak']['rows'])
+    order = ['ممتاز', 'جيد جدا', 'جيد', 'مقبول', 'دليل غير كافٍ', 'ضعيف', 'ضعيف جدا']
+    cg['grade_counts'] = [[k, gcount[k]] for k in order if k in gcount]
+    st = _C(r['state'] for r in cg['rows'])
+    cg['counts'] = [[k2, st[k2]] for k2 in ('waiting', 'waiting_intraday', 'cannot', 'measured',
+                                            'insufficient', 'duplicate') if k2 in st]
+    json.dump(docg, open(cur, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('grades', cg['grade_counts'], 'shelved weak', len(out_weak), 'rows', len(cg['rows']))
 
     # duplicates, applied last so nothing after this rewrites the pointer line.
     # One rule published twice is measured once: the second row stays in the list so nobody
