@@ -708,4 +708,139 @@ def src_EKIYf0bX(o, h, l, c, v):
     return ev
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX}
+def src_rZT9qpPS(o, h, l, c, v):
+    """Adaptive Counterflow Continuity Trend [SchizoQuant] - the "LONG" marker.
+
+    Ehlers two-pole trend on hlc3 (length 16); an adaptive defense line clamped between
+    0.85 and 3.20 prior ATR, widened by 1.65 x the previous RMS tracking error; the regime
+    flips when close breaches that defense and either the 7-bar counterflow efficiency and
+    progress clear 0.60 and 0.90 ATR, or price breaks the 6-bar structure by 1.50 ATR in one
+    bar. Long signal = the regime turning bullish.
+    Not carried: the sell side, the plots and the fill.
+    """
+    n = len(c)
+    src = (h + l + c) / 3.0
+    sm = 16; atrLen = 14; noiseLen = 20; nmul = 1.65
+    minRoom = 0.85; maxRoom = 3.20; resetDist = 1.40
+    cfLen = 7; effThr = 0.60; minProg = 0.90
+    stLen = 6; impStr = 1.50
+    ang = np.sqrt(2.0) * np.pi / sm
+    a1 = np.exp(-ang); c2 = 2.0 * a1 * np.cos(ang); c3 = -a1 * a1; c1 = 1.0 - c2 - c3
+    trend = np.full(n, np.nan)
+    for i in range(n):
+        if i < 2:
+            trend[i] = src[i]
+        else:
+            trend[i] = c1 * (src[i] + src[i - 1]) * 0.5 + c2 * trend[i - 1] + c3 * trend[i - 2]
+    atr = _atr(h, l, c, atrLen)
+    safe = np.maximum(atr, h - l)
+    resid = src - trend
+    rms = np.sqrt(_rma(resid * resid, noiseLen))
+    chg = np.full(n, np.nan); chg[1:] = np.diff(c)
+    absavg = _sma(np.abs(np.nan_to_num(chg)), cfLen) * cfLen
+    eps = 1e-9
+    ev = np.zeros(n, dtype=bool)
+    SQ = 0; defense = np.nan; pending = False; frozen = np.nan
+    warm = max(sm, noiseLen, atrLen, cfLen, stLen) * 3
+    for i in range(n):
+        if i < warm or np.isnan(rms[i]) or np.isnan(atr[i]):
+            continue
+        priorATR = safe[i - 1] if i > 0 else safe[i]
+        dw = np.clip((rms[i - 1] if not np.isnan(rms[i - 1]) else priorATR) * nmul,
+                     minRoom * priorATR, max(maxRoom, minRoom) * priorATR)
+        bullCand = min(trend[i] - dw, c[i] - eps)
+        bearCand = max(trend[i] + dw, c[i] + eps)
+        pc = c[i] - c[i - 1]
+        travel = absavg[i] if not np.isnan(absavg[i]) else 0.0
+        net = c[i] - c[i - cfLen] if i >= cfLen else 0.0
+        eff = np.clip(net / travel, -1.0, 1.0) if travel > 0 else 0.0
+        sh = h[i - stLen:i].max(); sl_ = l[i - stLen:i].min()
+        bullImp = c[i] > sh and pc >= impStr * priorATR
+        bearImp = c[i] < sl_ and pc <= -impStr * priorATR
+        prev = SQ
+        if SQ == 0:
+            SQ = 1 if trend[i] >= trend[i - 2] else -1
+            defense = c[i] - SQ * max(dw, resetDist * priorATR)
+        else:
+            reference = frozen if pending else defense
+            breached = c[i] < reference if SQ == 1 else c[i] > reference
+            oppEff = max(0.0, -SQ * eff)
+            oppProg = max(0.0, -SQ * net / priorATR) if priorATR > 0 else 0.0
+            effRev = breached and oppEff >= effThr and oppProg >= minProg
+            impRev = breached and (bearImp if SQ == 1 else bullImp)
+            accRev = breached and pending
+            if effRev or impRev or accRev:
+                SQ = -SQ
+                defense = c[i] - SQ * max(dw, resetDist * priorATR)
+                pending = False; frozen = np.nan
+            elif breached:
+                pending = True; frozen = reference; defense = reference
+            else:
+                pending = False; frozen = np.nan
+                fav = pc > 0 if SQ == 1 else pc < 0
+                if fav:
+                    defense = max(defense, bullCand) if SQ == 1 else min(defense, bearCand)
+        if SQ == 1 and prev == -1:
+            ev[i] = True
+    return ev
+
+
+def _supertrend(h, l, c, mult, n):
+    m = len(c)
+    atr = _atr(h, l, c, n)
+    hl2 = (h + l) / 2.0
+    up = np.full(m, np.nan); lo = np.full(m, np.nan); dirn = np.zeros(m)
+    for i in range(m):
+        if np.isnan(atr[i]):
+            continue
+        bu = hl2[i] + mult * atr[i]; bl = hl2[i] - mult * atr[i]
+        if i == 0 or np.isnan(up[i - 1]):
+            up[i] = bu; lo[i] = bl; dirn[i] = 1
+            continue
+        up[i] = bu if (bu < up[i - 1] or c[i - 1] > up[i - 1]) else up[i - 1]
+        lo[i] = bl if (bl > lo[i - 1] or c[i - 1] < lo[i - 1]) else lo[i - 1]
+        if c[i] > up[i]:
+            dirn[i] = -1
+        elif c[i] < lo[i]:
+            dirn[i] = 1
+        else:
+            dirn[i] = dirn[i - 1]
+    return up, lo, dirn
+
+
+def src_lwKuQYuA(o, h, l, c, v):
+    """Zero-Loop 4-in-1 Confluence Suite [Pineify] - the "Bullish Confluence" marker.
+
+    Score out of 4: EMA21 above EMA55 with close above EMA55, supertrend(10, 3) bullish,
+    RSI14 at or above 52, and relative volume at or above 1.0 with close above the 20-bar
+    Bollinger basis. The marker fires on the bar the score first reaches 3 or more.
+    Not carried: the squeeze state (it is not part of the score), the HUD and the plots.
+    """
+    n = len(c)
+    f = _ema(c, 21); s = _ema(c, 55)
+    mid = _sma(c, 20); sd = _stdev(c, 20)
+    atr20 = _atr(h, l, c, 20)
+    up, lo, sdir = _supertrend(h, l, c, 3.0, 10)
+    d = np.zeros(n); d[1:] = np.diff(c)
+    upm = np.where(d > 0, d, 0.0); dnm = np.where(d < 0, -d, 0.0)
+    ru = _rma(upm, 14); rd = _rma(dnm, 14)
+    rsi = 100.0 - 100.0 / (1.0 + ru / np.where(rd == 0, np.nan, rd))
+    vsma = _sma(v, 20)
+    ev = np.zeros(n, dtype=bool)
+    prev = -1
+    for i in range(n):
+        if np.isnan(sd[i]) or np.isnan(s[i]) or np.isnan(sdir[i]):
+            continue
+        emaBull = f[i] > s[i] and c[i] > s[i]
+        stBull = sdir[i] < 0
+        momBull = (not np.isnan(rsi[i])) and rsi[i] >= 52
+        volPass = np.isnan(vsma[i]) or vsma[i] <= 0 or v[i] / vsma[i] >= 1.0
+        score = (1 if emaBull else 0) + (1 if stBull else 0) + (1 if momBull else 0) + \
+                (1 if (volPass and c[i] > mid[i]) else 0)
+        if score >= 3 and prev < 3:
+            ev[i] = True
+        prev = score
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA}
