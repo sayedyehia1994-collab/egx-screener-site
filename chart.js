@@ -266,7 +266,7 @@ var PATS=[
 var cv=document.getElementById('cv'), cx=cv.getContext('2d');
 var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var S={bars:null,up20:null,lo10:null,turtle:true,pats:true,insts:{},drawings:[],ctx:null,ticker:null,
-       view:null,more:false,loadingOld:false,asof:'',reqSeq:0,tf:'D',barsDaily:null,barsW:null};
+       view:null,more:false,loadingOld:false,asof:'',reqSeq:0,tf:'D',barsDaily:null,barsW:null,sel:null};
 function f2(x){return (Math.round(x*100)/100).toFixed(2)}
 function defaultView(){
   var W=cv.parentNode.clientWidth||880, mob=W<520;
@@ -302,10 +302,12 @@ function visibleInstances(){
   var out=[], i, v=S.view;
   if(!v) return out;
   var lo=v.start, hi=v.start+v.count;
-  for(i=0;i<PATS.length;i++){
-    var arr=S.insts[PATS[i].id]||[];
+  var list=PATS;
+  if(S.sel){ list=[]; for(i=0;i<PATS.length;i++) if(PATS[i].id===S.sel) list.push(PATS[i]); }
+  for(i=0;i<list.length;i++){
+    var arr=S.insts[list[i].id]||[];
     for(var k=arr.length-1;k>=0;k--){
-      if(arr[k].j>=lo&&arr[k].j<=hi){ out.push({pat:PATS[i],inst:arr[k]}); break; }
+      if(arr[k].j>=lo&&arr[k].j<=hi){ out.push({pat:list[i],inst:arr[k]}); break; }
     }
   }
   out.sort(function(a,b){return b.inst.j-a.inst.j;});
@@ -527,26 +529,40 @@ function renderRead(){
   }
   el('read').innerHTML=rows.join('')||'<div class="rrow">—</div>';
 }
+var GRADE_RANK={'ممتاز':0,'جيد جدًا':1,'جيد':2};
+function sortedPats(){
+  return PATS.slice().sort(function(a,b){
+    var ga=(GRADE_RANK[a.grade]==null)?9:GRADE_RANK[a.grade], gb=(GRADE_RANK[b.grade]==null)?9:GRADE_RANK[b.grade];
+    if(ga!==gb) return ga-gb;
+    return b.ex-a.ex;
+  });
+}
+function patById(id){ for(var i=0;i<PATS.length;i++) if(PATS[i].id===id) return PATS[i]; return null; }
 function renderPanel(){
-  var html='', shown=0, i;
-  if(S.tf==='W') html+='<div class="pat" style="border-color:#2a2e39"><div class="top"><b>الأسبوعي</b><span class="g gr">مجمّع</span></div><div class="m">الباترنز الثمانية متقاسة على الشموع اليومية، فمش بترسم هنا. الأرقام تحت هي أرقام اليومي للمقارنة. الأسبوعي بيرسم الشموع وقنوات السلاحف بس.</div></div>';
-  for(i=0;i<PATS.length;i++){
-    var p=PATS[i], arr=S.insts[p.id]||[], last=arr.length?arr[arr.length-1]:null;
-    var drawn=false, k;
-    for(k=0;k<S.drawings.length;k++) if(S.drawings[k].pat.id===p.id) drawn=true;
-    if(drawn) shown++;
-    var status;
-    if(S.tf==='W') status='<span class="nd">متقاس على اليومي</span>';
-    else if(!arr.length) status='<span class="nd">مش ظاهر في التاريخ كله</span>';
-    else if(drawn) status='<span class="d">مرسوم على الشارت · '+dAr(S.bars[last.j].d)+'</span>';
-    else status='<span class="nd">آخر ظهور '+dAr(S.bars[last.j].d)+'</span>';
-    html+='<div class="pat"><div class="top"><b>'+p.ar+'</b>'+
-      '<span class="g '+p.gc+' gr">'+p.grade+'</span></div>'+
-      '<div class="m"><bdi>'+p.n.toLocaleString('en-US')+'</bdi> حالة · فائض <bdi>+'+p.ex.toFixed(2)+'</bdi> نقطة بعد 5 جلسات · '+
-      '<bdi>t '+p.t.toFixed(2)+'</bdi> · النصفين <bdi>+'+p.h1.toFixed(2)+'</bdi>/<bdi>+'+p.h2.toFixed(2)+'</bdi><br>'+status+'</div></div>';
+  var i, p, list=sortedPats(), html='';
+  html+='<button class="prow all'+(S.sel?'':' on')+'" type="button" data-id=""><span class="pn">كل النماذج</span><span class="pg gr">الأحدث على الشارت</span></button>';
+  for(i=0;i<list.length;i++){
+    p=list[i];
+    html+='<button class="prow'+(S.sel===p.id?' on':'')+'" type="button" data-id="'+p.id+'">'+
+      '<span class="pn">'+p.ar+'</span><span class="pg '+p.gc+'">'+p.grade+'</span>'+
+      '<span class="pc">'+p.n.toLocaleString('en-US')+' حالة</span></button>';
   }
-  el('pats').innerHTML=html;
-  el('patCount').textContent=(S.tf==='W')?'الباترنز على اليومي بس':(shown+' من 8 مرسومين على الشارت دلوقتي');
+  if(el('patList')) el('patList').innerHTML=html;
+  var info=el('patInfo');
+  if(info){
+    var s=S.sel?patById(S.sel):null, txt;
+    if(s&&S.tf==='W'){
+      txt='<b>'+s.ar+'</b> <span class="g '+s.gc+'">'+s.grade+'</span> · متقاس على الشموع اليومية — دوس على «يومي» عشان يترسم.';
+    } else if(s){
+      var arr=S.insts[s.id]||[], last=arr.length?arr[arr.length-1]:null, drawn=false;
+      for(i=0;i<S.drawings.length;i++) if(S.drawings[i].pat.id===s.id) drawn=true;
+      txt='<b>'+s.ar+'</b> <span class="g '+s.gc+'">'+s.grade+'</span> · <bdi>'+s.n.toLocaleString('en-US')+'</bdi> حالة · فائض <bdi>+'+s.ex.toFixed(2)+'</bdi> نقطة بعد 5 جلسات · <bdi>t '+s.t.toFixed(2)+'</bdi> · النصفين <bdi>+'+s.h1.toFixed(2)+'</bdi>/<bdi>+'+s.h2.toFixed(2)+'</bdi> · '+
+        (drawn?'مرسوم على الشارت':(last?'آخر ظهور '+dAr(S.bars[last.j].d):'مش ظاهر في التاريخ كله'));
+    } else {
+      txt='<b>كل النماذج</b> · بيرسم أحدث نمطين ظاهرين. دوس على «النماذج» فوق واختار نمط عشان يترسم لوحده وتشوف أرقامه.';
+    }
+    info.innerHTML=txt;
+  }
 }
 function renderHead(){
   var b=S.bars, last=b[b.length-1], prev=b[b.length-2]||last;
@@ -693,11 +709,24 @@ el('tTurtle').addEventListener('click',function(){
   this.setAttribute('aria-pressed',S.turtle?'true':'false');
   if(S.bars){ renderHead(); renderRead(); drawChart(); }
 });
-el('tPats').addEventListener('click',function(){
-  S.pats=!S.pats; this.classList.toggle('on',S.pats); this.classList.toggle('off',!S.pats);
-  this.setAttribute('aria-pressed',S.pats?'true':'false');
-  if(S.bars){ S.drawings=S.pats?visibleInstances():[]; renderRead(); renderPanel(); drawChart(); }
+function openPat(){ var w=el('patSheet'); if(w) w.hidden=false; el('tPats').setAttribute('aria-expanded','true'); el('tPats').classList.add('on'); }
+function closePat(){ var w=el('patSheet'); if(w) w.hidden=true; el('tPats').setAttribute('aria-expanded','false'); }
+el('tPats').addEventListener('click',function(e){
+  e.preventDefault();
+  var w=el('patSheet'); if(!w) return;
+  if(w.hidden) openPat(); else closePat();
 });
+if(el('patBd')) el('patBd').addEventListener('click',closePat);
+if(el('patClose')) el('patClose').addEventListener('click',closePat);
+if(el('patList')) el('patList').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('.prow'):null; if(!b) return;
+  var id=b.getAttribute('data-id')||'';
+  S.sel=id?id:null;
+  if(id&&S.tf==='W') applyTF('D');
+  closePat();
+  if(S.bars){ S.drawings=visibleInstances(); renderRead(); renderPanel(); drawChart(); }
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closePat(); });
 if(el('tfW')) el('tfW').addEventListener('click',function(){ applyTF('W'); });
 if(el('tfD')) el('tfD').addEventListener('click',function(){ applyTF('D'); });
 if(el('tf4H')) el('tf4H').addEventListener('click',function(){ applyTF('4H'); });
