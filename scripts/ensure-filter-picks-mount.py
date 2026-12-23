@@ -28,6 +28,17 @@ PAGES = [
     },
     {
         'page': 'index.html',
+        'marker': 'id="fpTop"',
+        'anchor': '<div class="top10" id="top10"></div>',
+        'div': ('<!-- «المنصة بتقول إيه» — the one screen: filters and indicators side by side\n'
+                '     (filter-picks.js). Keep these three lines: the section is mounted from here. -->\n'
+                '<div id="fpTop"></div>\n'),
+        'load': ('<script src="./filter-picks.js"></script>\n'
+                 '<script>try{FILTER_PICKS.mountOverview(document.getElementById(\'fpTop\'),'
+                 '{title:\'المنصة بتقول إيه\'});}catch(e){}</script>\n'),
+    },
+    {
+        'page': 'index.html',
         'marker': 'id="fpInd"',
         'anchor': '<div class="indbox" id="indBox"></div>',
         'div': ('<!-- filter-consensus section (filter-picks.js). Keep these three lines: the ranked\n'
