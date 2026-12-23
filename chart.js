@@ -540,6 +540,17 @@ function sortedPats(){
   });
 }
 function patById(id){ for(var i=0;i<PATS.length;i++) if(PATS[i].id===id) return PATS[i]; return null; }
+function focusPattern(id){
+  var arr=S.insts[id]||[]; if(!arr.length||!S.bars) return false;
+  var inst=arr[arr.length-1], v=S.view||defaultView();
+  if(inst.j<v.start||inst.j>v.start+v.count-1){
+    var count=Math.max(20,Math.min(v.count,60));
+    var start=inst.j-Math.round(count*0.62);
+    S.view=clampView({start:start,count:count});
+    return true;
+  }
+  return false;
+}
 function renderPanel(){
   var i, p, list=sortedPats(), html='';
   html+='<button class="prow all'+(S.sel?'':' on')+'" type="button" data-id=""><span class="pn">كل النماذج</span><span class="pg gr">الأحدث على الشارت</span></button>';
@@ -558,8 +569,14 @@ function renderPanel(){
     } else if(s){
       var arr=S.insts[s.id]||[], last=arr.length?arr[arr.length-1]:null, drawn=false;
       for(i=0;i<S.drawings.length;i++) if(S.drawings[i].pat.id===s.id) drawn=true;
-      txt='<b>'+s.ar+'</b> <span class="g '+s.gc+'">'+s.grade+'</span> · <bdi>'+s.n.toLocaleString('en-US')+'</bdi> حالة · فائض <bdi>+'+s.ex.toFixed(2)+'</bdi> نقطة بعد 5 جلسات · <bdi>t '+s.t.toFixed(2)+'</bdi> · النصفين <bdi>+'+s.h1.toFixed(2)+'</bdi>/<bdi>+'+s.h2.toFixed(2)+'</bdi> · '+
-        (drawn?'مرسوم على الشارت':(last?'آخر ظهور '+dAr(S.bars[last.j].d):'مش ظاهر في التاريخ كله'));
+      var head='<b>'+s.ar+'</b> <span class="g '+s.gc+'">'+s.grade+'</span> · <bdi>'+s.n.toLocaleString('en-US')+'</bdi> حالة · فائض <bdi>+'+s.ex.toFixed(2)+'</bdi> نقطة بعد 5 جلسات · <bdi>t '+s.t.toFixed(2)+'</bdi> · النصفين <bdi>+'+s.h1.toFixed(2)+'</bdi>/<bdi>+'+s.h2.toFixed(2)+'</bdi> · ';
+      if(!arr.length){
+        txt=head+'<b style="color:#b3261e">النمط ده مش ظهر على '+esc(S.ticker||'السهم')+' في كل تاريخه ('+((S.bars&&S.bars.length)||0).toLocaleString('en-US')+' جلسة).</b>';
+      } else if(drawn){
+        txt=head+'<b>مرسوم على الشارت</b> · آخر ظهور <bdi>'+dAr(S.bars[last.j].d)+'</bdi>'+(arr.length>1?' · ظهر '+arr.length+' مرة في تاريخ السهم':'');
+      } else {
+        txt=head+'آخر ظهور <bdi>'+dAr(S.bars[last.j].d)+'</bdi>'+(arr.length>1?' · ظهر '+arr.length+' مرة في تاريخ السهم':'');
+      }
     } else {
       txt='<b>كل النماذج</b> · بيرسم أحدث نمطين ظاهرين. دوس على «النماذج» فوق واختار نمط عشان يترسم لوحده وتشوف أرقامه.';
     }
@@ -669,6 +686,7 @@ function loadOlder(){
 }
 function start(tk){
   tk=String(tk||'').toUpperCase(); CUR=tk;
+  if(typeof stopSpeak==='function') stopSpeak();
   if(!IDX) return;
   if(IDX.tickers.indexOf(tk)<0){
     setStatus('مفيش شموع للسهم <b>'+esc(tk)+'</b> في داتا المنصة.');
@@ -735,7 +753,10 @@ if(el('patList')) el('patList').addEventListener('click',function(e){
   S.sel=id?id:null;
   if(id&&S.tf==='W') applyTF('D');
   closePat();
-  if(S.bars){ S.drawings=visibleInstances(); renderRead(); renderPanel(); drawChart(); }
+  if(S.bars){
+    if(S.sel) focusPattern(S.sel);
+    S.drawings=visibleInstances(); renderRead(); renderPanel(); drawChart();
+  }
 });
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closePat(); if(S.fs) exitFS(); } });
 document.addEventListener('pointerdown',function(e){
@@ -840,14 +861,153 @@ function showToast(txt,status){
   w.hidden=false;
   clearTimeout(toastT); toastT=setTimeout(function(){ w.hidden=true; },9000);
 }
-function doAnalyze(){
+/* ---------- تحليل منطوق ---------- */
+var SP0=['صفر','واحد','اتنين','تلاتة','أربعة','خمسة','ستة','سبعة','تمانية','تسعة'];
+var SP10=['عشرة','حداشر','اتناشر','تلتاشر','أربعتاشر','خمستاشر','ستاشر','سبعتاشر','تمنتاشر','تسعتاشر'];
+var SPT=['','عشرة','عشرين','تلاتين','أربعين','خمسين','ستين','سبعين','تمانين','تسعين'];
+var SPH=['','مية','ميتين','تلتمية','أربعمية','خمسمية','ستمية','سبعمية','تمنمية','تسعمية'];
+function sp3(n){
+  var out=[], hh=Math.floor(n/100), r=n%100;
+  if(hh) out.push(SPH[hh]);
+  if(r){
+    if(r<10) out.push(SP0[r]);
+    else if(r<20) out.push(SP10[r-10]);
+    else { var t=Math.floor(r/10), u=r%10; out.push(SPT[t]); if(u) out.push(SP0[u]); }
+  }
+  return out.join(' و');
+}
+function spInt(n){
+  n=Math.round(Math.abs(n));
+  if(n===0) return 'صفر';
+  var parts=[], th=Math.floor(n/1000), rest=n%1000;
+  if(th){ if(th===1) parts.push('ألف'); else if(th===2) parts.push('ألفين'); else parts.push(sp3(th)+' آلاف'); }
+  if(rest) parts.push(sp3(rest));
+  return parts.join(' و');
+}
+function spPrice(x){ var i=Math.floor(x), f=Math.round((x-i)*100); if(f>=100){ i++; f=0; } return spInt(i)+' جنيه'+(f?' و'+spInt(f)+' قرش':''); }
+function spPct(x){ return spInt(Math.round(Math.abs(x)))+' في المية'; }
+function maAt(arr,n,i){ if(i<n-1) return null; var s=0,k; for(k=i-n+1;k<=i;k++) s+=arr[k]; return s/n; }
+function analysisData(){
+  var b=S.bars; if(!b||b.length<25) return null;
+  var n=b.length, last=b[n-1], prev=b[n-2]||last, i, k;
+  var c=last.c, chg=c-prev.c, chp=prev.c?(chg/prev.c*100):0;
+  var win=Math.min(250,n), hi=-Infinity, hiDate='';
+  for(i=n-win;i<n;i++){ if(b[i].h>hi){ hi=b[i].h; hiDate=b[i].d; } }
+  var drop=hi>0?((hi-c)/hi*100):0;
+  var closes=b.map(function(x){return x.c});
+  var mas=[{n:20,v:maAt(closes,20,n-1)},{n:50,v:maAt(closes,50,n-1)},{n:100,v:maAt(closes,100,n-1)},{n:200,v:maAt(closes,200,n-1)}];
+  var ma20=mas[0].v, closest=null, cd=Infinity;
+  for(i=0;i<mas.length;i++){ if(mas[i].v!=null){ var d=Math.abs(c-mas[i].v); if(d<cd){ cd=d; closest=mas[i]; } } }
+  var lo=Infinity, hi20=-Infinity;
+  for(i=n-20;i<n;i++){ if(b[i].l<lo) lo=b[i].l; if(b[i].h>hi20) hi20=b[i].h; }
+  var pos=(hi20>lo)?((c-lo)/(hi20-lo)*100):50;
+  var vToday=last.v, v20=maAt(b.map(function(x){return x.v||0}),20,n-1), v60=maAt(b.map(function(x){return x.v||0}),60,n-1);
+  var maxLow=-Infinity, minHigh=Infinity;
+  for(i=n-20;i<n;i++){ if(b[i].l>maxLow) maxLow=b[i].l; if(b[i].h<minHigh) minHigh=b[i].h; }
+  return {c:c,chg:chg,chp:chp,hi:hi,hiDate:hiDate,drop:drop,ma20:ma20,closest:closest,lo:lo,hi20:hi20,pos:pos,vToday:vToday,v20:v20,v60:v60,maxLow:maxLow,minHigh:minHigh,n:n};
+}
+function analysisText(){
+  var d=analysisData();
+  if(!d) return {txt:'مفيش داتا كفاية للتحليل.', spk:'مفيش داتا كفاية للتحليل.'};
+  var txt=[], spk=[];
+  var tf=tfAr();
+  txt.push(S.ticker+' — '+tf+' — '+f2(d.c));
+  spk.push(S.ticker+'، فريم '+tf+'.');
+  // 1) price + change + move from peak
+  var up=d.chg>=0;
+  txt.push('آخر سعر '+f2(d.c)+'، '+(up?'على '+f2(Math.abs(d.chg)):'نازل '+f2(Math.abs(d.chg)))+' ('+(up?'+':'−')+Math.abs(d.chp).toFixed(2)+'%).');
+  spk.push('آخر سعر '+spPrice(d.c)+'، '+(up?'زاد ':'نزل ')+spPrice(Math.abs(d.chg))+'، يعني '+spPct(d.chp)+(up?' طلوع':' هبوط')+'.');
+  txt.push('نازل '+d.drop.toFixed(1)+'% من قمته '+dAr(d.hiDate)+' ('+f2(d.hi)+').');
+  spk.push('السهم نازل '+spPct(d.drop)+' من قمته اللي كانت في '+dAr(d.hiDate)+'.');
+  // 2) moving averages
+  if(d.ma20!=null){
+    var above=d.c>=d.ma20;
+    txt.push((above?'فوق':'تحت')+' متوسط ٢٠ ('+f2(d.ma20)+')'+(d.closest&&d.closest.n!==20?'، وأقرب متوسط ليه متوسط '+d.closest.n+' ('+f2(d.closest.v)+')':', وأقرب متوسط ليه هو نفسه')+'.');
+    spk.push((above?'السعر فوق':'السعر تحت')+' متوسط عشرين جلسة، وأقرب متوسط ليه هو متوسط '+spInt(d.closest?d.closest.n:20)+' جلسة.');
+  }
+  // 3) 20-session range position
+  txt.push('جوّه مدى آخر ٢٠ جلسة ('+f2(d.lo)+' – '+f2(d.hi20)+') عند '+d.pos.toFixed(0)+'% من المدى.');
+  spk.push('في آخر عشرين جلسة السعر عند '+spPct(d.pos)+' من المدى، بين '+spPrice(d.lo)+' و'+spPrice(d.hi20)+'.');
+  // 4) volume
+  if(d.vToday>0&&d.v20>0){
+    var r=d.vToday/d.v20, lvl = r<0.7?'ضعيف':(r>1.5?'عالي':'طبيعي');
+    txt.push('الفوليوم النهاردة '+Math.round(r*100)+'% من متوسط ٢٠ جلسة ('+lvl+')'+(d.v60>0?'، و'+Math.round(d.vToday/d.v60*100)+'% من متوسط ٦٠':'' )+'.');
+    spk.push('الفوليوم النهاردة '+spPct(r*100)+' من متوسط عشرين جلسة، يعني '+lvl+(d.v60>0?'، و'+spPct(d.vToday/d.v60*100)+' من متوسط ستين جلسة':'')+'.');
+  } else {
+    txt.push('فوليوم الجلسة الأخيرة مش متاح في الداتا.');
+    spk.push('فوليوم الجلسة الأخيرة مش متاح في الداتا.');
+  }
+  // pattern
+  var p=S.sel?patById(S.sel):null;
+  if(p){
+    txt.push('النمط: '+p.ar+'، درجة '+p.grade+'، '+p.n.toLocaleString('en-US')+' حالة، فائض +'+p.ex.toFixed(2)+' نقطة، t '+p.t.toFixed(2)+'.');
+    spk.push('النمط المختار '+p.ar+'، درجته '+p.grade+'، عدد حالاته '+spInt(p.n)+'، وفايضه '+spPrice(p.ex)+' بعد خمس جلسات.');
+  } else {
+    txt.push('مفيش نمط مختار.');
+    spk.push('مفيش نمط مختار.');
+  }
+  // levels
+  txt.push('المستويات: أعلى قاع في ٢٠ جلسة '+f2(d.maxLow)+'، وأوطى قمة '+f2(d.minHigh)+'، والسعر '+(d.c>=d.maxLow&&d.c>=d.minHigh?'فوق الاتنين':(d.c>=d.maxLow?'فوق أعلى قاع وتحت أوطى قمة':(d.c>=d.minHigh?'تحت أعلى قاع وفوق أوطى قمة':'تحت الاتنين')))+'.');
+  spk.push('المستويات: أعلى قاع في عشرين جلسة '+spPrice(d.maxLow)+'، وأوطى قمة '+spPrice(d.minHigh)+'، والسعر '+(d.c>=d.maxLow&&d.c>=d.minHigh?'فوق الاتنين':(d.c>=d.maxLow?'فوق أعلى قاع وتحت أوطى قمة':'تحت أعلى قاع وفوق أوطى قمة'))+'.');
+  return {txt:txt.join(' '), spk:spk.join(' ')};
+}
+var SPK={on:false,u:null,voice:null};
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return null;
+  var vs=speechSynthesis.getVoices()||[];
+  if(!vs.length) return null;
+  var eg=[], ar=[];
+  for(var i=0;i<vs.length;i++){ var l=(vs[i].lang||'').toLowerCase(); if(l.indexOf('ar-eg')===0) eg.push(vs[i]); else if(l.indexOf('ar')===0) ar.push(vs[i]); }
+  return eg[0]||ar[0]||null;
+}
+function syncAnBtn(){
+  var on=SPK.on;
+  var a=el('anBtn'), b=el('fsAn');
+  if(a){ a.textContent=on?'وقف ■':'تحليل 🔊'; a.classList.toggle('on',on); }
+  if(b){ b.textContent=on?'وقف ■':'تحليل 🔊'; b.classList.toggle('on',on); }
+}
+function stopSpeak(){
+  try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+  SPK.on=false; SPK.u=null; syncAnBtn();
+}
+function speakAnalysis(){
+  var A=analysisText();
+  if(!('speechSynthesis' in window)){ showToast(A.txt,'مفيش صوت عربي على الجهاز'); return; }
+  var v=pickVoice();
+  if(!v){
+    // الأصوات بتوصل متأخرة في كروم — نستنى مرة واحدة
+    setTimeout(function(){
+      var v2=pickVoice();
+      if(!v2){ console.log('[voice] none'); showToast(A.txt,'مفيش صوت عربي على الجهاز'); return; }
+      startSpeak(A,v2);
+    },350);
+    return;
+  }
+  startSpeak(A,v);
+}
+function startSpeak(A,v){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  var u=new SpeechSynthesisUtterance(A.spk);
+  u.voice=v; u.lang=v.lang||'ar-EG'; u.rate=0.95; u.pitch=1;
+  u.onend=function(){ SPK.on=false; syncAnBtn(); };
+  u.onerror=function(){ SPK.on=false; syncAnBtn(); };
+  SPK.u=u; SPK.on=true; SPK.voice=v;
+  console.log('[voice] '+(v.name||'')+' | '+v.lang+' | rate 0.95 | chars '+A.spk.length);
+  showToast(A.txt, 'بيتكلم بصوت '+(v.lang||'ar'));
+  try{ speechSynthesis.speak(u); }catch(e){ SPK.on=false; showToast(A.txt,'مفيش صوت عربي على الجهاز'); }
+  syncAnBtn();
+}
+function toggleSpeak(){ if(SPK.on) stopSpeak(); else speakAnalysis(); }
+function doCopy(){
   var t=analysisLine();
   copyText(t).then(function(ok){ showToast(t, ok?'اتنسخ ✓':'دوس «انسخ»'); });
 }
-if(el('anBtn')) el('anBtn').addEventListener('click',doAnalyze);
-if(el('fsAn')) el('fsAn').addEventListener('click',doAnalyze);
-if(el('toastCp')) el('toastCp').addEventListener('click',function(){ var t=el('toastTxt').textContent; copyText(t).then(function(ok){ el('toastSt').textContent=ok?'اتنسخ ✓':'مقدرتش أنسخ'; }); });
-if(el('toast')) el('toast').addEventListener('click',function(e){ if(e.target.id!=='toastCp'){ el('toast').hidden=true; } });
+if(el('anBtn')) el('anBtn').addEventListener('click',toggleSpeak);
+if(el('fsAn')) el('fsAn').addEventListener('click',toggleSpeak);
+if(el('anCopy')) el('anCopy').addEventListener('click',doCopy);
+if(el('fsAnCopy')) el('fsAnCopy').addEventListener('click',doCopy);
+window.addEventListener('pagehide',stopSpeak);
+document.addEventListener('visibilitychange',function(){ if(document.hidden) stopSpeak(); });
 if(el('tfW')) el('tfW').addEventListener('click',function(){ applyTF('W'); });
 if(el('tfD')) el('tfD').addEventListener('click',function(){ applyTF('D'); });
 if(el('tf4H')) el('tf4H').addEventListener('click',function(){ applyTF('4H'); });

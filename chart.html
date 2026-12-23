@@ -123,6 +123,7 @@ body.fs-open{overflow:hidden}
 .fschips[hidden]{display:none}
 .chip.an{border-color:#26a69a;background:#eef7f4;color:#0f6b5c}
 .chip.an:active{background:#dcefe9}
+.chip.an.on{background:#0f6b5c;color:#fff;border-color:#0f6b5c}
 .toast{position:fixed;left:10px;right:10px;bottom:14px;z-index:1200;background:#1e222d;color:#e8eaed;border:1px solid #2a2e39;border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px}
 .toast[hidden]{display:none}
 .toast span{flex:1;min-width:0;text-align:center;font-weight:700;font-size:15px;user-select:text;-webkit-user-select:text}
@@ -172,7 +173,8 @@ body.fs-open{overflow:hidden}
   <div class="tools2">
     <button class="chip q on" id="tTurtle" aria-pressed="true">قنوات السلاحف 20/10</button>
     <button class="chip q pat" id="tPats" type="button" aria-haspopup="listbox" aria-expanded="false" title="قايمة النماذج المتقاسة">النماذج ▾</button>
-    <button class="chip q an" id="anBtn" type="button" title="جهّز سطر التحليل (الكود + الفريم) وانسخه">تحليل ⧉</button>
+    <button class="chip q an" id="anBtn" type="button" title="اسمع تحليل الشارت بالصوت">تحليل 🔊</button>
+    <button class="chip q" id="anCopy" type="button" title="انسخ سطر التحليل (الكود + الفريم)">انسخ ⧉</button>
   </div>
 
   <div class="tv" id="tv">
@@ -196,7 +198,8 @@ body.fs-open{overflow:hidden}
     <div class="fschips" id="fsChips" hidden>
       <button class="chip q on" id="fsTurtle" type="button">قنوات السلاحف 20/10</button>
       <button class="chip q" id="fsPats" type="button" aria-haspopup="listbox">النماذج ▾</button>
-      <button class="chip q an" id="fsAn" type="button" title="جهّز سطر التحليل وانسخه">تحليل ⧉</button>
+      <button class="chip q an" id="fsAn" type="button" title="اسمع تحليل الشارت بالصوت">تحليل 🔊</button>
+      <button class="chip q" id="fsAnCopy" type="button" title="انسخ سطر التحليل">انسخ ⧉</button>
     </div>
     <div class="cwrap">
       <canvas id="cv"></canvas>
@@ -226,7 +229,7 @@ body.fs-open{overflow:hidden}
   </div>
 </div>
 <div class="toast" id="toast" hidden><span id="toastTxt" dir="auto"></span><b id="toastSt"></b><button id="toastCp" type="button">انسخ</button></div>
-<script>window.__BUILD="20261223-2205";</script>
-<script src="chart.js?v=20261223-2205"></script>
+<script>window.__BUILD="20261223-2240";</script>
+<script src="chart.js?v=20261223-2240"></script>
 </body>
 </html>
