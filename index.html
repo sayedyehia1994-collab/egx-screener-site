@@ -898,7 +898,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     var also=(st.also&&st.also.length)?('<div class="fs-also">'+esc(st.also.join(' · '))+'</div>'):'';
     var sym=encodeURIComponent('EGX:'+st.ticker);
     var badge=st.strong_combo?('<em class="fs-b">'+(BADGE||'تركيبة قوية')+'</em>'):'';
-    return '<div class="fs-r"><a class="fs-tk" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol='+sym+'">'
+    var lg=(typeof window.__logoHTML==='function')?window.__logoHTML({tick:st.ticker}):'';
+    return '<div class="fs-r">'+lg+'<a class="fs-tk" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol='+sym+'">'
       +esc(st.ticker)+'</a>'+badge+'<div class="fs-why">'+why+'</div>'+also+'</div>';
   }
   function sec(s,cap){
@@ -914,6 +915,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     }
     return out+'</div>';
   }
+  function loadFS(){
   fetch('filters-shortlist.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
     if(!d) return;
     var host=document.getElementById('fsBody');
@@ -939,6 +941,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       });
     });
   }).catch(function(){});
+  }
+  loadFS();
+  window.addEventListener('egx-logos-ready',function(){ try{ loadFS(); }catch(e){} });
 })();
 </script>
 
@@ -1832,6 +1837,7 @@ function logoHTML(r){
   return '<span class="lg"><img alt="" loading="lazy" src="'+loc+'" onload="this.nextElementSibling.style.visibility=\'hidden\'" '+
     'onerror="this.style.display=\'none\'">'+ico+'</span>';
 }
+try{ window.__logoHTML=logoHTML; }catch(e){}
 
 function failDetail(r){
   if(!r.traded) return 'ما تداولش في الجلسة';
@@ -3912,7 +3918,7 @@ function applyView(name){
   });
   document.documentElement.setAttribute('data-view',name);
   var fsb=document.getElementById('fsBlock');
-  if(fsb) fsb.style.display=(name==='list')?'':'none';
+  if(fsb) fsb.style.display=(name==='list'||name==='va')?'':'none';
   try{
     if(name==='ind'){ STATE.indOpen=true; renderInd(); }
     else if(name==='va'){ renderVA(); }
