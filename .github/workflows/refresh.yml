@@ -77,8 +77,16 @@ jobs:
         run: |
           # --previous: a name that carried a series last run and comes back empty now is
           # a fetch failure, not a delisting (GTWL left the panel exactly this way).
-          python3 scripts/build-panel.py --tickers-file /tmp/tickers.txt --out /tmp/panel.csv.gz \
-            --cache-dir /tmp/raw --previous ohlc.json --skips-out panel-skips.json
+          # Yahoo answers 404 intermittently for names it does serve, and such a name trips
+          # LOST_SERIES and kills the run: that is how run 31 died on a session where nothing
+          # in the chain had changed. One retry, 20s later, absorbs that noise; the guard is
+          # still fatal after the retry, so a real delisting stops the chain. The retry reuses
+          # /tmp/raw, so only the names that failed are fetched again.
+          build_panel() {
+            python3 scripts/build-panel.py --tickers-file /tmp/tickers.txt --out /tmp/panel.csv.gz \
+              --cache-dir /tmp/raw --previous ohlc.json --skips-out panel-skips.json
+          }
+          build_panel || { echo "panel build failed; retrying once in 20s (transient source 404s)" >&2; sleep 20; build_panel; }
 
       - name: Fetch the session tape from the scanner
         run: python3 scripts/fetch_scan.py --out /tmp/scan.json
