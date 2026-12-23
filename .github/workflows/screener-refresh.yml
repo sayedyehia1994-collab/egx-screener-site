@@ -1,0 +1,51 @@
+name: Screener refresh
+
+# The screener tab needs the whole EGX tape in one file, fresher than the daily
+# session chain: a filter tool that shows yesterday's price is worse than no filter.
+# One scanner request per run, so the rate on TradingView is a single request every
+# half hour during the session, plus one after the close and one before the open.
+#
+# 08:00-12:59 UTC = 10:00-14:59 Cairo in winter: the EGX session, on the delayed feed.
+# 13:05 UTC = 15:05 Cairo, after the close, so the last print of the day is the one kept.
+# 03:20 UTC = 05:20 Cairo, before the open, so the day starts on the previous close.
+#
+# The script writes nothing when the numbers are unchanged, so a quiet half hour
+# commits nothing. This workflow never touches index.html or the session files.
+on:
+  schedule:
+    - cron: '*/30 8-12 * * 0-4'
+    - cron: '5 13 * * 0-4'
+    - cron: '20 3 * * 0-4'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: screener
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch the EGX tape for the screener
+        run: python3 scripts/fetch-screener.py --out screener.json --names names_ar.json
+
+      - name: Commit when the numbers moved
+        run: |
+          if git diff --quiet -- screener.json; then
+            echo "screener: unchanged, nothing to commit"
+            exit 0
+          fi
+          git config user.name "screener-refresh"
+          git config user.email "actions@users.noreply.github.com"
+          git add screener.json
+          git commit -m "screener: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
