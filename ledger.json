@@ -463,6 +463,8 @@
    "n": 3,
    "resolved": 0,
    "rate_pct": null,
+   "rate_visible": false,
+   "min_resolved_to_show": 10,
    "excess_mean_pct": 0.63,
    "mark_mean_pct": 1.02,
    "mark_median_pct": 1.54,
@@ -480,12 +482,14 @@
    "NOT_ARMED": 3,
    "n": 8,
    "resolved": 1,
-   "rate_pct": 100.0
+   "rate_pct": 100.0,
+   "rate_visible": false,
+   "min_resolved_to_show": 10
   },
   "overlap_ticks": [
    "SUGR",
    "ZEOT"
   ]
  },
- "updated_at": "2026-12-23T15:21:24+02:00"
+ "updated_at": "2026-12-23T15:23:04+02:00"
 }
