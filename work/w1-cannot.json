@@ -1,0 +1,694 @@
+{
+ "QfUGnklP": {
+  "reason": "السكربت يقول صراحة إنه أداة قراءة شارت ولا يعطي إشارات دخول",
+  "name": "DTS - Smart Money Concept"
+ },
+ "BbKjI2Pa": {
+  "reason": "خريطة هيكل ومناطق، بلا شرط دخول في الكود",
+  "name": "BeSight - Smart Money Concept"
+ },
+ "qaZmnpJz": {
+  "reason": "السكربت يقول صراحة إنه لا يصدر إشارات دخول",
+  "name": "Counter-Trend Targets + SMC"
+ },
+ "II3KjUIJ": {
+  "reason": "يرسم مستويات فقط ولا يقول ماذا تفعل",
+  "name": "Liquidity Ledger [JACKALGO]"
+ },
+ "YwbALOLe": {
+  "reason": "عرض مستويات دعم ومقاومة، بلا إشارة",
+  "name": "Low and High Resistance Liquidity"
+ },
+ "oZ5SYtbA": {
+  "reason": "كشف مناطق فقط، بلا شرط دخول في الكود",
+  "name": "Xces' combined order blocks"
+ },
+ "y8wMZ7p5": {
+  "reason": "خريطة امتصاص فقط، بلا إشارة دخول",
+  "name": "Absorption & Initiative Map [JACKALGO]"
+ },
+ "nlMoFg4q": {
+  "reason": "عرض مناطق عرض وطلب وفجوات، بلا إشارة",
+  "name": "Dawn Supply & Demand | Imbalance Zones"
+ },
+ "TTrQ3yIl": {
+  "reason": "إشارته تحتاج درجة جاذبية مركبة غير قابلة للنقل بأمانة",
+  "name": "Liquidity Gravity Heatmap"
+ },
+ "UW768Adq": {
+  "reason": "بروفايل حجمي للعرض فقط",
+  "name": "SGT Volume Profile"
+ },
+ "eglx6aEz": {
+  "reason": "يحتاج اختيار نطاق يدوي على الشارت",
+  "name": "TPO + Volume Profile Fixed Range"
+ },
+ "vmZDsDO7": {
+  "reason": "خريطة تصفية للكريبتو تحتاج بيانات بورصات، وخارج نطاق الأسهم",
+  "name": "AA Frequency Liquidity Radar"
+ },
+ "VKa2y1mg": {
+  "reason": "يرسم بلوكات الأوامر فقط، بلا إشارة دخول",
+  "name": "Better Order Blocks"
+ },
+ "ygsmxMuV": {
+  "reason": "مستويات سيولة خارجية فقط، بلا إشارة",
+  "name": "External Liquidity Pro - Jay V1"
+ },
+ "zPeCl8E0": {
+  "reason": "يحتاج ميزانيات بنوك مركزية من خارج الشارت",
+  "name": "Global Liquidity Index (GLI) | yntrs"
+ },
+ "YRRvFKQ4": {
+  "reason": "يحتاج أن يضع المستخدم نقطتي A وB بنفسه",
+  "name": "Pat Ink Anchored Fibonacci: Own Anchors, Golden Pocket, Targets"
+ },
+ "FlyVOoZg": {
+  "reason": "يحتاج نمط يختاره المستخدم بنفسه من الشارت",
+  "name": "Pattern Matcher V4.2 - Major Swings + FVG"
+ },
+ "W7cFSZOO": {
+  "reason": "عرض مناطق اختلال فقط، بلا إشارة",
+  "name": "PROBE Fresh Imbalance Zones | Quarterly Theory FVG, IFVG & BPR"
+ },
+ "MJ82wntX": {
+  "reason": "قواعد إدارة تداول شخصية، لا إشارة سوقية",
+  "name": "Prop Circuit Breaker"
+ },
+ "Q26p0qLp": {
+  "reason": "مستويات افتتاح جلسات نيويورك، لا معنى لها على شمعة يومية للبورصة المصرية",
+  "name": "SMC Openings"
+ },
+ "Nbuylk7G": {
+  "reason": "خريطة مدى متوقع، السكربت يقول إنه لا يعطي إشارات",
+  "name": "Expected Range Map"
+ },
+ "fsuwwORA": {
+  "reason": "لوحة تسع نقاط، لا شرط دخول واحد",
+  "name": "FibAlgo - Wyckoff Nine Tests"
+ },
+ "aPNVgKvJ": {
+  "reason": "السكربت يقول صراحة إنه بلا إشارات شراء أو بيع",
+  "name": "Range DNA"
+ },
+ "mcc6RLml": {
+  "reason": "بطاقة احتمالات للمناطق، بلا شرط دخول",
+  "name": "Support & Resistance Probability Zones [FXMANS]"
+ },
+ "31bKNJU9": {
+  "reason": "عرض مناطق دعم ومقاومة",
+  "name": "Support & Resistance Zones [AshiAlgo]"
+ },
+ "0E73rAmO": {
+  "reason": "يرسم خطوط ترند فقط، بلا إشارة",
+  "name": "Auto Multi-Trendline Matrix PRO"
+ },
+ "C3DncyFB": {
+  "reason": "عرض مناطق مع نسبة ثبات، بلا إشارة دخول",
+  "name": "Fortress Zones S/R [JACKALGO]"
+ },
+ "DJLKU0PZ": {
+  "reason": "عرض مستويات دعم ومقاومة فقط",
+  "name": "Support and Resistance Levels with Breaks - Modified"
+ },
+ "X7Dohim0": {
+  "reason": "بطاقة تقييم للمناطق، بلا إشارة دخول",
+  "name": "Support and Resistance Scorecard [Quantum Algo]"
+ },
+ "t51m9Maz": {
+  "reason": "إحصاءات نظام تقلب، بلا إشارة",
+  "name": "Volatility Regime - Forward Range Statistics [Dots3Red]"
+ },
+ "jhXQ4dtR": {
+  "reason": "مستويات وسياق تقلب، بلا إشارة",
+  "name": "Adara Volatility & Key Levels Strip"
+ },
+ "KujqyxPG": {
+  "reason": "يرسم شبكات فيبوناتشي فقط",
+  "name": "Fibonacci Grid Detection"
+ },
+ "Y2dvw2Et": {
+  "reason": "يحتاج فوليوم داخل الجلسة لكل ساعة",
+  "name": "Heavy Print Zones [JACKALGO]"
+ },
+ "gDL9uIBu": {
+  "reason": "خريطة نطاق فقط، بلا إشارة",
+  "name": "Major Range Extremes [MarkitTick]"
+ },
+ "Pt62kgR6": {
+  "reason": "السكربت يقول صراحة: بلا إشارات شراء أو بيع",
+  "name": "Pat Ink RSI: Clean Divergences, Adaptive Zones and Panel"
+ },
+ "Fq134Fo6": {
+  "reason": "يرسم خطوط ترند فقط",
+  "name": "Trendline Detector"
+ },
+ "08cPdSyd": {
+  "reason": "مستويات يدوية لعملة رقمية، خارج نطاق الأسهم",
+  "name": "XRP Key Levels Projection: $0.60 to $1.30"
+ },
+ "822pO6I4": {
+  "reason": "حزمة عرض متعددة الأجزاء، بلا شرط دخول واحد",
+  "name": "All-in-One: Structure, ALMA, Daily Levels, LSB"
+ },
+ "z3NpajqK": {
+  "reason": "قياس انحراف توزيع الشمعة، بلا إشارة",
+  "name": "Candle Range Allocation Drift [Pineify]"
+ },
+ "q6l3c7Mr": {
+  "reason": "مكتبة دوال فيبوناتشي، بلا إشارة",
+  "name": "ClosedBarFib"
+ },
+ "DOaDDnRQ": {
+  "reason": "عرض مستويات البيفوت، بلا إشارة",
+  "name": "CPR with Hit Statistics: How Often Price Reaches Each Level"
+ },
+ "p9WGDpTN": {
+  "reason": "إحصاءات أيام الأسبوع، بلا إشارة",
+  "name": "Day-of-Week Range Profile"
+ },
+ "74kIi67r": {
+  "reason": "رسم هندسي، بلا إشارة",
+  "name": "Fib Spiral Cosmos"
+ },
+ "NgUIOUIH": {
+  "reason": "تصنيف الشمعة داخل فيبو، بلا إشارة",
+  "name": "FibAlgo - Closed-Candle Fib Zone Lite"
+ },
+ "SAkXQxSX": {
+  "reason": "مستويات تقويمية (افتتاح أسبوع ومدى الاثنين)",
+  "name": "Keel Weekly Open & Monday Range"
+ },
+ "KOpvaTkU": {
+  "reason": "لوحة تحيز متعددة الأطر، بلا شرط دخول",
+  "name": "Nested Structure Levels and Bias Panel"
+ },
+ "EfMLnvng": {
+  "reason": "يحتاج جلسة ليلية/نهارية غير موجودة في البورصة المصرية",
+  "name": "Overnight Gap & Range Analyzer [NQFINT]"
+ },
+ "cJzR2SWy": {
+  "reason": "عرض مستويات بيفوت، بلا إشارة",
+  "name": "Pivot Points Classic, Camarilla, Fibonacci  [LunqFX]"
+ },
+ "TpYLxeOZ": {
+  "reason": "نوافذ زمنية لتفادي التداول، بلا إشارة",
+  "name": "PW - No-Trade Ranges"
+ },
+ "roJPJwBi": {
+  "reason": "مخروط نطاق داخل الجلسة، بلا إشارة",
+  "name": "Range Projection Cone [Badr Edge]"
+ },
+ "0GMBE4Pb": {
+  "reason": "يحتاج حمولة نصية من إضافة متصفح خارجية",
+  "name": "RS Levels"
+ },
+ "5QYtHorM": {
+  "reason": "مستويات انحراف معياري حول الافتتاح، بلا إشارة",
+  "name": "VANTA DOL + Quant Key Levels"
+ },
+ "2th9uQft": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Aggregated POC"
+ },
+ "9P4WtB33": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Footprint Candle POC - Per Candle POC & Value Area"
+ },
+ "5bAI844g": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "R3D Time Range Line Indicator"
+ },
+ "1Vj7sOnG": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Traditional Pivots + Fib Levels in Every Range"
+ },
+ "s7a3NOsH": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "VWAP 5 Bands Monday to Friday with Intermediate Levels"
+ },
+ "COdUqc0Q": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Live Higher-Timeframe EMAs"
+ },
+ "BUKzWxyD": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Non-Repainting MTF Trend & ATR Band Monitor [VolIndex Lab]"
+ },
+ "ZdFviHjS": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Technical Ratings Multi-Timeframe Heatmaps [TrendAdvantage]"
+ },
+ "HPfH3OLj": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Clean Path % [WerattanFX]"
+ },
+ "6I7Q7Izk": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Gap Fill Reality [TWC]"
+ },
+ "zJVytW7y": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Historical Gap Fill Statistics [NQFINT]"
+ },
+ "CbEikg5f": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "KacangKuaci - Daily MAs + EPS Table + Volume"
+ },
+ "lyvWhq87": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "ORB Volume Confirmation Lite"
+ },
+ "z5Vz5mTo": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Project Alpha - Flow"
+ },
+ "t8qpgAH2": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "PW - Four Time Lines | 5m"
+ },
+ "rCfa1XXH": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Rolling 60-Minute VWAP"
+ },
+ "nDQCdM9G": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Session Volatility & ATR Risk Matrix"
+ },
+ "kXeg5pZZ": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Swag Initial Balance (IB) & Extensions [09:30-10:30 ET]"
+ },
+ "IjNQsI0b": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "TM Trace"
+ },
+ "E15NBfYz": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Trend Matrix: 12 Frameworks"
+ },
+ "KirozYTi": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Volatility Regime Meter [TWC]"
+ },
+ "8jJXHA0G": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "VWAP Dev Bands by Scott Taylor"
+ },
+ "6qJiciOy": {
+  "reason": "مش قاعدة دخول: أداة عرض أو مستويات أو إحصاء، مفيش شرط دخول في السكربت",
+  "name": "Weekly Daily Separator"
+ },
+ "hWz83Wcf": {
+  "reason": "شرط الدخول محصور في ساعات نيويورك، والبورصة المصرية بتتداول ١٠:٠٠–١٤:٣٠ القاهرة يعني ٠٣:٠٠–٠٧:٣٠ نيويورك، فمفيش شمعة مصرية جوه النافذة دي",
+  "name": "9 / 21 EMA Crossover"
+ },
+ "UOcedSqK": {
+  "reason": "شرط الدخول محصور في ساعات نيويورك، والبورصة المصرية بتتداول ١٠:٠٠–١٤:٣٠ القاهرة يعني ٠٣:٠٠–٠٧:٣٠ نيويورك، فمفيش شمعة مصرية جوه النافذة دي",
+  "name": "KISHAN REVERSAL"
+ },
+ "SIjbdVlq": {
+  "reason": "شرط الدخول محصور في ساعات نيويورك، والبورصة المصرية بتتداول ١٠:٠٠–١٤:٣٠ القاهرة يعني ٠٣:٠٠–٠٧:٣٠ نيويورك، فمفيش شمعة مصرية جوه النافذة دي",
+  "name": ": SMT Divergence Multi-Scale + HTF FVG (Candle Laser & Swing SMT"
+ },
+ "ZSLzPJBh": {
+  "reason": "شرط الدخول محصور في ساعات نيويورك، والبورصة المصرية بتتداول ١٠:٠٠–١٤:٣٠ القاهرة يعني ٠٣:٠٠–٠٧:٣٠ نيويورك، فمفيش شمعة مصرية جوه النافذة دي",
+  "name": "Volume Profile Breakout"
+ },
+ "7ln6K2Nb": {
+  "reason": "شرط الدخول محصور في ساعات نيويورك، والبورصة المصرية بتتداول ١٠:٠٠–١٤:٣٠ القاهرة يعني ٠٣:٠٠–٠٧:٣٠ نيويورك، فمفيش شمعة مصرية جوه النافذة دي",
+  "name": "Session Anchored VWAP + iFVG by Scott Taylor"
+ },
+ "3trbTojd": {
+  "reason": "تنبيه على لمس مستوى، من غير اتجاه دخول",
+  "name": "Camarilla Pivots & Dual VWAP"
+ },
+ "aZRDqRmh": {
+  "reason": "تنبيه على لمس مستوى، من غير اتجاه دخول",
+  "name": "Mike Fichard Opening Gap Classes"
+ },
+ "bcIGaobW": {
+  "reason": "تنبيه على لمس مستوى، من غير اتجاه دخول",
+  "name": "Session+Key Levels,Killzones,PDH/PDL,EQ, Opens,NWOG,EQH/L,IPDA"
+ },
+ "CYFUgrOE": {
+  "reason": "تنبيه على لمس مستوى، من غير اتجاه دخول",
+  "name": "Candle Beauty Phi - Golden Ratio Magnets"
+ },
+ "JWtkEryE": {
+  "reason": "محتاج بيانات جوه الشمعة: request.security_lower_tf بيبني المسار داخل الشمعة، وعلى الشمعة اليومية السكربت نفسه بيقول إنه مبيطلعش إشارات",
+  "name": "Candle Heartbeat [SoberLine]"
+ },
+ "5sc4XveS": {
+  "reason": "إحصاء وصفي: بيحسب معدل الانعكاس الشرطي جوه نافذة متحركة، والتنبيهات على تغيّر حالة الانحراف بين مجموعتين، مفيش شرط دخول",
+  "name": "Scale Conditioned Reversal Matrix [Pineify]"
+ },
+ "VvPfnc1D": {
+  "reason": "إحصاء وصفي: بيقسّم تغيّر المسافة المطبّعة على ATR بين مكوّن السعر ومكوّن المقياس، والسكربت نفسه بيقول إن الإحصاءات دي مش توقعات ولا إشارات دخول",
+  "name": "Price Distance Scale Attribution [Pineify]"
+ },
+ "wbCmAd32": {
+  "reason": "حد بيانات مش اختيار نقل: القاعدة كلها نسبة السهم لمؤشر مرجعي (SPY أو قطاع)، واللوحة عندنا ٢١٠ سهم مصري ومفيش سلسلة مؤشر جنبهم",
+  "name": "Rally - Relative Strength vs Index [CUAT]"
+ },
+ "NyAyrw41": {
+  "reason": "إحصاء وصفي: بيصنّف خطوات الإغلاق ويقارن عدّ الاتجاهات بمساهمة الحركة جوه نافذة مكتملة، والسكربت نفسه بيقول إن المخرجات وصف تحليلي مش توقعات",
+  "name": "Directional Activity Occupancy Map [Pineify]"
+ },
+ "KOFpIeB7": {
+  "reason": "مؤشر عرض مش قاعدة: المؤلف بيقول في وصف السكربت صراحة إنه مفيش إشارات شراء أو بيع؛ اللي فيه رسم MACD وأشرطة تطرف ودايفرجنس وتنبيهات على تقاطع MACD، مفيش شرط دخول",
+  "name": "Pat Ink MACD: Zero-Lag, Adaptive Bands, Clean Divergence"
+ },
+ "nW5oGfdO": {
+  "reason": "السكربت كله مبني على جلسات زمنية جوه اليوم (صناديق كيل زون من 20:00 و02:00 و09:30 وغيرها) ومحتاج شموع دقايق؛ على شموع يومية مفيش جلسة جوه الشمعة فمفيش إشارة تتقاس",
+  "name": "ICT Killzones + Pivots [TFO]"
+ },
+ "RQnLfaNE": {
+  "reason": "المصدر مش متاح: المؤلف قافل الكود، وصفحة السكربت بترفض قراءة النص (401). مفيش وصف تفصيلي كفاية أقيس منه، ومش هخترع شرط دخول",
+  "name": "Swing high low support & resistance"
+ },
+ "G8b8t2er": {
+  "reason": "المصدر مش متاح: المؤلف قافل الكود، وصفحة السكربت بترفض قراءة النص (401). مفيش نص أقيس منه ومش هخترع شرط دخول",
+  "name": "FVG (Nephew_Sam_)"
+ },
+ "PmIP7HAZ": {
+  "reason": "المصدر مش متاح: المؤلف قافل الكود (401). مفيش نص أقيس منه ومش هخترع شرط",
+  "name": "Market Structure BOS/CHOCH/MSB/FVG/OB/BB (Nephew_Sam_)"
+ },
+ "aZACDmTC": {
+  "reason": "بيرسم صناديق بس (Order Block / FVG / Rejection Block / BOS / Premium-Discount / حجم عالي): مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر، فمفيش إشارة تتقاس",
+  "name": "Super OrderBlock / FVG / BoS Tools by makuchaku & eFe"
+ },
+ "eXUYLaGv": {
+  "reason": "بيرسم خطوط اتجاه ومقاومة بس (Trend Lines v2): مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر، فمفيش إشارة تتقاس",
+  "name": "Trend Lines v2"
+ },
+ "7Q5CbHhr": {
+  "reason": "المؤلف بينشر ٣ تنبيهات شراء (Order Block Signal) بس شرطها جوه مكتبات TFlab المستوردة (OrderBlockRefiner وFVGDetector وLiquidityFinder وAlertSender) وكودها مش في السكربت، فمفيش قاعدة أقدر أنقلها زي ما هي · وقياس الهيكل والأوردر بلوك على EGX قبل كده ملقاش ميزة عن المتوسطات",
+  "name": "Smart Money Concept [TradingFinder] Major Minor OB + FVG (SMC)"
+ },
+ "1JKqmEKy": {
+  "reason": "بيعرض ١٥ خط متوسط متحرك (ريبون) بس: مفيش alertcondition ولا plotshape ولا strategy.entry ولا alert() في المصدر، فمفيش إشارة تتقاس",
+  "name": "Madrid Moving Average Ribbon"
+ },
+ "bLdpFVuq": {
+  "reason": "بيرسم صناديق أوردر بلوك وخطوط بس (Flux Charts): مفيش alertcondition ولا plotshape ولا alert() في المصدر، فمفيش إشارة تتقاس",
+  "name": "Order Blocks | Flux Charts"
+ },
+ "kIY0znXs": {
+  "reason": "بيرسم بروفايل حجم بصناديق وخطوط بس: مفيش alertcondition ولا plotshape ولا alert() في المصدر، فمفيش إشارة تتقاس",
+  "name": "Volume Profile / Fixed Range"
+ },
+ "RADlhsKE": {
+  "reason": "بيلوّن الشموع حسب RSI بس (فوق ٧٠ أخضر وتحت ٣٠ أحمر) — barcolor بدون أي تنبيه أو شرط دخول",
+  "name": "RSI Candles"
+ },
+ "jvNJYfbL": {
+  "reason": "بيرسم صناديق وخطوط ولافتات (BigBeluga SMC) بس: مفيش alertcondition ولا plotshape ولا alert() في المصدر",
+  "name": "Price Action Smart Money Concepts [BigBeluga]"
+ },
+ "mFWSBQhC": {
+  "reason": "المؤلف قافل المصدر: طلب الكود بيرجع 401 (User is not allowed to see source code)",
+  "name": "HTF Power of Three"
+ },
+ "MhlDpfdS": {
+  "reason": "بيرسم ٤ خطوط مؤشر بس (Volume Flow): مفيش alertcondition ولا plotshape ولا alert() في المصدر",
+  "name": "Volume Flow Indicator [LazyBear]"
+ },
+ "xy4EFLtD": {
+  "reason": "بيرسم صناديق FVG وأوردر بلوك (BigBeluga) بس: مفيش alertcondition ولا plotshape ولا alert() في المصدر",
+  "name": "FVG Order Blocks [BigBeluga]"
+ },
+ "Oun5v3Zq": {
+  "reason": "باني استراتيجيات: الشرط بيتكوّن من قوائم المستخدم (مؤشرات رائدة ومؤكدة) ومفيش قاعدة ثابتة في السكربت أنقلها",
+  "name": "DIY Custom Strategy Builder [ZP] - v1"
+ },
+ "r3VrWAO4": {
+  "reason": "بيرسم خطوط بروفايل حجم بس: مفيش alertcondition ولا plotshape ولا alert() في المصدر",
+  "name": "Volume Profile"
+ },
+ "kqKEuQpn": {
+  "reason": "بيرسم ٤٠ خط بيفوت (أسبوعي/شهري/يومي/٤ ساعات/ساعة) بس: مفيش alertcondition ولا plotshape ولا alert() في المصدر",
+  "name": "CM_Pivot Points M-W-D-4H-1H Filtered"
+ },
+ "6WDeQiyp": {
+  "reason": "بيرسم لافتات وخطوط قناة سعرية بس (ChartPrime): مفيش alertcondition ولا plotshape ولا alert() في المصدر",
+  "name": "Support and Resistance Power Channel [ChartPrime]"
+ },
+ "xOm7jSPf": {
+  "reason": "مؤشر مساعد بيرسم RSI-2 ومتوسطاته بس (نسخة Lower من استراتيجية ChrisMoody): مفيش alertcondition ولا شرط دخول في السكربت ده",
+  "name": "CM RSI-2 Strategy Lower Indicator"
+ },
+ "jFQn4jYZ": {
+  "reason": "مؤشر ويف ترند بيرسم خطوط بس (LazyBear): مفيش alertcondition ولا plotshape ولا alert() في المصدر",
+  "name": "WaveTrend with Crosses [LazyBear]"
+ },
+ "Wylw98ue": {
+  "reason": "نسخة متعددة الفريمات من ستوكاستيك بترسم خطوط بس (ChrisMoody): مفيش أي تنبيه في السكربت",
+  "name": "CM Stochastic Multi-TimeFrame"
+ },
+ "mBKF9wUj": {
+  "reason": "نسخة متعددة الفريمات من RSI بترسم خطوط بس (ChrisMoody): مفيش أي تنبيه في السكربت",
+  "name": "CM_Ultimate RSI Multi Time Frame"
+ },
+ "pbeoiKh5": {
+  "reason": "المؤلف قافل المصدر: طلب الكود بيرجع 401 (User is not allowed to see source code)",
+  "name": "Smart Money Concept (Expo)"
+ },
+ "ZtoavozZ": {
+  "reason": "المؤلف قافل المصدر: طلب الكود بيرجع 401 (User is not allowed to see source code)",
+  "name": "ICT SM Trades (liquidity find & grab, MSS, FVG, killzones)"
+ },
+ "W5N54CeR": {
+  "reason": "بيرسم بروفايل حجم (١٠٠ مستوى ومنطقة قيمة وVWAP) ولافتات POC بس: مفيش alertcondition ولا شرط دخول",
+  "name": "Volume Profile Free Ultra SLI"
+ },
+ "ILps3wnk": {
+  "reason": "المؤلف قافل المصدر: طلب الكود بيرجع 401 (User is not allowed to see source code)",
+  "name": "Supply & Demand / Orderblocks MTF (@JP7FX)"
+ },
+ "4IYKX938": {
+  "reason": "MACD ملوّن بيرسم عمودين بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "MACD 4C"
+ },
+ "lj8djt1n": {
+  "reason": "الزيجزاج نفسه جوه مكتبة ZigLib المستوردة (DevLucem) وكودها مش في السكربت، فشرط تغيّر الاتجاه مش منقول زي ما هو",
+  "name": "ZigZag++"
+ },
+ "YdtBEh4F": {
+  "reason": "بيرسم صناديق وخطوط SMC بس: مفيش alertcondition ولا plotshape ولا alert() في المصدر",
+  "name": "FluidTrades - SMC Lite"
+ },
+ "fH6e5TuN": {
+  "reason": "بيرسم خطوط دايفرجنس RSI بس: مفيش alertcondition ولا plotshape ولا alert() في المصدر",
+  "name": "RSI Divergence"
+ },
+ "HFGx4ote": {
+  "reason": "بيرسم خطين لحجم Weis Wave بس (LazyBear): مفيش alertcondition ولا plotshape ولا alert() في المصدر",
+  "name": "Weis Wave Volume [LazyBear]"
+ },
+ "UEZssUBB": {
+  "reason": "بيرسم خطوط إيشيموكو بس (تينكان/كيجون/سحابة): مفيش alertcondition ولا plotshape ولا شرط دخول في المصدر",
+  "name": "Ichimoku"
+ },
+ "JkB0iCFp": {
+  "reason": "المؤلف قافل المصدر: طلب الكود بيرجع 401 (User is not allowed to see source code)",
+  "name": "Simple Volume with Pocket Pivots"
+ },
+ "prH14cfo": {
+  "reason": "أداة تسميات: بترسم مربعات HH/LH/HL/LL ولافتات اتجاه بس، مفيش alertcondition ولا alert() في المصدر",
+  "name": "Trend Direction Helper (ZigZag and S/R and HH/LL labels)"
+ },
+ "sZrwXphZ": {
+  "reason": "المؤلف قافل المصدر: طلب الكود بيرجع 401 (User is not allowed to see source code)",
+  "name": "Higher High Lower Low - Live"
+ },
+ "VNJP71tP": {
+  "reason": "مؤشر موجة إليوت بيرسم خط واحد بس (٩ أسطر): مفيش أي تنبيه أو شرط دخول",
+  "name": "Elliot Wave Oscillator"
+ },
+ "tk7fHng9": {
+  "reason": "بيرسم قناة اتجاه بثلاث خطوط بس: مفيش alertcondition ولا plotshape ولا alert() في المصدر",
+  "name": "Adaptive Trend Finder (log)"
+ },
+ "SxgyrEde": {
+  "reason": "بيرسم VWAP متحرك ولافتة واحدة بس: مفيش alertcondition ولا plotshape ولا alert() في المصدر",
+  "name": "Dynamic Swing Anchored VWAP (Zeiierman)"
+ },
+ "TmqiR1jp": {
+  "reason": "بيرسم ٣ خطوط RSI دوري بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "RSI cyclic smoothed v2"
+ },
+ "ngr0qRmw": {
+  "reason": "بيرسم ٨ خطوط (Laguerre PPO ورتبته المئوية) بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "CM_Laguerre PPO PercentileRank"
+ },
+ "PV6TowBV": {
+  "reason": "بيرسم مستويات سعرية ولافتات بس (١,١٩٦ سطر كلها رسم): مفيش alertcondition ولا plotshape ولا alert()",
+  "name": "Key Levels SpacemanBTC IDWM"
+ },
+ "X2mAbFxu": {
+  "reason": "بيرسم خطي Parabolic SAR بس: مفيش alertcondition ولا plotshape ولا alert() في المصدر",
+  "name": "CM_Parabolic SAR"
+ },
+ "kT7jIvqv": {
+  "reason": "Hash Ribbons بيعتمد على بيانات هاشرِيت البيتكوين (معدل التعدين) مش على السعر، ومش موجودة لأسهم EGX",
+  "name": "Hash Ribbons"
+ },
+ "LZGJt8sd": {
+  "reason": "بيرسم RSI ومتوسطين بس (ChrisMoody): مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "CM_RSI Plus EMA"
+ },
+ "Ox9gyUFA": {
+  "reason": "بيرسم خط OBV ومتوسطه بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "OBV Oscillator"
+ },
+ "5IIzyO9L": {
+  "reason": "بيرسم ٩ خطوط إيشيموكو (نسخة ChrisMoody) بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "CM Enhanced Ichimoku Cloud V5"
+ },
+ "DrcEUv8C": {
+  "reason": "مستويات الدعم والمقاومة بتتحسب على الشمعة الأخيرة بس (barstate.islast) من الشارت المرئي، فمفيش سجل تاريخي أقيس عليه التنبيه",
+  "name": "Support Resistance Channels/Zones MTF"
+ },
+ "hNpilzEG": {
+  "reason": "بيعتمد على جلسات اليوم وساعاتها (Market Sessions) والفريم اليومي مش بيحمل توقيت الجلسات، فمش قابل للقياس على بانل يومي",
+  "name": "Market Sessions - By Leviathan"
+ },
+ "6o7oLcjF": {
+  "reason": "المؤلف قافل المصدر: طلب الكود بيرجع 401 (User is not allowed to see source code)",
+  "name": "Trend Reversal Predictor"
+ },
+ "pJpXG5JH": {
+  "reason": "بيرسم مؤشر Williams Vix Fix ومتوسطاته بس: مفيش alertcondition ولا plotshape ولا شرط دخول في المصدر",
+  "name": "CM_Williams_Vix_Fix_V3"
+ },
+ "LKj0nNCS": {
+  "reason": "بيرسم ١٠ متوسطات متحركة بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "Simple Moving Averages"
+ },
+ "w2cENzrs": {
+  "reason": "بيرسم خطوط نقاط محورية على فريمات متعددة بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "Pivot Points High Low Multi Time Frame"
+ },
+ "pJ2ndFEf": {
+  "reason": "بيرسم متوسطين ملوّنين بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "Moving Average Colored EMA/SMA"
+ },
+ "Lrpet5VK": {
+  "reason": "بيرسم خطي فيبوناتشي ترند بس (ChartPrime): مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "Fibonacci Trend [ChartPrime]"
+ },
+ "oMMT8OQZ": {
+  "reason": "بيرسم خطي MACD والإشارة بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "MACD Crossover"
+ },
+ "zsDLpeBT": {
+  "reason": "بيرسم متوسطات ولافتات اتجاه (Trend Type) بس: مفيش alertcondition ولا plotshape ولا شرط دخول في المصدر",
+  "name": "Trend Type Indicator by BobRivera990"
+ },
+ "reIK2us9": {
+  "reason": "بيرسم ٣ متوسطات متحركة بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "Three Moving Averages [AdventTrading]"
+ },
+ "e9AvttKQ": {
+  "reason": "بيرسم مستويات فيبوناتشي تلقائيًا بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "Auto Fib"
+ },
+ "1xScWVth": {
+  "reason": "بيرسم ١٣ خط فيبوناتشي بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "Fibonacci levels"
+ },
+ "hMaQO1FX": {
+  "reason": "شمعدان انحدار خطي بيرسم عمود واحد بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "Linear Regression Candles"
+ },
+ "pP2FhzAX": {
+  "reason": "بيرسم مستويات ترند بمتوسط صفري التأخير ولافتات بس (ChartPrime): مفيش alertcondition ولا alert() في المصدر",
+  "name": "Zero-Lag MA Trend Levels [ChartPrime]"
+ },
+ "o35E9sKr": {
+  "reason": "بيلوّن الشموع حسب EMA بس (ChrisMoody): مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "CM EMA Trend Bars"
+ },
+ "jL6TUXvo": {
+  "reason": "المؤلف قافل المصدر: طلب الكود بيرجع 401 (User is not allowed to see source code)",
+  "name": "Liquidation Levels - By Leviathan"
+ },
+ "exvN2QgD": {
+  "reason": "المؤلف قافل المصدر: طلب الكود بيرجع 401 (User is not allowed to see source code)",
+  "name": "BitMEX Funding and Premium Index"
+ },
+ "mClWNdKD": {
+  "reason": "المؤلف قافل المصدر: طلب الكود بيرجع 401 (User is not allowed to see source code)",
+  "name": "\"The Arty\" - The Moving Average Official Indicator"
+ },
+ "eMX3cQPk": {
+  "reason": "المؤلف قافل المصدر: طلب الكود بيرجع 401 (User is not allowed to see source code)",
+  "name": "Auto Fibonacci Retracament Levels by KIVANC"
+ },
+ "LgjsidVh": {
+  "reason": "بيرسم خطي وقف ATR بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "ATR Stop Loss Finder"
+ },
+ "Ty6CMBw9": {
+  "reason": "بيرسم ٣٧ خط مستويات ATR بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "Saty ATR Levels"
+ },
+ "JAW0oW7R": {
+  "reason": "تنبيهه الوحيد «New S/R line» إشعار إعادة رسم لمستوى جديد، مش إشارة دخول، ومفيش plotshape ولا alert()",
+  "name": "Support/Resistance V2 Indicator"
+ },
+ "lG8KoR4f": {
+  "reason": "مؤشر سيولة عالمية (GLI) على بيانات ماكرو مش على سهم واحد، فمينفعش يتقاس على بانل أسهم",
+  "name": "Global Liquidity Index"
+ },
+ "ljgpWxqE": {
+  "reason": "بيرسم فقاعات على قمم وقيعان السوينج وصناديق سيولة بس (Leviathan): مفيش alertcondition ولا alert() في المصدر",
+  "name": "Swing Levels and Liquidity"
+ },
+ "vB1T3EMp": {
+  "reason": "بيرسم ٥ خطوط تراكم الدلتا بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "Cumulative Delta Volume"
+ },
+ "FnYLrT54": {
+  "reason": "بيرسم ٦ خطوط نقاط محورية بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "Pivot Point"
+ },
+ "nY823NXq": {
+  "reason": "بيرسم ٨ خطوط لجلسات التداول بس، والفريم اليومي مش بيحمل توقيت الجلسات: مفيش أي تنبيه",
+  "name": "Sessions on Chart"
+ },
+ "A4HGnlGH": {
+  "reason": "بيرسم لافتات خريطة سيولة بس: مفيش alertcondition ولا plotshape ولا alert()",
+  "name": "Liquidity Heatmap"
+ },
+ "J9a6nWwM": {
+  "reason": "بيرسم صندوق فوتبرنت (حجم/عقود مفتوحة) بس: مفيش alertcondition ولا plotshape ولا alert()",
+  "name": "Volume / Open Interest Footprint"
+ },
+ "3nqRvntM": {
+  "reason": "المؤلف قافل المصدر: طلب الكود بيرجع 401 (User is not allowed to see source code)",
+  "name": "Trend Lines Pro"
+ },
+ "ROokknI2": {
+  "reason": "شمعدان هيكين آشي منعّم (plotcandle) بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "Smoothed Heiken Ashi Candles v1"
+ },
+ "qyUwc2Al": {
+  "reason": "بيرسم خط كورال ترند واحد بس (LazyBear): مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "Coral Trend Indicator [LazyBear]"
+ },
+ "7a8mTJpS": {
+  "reason": "بيرسم ٣ خطوط قناة انحدار خطي بس: مفيش alertcondition ولا plotshape ولا شرط دخول",
+  "name": "Linear Regression Channel"
+ },
+ "qujivabv": {
+  "reason": "بيرسم بروفايل حجم على فجوات FVG بس (ChartPrime): مفيش alertcondition ولا plotshape ولا alert() في المصدر",
+  "name": "FVG Volume Profile [ChartPrime]"
+ },
+ "NBcEvyej": {
+  "reason": "مفيش إشارة دخول — الكود بيرسم علامة كشف بس",
+  "name": "Transient Zones v1.1"
+ }
+}
