@@ -101,6 +101,10 @@ input[type=search]{flex:1 1 150px;max-width:280px;min-width:120px;padding:7px 10
  .leg .l1{font-size:10.5px}
  .rrow,.pat .m{font-size:11px}
 }
+.zoombox{display:flex;align-items:center;gap:3px;margin-inline-start:auto}
+.zbtn{background:#2a2e39;color:#d1d4dc;cursor:pointer;min-width:22px;text-align:center;font-weight:700}
+.zbtn:active{background:#363a45}
+.zl{font-size:10px;color:#787b86;padding:0 4px;white-space:nowrap;direction:ltr}
 </style>
 </head>
 <body>
@@ -134,12 +138,14 @@ input[type=search]{flex:1 1 150px;max-width:280px;min-width:120px;padding:7px 10
     <div class="tvbar">
       <div class="sym"><i></i><span id="symTxt">—</span></div>
       <div class="tfs">
-        <button class="tf on" type="button" aria-current="true">يومي</button>
-        <button class="tf off" type="button" disabled title="مفيش داتا داخل اليوم في المنصة">٤ ساعات</button>
+        <button class="tf" id="tfW" type="button" title="أسبوعي مجمّع من الشموع اليومية">أسبوعي</button>
+        <button class="tf on" id="tfD" type="button" aria-current="true" title="شموع يومية حقيقية">يومي</button>
+        <button class="tf" id="tf4H" type="button" title="شمعة الأربع ساعات = الجلسة الكاملة (الجلسة ٤.٥ ساعة)">٤ ساعات</button>
         <button class="tf off" type="button" disabled title="مفيش داتا داخل اليوم في المنصة">ساعة</button>
         <button class="tf off" type="button" disabled title="مفيش داتا داخل اليوم في المنصة">١٥ د</button>
         <button class="tf off" type="button" disabled title="مفيش داتا داخل اليوم في المنصة">٥ د</button>
       </div>
+      <div class="zoombox"><button class="tf zbtn" id="zOut" type="button" title="تصغير">−</button><span class="zl" id="zoomLbl">—</span><button class="tf zbtn" id="zIn" type="button" title="تكبير">+</button><button class="tf zbtn" id="zLast" type="button" title="آخر الشموع">آخر</button></div>
     </div>
     <div class="cwrap">
       <canvas id="cv"></canvas>
@@ -149,7 +155,8 @@ input[type=search]{flex:1 1 150px;max-width:280px;min-width:120px;padding:7px 10
         <div class="l3" id="legInd"></div>
       </div>
     </div>
-    <div class="tfn" id="tfn">الفريمات الأربعة التانية مقفولة: المنصة فيها شموع يومية بس، مفيش داتا داخل اليوم.</div>
+    <div class="tfn" id="panHint">—</div>
+    <div class="tfn" id="tfn">شمعة الأربع ساعات = الجلسة الكاملة: الجلسة ٤.٥ ساعة، فالشمعة اليومية هي نفسها شمعة الجلسة. الأسبوعي مجمّع من اليومي. فريمات الساعة و١٥د و٥د لسه مقفولة: مفيش داتا داخل اليوم.</div>
   </div>
 
   <div class="read" id="read"><div class="rrow">بنجيب الداتا…</div></div>
