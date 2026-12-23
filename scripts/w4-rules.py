@@ -2379,4 +2379,55 @@ def src_9TkW2vfo(o, h, l, c, v):
     return sig
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo}
+
+def src_hMJl6kNC(o, h, l, c, v):
+    """ANIL SHARMA SNIPER PRO - the master buy.
+
+    Four triggers, any one of them, plus three filters that must all hold. Triggers: a SuperTrend
+    (10 ATR, 3.0) flip up; a 9/21 EMA cross up; a close crossing above the last 10-bar swing low
+    with the 9 EMA already above the 21; an RSI(14) cross above 50. Filters: the 9 EMA above the
+    21, the close above the session VWAP, and RSI above 50.
+    Not carried: the fair-value gaps, the daily Fibonacci pivots, the stop and the four targets,
+    and the sell side. On daily bars each bar is its own session, so the session VWAP is the
+    bar's own typical price.
+    """
+    n = len(c)
+    ef = _ema(c, 9); es = _ema(c, 21)
+    emaBull = ef > es
+    crossUp = np.zeros(n, dtype=bool); crossUp[1:] = (ef[1:] > es[1:]) & (ef[:-1] <= es[:-1])
+    _, _, sd = _supertrend(h, l, c, 3.0, 10)
+    stUp = sd < 0
+    stBuy = np.zeros(n, dtype=bool); stBuy[1:] = stUp[1:] & ~stUp[:-1]
+    d = np.zeros(n); d[1:] = np.diff(c)
+    up = np.where(d > 0, d, 0.0); dn = np.where(d < 0, -d, 0.0)
+    def rma(x, m):
+        out = np.full(len(x), np.nan)
+        if len(x) <= m:
+            return out
+        a = np.nanmean(x[1:m + 1]); out[m] = a
+        for i in range(m + 1, len(x)):
+            a = (a * (m - 1) + x[i]) / m
+            out[i] = a
+        return out
+    au = rma(up, 14); ad = rma(dn, 14)
+    rsi = np.where(ad > 0, 100.0 - 100.0 / (1.0 + au / ad), np.nan)
+    rsiBuy = np.zeros(n, dtype=bool)
+    rsiBuy[1:] = (rsi[1:] > 50.0) & (rsi[:-1] <= 50.0)
+    ph = _pivot_high(h, 10, 10); pl = _pivot_low(l, 10, 10)
+    lastSup = np.full(n, np.nan)
+    cur = np.nan
+    for i in range(n):
+        if not np.isnan(pl[i]):
+            cur = pl[i]
+        lastSup[i] = cur
+    smcBuy = np.zeros(n, dtype=bool)
+    for i in range(1, n):
+        if not np.isnan(lastSup[i]):
+            smcBuy[i] = (c[i] > lastSup[i]) and (c[i - 1] <= lastSup[i]) and emaBull[i]
+    vwap = (h + l + c) / 3.0
+    okRsi = ~np.isnan(rsi)
+    sig = (stBuy | crossUp | smcBuy | rsiBuy) & emaBull & (c > vwap) & okRsi & (rsi > 50.0)
+    return sig.astype(bool)
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC}
