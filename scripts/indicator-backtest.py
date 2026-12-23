@@ -103,11 +103,32 @@ def stats(pn, ev, window):
         sd = float(vals.std(ddof=1)) if cnt > 1 else 0.0
         t = mean / 100 / (sd / np.sqrt(cnt)) if cnt > 1 and sd > 0 else None
         order = np.argsort(idx[:, 1]); vs = vals[order]; half = len(vs) // 2
+        if h == 5:
+            # what the trade offered before it came back: best and worst price inside the five
+            # sessions after the signal, as a share of the entry (next bar's open)
+            G = pn['G']
+            ent = G['open'][idx[:, 0], np.minimum(idx[:, 1] + 1, pn['m'] - 1)]
+            hs = []; ls = []
+            for k in range(1, 6):
+                jj = np.minimum(idx[:, 1] + k, pn['m'] - 1)
+                hs.append(G['high'][idx[:, 0], jj] / ent - 1.0)
+                ls.append(G['low'][idx[:, 0], jj] / ent - 1.0)
+            hh = np.vstack(hs); ll = np.vstack(ls)
+            with np.errstate(invalid='ignore'):
+                mfe = np.nanmax(hh, axis=0); mae = np.nanmin(ll, axis=0)
+            ok = np.isfinite(mfe) & np.isfinite(mae)
+            if ok.any():
+                extra = dict(mfe5=round(float(mfe[ok].mean()) * 100, 2),
+                             mae5=round(float(mae[ok].mean()) * 100, 2))
+            else:
+                extra = {}
         out[h] = dict(n=int(cnt), ex=round(mean, 3), t=round(t, 2) if t is not None else None,
                       h1=round(float(vs[:half].mean()) * 100, 3) if half else None,
                       h2=round(float(vs[half:].mean()) * 100, 3) if len(vs) - half else None,
                       med=round(float(np.median(vals)) * 100, 3),
                       hit=round(float((vals > 0).mean()), 3))
+        if h == 5 and extra:
+            out[h].update(extra)
     return out
 
 def descriptive(pn, tv, window):

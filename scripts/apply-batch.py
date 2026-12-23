@@ -38,6 +38,11 @@ def fmt_line(r, note, meta):
             head += ' (الاتنين مش في نفس الاتجاه: الرقم كله من نص واحد)'
     else:
         head += ' · مفيش تقسيم نصين للصف ده'
+    mfe, mae = s5.get('mfe5'), s5.get('mae5')
+    if mfe is not None and mae is not None:
+        # what the trade offered inside the five sessions after the signal, before it came back:
+        # the best and worst price reached, as a share of the entry price
+        head += ' · جوه الـ5 جلسات: أعلى نقطة %+.2f%% وأدنى نقطة %+.2f%%' % (mfe, mae)
     return head + (' · ' + note if note else '')
 
 

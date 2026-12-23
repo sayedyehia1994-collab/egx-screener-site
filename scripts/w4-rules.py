@@ -2510,4 +2510,99 @@ def src_r6dAP7yi(o, h, l, c, v):
     return sig.astype(bool)
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi}
+def src_OQx7vju0(o, h, l, c, v):
+    """CM_MacD_Ult_MTF (ChrisMoody) - the MACD crossing above its signal line.
+
+    Ported from the author's own source, input defaults: fast 12, slow 26, signal 9;
+    macd = ema(close,12) - ema(close,26); signal = sma(macd,9); the dots the author plots mark
+    the cross of the two, and the entry measured is the upward cross.
+    The script's multiple-timeframe switch defaults to "use current chart resolution", so on a
+    daily panel this is the daily MACD; a higher resolution would need intraday bars we do not have.
+    Not carried: the four histogram colours, the line colour states, the sell side and any exit.
+    """
+    n = len(c)
+    macd = _ema(c, 12) - _ema(c, 26)
+    signal = _sma(macd, 9)
+    sig = np.zeros(n, dtype=bool)
+    sig[1:] = (macd[1:] > signal[1:]) & (macd[:-1] <= signal[:-1])
+    return sig.astype(bool)
+
+
+def src_DkE7UniD(o, h, l, c, v):
+    """Market Structure Break & Order Block (EmreKb) - the bullish market-structure break.
+
+    Ported from the author's own source, input defaults: zigzag length 9, fib factor 0.33.
+    The zigzag flips on a 9-bar high or low; each flip records the low (up leg) or high (down leg)
+    that leg ended on, and the two most recent of each give h0/h1 and l0/l1. The market state turns
+    -1 when the newest low undercuts the previous low by more than 0.33 of |h0-l1|, and turns 1 when
+    the newest high beats the previous high by more than 0.33 of |h1-l0|; it stays put while the
+    newest low or high is the same one it turned on. The author's alert is a change of that state,
+    so the entry measured is the change to 1.
+    Where the source asks for the bar of the running extreme with barssince, this port takes the
+    last bar in the window holding that extreme, which is what barssince returns.
+    Not carried: the order-block boxes and their tests, the zigzag drawing, the sell side.
+    """
+    n = len(c)
+    ZL = 9
+    FF = 0.33
+    to_up = np.zeros(n, dtype=bool)
+    to_down = np.zeros(n, dtype=bool)
+    for i in range(n):
+        j0 = max(0, i - ZL + 1)
+        to_up[i] = h[i] >= h[j0:i + 1].max()
+        to_down[i] = l[i] <= l[j0:i + 1].min()
+    trend = np.ones(n)
+    hp = []; lp = []
+    market = np.ones(n)
+    last_l0 = np.nan
+    last_h0 = np.nan
+    sig = np.zeros(n, dtype=bool)
+    for i in range(1, n):
+        t = trend[i - 1]
+        if t == 1 and to_down[i]:
+            t = -1
+        elif t == -1 and to_up[i]:
+            t = 1
+        trend[i] = t
+        if t != trend[i - 1]:
+            if t == 1:
+                j = None
+                for k in range(i - 1, -1, -1):
+                    if to_up[k]:
+                        j = k
+                        break
+                L = (i - j) if j is not None else 1
+                L = max(1, min(L, i + 1))
+                lp.append(l[i - L + 1:i + 1].min())
+            else:
+                j = None
+                for k in range(i - 1, -1, -1):
+                    if to_down[k]:
+                        j = k
+                        break
+                L = (i - j) if j is not None else 1
+                L = max(1, min(L, i + 1))
+                hp.append(h[i - L + 1:i + 1].max())
+        if len(lp) < 2 or len(hp) < 2:
+            market[i] = market[i - 1]
+            continue
+        h0, h1 = hp[-1], hp[-2]
+        l0, l1 = lp[-1], lp[-2]
+        m = market[i - 1]
+        if not (np.isnan(last_l0) and np.isnan(last_h0)) and (last_l0 == l0 or last_h0 == h0):
+            market[i] = m
+            continue
+        if m == 1 and l0 < l1 and l0 < l1 - abs(h0 - l1) * FF:
+            m = -1
+        elif m == -1 and h0 > h1 and h0 > h1 + abs(h1 - l0) * FF:
+            m = 1
+        market[i] = m
+        if m != market[i - 1]:
+            last_l0 = l0
+            last_h0 = h0
+            if m == 1:
+                sig[i] = True
+    return sig.astype(bool)
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD}
