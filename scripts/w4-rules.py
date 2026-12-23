@@ -1517,5 +1517,95 @@ def src_8o4rAiUd(o, h, l, c, v):
             armed = 0
     return ev
 
+def src_BssuTLg0(o, h, l, c, v):
+    """Ehlers Fractal Integrity Trail [SchizoQuant] - the "LONG Signal".
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd}
+    FRAMA on hlc3 (fractal length 8, speed clamped between 11 and 100 bars), a defense
+    distance of 2.25 x the RMS tracking error floored at 0.8 ATR and widened by chop
+    protection, blended with the 5-bar structure low, and a two-step break: the close must
+    lose the rail, then close beyond that rail again, or break the 8-bar low by 0.5 ATR in
+    one bar. The long signal is the regime turning back up.
+    Not carried: the sell side, the envelope and the bar colouring.
+    """
+    n = len(c)
+    src = (h + l + c) / 3.0
+    fl = 8; fastP = 11; slowP = 100; errLen = 20; emul = 2.25; atrLen = 14; atrFloor = 0.80
+    chopP = 2.00; stLen = 5; stW = 1.00; stPad = 0.15; brkLen = 8; impATR = 0.50; resetDist = 1.25
+    half = fl // 2; win = 2 * half
+    atr = _atr(h, l, c, atrLen)
+    frama = np.full(n, np.nan); dim = np.full(n, np.nan)
+    prev = np.nan
+    for i in range(n):
+        if i >= half:
+            rNew = (h[i - half + 1:i + 1].max() - l[i - half + 1:i + 1].min()) / half
+            if i >= half + half - 1:
+                rOld = (h[i - half - half + 1:i - half + 1].max() - l[i - half - half + 1:i - half + 1].min()) / half
+            else:
+                rOld = np.nan
+            if i >= win - 1:
+                rFull = (h[i - win + 1:i + 1].max() - l[i - win + 1:i + 1].min()) / win
+            else:
+                rFull = np.nan
+            d = np.log((rNew + rOld) / rFull) / np.log(2.0) if (rNew > 0 and not np.isnan(rOld) and rOld > 0 and not np.isnan(rFull) and rFull > 0) else 2.0
+            d = min(max(d, 1.0), 2.0)
+        else:
+            d = 2.0
+        dim[i] = d
+        eA = np.exp(-4.6 * (d - 1.0))
+        effSlow = max(slowP, fastP + 1)
+        fA = 2.0 / (fastP + 1.0); sA = 2.0 / (effSlow + 1.0)
+        aa = max(sA, min(fA, eA))
+        prev = src[i] if np.isnan(prev) else aa * src[i] + (1.0 - aa) * prev
+        frama[i] = prev
+    resid = src - frama
+    rms = np.sqrt(_rma(resid * resid, errLen))
+    safeATR = np.maximum(np.nan_to_num(atr, nan=np.nan), h - l)
+    ev = np.zeros(n, dtype=bool)
+    SQ = 0; defense = np.nan; pending = False; pLevel = np.nan
+    warm = max(max(win, errLen), max(atrLen, max(stLen, brkLen))) + 3
+    for i in range(n):
+        if i < warm or np.isnan(rms[i]) or np.isnan(atr[i]):
+            continue
+        chop = dim[i] - 1.0
+        rawDist = max((rms[i] if not np.isnan(rms[i]) else safeATR[i]) * emul, safeATR[i] * atrFloor)
+        dDist = rawDist * (1.0 + chopP * chop)
+        support = l[i - stLen:i].min()
+        resist = h[i - stLen:i].max()
+        mix = stW * (1.0 - 0.50 * chop)
+        longBand = frama[i] - dDist
+        longStruct = support - stPad * safeATR[i]
+        shortBand = frama[i] + dDist
+        shortStruct = resist + stPad * safeATR[i]
+        longCand = min((1.0 - mix) * longBand + mix * longStruct, c[i] - 1e-9)
+        shortCand = max((1.0 - mix) * shortBand + mix * shortStruct, c[i] + 1e-9)
+        brkHigh = h[i - brkLen:i].max(); brkLow = l[i - brkLen:i].min()
+        pc = c[i] - c[i - 1]
+        bullImp = c[i] > brkHigh and pc > impATR * safeATR[i]
+        bearImp = c[i] < brkLow and pc < -impATR * safeATR[i]
+        if SQ == 0:
+            SQ = 1 if c[i] >= frama[i] else -1
+            defense = (min(longCand, c[i] - resetDist * safeATR[i]) if SQ == 1
+                       else max(shortCand, c[i] + resetDist * safeATR[i]))
+            pending = False; pLevel = np.nan
+        else:
+            prevD = defense
+            broken = (c[i] < prevD) if SQ == 1 else (c[i] > prevD if not np.isnan(prevD) else False)
+            accepted = pending and (c[i] < pLevel if SQ == 1 else c[i] > pLevel)
+            accel = broken and (bearImp if SQ == 1 else bullImp)
+            if accepted or accel:
+                SQ = -SQ
+                if SQ == 1:
+                    ev[i] = True
+                defense = (min(longCand, c[i] - resetDist * safeATR[i]) if SQ == 1
+                           else max(shortCand, c[i] + resetDist * safeATR[i]))
+                pending = False; pLevel = np.nan
+            else:
+                if pending:
+                    pending = False; pLevel = np.nan
+                elif broken:
+                    pending = True; pLevel = prevD
+                defense = prevD if pending else (max(prevD, longCand) if SQ == 1 else min(prevD, shortCand))
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0}
