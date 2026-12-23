@@ -231,6 +231,29 @@ table.cat .len{display:block;font-size:10.5px;color:var(--dim);direction:ltr;uni
 </div>
 
 <script>
+/* One fetch per data file per page load: this page and filter-picks.js both read
+   screener.json, criteria.json, signals.json and indicators.json, and each asked with its
+   own cache key, so every one of them arrived twice. */
+var __JC={};
+(function(){
+  var raw=window.fetch.bind(window);
+  window.fetch=function(input,init){
+    var url=String(input), k=url.split('?')[0];
+    if(!/\.json$/i.test(k) || (init&&init.method&&String(init.method).toUpperCase()!=='GET')) return raw(input,init);
+    var e=__JC[k];
+    if(!e){
+      e=raw(input,init).then(function(r){
+        if(!r.ok){ var er=new Error(k+' HTTP '+r.status); er.status=r.status; throw er; }
+        return r.text();
+      });
+      e.catch(function(){ if(__JC[k]===e) delete __JC[k]; });
+      __JC[k]=e;
+    }
+    return e.then(function(t){ return new Response(t,{status:200,statusText:'OK',headers:{'Content-Type':'application/json'}}); });
+  };
+})();
+</script>
+<script>
 (function(){
 'use strict';
 var fmtNum=function(n,d){ if(n==null||isNaN(n)) return '—'; return Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); };
