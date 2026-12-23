@@ -3738,7 +3738,18 @@ function renderTop(){
   try{ renderHot(); }catch(e){}
   }catch(e){}
 }
+var __rlQueued=false;
+/* One repaint per frame. Every data file used to repaint the whole list the moment it
+   landed: eight or nine full repaints of ~150 rows, which is the main thread's work on
+   load. Requests that arrive together now share one paint. Anything that must read the
+   painted DOM straight afterwards calls renderListNow(). */
 function renderList(){
+  if(__rlQueued) return;
+  __rlQueued=true;
+  var run=function(){ __rlQueued=false; try{ renderListNow(); }catch(e){ console.warn('list repaint skipped', e); } };
+  if(window.requestAnimationFrame) requestAnimationFrame(run); else setTimeout(run,0);
+}
+function renderListNow(){
   if(!STATE.uni||!STATE.s1) return;   /* nothing to draw until the session record is in */
   renderStageBar();
   if(STATE.stageView!=null){ renderStageView(); return; }
@@ -3905,7 +3916,7 @@ function render(){
     var bk=e.target.closest&&e.target.closest('.backBtn');
     if(bk){ e.preventDefault(); goView('list'); return; }
     var b=e.target.closest&&e.target.closest('#idxT'); if(b){ e.preventDefault(); toggleOnlyIdx(); return; } var u=e.target.closest&&e.target.closest('#ikT'); if(u){ e.preventDefault(); STATE.onlyUp=!STATE.onlyUp; renderTop(); return; } var c=e.target.closest&&e.target.closest('#indBtn'); if(c){ e.preventDefault(); toggleInd(); return; } var k=e.target.closest&&e.target.closest('.icard'); if(k){ k.classList.toggle('open'); } }); }
-  renderRegime(); renderStages(); renderTop(); renderList(); loadSignals(); loadMembers(); loadIndicators(); loadFundamentals(); loadWeak(); loadNoHist(); bidiSigns(document.body);
+  renderRegime(); renderStages(); renderTop(); renderList(); loadSignals(); loadMembers(); loadIndicators(); loadWeak(); loadNoHist(); bidiSigns(document.body);
   setTimeout(function(){ bidiSigns(document.body); },80);
   if(STATE.view&&STATE.view!=='list'){ try{ applyView(STATE.view); }catch(e){} }
 }
@@ -4007,7 +4018,7 @@ document.addEventListener('click',function(e){
     if(!card){
       STATE.stageView=null; STATE.q=''; STATE.forceTick=ttick||'';
       var qi=$('q'); if(qi) qi.value='';
-      renderList();
+      renderListNow();
       STATE.forceTick=null;
       card=document.querySelector('.row[data-i="'+tsym+'"]');
     }
@@ -4324,14 +4335,20 @@ function fundHTML(t){
   return '<div class="fblk"><h4>الأساسيات <span>من TradingView · مش جزء من قراية المؤشرات</span></h4>'+rows.join('')+
     '<div class="fnote">تغطية المصدر: P/E عند '+(cov.pe||0)+' سهم من '+(F.count||0)+'، وربحية السهم عند '+(cov.eps||0)+'، والتوزيعات عند '+(cov.div_yield||0)+'. «مش متاح» معناها إن المصدر مفيهوش الرقم، مش إنه وحش.</div></div>';
 }
+var FUND_ASKED=false;
+/* fundamentals.json is read by the fundamentals block inside a stock card. It used to load
+   with the list and repaint it, for a block nobody had opened. */
 function loadFundamentals(){
+  if(FUND_ASKED||STATE.fund) return;
+  FUND_ASKED=true;
   fetch('fundamentals.json?v='+Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(j){ STATE.fund=j; try{ renderList(); }catch(e){} }).catch(function(){});
+    .then(function(j){ STATE.fund=j; try{ viewRefresh(); }catch(e){} }).catch(function(){});
 }
 
 function openCard(t){
   var r=rowOf(t); if(!r) return false;
   VIEW.tick=t;
+  if(!STATE.fund) loadFundamentals();
   if(!STATE.ohlc) loadOHLC();
   var tmp=document.createElement('div');
   try{ tmp.innerHTML=rowHTML(r); }catch(e){ return false; }
@@ -4546,7 +4563,6 @@ setInterval(autoTick,30000);
     if(done) return; done=true;
     try{FILTER_PICKS.mount(document.getElementById('fpInd'),{mode:'indicators',title:'المرشحون من الفلاتر — ورأي المؤشرات فيهم'});}catch(e){}
   }
-  if('requestIdleCallback' in window) requestIdleCallback(mount,{timeout:5000}); else setTimeout(mount,2000);
   window.addEventListener('hashchange',function(){ if(String(location.hash).indexOf('ind')>=0) mount(); });
   document.addEventListener('click',function(e){
     var a=e.target.closest?e.target.closest('.sectab,[data-view]'):null;
@@ -4555,7 +4571,28 @@ setInterval(autoTick,30000);
 })();
 </script>
 <script src="./filter-picks.js"></script>
-<script>try{FILTER_PICKS.mountOverview(document.getElementById('fpTop'),{title:'المنصة بتقول إيه'});}catch(e){}</script>
+<script>
+/* The overview needs the filter section's own files. It mounts at idle, or on the first
+   visit to the filter tab, so it never competes with the list for the first seconds. */
+(function(){
+  var done=false;
+  function mount(){
+    if(done) return; done=true;
+    try{FILTER_PICKS.mountOverview(document.getElementById('fpTop'),{title:'المنصة بتقول إيه'});}catch(e){}
+  }
+  /* Mounted when it is looked at: the section sits below the list, so a reader who never
+     scrolls to it never pays for its three files and its table. */
+  var host=document.getElementById('fpTop');
+  if(host&&'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){ for(var i=0;i<es.length;i++){ if(es[i].isIntersecting){ io.disconnect(); mount(); } } },{rootMargin:'300px'});
+    io.observe(host);
+  } else { setTimeout(mount,2000); }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('.sectab,[data-view]'):null;
+    if(a && String(a.getAttribute('data-view')||'').indexOf('filter')>=0) mount();
+  },true);
+})();
+</script>
 </body>
 </html>
 
