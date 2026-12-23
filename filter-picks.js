@@ -113,7 +113,7 @@ function compute(D){
   var W={}, TW=0;
   CONDS.forEach(function(c){ var x=weightsFor(c.crit?CR[c.crit]:null); W[c.id]=x.w; TW+=x.w; });
   var bad={}, BC=D.barcheck||{};
-  (BC.quarantined||[]).forEach(function(t){ bad[t]=1; });
+  (BC.quarantined||[]).forEach(function(q){ var t=(q&&q.t)?q.t:q; if(t) bad[t]=1; });  /* the file has carried both a ticker list and a list of objects */
   Object.keys(BC.weak||{}).forEach(function(t){ bad[t]=1; });
   (BC.reported_for_repair||[]).forEach(function(x){ if(x&&x.t) bad[x.t]=1; });
   var SIG=(D.signals&&D.signals.tickers)||{};
