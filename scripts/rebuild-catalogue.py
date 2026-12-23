@@ -254,6 +254,9 @@ def main():
     # daily here"), which is wrong for a script that was never tied to a market. These rows
     # replace it with what the port actually does and does not carry.
     ROW_NOTES = {
+        'MyKmv8br': 'أوسيلاتور انحدار خطي (ChartPrime) · الرقم الخام للانحدار معكوس بإشارة سالبة ومطبَّع بـSMA وSTDEV على ١٠٠ شمعة · '
+                    'الإشارة هي تقاطع الأوسيلاتور لفوق فوق قيمته قبل شمعتين وهو تحت -1.5 (ارتداد من تشبع بيعي) · '
+                    'مش منقول: مستويات الإبطال والاتجاه واللون على الشارت',
         'aM3PRWEM': 'بريك أوت هيكل سعري (ChartPrime) · القمة السوينج بتبان بعد ٢٠ شمعة يمين، والدخول لما الهاي يعدّي '
                     'آخر قمة سوينج — مرة واحدة لكل قمة، وبعدها العلامة بتتقفل لحد قمة جديدة · '
                     'مش منقول: التارجت والستوب ١.٥×ATR وعلامة الفوليوم BOS/CHoCH وجانب البيع',
