@@ -461,8 +461,10 @@ function ovHTML(C,opts){
   var uni=overview(C);
   var both=uni.filter(function(o){return o.tier===0;}).length;
   var h='<h3 class="fp-h">'+esc(opts.title||'المنصة بتقول إيه')+'</h3>';
+  var tapeD=String(C.asof||'').slice(0,10), sigD=String(C.sigAsof||'').slice(0,10);
+  var sigNote=(sigD&&sigD!==tapeD)?(' · قراية المؤشرات من جلسة <b>'+esc(dTag(sigD))+'</b>'):'';
   h+='<div class="fp-meta">جلسة <b>'+esc(dTag(C.asof))+'</b> · <b>'+uni.length+'</b> سهم فيهم اتفاق بين الاتنين أو واحد منهم قوي'+
-     ' · <b>'+both+'</b> سهم الفلاتر والمؤشرات متفقين عليهم · من <b>'+C.universe+'</b> سهم بعد الاستبعاد</div>';
+     ' · <b>'+both+'</b> سهم الفلاتر والمؤشرات متفقين عليهم · من <b>'+C.universe+'</b> سهم بعد الاستبعاد'+sigNote+'</div>';
   h+='<div class="fp-rule"><b>اتفاق الفلاتر والمؤشرات وصف لما الاتنين بيشوفوه، مش توصية.</b> '+
      'العمود الأول: كام شرط من '+CONDS.length+' عدّاه السهم في تاب الفلترة، ومجموع أوزانهم. '+
      'العمود التاني: قراية القوة من إشارات المؤشرات — <b>قوي</b> = 3 على الأقل معاه ومفيش ولا واحد ضده، <b>متوسط</b> = 2 على الأقل معاه ومش أكتر من واحد ضده، غير كده <b>ضعيف</b>. '+
