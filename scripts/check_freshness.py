@@ -28,7 +28,7 @@ MANIFEST = [
     ('charts.json',         'asof',        True),
     ('levels.json',         'ticker_asof', True),
     ('mcdx.json',           'last_bar',    True),
-    ('state.json',          'last_bar',    True),
+    ('state.json',          'last_bar',    False),  # no producer anywhere; the card's chip is off until one exists
     ('market_summary.json', 'session_date', True),
     ('chart_guard.json',    'charts_asof', False),
     ('index_series.json',   'window_to',   False),   # the file carries window.to, never a ticker asof
@@ -185,11 +185,13 @@ def main():
                                     for n, v in files.items()}
         if ok:
             # every layer agrees, so this is the moment the data was last known good
-            st['last_attempt_status'] = 'ok'
+            # 'success' is what index.html tests; the writer used to say 'ok', which made the
+            # page's live-session branch unreachable on every good run
+            st['last_attempt_status'] = 'success'
             prev = st.get('last_success_at')
             if prev is None or _ts(prev) < _ts(result['checked_at']):
                 st['last_success_at'] = result['checked_at']
-        elif st.get('last_attempt_status') == 'ok':
+        elif st.get('last_attempt_status') in ('ok', 'success'):
             # the chain computed fine, but the page would still show a stale layer
             st['last_attempt_status'] = 'stale_layers'
         with open(a.status, 'w', encoding='utf-8') as f:
