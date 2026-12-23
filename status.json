@@ -1,20 +1,19 @@
 {
- "last_attempt_at": "2026-12-23T03:58:42+00:00",
+ "last_attempt_at": "2026-12-23T13:09:06+00:00",
  "last_attempt_status": "stale_layers",
  "last_success_at": "2026-12-22T17:48:23+00:00",
  "session": "2026-12-22",
- "session_closed": false,
+ "session_closed": true,
  "signals_asof": "2026-12-22",
- "workflow_run": "51241709918",
+ "workflow_run": "51339160400",
  "freshness": {
   "expected": "2026-12-22",
-  "checked_at": "2026-12-23T10:46:39Z",
+  "checked_at": "2026-12-23T13:09:06Z",
   "ok": false,
   "stale": [
    "mcdx.json",
    "state.json"
   ],
-  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-22",
@@ -65,5 +64,13 @@
     "state": "fresh"
    }
   }
- }
+ },
+ "screener": {
+  "asof": "2026-12-23T15:09:06+02:00",
+  "age_minutes": 0,
+  "names": 299,
+  "state": "fresh",
+  "limit_minutes": 45
+ },
+ "warnings": []
 }

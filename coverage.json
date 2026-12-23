@@ -7,15 +7,15 @@
   "computable": 209,
   "thin": 0,
   "no_bars": 81,
-  "no_bars_traded": 48,
-  "no_bars_suspended": 33
+  "no_bars_traded": 49,
+  "no_bars_suspended": 32
  },
  "names": {
   "ACAP": {
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 404651,
+   "volume": 289881,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -31,7 +31,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 1994496,
+   "volume": 3488786,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -39,7 +39,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 610505,
+   "volume": 5963692,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -47,7 +47,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 17373500,
+   "volume": 31590736,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -55,7 +55,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 35951513,
+   "volume": 51718028,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -63,7 +63,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 456,
+   "volume": 1128,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -79,7 +79,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 3313703,
+   "volume": 2221549,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -95,7 +95,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 28290,
+   "volume": 325,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -111,7 +111,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 819937,
+   "volume": 20511663,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -119,7 +119,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 9449662,
+   "volume": 9836155,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -135,7 +135,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 101815,
+   "volume": 587320,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -143,7 +143,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 165304057,
+   "volume": 304218212,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -151,7 +151,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 2034,
+   "volume": 82,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -159,7 +159,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 52424,
+   "volume": 40505,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -198,8 +198,8 @@
   "EITP": {
    "state": "no_bars",
    "bars": 0,
-   "traded": false,
-   "volume": 0,
+   "traded": true,
+   "volume": 91,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -231,7 +231,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 5755487,
+   "volume": 3493855,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -239,7 +239,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 247373,
+   "volume": 238324,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -247,7 +247,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 4241405,
+   "volume": 2557162,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -262,8 +262,8 @@
   "GTEX": {
    "state": "no_bars",
    "bars": 0,
-   "traded": true,
-   "volume": 2242,
+   "traded": false,
+   "volume": 0,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -271,7 +271,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 16698,
+   "volume": 1006,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -279,7 +279,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 801065,
+   "volume": 514704,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -287,7 +287,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 854409,
+   "volume": 618937,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -295,7 +295,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 479727,
+   "volume": 166360,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -310,8 +310,8 @@
   "IRAX": {
    "state": "no_bars",
    "bars": 0,
-   "traded": true,
-   "volume": 16,
+   "traded": false,
+   "volume": 0,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -327,7 +327,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 17974198,
+   "volume": 23799410,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -335,7 +335,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 55608202,
+   "volume": 80902272,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -343,7 +343,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 163087,
+   "volume": 128081,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -359,7 +359,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 14717349,
+   "volume": 3772713,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -383,7 +383,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 9884,
+   "volume": 12102,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -391,7 +391,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 961449,
+   "volume": 82049,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -407,15 +407,15 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 852,
+   "volume": 610,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
   "NCGC": {
    "state": "no_bars",
    "bars": 0,
-   "traded": false,
-   "volume": 0,
+   "traded": true,
+   "volume": 275,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -446,8 +446,8 @@
   "PACH": {
    "state": "no_bars",
    "bars": 0,
-   "traded": false,
-   "volume": 0,
+   "traded": true,
+   "volume": 1,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -455,7 +455,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 127808228,
+   "volume": 7935965,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -479,7 +479,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 82787,
+   "volume": 32412,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -511,7 +511,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 1,
+   "volume": 3,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -519,7 +519,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 120,
+   "volume": 125,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -535,7 +535,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 13431,
+   "volume": 7534,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -543,7 +543,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 3144043,
+   "volume": 2222558,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -551,7 +551,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 515517,
+   "volume": 456995,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -559,7 +559,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 2474,
+   "volume": 5524,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -575,7 +575,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 3232070,
+   "volume": 1194735,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -583,7 +583,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 2666596,
+   "volume": 378586,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -591,7 +591,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 65329,
+   "volume": 9083,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -599,7 +599,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 669,
+   "volume": 9832,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -607,7 +607,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 2527,
+   "volume": 1749,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -615,7 +615,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 393153,
+   "volume": 337623,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -623,7 +623,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 327244,
+   "volume": 688881,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -631,7 +631,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 15906,
+   "volume": 72965,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -639,7 +639,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 256925,
+   "volume": 162232,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -647,7 +647,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 182,
+   "volume": 241,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
