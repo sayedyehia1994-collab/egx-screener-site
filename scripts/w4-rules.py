@@ -3925,4 +3925,120 @@ def src_XFr7xHqZ(o, h, l, c, v):
 
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv, 'Uz2AJ0i4': src_Uz2AJ0i4, 'VTPMMOrx': src_VTPMMOrx, 'R8g2YHdg': src_R8g2YHdg, 'zX3fvduH': src_zX3fvduH, 'OQs2lVvr': src_OQs2lVvr, 'vcsWo8mh': src_vcsWo8mh, 'WhBzgfDu': src_WhBzgfDu, 'Hvk5WzPi': src_Hvk5WzPi, 'Qt7fqntR': src_Qt7fqntR, 'qIKR3tbN': src_qIKR3tbN, 'AqXxNS7j': src_AqXxNS7j, '48ZWvclR': src_48ZWvclR, 'L0AIiLvH': src_L0AIiLvH, 'o50NYLAZ': src_o50NYLAZ, 'GE7tSQK1': src_GE7tSQK1, 'CLk71Qgy': src_CLk71Qgy, 'n8AGnIZd': src_n8AGnIZd, 'va09eWAp': src_va09eWAp, 'EvkXjgyw': src_EvkXjgyw, 'S2ClgBm5': src_S2ClgBm5, 'Msm4SjwI': src_Msm4SjwI, 'hg92pFwS': src_hg92pFwS, 'zVhoDQME': src_zVhoDQME, 'bcWGvngm': src_bcWGvngm, 'pB5nv16J': src_pB5nv16J, 'I6ZhnRNd': src_I6ZhnRNd, 'XFr7xHqZ': src_XFr7xHqZ}
+def src_7R6ZxyZu(o, h, l, c, v):
+    c = np.asarray(c, float)
+    n = len(c)
+    d = np.diff(c, prepend=c[0])
+    up = np.where(d > 0, d, 0.0); dn = np.where(d < 0, -d, 0.0)
+    au = np.full(n, np.nan); ad = np.full(n, np.nan)
+    au[14] = up[1:15].mean(); ad[14] = dn[1:15].mean()
+    for t in range(15, n):
+        au[t] = (au[t - 1] * 13 + up[t]) / 14.0
+        ad[t] = (ad[t - 1] * 13 + dn[t]) / 14.0
+    rs = au / np.where(ad == 0, np.nan, ad)
+    rsi = 100.0 - 100.0 / (1.0 + rs)
+    rsima = _ema_nan(rsi, 5)
+    atrrsi = np.full(n, np.nan)
+    atrrsi[1:] = np.abs(rsima[:-1] - rsima[1:])
+    maatr = _ema_nan(atrrsi, 27)
+    dar = _ema_nan(maatr, 27) * 4.238
+    longband = np.full(n, np.nan); shortband = np.full(n, np.nan)
+    trend = np.ones(n)
+    fasttl = np.full(n, np.nan)
+    sig = np.zeros(n, dtype=bool)
+    cnt = 0
+    for t in range(2, n):
+        if not (np.isfinite(rsima[t]) and np.isfinite(dar[t]) and np.isfinite(rsima[t - 1])):
+            continue
+        nl = rsima[t] - dar[t]; ns = rsima[t] + dar[t]
+        lb = max(longband[t - 1], nl) if (np.isfinite(longband[t - 1]) and rsima[t - 1] > longband[t - 1] and rsima[t] > longband[t - 1]) else nl
+        sb = min(shortband[t - 1], ns) if (np.isfinite(shortband[t - 1]) and rsima[t - 1] < shortband[t - 1] and rsima[t] < shortband[t - 1]) else ns
+        longband[t] = lb; shortband[t] = sb
+        lb_prev2 = longband[t - 2] if t >= 2 else np.nan
+        cross1 = False
+        if np.isfinite(lb_prev2) and np.isfinite(rsima[t - 1]):
+            cross1 = (lb_prev2 < rsima[t - 1] and longband[t - 1] > rsima[t]) or (lb_prev2 > rsima[t - 1] and longband[t - 1] < rsima[t])
+        if np.isfinite(shortband[t - 1]) and ((rsima[t - 1] < shortband[t - 1] and rsima[t] > shortband[t - 1]) or (rsima[t - 1] > shortband[t - 1] and rsima[t] < shortband[t - 1])):
+            trend[t] = 1
+        elif cross1:
+            trend[t] = -1
+        else:
+            trend[t] = trend[t - 1]
+        fasttl[t] = lb if trend[t] == 1 else sb
+        cnt = cnt + 1 if fasttl[t] < rsima[t] else 0
+        if cnt == 1:
+            sig[t] = True
+    return sig
+
+
+
+def src_q23anHmP(o, h, l, c, v):
+    c = np.asarray(c, float)
+    n = len(c)
+    nper = 20; qty = 3.5
+    x = c
+    avrng = _ema_nan(np.abs(np.diff(x, prepend=np.nan)), nper)
+    ac = _ema_nan(avrng, 2 * nper - 1) * qty
+    rfilt = np.full(n, np.nan)
+    hi = np.full(n, np.nan); lo = np.full(n, np.nan)
+    prev = x[0]
+    for t in range(n):
+        r = ac[t]
+        if not np.isfinite(r):
+            rfilt[t] = prev; hi[t] = np.nan; lo[t] = np.nan
+            continue
+        cur = prev
+        if x[t] - r > prev:
+            cur = x[t] - r
+        if x[t] + r < prev:
+            cur = x[t] + r
+        rfilt[t] = cur; hi[t] = cur + r; lo[t] = cur - r
+        prev = cur
+    fdir = np.zeros(n)
+    for t in range(1, n):
+        if not (np.isfinite(rfilt[t]) and np.isfinite(rfilt[t - 1])):
+            fdir[t] = fdir[t - 1]; continue
+        fdir[t] = 1 if rfilt[t] > rfilt[t - 1] else (-1 if rfilt[t] < rfilt[t - 1] else fdir[t - 1])
+    condini = np.zeros(n)
+    sig = np.zeros(n, dtype=bool)
+    for t in range(2, n):
+        if not (np.isfinite(rfilt[t]) and np.isfinite(rfilt[t - 1])):
+            continue
+        up = fdir[t] == 1
+        dn = fdir[t] == -1
+        longc = x[t] > rfilt[t] and up
+        shortc = x[t] < rfilt[t] and dn
+        condini[t] = 1 if longc else (-1 if shortc else condini[t - 1])
+        if longc and condini[t - 1] == -1:
+            sig[t] = True
+    return sig
+
+
+
+def src_efXI515C(o, h, l, c, v):
+    c = np.asarray(c, float)
+    n = len(c)
+    ln = 100
+    sig = np.zeros(n, dtype=bool)
+    xs = np.arange(ln, dtype=float)
+    xm = xs.mean(); sxx = ((xs - xm) ** 2).sum()
+    slope = np.full(n, np.nan)
+    for t in range(ln - 1, n):
+        w = c[t - ln + 1:t + 1]
+        if not np.isfinite(w).all():
+            continue
+        ym = w.mean()
+        b = ((xs - xm) * (w - ym)).sum() / sxx
+        slope[t] = b
+    for t in range(1, n):
+        if not (np.isfinite(slope[t]) and np.isfinite(slope[t - 1])):
+            continue
+        s0 = 0 if slope[t] == 0 else (1 if slope[t] > 0 else -1)
+        s1 = 0 if slope[t - 1] == 0 else (1 if slope[t - 1] > 0 else -1)
+        if s0 != s1 and slope[t] > 0:
+            sig[t] = True
+    return sig
+
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv, 'Uz2AJ0i4': src_Uz2AJ0i4, 'VTPMMOrx': src_VTPMMOrx, 'R8g2YHdg': src_R8g2YHdg, 'zX3fvduH': src_zX3fvduH, 'OQs2lVvr': src_OQs2lVvr, 'vcsWo8mh': src_vcsWo8mh, 'WhBzgfDu': src_WhBzgfDu, 'Hvk5WzPi': src_Hvk5WzPi, 'Qt7fqntR': src_Qt7fqntR, 'qIKR3tbN': src_qIKR3tbN, 'AqXxNS7j': src_AqXxNS7j, '48ZWvclR': src_48ZWvclR, 'L0AIiLvH': src_L0AIiLvH, 'o50NYLAZ': src_o50NYLAZ, 'GE7tSQK1': src_GE7tSQK1, 'CLk71Qgy': src_CLk71Qgy, 'n8AGnIZd': src_n8AGnIZd, 'va09eWAp': src_va09eWAp, 'EvkXjgyw': src_EvkXjgyw, 'S2ClgBm5': src_S2ClgBm5, 'Msm4SjwI': src_Msm4SjwI, 'hg92pFwS': src_hg92pFwS, 'zVhoDQME': src_zVhoDQME, 'bcWGvngm': src_bcWGvngm, 'pB5nv16J': src_pB5nv16J, 'I6ZhnRNd': src_I6ZhnRNd, 'XFr7xHqZ': src_XFr7xHqZ, '7R6ZxyZu': src_7R6ZxyZu, 'q23anHmP': src_q23anHmP, 'efXI515C': src_efXI515C}
