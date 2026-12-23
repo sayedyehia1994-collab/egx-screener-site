@@ -1835,4 +1835,58 @@ def src_HkasP5Bf(o, h, l, c, v):
     return sig
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf}
+
+def src_gOBJGB3w(o, h, l, c, v):
+    """Momentum Confirmation Strategy MCS V3.2 - the long signal (all seven confirmations).
+
+    close above the 20 EMA and the 20 above the 50; close above the 200 EMA; RSI(14) at or above
+    55; ADX(14) at or above 25 with +DI above -DI; volume at least 1.5x its 20-bar average; the
+    last closed weekly bar above its 20 EMA and that EMA above its 50; and a close above the
+    highest high of the previous 20 bars.
+    Not carried: the strategy's own position state (flat, cooldown after an exit, share count at
+    least one from a fixed 25,000 capital), its stop, 3R target, trailing stop, 30-bar time exit
+    and the short side. The weekly bar is built here as groups of five consecutive sessions.
+    """
+    n = len(c)
+    ema20 = _ema(c, 20); ema50 = _ema(c, 50); ema200 = _ema(c, 200)
+    d = np.zeros(n); d[1:] = np.diff(c)
+    up = np.where(d > 0, d, 0.0); dn = np.where(d < 0, -d, 0.0)
+    def rma(x, m):
+        out = np.full(len(x), np.nan)
+        if len(x) <= m:
+            return out
+        a = np.nanmean(x[1:m + 1]); out[m] = a
+        for i in range(m + 1, len(x)):
+            a = (a * (m - 1) + x[i]) / m
+            out[i] = a
+        return out
+    au = rma(up, 14); ad = rma(dn, 14)
+    rsi = np.where(ad > 0, 100.0 - 100.0 / (1.0 + au / ad), 100.0)
+    adx, pdi, ndi = _adx(h, l, c, 14)
+    avgvol = _sma(v, 20)
+    upper = np.full(n, np.nan)
+    for i in range(21, n):
+        upper[i] = h[i - 20:i].max()
+    # weekly bars as groups of five consecutive sessions, read one group behind
+    g = np.arange(n) // 5
+    gs = np.unique(g)
+    wclose = np.array([c[g == k][-1] for k in gs])
+    wf = _ema(wclose, 20); ws = _ema(wclose, 50)
+    wC = np.full(n, np.nan); wF = np.full(n, np.nan); wS = np.full(n, np.nan)
+    for k in range(1, len(gs)):
+        idx = np.where(g == gs[k])[0]
+        wC[idx] = wclose[k - 1]; wF[idx] = wf[k - 1]; wS[idx] = ws[k - 1]
+    relvol = np.where(avgvol > 0, v / avgvol, 0.0)
+    bullEMA = (c > ema20) & (ema20 > ema50)
+    bullTrend = c > ema200
+    bullMom = rsi >= 55.0
+    bullADX = (adx >= 25.0) & (pdi > ndi)
+    volOK = relvol >= 1.5
+    bullWeekly = (wC > wF) & (wF > wS)
+    bullBreak = c > upper
+    ok = bullEMA & bullTrend & bullMom & bullADX & volOK & bullWeekly & bullBreak
+    ok &= ~np.isnan(upper) & ~np.isnan(adx) & ~np.isnan(ema200) & ~np.isnan(wC)
+    return ok.astype(bool)
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w}
