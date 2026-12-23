@@ -870,6 +870,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   border:1px solid #d7dce4;background:#eef1f5;color:#374151;cursor:pointer}
 #fsBlock .fs-f{font-size:11px;color:#5b6472;line-height:1.85;margin:9px 0 0}
 #fsBlock .fs-w{font-size:10.5px;color:#8a5a00;line-height:1.8;margin:4px 0 0}
+#fsBlock .fs-b{font-style:normal;font-size:10px;font-weight:700;color:#0f5132;background:#e7f6ec;
+  border:1px solid #c3e6d1;border-radius:999px;padding:1px 7px;margin-inline-end:7px;vertical-align:middle;white-space:nowrap}
 @media (max-width:560px){#fsBlock .fs-why{max-width:100%}}
 </style>
 <div class="fs-h"><b>الفلاتر اختارت</b><span id="fsAsOf"></span></div>
@@ -880,18 +882,21 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <script>
 /* filter shortlist: reads filters-shortlist.json only. Additive block; it touches nothing else on this page. */
 (function(){
+  var BADGE='';
   var fmt=function(n,d){ if(n==null||isNaN(n)) return '—'; return Number(n).toFixed(d==null?2:d); };
   var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
   function row(st){
     var why=(st.why||[]).map(function(w){ return '<em>'+esc(w)+'</em>'; }).join('');
     var also=(st.also&&st.also.length)?('<div class="fs-also">'+esc(st.also.join(' · '))+'</div>'):'';
     var sym=encodeURIComponent('EGX:'+st.ticker);
+    var badge=st.strong_combo?('<em class="fs-b">'+(BADGE||'تركيبة قوية')+'</em>'):'';
     return '<div class="fs-r"><a class="fs-tk" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol='+sym+'">'
-      +esc(st.ticker)+'</a><div class="fs-why">'+why+'</div>'+also+'</div>';
+      +esc(st.ticker)+'</a>'+badge+'<div class="fs-why">'+why+'</div>'+also+'</div>';
   }
   function sec(s,cap){
     if(!s||!s.stocks||!s.stocks.length) return '';
-    var all=s.stocks, first=all.slice(0,cap), rest=all.slice(cap);
+    var all=s.stocks.slice().sort(function(a,b){ return (b.strong_combo?1:0)-(a.strong_combo?1:0); });
+    var first=all.slice(0,cap), rest=all.slice(cap);
     var id='fsMore'+Math.random().toString(36).slice(2,7);
     var out='<div class="fs-sec"><div class="fs-t">'+esc(s.title||'')+' <i>'+all.length+'</i></div>';
     out+=first.map(row).join('');
@@ -905,14 +910,17 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     if(!d) return;
     var host=document.getElementById('fsBody');
     if(!host) return;
-    var html=sec(d.section1,15)+sec(d.section2,10);
+    var combo=d.strong_combo||{};
+    BADGE=combo.badge||'';
     var m=/(\d+)\s*of\s*(\d+)/i.exec(d.note||'');
-    var liquid=m?('الأسهم السائلة فقط ('+m[1]+' من '+m[2]+' في الجلسة دي)'):'الأسهم السائلة فقط';
-    html+='<div class="fs-f">'+esc(liquid)+'</div>';
+    var liquid=m?('الأسهم السائلة فقط ('+m[1]+' من '+m[2]+')'):'الأسهم السائلة فقط';
+    var html='<div class="fs-f" style="margin:0 0 8px">'+esc(liquid)+'</div>'
+      +sec(d.section1,15)+sec(d.section2,10);
+    if(combo.line_under_list) html+='<div class="fs-f">'+esc(combo.line_under_list)+'</div>';
     var ex=d.excluded_by_warnings||[];
     if(ex.length){
-      html+='<div class="fs-w">اتشالوا بالتحذيرات: '+ex.map(function(x){ return esc(x.ticker); }).join('، ')
-        +' — '+esc(ex[0].why||'')+'</div>';
+      html+='<div class="fs-w">اتشالوا بالتحذيرات: '+ex.map(function(x){ return esc(x.ticker); }).join(' · ')
+        +' ('+esc(ex[0].why||'')+')</div>';
     }
     host.innerHTML=html;
     var asof=document.getElementById('fsAsOf'); if(asof&&d.asof) asof.textContent='جلسة '+d.asof;
