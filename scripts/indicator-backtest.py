@@ -28,6 +28,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLIP = 0.25
 
+HORIZONS = (2, 3, 5, 6, 10, 15, 20, 40)
+
+
 def load_tv(module='tv-indicators.py'):
     spec = importlib.util.spec_from_file_location('tv', os.path.join(HERE, module))
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
@@ -56,13 +59,13 @@ def load_panel(path, min_bars=200):
         med = np.nanmedian(turn, axis=0)
     liquid = (turn >= med) & (G['close'] >= 2.0) & np.isfinite(G['close'])
     fwd = {}
-    for h in (5, 10, 15, 20):
+    for h in HORIZONS:
         f = np.full((n, m), np.nan)
         if m > h + 1:
             f[:, :m - h - 1] = G['close'][:, h + 1:] / G['open'][:, 1:m - h] - 1.0
         fwd[h] = np.clip(f, -CLIP, CLIP)
     bench = {}
-    for h in (5, 10, 15, 20):
+    for h in HORIZONS:
         f = fwd[h]; b = np.full(m, np.nan)
         for j in range(m):
             col = f[:, j][liquid[:, j] & np.isfinite(f[:, j])]
@@ -91,7 +94,8 @@ def events_grid(pn, fn):
 
 def stats(pn, ev, window):
     out = {}
-    for h in (5, 10, 15, 20):
+    for h in HORIZONS:
+        extra = {}
         f = pn['fwd'][h] - pn['bench'][h][None, :]
         mask = ev & np.isfinite(f) & pn['liquid'] & window[None, :]
         idx = np.argwhere(mask)
@@ -103,6 +107,22 @@ def stats(pn, ev, window):
         sd = float(vals.std(ddof=1)) if cnt > 1 else 0.0
         t = mean / 100 / (sd / np.sqrt(cnt)) if cnt > 1 and sd > 0 else None
         order = np.argsort(idx[:, 1]); vs = vals[order]; half = len(vs) // 2
+        if h == 40:
+            # what an investor's question actually asks: the chance the stock touches +20%, +30%
+            # or +50% at any point inside the forty sessions, touch not close
+            G = pn['G']
+            ent = G['open'][idx[:, 0], np.minimum(idx[:, 1] + 1, pn['m'] - 1)]
+            hi = np.full(idx.shape[0], -np.inf)
+            for k in range(1, 41):
+                jj = np.minimum(idx[:, 1] + k, pn['m'] - 1)
+                hi = np.maximum(hi, G['high'][idx[:, 0], jj] / ent - 1.0)
+            okh = np.isfinite(hi)
+            if okh.any():
+                extra = dict(t20=round(float((hi[okh] >= 0.20).mean()), 3),
+                             t30=round(float((hi[okh] >= 0.30).mean()), 3),
+                             t50=round(float((hi[okh] >= 0.50).mean()), 3))
+            else:
+                extra = {}
         if h == 5:
             # what the trade offered before it came back: best and worst price inside the five
             # sessions after the signal, as a share of the entry (next bar's open)
@@ -127,7 +147,7 @@ def stats(pn, ev, window):
                       h2=round(float(vs[half:].mean()) * 100, 3) if len(vs) - half else None,
                       med=round(float(np.median(vals)) * 100, 3),
                       hit=round(float((vals > 0).mean()), 3))
-        if h == 5 and extra:
+        if h in (5, 40) and extra:
             out[h].update(extra)
     return out
 

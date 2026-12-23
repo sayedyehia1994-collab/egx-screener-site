@@ -38,6 +38,19 @@ def fmt_line(r, note, meta):
             head += ' (الاتنين مش في نفس الاتجاه: الرقم كله من نص واحد)'
     else:
         head += ' · مفيش تقسيم نصين للصف ده'
+    short = []
+    for hh, word in ((2, '2 جلسة'), (3, '3 جلسات'), (6, '6 جلسات')):
+        sh = r['stats'].get(str(hh)) or {}
+        if sh.get('ex') is not None:
+            short.append('%s %+.2f' % (word, sh['ex']))
+    if short:
+        head += ' · المدى القصير: ' + ' · '.join(short)
+    s40 = r['stats'].get('40') or {}
+    if s40.get('ex') is not None:
+        head += ' · 40 جلسة %+.2f (t %s)' % (s40['ex'], s40.get('t'))
+    if s40.get('t20') is not None:
+        head += ' · احتمال لمس +20%%: %d%% · +30%%: %d%% · +50%%: %d%% جوه 40 جلسة' % (
+            round(s40['t20'] * 100), round(s40['t30'] * 100), round(s40['t50'] * 100))
     mfe, mae = s5.get('mfe5'), s5.get('mae5')
     if mfe is not None and mae is not None:
         # what the trade offered inside the five sessions after the signal, before it came back:
