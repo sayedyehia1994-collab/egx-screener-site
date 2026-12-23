@@ -403,6 +403,7 @@ FP.mount=function(el,opts){
       .then(function(a){
         var D={screener:a[0],criteria:a[1],barcheck:a[2],signals:a[3],indicators:a[4],
                names:(a[5]&&a[5].names)||{},logos:a[6]||{}};
+        if(FP.announceAsof) FP.announceAsof(D);
         render(el,compute(D),opts);
       })
       .catch(function(e){ el.innerHTML='<div class="fp"><div class="fp-err">قايمة الفلاتر مش راضية تحمّل: '+esc((e&&e.message)||e)+'</div></div>'; });
@@ -411,6 +412,15 @@ FP.mount=function(el,opts){
 FP.conditions=CONDS;
 FP.load=function(){ return Promise.all([jget('screener.json'),jget('criteria.json'),jget(CFG.barCheck),jget('signals.json'),jget('indicators.json'),jget('names_ar.json'),jget('logos_local.json')]).then(function(a){ return {screener:a[0],criteria:a[1],barcheck:a[2],signals:a[3],indicators:a[4],names:(a[5]&&a[5].names)||{},logos:a[6]||{}}; }); };
 FP.compute=compute;
+/* tell the page which session each file it just read carries, so the page can say when one lags */
+FP.announceAsof=function(D){
+  try{
+    var d={ 'screener.json':(D.screener||{}).asof, 'signals.json':(D.signals||{}).asof,
+            'indicators.json':(D.indicators||{}).asof, 'criteria.json':(D.criteria||{}).asof };
+    if(window.noteAsof){ for(var k in d) window.noteAsof(k,d[k]); }
+    else { window.dispatchEvent(new CustomEvent('egx-asof',{detail:d})); }
+  }catch(e){}
+};
 
 
 
