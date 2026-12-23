@@ -1,9 +1,8 @@
 {
  "expected": "2026-12-22",
- "checked_at": "2026-12-23T03:49:04Z",
+ "checked_at": "2026-12-23T03:58:42Z",
  "ok": false,
  "stale": [
-  "probability.json",
   "mcdx.json",
   "state.json"
  ],
@@ -28,10 +27,10 @@
    "marker": "asof"
   },
   "probability.json": {
-   "session": null,
-   "state": "no-session-marker",
+   "session": "2026-12-22",
+   "state": "fresh",
    "required": true,
-   "marker": "session"
+   "marker": "asof"
   },
   "charts.json": {
    "session": "2026-12-22",
