@@ -281,4 +281,44 @@ def src_dQ4I3ERQ(o, h, l, c, v):
     return ev
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ}
+def src_NktVBct2(o, h, l, c, v):
+    """CLV Force Current [SoberLine] - the "Long signal", source lines 76-118.
+
+    CLV force: sv = volume * CLV, kvo = SuperSmoother(sv,34) - SuperSmoother(sv,55),
+    sig = SuperSmoother(kvo,13); the event is kvo crossing above sig, skipped when a cross
+    happened within the previous 8 bars. The higher-timeframe panel is display only and is
+    not part of the signal in the source.
+    """
+    n = len(c)
+    clv = np.zeros(n)
+    rng = h - l
+    for i in range(n):
+        clv[i] = ((c[i] - l[i]) - (h[i] - c[i])) / rng[i] if rng[i] != 0 else 0.0
+    sv = v * clv
+
+    def ss(src, length):
+        a = np.exp(-1.414 * np.pi / length)
+        c2 = 2 * a * np.cos(1.414 * np.pi / length)
+        c3 = -a * a
+        c1 = 1 - c2 - c3
+        f = np.zeros(len(src))
+        for i in range(len(src)):
+            prev1 = f[i - 1] if i >= 1 else src[i]
+            prev2 = f[i - 2] if i >= 2 else src[i]
+            src1 = src[i - 1] if i >= 1 else src[i]
+            f[i] = c1 * (src[i] + src1) / 2.0 + c2 * prev1 + c3 * prev2
+        return f
+
+    kvo = ss(sv, 34) - ss(sv, 55)
+    sig = ss(kvo, 13)
+    ev = np.zeros(n, dtype=bool)
+    last = -999
+    for i in range(1, n):
+        if kvo[i - 1] <= sig[i - 1] and kvo[i] > sig[i]:
+            if i - last >= 8:
+                ev[i] = True
+            last = i
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2}
