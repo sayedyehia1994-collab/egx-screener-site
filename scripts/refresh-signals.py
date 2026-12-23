@@ -745,7 +745,15 @@ def main():
                'rule':('كل مؤشر متقاس وبيقدر يشتغل على الجلسة دي بيصوّت لسهم واحد بس لو إشارته اشتغلت على قفلة الجلسة. '
                        'الترتيب بعدد المؤشرات المتفقة، والأرقام كلها من نفس اللوحة المصححة. ده اتفاق مؤشرات، مش توصية.'),
                'rows':_cons_rows[:60]}
-    guard_write('indicators.json', {'asof':asof,'bt_label':'رقم باك تست','sel_note':'الاختيار تحت لجلسة %s، آخر جلسة مقفولة'%asof,
+    # The catalogue publisher adds measured_total and measured_definition to this file. Carry
+    # them across a session refresh, or the next run strips two keys the indicators tab reads.
+    _prev_ind={}
+    try:
+        _prev_ind=json.load(open('indicators.json',encoding='utf-8'))
+    except Exception:
+        _prev_ind={}
+    _carried={k:_prev_ind[k] for k in ('measured_total','measured_definition') if k in _prev_ind}
+    guard_write('indicators.json', {**_carried, 'asof':asof,'bt_label':'رقم باك تست','sel_note':'الاختيار تحت جلسة %s، آخر جلسة مقفولة'%asof,
         'state':mkt,
         'basis':('corrected daily panel, excess over the equal-weighted liquid universe (names passing the liquidity gate that session), '
                  'entry at the next open, no look-ahead, no shorting. Figures are the measured backtest results from scripts/indicator-results.csv.'),
