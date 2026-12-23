@@ -11,6 +11,7 @@ name: Screener refresh
 #
 # The script writes nothing when the numbers are unchanged, so a quiet half hour
 # commits nothing. This workflow never touches index.html or the session files.
+# The daily chain also fetches this file, so a skipped schedule is not a stale page.
 on:
   schedule:
     - cron: '*/30 8-12 * * 0-4'
@@ -48,4 +49,16 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add screener.json
           git commit -m "screener: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+          # The daily chain and the page builder push to this same repo, so a push can
+          # lose the race. Retry on top of whatever landed: a collision should cost a
+          # retry, not a red run that published nothing.
+          pushed=0
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main || true
+            if git push; then echo "pushed on attempt $i"; pushed=1; break; fi
+            sleep 5
+          done
+          if [ "$pushed" != "1" ]; then
+            echo "PUSH FAILED: the commit stayed in the runner and was never published" >&2
+            exit 1
+          fi
