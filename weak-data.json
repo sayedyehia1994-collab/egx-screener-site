@@ -10,9 +10,9 @@
    "state": "weak"
   },
   "CFGH": {
-   "since": "2026-12-17",
-   "sessions": 1,
-   "why": "carried forward: no trade, close repeated at zero volume",
+   "since": "2026-12-21",
+   "sessions": 3,
+   "why": "close outside its own range",
    "state": "weak"
   },
   "DCCC": {
@@ -99,6 +99,12 @@
    "why": "carried forward: no trade, close repeated at zero volume",
    "state": "weak"
   },
+  "NAHO": {
+   "since": "2026-12-17",
+   "sessions": 1,
+   "why": "close outside its own range",
+   "state": "weak"
+  },
   "NDRL": {
    "since": "2026-12-21",
    "sessions": 4,
@@ -109,6 +115,12 @@
    "since": "2026-12-21",
    "sessions": 3,
    "why": "close outside its own range",
+   "state": "weak"
+  },
+  "ORAS": {
+   "since": "2026-12-21",
+   "sessions": 3,
+   "why": "carried forward: no trade, close repeated at zero volume",
    "state": "weak"
   },
   "RAKT": {
@@ -133,6 +145,12 @@
    "since": "2026-12-21",
    "sessions": 4,
    "why": "carried forward: no trade, close repeated at zero volume",
+   "state": "weak"
+  },
+  "TRTO": {
+   "since": "2026-12-20",
+   "sessions": 1,
+   "why": "close outside its own range",
    "state": "weak"
   }
  }

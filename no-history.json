@@ -139,6 +139,10 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
+  "HALN": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
   "HBCO": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
@@ -212,10 +216,6 @@
    "why": "in the session file, no bars in the panel"
   },
   "OCAP": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
-  "ORAS": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },

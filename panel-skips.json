@@ -1,0 +1,620 @@
+{
+ "universe": [
+  "AALR",
+  "ABUK",
+  "ACAMD",
+  "ACAP",
+  "ACFR",
+  "ACGC",
+  "ACTF",
+  "ADCI",
+  "ADIB",
+  "ADPC",
+  "ADRI",
+  "AFDI",
+  "AFMC",
+  "AIDC",
+  "AIFI",
+  "AIH",
+  "AJWA",
+  "ALCN",
+  "ALEX",
+  "ALUM",
+  "ALXD",
+  "AMER",
+  "AMES",
+  "AMIA",
+  "AMII",
+  "AMOC",
+  "AMPI",
+  "ANCC",
+  "APPC",
+  "APPF",
+  "APSW",
+  "ARAB",
+  "ARCC",
+  "AREH",
+  "ASCM",
+  "ASPI",
+  "ATLC",
+  "ATQA",
+  "AXPH",
+  "BIDI",
+  "BIGP",
+  "BINV",
+  "BIOC",
+  "BONY",
+  "BQDC",
+  "BTFH",
+  "CAED",
+  "CANA",
+  "CCAP",
+  "CCRS",
+  "CEFM",
+  "CERA",
+  "CFGH",
+  "CICH",
+  "CID",
+  "CIEB",
+  "CIRA",
+  "CLHO",
+  "CNFN",
+  "COMI",
+  "COPR",
+  "COSG",
+  "CPCI",
+  "CPME",
+  "CRST",
+  "CSAG",
+  "DAPH",
+  "DCCC",
+  "DCRC",
+  "DEIN",
+  "DGTZ",
+  "DOMT",
+  "DSCW",
+  "DTPP",
+  "EALR",
+  "EASB",
+  "EAST",
+  "EBSC",
+  "ECAP",
+  "EDFM",
+  "EEII",
+  "EEP",
+  "EFAC",
+  "EFIC",
+  "EFID",
+  "EFIH",
+  "EGAL",
+  "EGAS",
+  "EGBE",
+  "EGCH",
+  "EGOTH",
+  "EGREF",
+  "EGSA",
+  "EGTS",
+  "EGWA",
+  "EHDR",
+  "EITP",
+  "ELAB",
+  "ELEC",
+  "ELKA",
+  "ELNA",
+  "ELSH",
+  "ELWA",
+  "EMFD",
+  "ENGC",
+  "ENPI",
+  "EOSB",
+  "EPCO",
+  "EPPK",
+  "ETEL",
+  "ETRS",
+  "EXPA",
+  "FAIT",
+  "FAITA",
+  "FERC",
+  "FIRE",
+  "FNAR",
+  "FTNS",
+  "FWRY",
+  "GBCO",
+  "GDWA",
+  "GEOS",
+  "GGCC",
+  "GGRN",
+  "GIHD",
+  "GMCI",
+  "GOUR",
+  "GPIM",
+  "GPPL",
+  "GRCA",
+  "GROV",
+  "GSSC",
+  "GTEX",
+  "GTHE",
+  "GTWL",
+  "HALN",
+  "HBCO",
+  "HDBK",
+  "HDST",
+  "HELI",
+  "HRHO",
+  "IBCT",
+  "ICFC",
+  "ICID",
+  "ICLE",
+  "IDRE",
+  "IEEC",
+  "IFAP",
+  "INEG",
+  "INFI",
+  "IRAX",
+  "IRON",
+  "ISMA",
+  "ISMQ",
+  "ISPH",
+  "JUFO",
+  "KABO",
+  "KNGC",
+  "KORA",
+  "KRDI",
+  "KWIN",
+  "KZPC",
+  "LCSW",
+  "LKGP",
+  "LUTS",
+  "MAAL",
+  "MASR",
+  "MBEG",
+  "MBSC",
+  "MCQE",
+  "MCRO",
+  "MEGM",
+  "MENA",
+  "MEPA",
+  "MFPC",
+  "MFSC",
+  "MHOT",
+  "MICH",
+  "MILS",
+  "MIPH",
+  "MISR",
+  "MITR",
+  "MLIC",
+  "MMAT",
+  "MMHC",
+  "MOED",
+  "MOIL",
+  "MOIN",
+  "MOSC",
+  "MPCI",
+  "MPCO",
+  "MPRC",
+  "MTIE",
+  "NAHO",
+  "NAMI",
+  "NAPR",
+  "NARE",
+  "NBCC",
+  "NBKE",
+  "NCCW",
+  "NCGC",
+  "NDRL",
+  "NEDA",
+  "NFCI",
+  "NHPS",
+  "NINH",
+  "NIPH",
+  "NMIN",
+  "OBRI",
+  "OCAP",
+  "OCDI",
+  "OCPH",
+  "ODIN",
+  "OFH",
+  "OIH",
+  "OLFI",
+  "ORAS",
+  "ORHD",
+  "ORWE",
+  "PACH",
+  "PHAR",
+  "PHDC",
+  "PHGC",
+  "PHTV",
+  "PMSC",
+  "POCO",
+  "POUL",
+  "PRCL",
+  "PRDC",
+  "PRMH",
+  "QNBE",
+  "RACC",
+  "RAKT",
+  "RAYA",
+  "RKAZ",
+  "RMDA",
+  "RMTV",
+  "ROTO",
+  "RREI",
+  "RTVC",
+  "RUBX",
+  "SAIB",
+  "SAUD",
+  "SCEM",
+  "SCFM",
+  "SCTS",
+  "SDTI",
+  "SEIG",
+  "SIEG",
+  "SINA",
+  "SIPC",
+  "SKPC",
+  "SMFR",
+  "SMPP",
+  "SNFC",
+  "SNFI",
+  "SPHT",
+  "SPIN",
+  "SPMD",
+  "SPRK",
+  "SUCE",
+  "SUGR",
+  "SVCE",
+  "SWDY",
+  "TALM",
+  "TANM",
+  "TAQA",
+  "TMGH",
+  "TORA",
+  "TOUR",
+  "TRTO",
+  "TWSA",
+  "TYCN",
+  "UBEE",
+  "UEFM",
+  "UEGC",
+  "UNIP",
+  "UNIT",
+  "UPMS",
+  "UTOP",
+  "VALU",
+  "VERT",
+  "VLMR",
+  "VLMRA",
+  "WATP",
+  "WCDF",
+  "WKOL",
+  "YAYT",
+  "ZEOT",
+  "ZMID"
+ ],
+ "skipped": {
+  "ACAP": {
+   "code": "NO_SERIES",
+   "detail": "ACAP has no Yahoo series (404)"
+  },
+  "ACFR": {
+   "code": "NO_SERIES",
+   "detail": "ACFR has no Yahoo series (404)"
+  },
+  "ACTF": {
+   "code": "NO_SERIES",
+   "detail": "ACTF has no Yahoo series (404)"
+  },
+  "ADRI": {
+   "code": "NO_SERIES",
+   "detail": "ADRI has no Yahoo series (404)"
+  },
+  "AIDC": {
+   "code": "NO_SERIES",
+   "detail": "AIDC has no Yahoo series (404)"
+  },
+  "AIH": {
+   "code": "NO_SERIES",
+   "detail": "AIH has no Yahoo series (404)"
+  },
+  "ALEX": {
+   "code": "NO_SERIES",
+   "detail": "ALEX has no Yahoo series (404)"
+  },
+  "ALXD": {
+   "code": "NO_SERIES",
+   "detail": "ALXD has no Yahoo series (404)"
+  },
+  "AMII": {
+   "code": "NO_SERIES",
+   "detail": "AMII has no Yahoo series (404)"
+  },
+  "ANCC": {
+   "code": "NO_SERIES",
+   "detail": "ANCC has no Yahoo series (404)"
+  },
+  "APPC": {
+   "code": "NO_SERIES",
+   "detail": "APPC has no Yahoo series (404)"
+  },
+  "APPF": {
+   "code": "NO_SERIES",
+   "detail": "APPF has no Yahoo series (404)"
+  },
+  "BONY": {
+   "code": "NO_SERIES",
+   "detail": "BONY has no Yahoo series (404)"
+  },
+  "BQDC": {
+   "code": "NO_SERIES",
+   "detail": "BQDC has no Yahoo series (404)"
+  },
+  "CID": {
+   "code": "NO_SERIES",
+   "detail": "CID has no Yahoo series (404)"
+  },
+  "CPME": {
+   "code": "NO_SERIES",
+   "detail": "CPME has no Yahoo series (404)"
+  },
+  "CRST": {
+   "code": "NO_SERIES",
+   "detail": "CRST has no Yahoo series (404)"
+  },
+  "DCRC": {
+   "code": "NO_SERIES",
+   "detail": "DCRC has no Yahoo series (404)"
+  },
+  "DGTZ": {
+   "code": "NO_SERIES",
+   "detail": "DGTZ has no Yahoo series (404)"
+  },
+  "EEP": {
+   "code": "NO_SERIES",
+   "detail": "EEP has no Yahoo series (404)"
+  },
+  "EFAC": {
+   "code": "NO_SERIES",
+   "detail": "EFAC has no Yahoo series (404)"
+  },
+  "EGOTH": {
+   "code": "NO_SERIES",
+   "detail": "EGOTH has no Yahoo series (404)"
+  },
+  "EGWA": {
+   "code": "NO_SERIES",
+   "detail": "EGWA has no Yahoo series (404)"
+  },
+  "EITP": {
+   "code": "NO_SERIES",
+   "detail": "EITP has no Yahoo series (404)"
+  },
+  "ELAB": {
+   "code": "NO_SERIES",
+   "detail": "ELAB has no Yahoo series (404)"
+  },
+  "ENPI": {
+   "code": "NO_SERIES",
+   "detail": "ENPI has no Yahoo series (404)"
+  },
+  "GEOS": {
+   "code": "NO_SERIES",
+   "detail": "GEOS has no Yahoo series (404)"
+  },
+  "GGRN": {
+   "code": "NO_SERIES",
+   "detail": "GGRN has no Yahoo series (404)"
+  },
+  "GOUR": {
+   "code": "NO_SERIES",
+   "detail": "GOUR has no Yahoo series (404)"
+  },
+  "GPIM": {
+   "code": "NO_SERIES",
+   "detail": "GPIM has no Yahoo series (404)"
+  },
+  "GROV": {
+   "code": "NO_SERIES",
+   "detail": "GROV has no Yahoo series (404)"
+  },
+  "GTEX": {
+   "code": "NO_SERIES",
+   "detail": "GTEX has no Yahoo series (404)"
+  },
+  "GTHE": {
+   "code": "NO_SERIES",
+   "detail": "GTHE has no Yahoo series (404)"
+  },
+  "GTWL": {
+   "code": "NO_SERIES",
+   "detail": "GTWL has no Yahoo series (404)"
+  },
+  "HALN": {
+   "code": "NO_SERIES",
+   "detail": "HALN has no Yahoo series (404)"
+  },
+  "HBCO": {
+   "code": "NO_SERIES",
+   "detail": "HBCO has no Yahoo series (404)"
+  },
+  "HDST": {
+   "code": "NO_SERIES",
+   "detail": "HDST has no Yahoo series (404)"
+  },
+  "IRAX": {
+   "code": "NO_SERIES",
+   "detail": "IRAX has no Yahoo series (404)"
+  },
+  "KNGC": {
+   "code": "NO_SERIES",
+   "detail": "KNGC has no Yahoo series (404)"
+  },
+  "KORA": {
+   "code": "NO_SERIES",
+   "detail": "KORA has no Yahoo series (404)"
+  },
+  "KRDI": {
+   "code": "NO_SERIES",
+   "detail": "KRDI has no Yahoo series (404)"
+  },
+  "LKGP": {
+   "code": "NO_SERIES",
+   "detail": "LKGP has no Yahoo series (404)"
+  },
+  "MITR": {
+   "code": "NO_SERIES",
+   "detail": "MITR has no Yahoo series (404)"
+  },
+  "MLIC": {
+   "code": "NO_SERIES",
+   "detail": "MLIC has no Yahoo series (404)"
+  },
+  "MMHC": {
+   "code": "NO_SERIES",
+   "detail": "MMHC has no Yahoo series (404)"
+  },
+  "NAMI": {
+   "code": "NO_SERIES",
+   "detail": "NAMI has no Yahoo series (404)"
+  },
+  "NAPR": {
+   "code": "NO_SERIES",
+   "detail": "NAPR has no Yahoo series (404)"
+  },
+  "NARE": {
+   "code": "NO_SERIES",
+   "detail": "NARE has no Yahoo series (404)"
+  },
+  "NBCC": {
+   "code": "NO_SERIES",
+   "detail": "NBCC has no Yahoo series (404)"
+  },
+  "NBKE": {
+   "code": "NO_SERIES",
+   "detail": "NBKE has no Yahoo series (404)"
+  },
+  "NCGC": {
+   "code": "NO_SERIES",
+   "detail": "NCGC has no Yahoo series (404)"
+  },
+  "NFCI": {
+   "code": "NO_SERIES",
+   "detail": "NFCI has no Yahoo series (404)"
+  },
+  "NMIN": {
+   "code": "NO_SERIES",
+   "detail": "NMIN has no Yahoo series (404)"
+  },
+  "OCAP": {
+   "code": "NO_SERIES",
+   "detail": "OCAP has no Yahoo series (404)"
+  },
+  "PACH": {
+   "code": "NO_SERIES",
+   "detail": "PACH has no Yahoo series (404)"
+  },
+  "PHGC": {
+   "code": "NO_SERIES",
+   "detail": "PHGC has no Yahoo series (404)"
+  },
+  "PMSC": {
+   "code": "NO_SERIES",
+   "detail": "PMSC has no Yahoo series (404)"
+  },
+  "POCO": {
+   "code": "NO_SERIES",
+   "detail": "POCO has no Yahoo series (404)"
+  },
+  "QNBE": {
+   "code": "NO_SERIES",
+   "detail": "QNBE has no Yahoo series (404)"
+  },
+  "RMTV": {
+   "code": "NO_SERIES",
+   "detail": "RMTV has no Yahoo series (404)"
+  },
+  "SIEG": {
+   "code": "NO_SERIES",
+   "detail": "SIEG has no Yahoo series (404)"
+  },
+  "SINA": {
+   "code": "NO_SERIES",
+   "detail": "SINA has no Yahoo series (404)"
+  },
+  "SMPP": {
+   "code": "NO_SERIES",
+   "detail": "SMPP has no Yahoo series (404)"
+  },
+  "SNFI": {
+   "code": "NO_SERIES",
+   "detail": "SNFI has no Yahoo series (404)"
+  },
+  "SPRK": {
+   "code": "NO_SERIES",
+   "detail": "SPRK has no Yahoo series (404)"
+  },
+  "SUCE": {
+   "code": "NO_SERIES",
+   "detail": "SUCE has no Yahoo series (404)"
+  },
+  "TANM": {
+   "code": "NO_SERIES",
+   "detail": "TANM has no Yahoo series (404)"
+  },
+  "TAQA": {
+   "code": "NO_SERIES",
+   "detail": "TAQA has no Yahoo series (404)"
+  },
+  "TORA": {
+   "code": "NO_SERIES",
+   "detail": "TORA has no Yahoo series (404)"
+  },
+  "TOUR": {
+   "code": "NO_SERIES",
+   "detail": "TOUR has no Yahoo series (404)"
+  },
+  "TWSA": {
+   "code": "NO_SERIES",
+   "detail": "TWSA has no Yahoo series (404)"
+  },
+  "TYCN": {
+   "code": "NO_SERIES",
+   "detail": "TYCN has no Yahoo series (404)"
+  },
+  "UBEE": {
+   "code": "NO_SERIES",
+   "detail": "UBEE has no Yahoo series (404)"
+  },
+  "UPMS": {
+   "code": "NO_SERIES",
+   "detail": "UPMS has no Yahoo series (404)"
+  },
+  "UTOP": {
+   "code": "NO_SERIES",
+   "detail": "UTOP has no Yahoo series (404)"
+  },
+  "VALU": {
+   "code": "NO_SERIES",
+   "detail": "VALU has no Yahoo series (404)"
+  },
+  "VERT": {
+   "code": "NO_SERIES",
+   "detail": "VERT has no Yahoo series (404)"
+  },
+  "VLMR": {
+   "code": "NO_SERIES",
+   "detail": "VLMR has no Yahoo series (404)"
+  },
+  "VLMRA": {
+   "code": "NO_SERIES",
+   "detail": "VLMRA has no Yahoo series (404)"
+  },
+  "WATP": {
+   "code": "NO_SERIES",
+   "detail": "WATP has no Yahoo series (404)"
+  },
+  "YAYT": {
+   "code": "NO_SERIES",
+   "detail": "YAYT has no Yahoo series (404)"
+  }
+ }
+}
