@@ -34,6 +34,8 @@ def main():
     a = ap.parse_args()
 
     rows = json.load(open(a.rows, encoding='utf-8'))
+    if isinstance(rows, dict):            # worker 1 sends {"worker":..,"meta":..,"rows":[..]}
+        rows = rows.get('rows') or []
     doc = json.load(open(a.catalogue, encoding='utf-8'))
     c = doc['catalogue']
     cat = {r['id']: r for r in c['rows']}

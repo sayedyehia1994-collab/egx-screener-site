@@ -23,7 +23,7 @@ RECLASS = ('sC964a3T,9g9B9AO3,ugHzM4NL,aFoKRaW9,G95dt3YT,cnIDZdHx,2dczJLTP,wwEc1
            'TYaoUZnz,RhqyGZRa,lffdnPNU,FY7UcQA5,5QYtHorM,UvxnqGVA,dWwoEOUD,DunzAA3H,'
            '8aiFzuZq,wnpN0kbA')
 BATCHES = ('res_batch5', 'res_batch6', 'res_batch7', 'res_batch7b', 'res_batch8',
-           'res_batch9', 'res_batch10', 'res_w3', 'res_w2')
+           'res_batch9', 'res_batch10', 'res_w3', 'res_w2', 'res_w1')
 DESC_PORTS = ('9hJzElOK,9FOD5gH2,swNNIEuE,hHqIAEwH,Oe805vBO,gmZNNnDJ,AQZIHzhv,hlAOmpVM,'
               '0qVOEmYt,CyxUdqnp,FN5rbVvJ,Vq7RRlzN,6bvNaqRs,OpzHJ2ia,UdGxQHU6,FJu2lrvy,'
               'YL3IoseV,2QWeQmfO,Xo7OdNgf,YqtzxI1X')
@@ -54,7 +54,9 @@ CANNOT_IDS = {
     'U74MUAFO': 'ضخم جدًا أو محتاج محرك تاني',
 }
 # one rule published three times: keep the first, note the twins
-DUPLICATES = {'RdDADdk0': 'W4GotYRG', 'JcYYJnn0': 'W4GotYRG'}
+DUPLICATES = {'RdDADdk0': 'W4GotYRG', 'JcYYJnn0': 'W4GotYRG',
+              'sXBQDN4E': 'Dp1vgBXu',      # same sweep rule, worker 1 found both
+              'aGDcf4pR': 'MAdeg6nk'}      # same rule, identical figures
 
 
 def run(cmd):
