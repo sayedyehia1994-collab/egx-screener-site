@@ -359,4 +359,71 @@ def src_hcrvrGbc(o, h, l, c, v):
     return ev
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc}
+def src_skstGox6(o, h, l, c, v):
+    """QN VMD - the "Crossed above zero" event, source lines 191-290.
+
+    vmd = momentum / (rms * sqrt(n)), where momentum = ln(close/close[20]) and rms is the
+    root-mean-square of the last 50 one-bar log returns, the current bar's return excluded.
+    The event is vmd crossing from negative to positive on a confirmed bar. The strong-state
+    alerts and the smoothing are not separate entries.
+    """
+    n = len(c)
+    N, M = 20, 50
+    lg = np.full(n, np.nan)
+    for i in range(1, n):
+        if c[i] > 0 and c[i - 1] > 0:
+            lg[i] = np.log(c[i] / c[i - 1])
+    vmd = np.full(n, np.nan)
+    for i in range(max(N, M + 1) + 1, n):
+        mom = np.log(c[i] / c[i - N])
+        w = lg[i - M:i]
+        if np.isnan(w).any():
+            continue
+        rms = np.sqrt((w * w).sum() / M)
+        if rms <= 0:
+            continue
+        vmd[i] = mom / (rms * np.sqrt(N))
+    ev = np.zeros(n, dtype=bool)
+    ev[1:] = (vmd[:-1] < 0) & (vmd[1:] > 0)
+    return ev
+
+
+def src_QmKDDsRn(o, h, l, c, v):
+    """AHP Trend Follower - the "AHP trend UP" flip, source lines 20-97.
+
+    An ATR trailing stop on hl2: u = hl2 - 3*ATR(10) ratcheting up while the previous close
+    is above it, d = hl2 + 3*ATR(10) ratcheting down while the previous close is below it.
+    The trend flips up when the close is above the previous lower stop, and the event is that
+    flip. The EMAs and the higher-timeframe panel are display only.
+    """
+    n = len(c)
+    src = (h + l) / 2.0
+    tr = np.zeros(n)
+    for i in range(1, n):
+        tr[i] = max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1]))
+    atr = np.full(n, np.nan)
+    for i in range(10, n):
+        atr[i] = tr[i - 9:i + 1].mean()
+    ev = np.zeros(n, dtype=bool)
+    u_prev = np.nan; d_prev = np.nan; trend = 1
+    for i in range(11, n):
+        if np.isnan(atr[i]):
+            continue
+        u = src[i] - 3.0 * atr[i]
+        d = src[i] + 3.0 * atr[i]
+        if not np.isnan(u_prev) and c[i - 1] > u_prev:
+            u = max(u, u_prev)
+        if not np.isnan(d_prev) and c[i - 1] < d_prev:
+            d = min(d, d_prev)
+        prev_trend = trend
+        if prev_trend == -1 and not np.isnan(d_prev) and c[i] > d_prev:
+            trend = 1
+        elif prev_trend == 1 and not np.isnan(u_prev) and c[i] < u_prev:
+            trend = -1
+        if trend == 1 and prev_trend == -1:
+            ev[i] = True
+        u_prev, d_prev = u, d
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn}
