@@ -490,4 +490,222 @@ def src_fTDEQdDi(o, h, l, c, v):
     return ev
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi}
+def _sma(x, n):
+    out = np.full(len(x), np.nan)
+    for i in range(n - 1, len(x)):
+        out[i] = np.nanmean(x[i - n + 1:i + 1])
+    return out
+
+
+def _ema(x, k):
+    out = np.full(len(x), np.nan); a = None; al = 2.0 / (k + 1.0)
+    for i, xv in enumerate(x):
+        a = xv if a is None else a + al * (xv - a); out[i] = a
+    return out
+
+
+def _atr(h, l, c, n=14):
+    tr = np.empty(len(c)); tr[0] = h[0] - l[0]
+    for i in range(1, len(c)):
+        tr[i] = max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1]))
+    return _rma(tr, n)
+
+
+def _stdev(x, n):
+    out = np.full(len(x), np.nan)
+    for i in range(n - 1, len(x)):
+        w = x[i - n + 1:i + 1]
+        if np.isnan(w).any():
+            continue
+        out[i] = w.std(ddof=0)
+    return out
+
+
+def _pivot_high(h, left, right):
+    out = np.full(len(h), np.nan)
+    for i in range(left + right, len(h)):
+        j = i - right
+        if h[j] == h[j - left:j + right + 1].max():
+            out[i] = h[j]
+    return out
+
+
+def _pivot_low(l, left, right):
+    out = np.full(len(l), np.nan)
+    for i in range(left + right, len(l)):
+        j = i - right
+        if l[j] == l[j - left:j + right + 1].min():
+            out[i] = l[j]
+    return out
+
+
+def src_2zCuJSdl(o, h, l, c, v):
+    """Apex Sniper PRO V3 - the "APEX BUY ENTRY", source sections 05-10.
+
+    swingLen 5 pivots; a sweep of the last confirmed swing low that closes back above it
+    arms a long setup with trigger = last confirmed swing high and stop = low - 0.2*ATR;
+    the setup dies after 20 bars or if low trades under that stop. Entry is the close
+    crossing above the trigger while close > EMA200 and stop < close.
+    Not carried: the sell side, the label/level drawing.
+    """
+    n = len(c); sl = 5; exp = 20; buf = 0.20
+    atr = _atr(h, l, c, 14); ema = _ema(c, 200)
+    ph = _pivot_high(h, sl, sl); pl = _pivot_low(l, sl, sl)
+    ev = np.zeros(n, dtype=bool)
+    lastHigh = np.nan; lastLow = np.nan
+    pend = False; trig = np.nan; stop = np.nan; sbar = -1
+    for i in range(n):
+        if not np.isnan(ph[i]):
+            lastHigh = ph[i]
+        if not np.isnan(pl[i]):
+            lastLow = pl[i]
+        if (not np.isnan(lastLow) and not np.isnan(lastHigh)
+                and l[i] < lastLow and c[i] > lastLow):
+            pend = True; trig = lastHigh; stop = l[i] - atr[i] * buf; sbar = i
+        if pend:
+            if i - sbar > exp or l[i] < stop:
+                pend = False
+        if (pend and i > sbar and c[i] > trig and c[i - 1] <= trig
+                and c[i] > ema[i] and stop < c[i]):
+            ev[i] = True
+    return ev
+
+
+def src_53JFmBQy(o, h, l, c, v):
+    """Supply & Demand Master Pro v6 [ALLEY ULTIMATE] - the "BUY ENTRY", source sections 08-13.
+
+    demand zone = last pivot low + 0.5*ATR(14) band; supply mirror. Long when the bar is
+    inside the demand zone, green, above EMA50, and the same bar swept the last 5-bar
+    pivot low and closed back above it. One signal per bar at most.
+    Not carried: the FVG boxes, the auto target levels, the one-trade-at-a-time state.
+    """
+    n = len(c); pivotLen = 5; zoneATR = 0.5
+    atr = _atr(h, l, c, 14); ema = _ema(c, 50)
+    ph = _pivot_high(h, pivotLen, pivotLen); pl = _pivot_low(l, pivotLen, pivotLen)
+    ev = np.zeros(n, dtype=bool)
+    dTop = np.nan; dBot = np.nan; lLiqLow = np.nan
+    last_sig = -1
+    for i in range(n):
+        if not np.isnan(pl[i]) and i >= pivotLen:
+            dBot = pl[i]; dTop = pl[i] + atr[i - pivotLen] * zoneATR
+        if not np.isnan(pl[i]):
+            lLiqLow = pl[i]
+        if np.isnan(dTop) or np.isnan(lLiqLow):
+            continue
+        inDemand = l[i] <= dTop and h[i] >= dBot
+        sweep = l[i] < lLiqLow and c[i] > lLiqLow
+        if inDemand and sweep and c[i] > o[i] and c[i] > ema[i] and i > last_sig:
+            ev[i] = True; last_sig = i
+    return ev
+
+
+def src_2a04PxZH(o, h, l, c, v):
+    """AUCTION FLOW PRO [Kelly carter] - the "VZ BUY Signal", source sections 02-07.
+
+    rangeHigh/Low = 20-bar extremes excluding the current bar; a bar that closes above
+    rangeHigh with a body >= 55% and close in the top 35% of its range, while ATR(14) is
+    below 0.85 x its own 20-bar average and EMA21 > EMA50 > EMA200, arms a retest.
+    Entry is the later bar that dips to rangeHigh and closes back above it, green, body
+    rule again, trend still up. Trade is dropped at TP3 or after 150 bars.
+    Not carried: the volume filter (off by default), the sell side, the drawing.
+    """
+    n = len(c); rl = 20
+    atr = _atr(h, l, c, 14); atrAvg = _sma(atr, rl)
+    f21 = _ema(c, 21); f50 = _ema(c, 50); f200 = _ema(c, 200)
+    ev = np.zeros(n, dtype=bool)
+    active = False; tdir = 0; tstart = -1
+    tp1 = tp2 = tp3 = np.nan
+    pend = 0; plev = np.nan; pbar = -1
+    for i in range(rl, n):
+        rh = h[i - rl:i].max(); rlo = l[i - rl:i].min()
+        rng = rh - rlo
+        sizeOK = rng > 0 and rng >= atr[i] * 0.8
+        compOK = (not np.isnan(atrAvg[i])) and atr[i] < atrAvg[i] * 0.85
+        cr = max(h[i] - l[i], 1e-9)
+        bodyPct = abs(c[i] - o[i]) / cr * 100.0
+        cpos = (c[i] - l[i]) / cr
+        strongBull = c[i] > o[i] and bodyPct >= 55 and cpos >= 0.65
+        trendUp = f21[i] > f50[i] and f50[i] > f200[i] and c[i] > f200[i]
+        breakout = sizeOK and c[i] > rh and c[i - 1] <= h[i - 1 - rl:i - 1].max()
+        accept = breakout and strongBull and compOK and sizeOK and trendUp
+        if not active:
+            if pend == 0:
+                if accept:
+                    pend = 1; plev = rh; pbar = i
+            elif pend == 1 and i > pbar:
+                if c[i] < plev - atr[i]:
+                    pend = 0
+                elif l[i] <= plev and c[i] > plev and strongBull and trendUp:
+                    ev[i] = True
+                    active = True; tdir = 1; tstart = i
+                    dist = max(rng, atr[i] * 0.8)
+                    tp1 = c[i] + dist * 0.5; tp2 = c[i] + dist; tp3 = c[i] + dist * 1.5
+                    pend = 0
+        if active:
+            if h[i] >= tp3:
+                active = False
+            elif i - tstart >= 150:
+                active = False
+    return ev
+
+
+def src_EKIYf0bX(o, h, l, c, v):
+    """Fractal Adaptive Moving Average (FRAMA) [RC Tools] - the "Turned Rising" marker.
+
+    Classic preset: window 16 (two halves of 8), alpha = exp(-4.6*(D-1)) floored at 0.01,
+    FRAMA on hl2, slope filter 0.5 x stdev(20) of FRAMA's own change with hysteresis
+    (enter above the filter, exit below half of it), and the marker fires only when the
+    direction flips to up and the resulting state is plain Rising.
+    Not carried: the Range and Extended states (both off in the Classic preset), the table.
+    """
+    n = len(c)
+    src = (h + l) / 2.0
+    half = 8; full = 16; floor = 0.01; fmul = 0.5; flen = 20
+    dim = np.full(n, np.nan); frama = np.full(n, np.nan)
+    prev_dim = 1.5; prev_f = np.nan
+    for i in range(full, n):
+        hh1 = h[i - half + 1:i + 1].max(); ll1 = l[i - half + 1:i + 1].min()
+        hhF = h[i - full + 1:i + 1].max(); llF = l[i - full + 1:i + 1].min()
+        n1 = (hh1 - ll1) / half
+        if i - half - half + 1 >= 0:
+            hh1p = h[i - half - half + 1:i - half + 1].max()
+            ll1p = l[i - half - half + 1:i - half + 1].min()
+            n2 = (hh1p - ll1p) / half
+        else:
+            n2 = np.nan
+        n3 = (hhF - llF) / full
+        if n1 > 0 and not np.isnan(n2) and n2 > 0 and n3 > 0:
+            d = (np.log(n1 + n2) - np.log(n3)) / np.log(2.0)
+        else:
+            d = prev_dim
+        d = min(max(d, 1.0), 2.0); dim[i] = d; prev_dim = d
+        alpha = min(max(np.exp(-4.6 * (d - 1.0)), floor), 1.0)
+        prev_f = src[i] if np.isnan(prev_f) else prev_f
+        prev_f = prev_f + alpha * (src[i] - prev_f); frama[i] = prev_f
+    dF = np.full(n, np.nan); dF[1:] = np.diff(frama)
+    filt = np.full(n, np.nan)
+    sd = _stdev(dF, flen)
+    filt = fmul * sd
+    warm = full + flen + 5
+    ev = np.zeros(n, dtype=bool)
+    dirn = 0
+    for i in range(n):
+        if i < warm or np.isnan(frama[i]) or np.isnan(filt[i]) or np.isnan(dF[i]):
+            continue
+        nd = dirn
+        if dF[i] > filt[i]:
+            nd = 1
+        elif dF[i] < -filt[i]:
+            nd = -1
+        elif dirn == 1 and dF[i] < 0.5 * filt[i]:
+            nd = 0
+        elif dirn == -1 and dF[i] > -0.5 * filt[i]:
+            nd = 0
+        changed = nd != dirn
+        if changed and nd == 1:
+            ev[i] = True
+        dirn = nd
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX}
