@@ -857,21 +857,21 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #fsBlock .fs-t{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;margin:0 0 6px}
 #fsBlock .fs-t i{font-style:normal;font-size:10.5px;font-weight:700;color:#1d4ed8;background:#e8f1ff;
   border:1px solid #b6d3ea;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
-#fsBlock .fs-r{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;padding:6px 9px;border:1px solid #eef1f5;
-  border-radius:10px;margin:0 0 5px;background:#fcfdfe;line-height:1.6}
+#fsBlock .fs-r{padding:7px 9px;border:1px solid #eef1f5;border-radius:10px;margin:0 0 5px;background:#fcfdfe;
+  line-height:1.95}
 #fsBlock .fs-tk{font-weight:700;direction:ltr;unicode-bidi:isolate;color:#111418;text-decoration:none;
-  font-variant-numeric:tabular-nums;margin-inline-end:5px}
+  font-variant-numeric:tabular-nums;display:inline-block;margin-inline-end:9px;vertical-align:middle}
 #fsBlock .fs-tk:hover{color:#1d4ed8;text-decoration:underline}
-#fsBlock .fs-why{display:flex;flex-wrap:wrap;gap:4px;align-items:center;max-width:calc(100% - 84px)}
+#fsBlock .fs-why{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle;max-width:calc(100% - 84px)}
 #fsBlock .fs-why em{font-style:normal;font-size:10.5px;background:#eef4fd;border:1px solid #dbe7f8;color:#1d4ed8;
   border-radius:6px;padding:1px 7px}
-#fsBlock .fs-also{flex:0 0 100%;font-size:10.5px;color:#8a93a0;line-height:1.7;margin-top:1px}
+#fsBlock .fs-also{display:block;font-size:10.5px;color:#8a93a0;line-height:1.7;margin-top:1px}
 #fsBlock .fs-more{margin-top:6px;font:inherit;font-size:11.5px;padding:5px 12px;border-radius:999px;
   border:1px solid #d7dce4;background:#eef1f5;color:#374151;cursor:pointer}
 #fsBlock .fs-f{font-size:11px;color:#5b6472;line-height:1.85;margin:9px 0 0}
 #fsBlock .fs-w{font-size:10.5px;color:#8a5a00;line-height:1.8;margin:4px 0 0}
 #fsBlock .fs-b{font-style:normal;font-size:10px;font-weight:700;color:#0f5132;background:#e7f6ec;
-  border:1px solid #c3e6d1;border-radius:999px;padding:1px 7px;margin-inline-end:5px;white-space:nowrap}
+  border:1px solid #c3e6d1;border-radius:999px;padding:1px 7px;margin-inline-end:7px;vertical-align:middle;white-space:nowrap}
 @media (max-width:560px){#fsBlock .fs-why{max-width:100%}}
 </style>
 <div class="fs-h"><b>الفلاتر اختارت</b><span id="fsAsOf"></span></div>
@@ -2749,24 +2749,37 @@ function renderSessLine(){
   if(a) h+=' \u00b7 القراءات محفوظة على جلسة \u2066'+fdd(a)+'\u2069'+(a===k?'':' \u2014 مش نفس الجلسة، فالقراءات مخفية');
   el.innerHTML=h;
 }
+function statusLineFor(j,k,now){
+  var t=stTime(j.last_attempt_at), s=stTime(j.last_success_at);
+  var rec=j.session?String(j.session).slice(0,10):null;
+  var fr=j.freshness||{};
+  var cal=fr.calendar_expected?dTag(String(fr.calendar_expected)):'\u2014';
+  if(j.last_attempt_status==='session_missing' || fr.state==='session_missing'){
+    // every file agrees with every other file and the page is still behind: no run produced
+    // the session the calendar expects, so the honest line is a warning, not a green one
+    return {msg:'مفيش تحديث للجلسة المتوقعة \u2066'+cal+'\u2069 \u00b7 آخر جلسة عندنا \u2066'+(rec?dTag(rec):'\u2014')+'\u2069', cls:'statusline warn'};
+  }
+  var red=fr.red_after?Date.parse(fr.red_after):NaN;
+  if(isFinite(red) && now>red){
+    // the deadline in status.json has passed with that same status.json still in place
+    return {msg:'البيانات واقفة على جلسة \u2066'+(rec?dTag(rec):'\u2014')+'\u2069 \u00b7 مفيش تحديث من \u2066'+(stDate(fr.checked_at)||'\u2014')+'\u2069', cls:'statusline warn'};
+  }
+  if(j.last_attempt_status==='success' && j.session_closed===false){
+    return {msg:'الجلسة شغالة \u00b7 آخر تحديث \u2066'+(t||'\u2014')+'\u2069', cls:'statusline'};
+  }
+  if(rec && k && rec===k){
+    return {msg:'تم تحديث جلسة \u2066'+dTag(rec)+'\u2069 \u00b7 دي البيانات اللي هنشتغل عليها بكرة \u00b7 آخر تحديث \u2066'+(t||'\u2014')+'\u2069', cls:'statusline'};
+  }
+  return {msg:'البيانات مش محدّثة \u00b7 آخر تحديث ناجح \u2066'+(stDate(j.last_success_at)||'\u2014')+'\u2069 \u2066'+(s||'')+'\u2069', cls:'statusline warn'};
+}
 function renderStatus(){
   var el=document.getElementById('statusLine'); if(!el) return;
   fetch('status.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){
       STATE.status=j;
-      var t=stTime(j.last_attempt_at), s=stTime(j.last_success_at);
       var k=(STATE.lastSession&&STATE.lastSession.key)?String(STATE.lastSession.key).slice(0,10):null;
-      var rec=j.session?String(j.session).slice(0,10):null;
-      var msg, cls='statusline';
-      if(j.last_attempt_status==='success' && j.session_closed===false){
-        msg='الجلسة شغالة \u00b7 آخر تحديث \u2066'+(t||'\u2014')+'\u2069';
-      } else if(rec && k && rec===k){
-        msg='تم تحديث جلسة \u2066'+dTag(rec)+'\u2069 \u00b7 دي البيانات اللي هنشتغل عليها بكرة \u00b7 آخر تحديث \u2066'+(t||'\u2014')+'\u2069';
-      } else {
-        msg='البيانات مش محدّثة \u00b7 آخر تحديث ناجح \u2066'+(stDate(j.last_success_at)||'\u2014')+'\u2069 \u2066'+(s||'')+'\u2069';
-        cls='statusline warn';
-      }
-      el.textContent=msg; el.className=cls;
+      var o=statusLineFor(j,k,Date.now());
+      el.textContent=o.msg; el.className=o.cls;
     })
     .catch(function(){ el.textContent='مفيش سجل تحديث'; el.className='statusline warn'; });
 }
