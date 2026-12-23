@@ -64,6 +64,23 @@ COLS = [
     ('logoid', 'logoid'),
 ]
 
+# Extra columns kept for the session archive from the same scanner response, but omitted
+# from the browser-facing table so its visible schema stays unchanged.
+ARCHIVE_EXTRA = [
+    ('open', 'open'), ('high', 'high'), ('low', 'low'),
+    ('avgvol10', 'average_volume_10d_calc'), ('atr', 'ATR'),
+    ('high_1m', 'High.1M'), ('low_1m', 'Low.1M'),
+    ('high_3m', 'High.3M'), ('low_3m', 'Low.3M'),
+    ('high_6m', 'High.6M'), ('low_6m', 'Low.6M'),
+    ('shares_outstanding', 'total_shares_outstanding'),
+    ('adx_plus_di', 'ADX+DI'), ('adx_minus_di', 'ADX-DI'),
+    ('bb_upper', 'BB.upper'), ('bb_lower', 'BB.lower'),
+    ('keltner_upper', 'KltChnl.upper'), ('keltner_lower', 'KltChnl.lower'),
+    ('time', 'time'),
+]
+INDEX_SYMBOL = 'EGX:EGX30'
+INDEX_COLS = ['name', 'close', 'SMA50', 'SMA200', 'Perf.3M', 'Perf.6M', 'time']
+
 # TradingView's English sector vocabulary, in the Arabic the site speaks.
 SECTOR_AR = {
     'Finance': 'المالية',
@@ -111,6 +128,42 @@ def num(v):
         return None
 
 
+def fetch_index():
+    body = {'filter': [], 'options': {'lang': 'en'}, 'markets': ['egypt'],
+            'symbols': {'query': {'types': []}, 'tickers': [INDEX_SYMBOL]},
+            'columns': INDEX_COLS, 'range': [0, 1]}
+    try:
+        req = urllib.request.Request(URL, data=json.dumps(body).encode(),
+                                     headers={'Content-Type': 'text/plain', 'User-Agent': UA})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            doc = json.load(r)
+        d = ((doc.get('data') or [{}])[0].get('d') or [])
+        if len(d) < len(INDEX_COLS):
+            return None
+        x = {k: d[i] for i, k in enumerate(INDEX_COLS)}
+        return {'symbol': INDEX_SYMBOL, 'close': num(x.get('close')),
+                'sma50': num(x.get('SMA50')), 'sma200': num(x.get('SMA200')),
+                'perf_3m': num(x.get('Perf.3M')), 'perf_6m': num(x.get('Perf.6M')),
+                'time': num(x.get('time'))}
+    except Exception as e:
+        print('index scan unavailable: %s' % e, file=sys.stderr)
+        return None
+
+
+def session_date_for(rows):
+    from datetime import datetime, timezone, timedelta
+    times = [num(r.get('time')) for r in rows]
+    times = [t for t in times if t is not None and t > 0]
+    if not times:
+        return None
+    try:
+        from zoneinfo import ZoneInfo
+        tz = ZoneInfo('Africa/Cairo')
+    except Exception:
+        tz = timezone(timedelta(hours=2))
+    return datetime.fromtimestamp(max(times), tz).date().isoformat()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default='screener.json')
@@ -118,7 +171,9 @@ def main():
     ap.add_argument('--fetched-at', default=None, help='override the fetch stamp (testing)')
     a = ap.parse_args()
 
-    scanner_cols = [c for _, c in COLS]
+    visible_keys = [k for k, _ in COLS]
+    archive_keys = visible_keys + [k for k, _ in ARCHIVE_EXTRA]
+    scanner_cols = [c for _, c in COLS + ARCHIVE_EXTRA]
     doc = fetch(scanner_cols)
     rows = doc.get('data') or []
     if len(rows) < 50:
@@ -131,7 +186,7 @@ def main():
         except Exception as e:
             print('names file ignored: %s' % e, file=sys.stderr)
 
-    keys = [k for k, _ in COLS]
+    keys = archive_keys
     out = []
     for row in rows:
         d = row.get('d') or []
@@ -162,7 +217,10 @@ def main():
 
     out.sort(key=lambda r: (-(r.get('mcap') or -1), str(r.get('ticker'))))
     derived = ['sector_ar', 'name_ar', 'dist_52w', 'above_sma50', 'above_sma200']
-    fields = keys + derived
+    fields = visible_keys + derived
+    archive_rows = [{k: r.get(k) for k in archive_keys} for r in out]
+    session_date = session_date_for(out)
+    index_data = fetch_index()
     coverage = {}
     for k in fields:
         if k in ('ticker', 'name', 'sector', 'industry', 'delay', 'logoid'):
@@ -178,13 +236,20 @@ def main():
         'coverage': coverage,
         'sector_ar': SECTOR_AR,
         'rows': [[r.get(k) for k in fields] for r in out],
+        'archive_fields': archive_keys,
+        'archive_rows': archive_rows,
+        'session_date': session_date,
+        'index': index_data,
     }
 
     # unchanged tape: leave the file (and the git history) alone
     if os.path.exists(a.out):
         try:
             old = json.load(open(a.out, encoding='utf-8'))
-            if old.get('rows') == payload['rows'] and old.get('fields') == fields:
+            if (old.get('rows') == payload['rows'] and old.get('fields') == fields
+                    and old.get('archive_rows') == archive_rows
+                    and old.get('session_date') == session_date
+                    and old.get('index') == index_data):
                 print('screener: unchanged (%d names); %s left as it is' % (len(out), a.out))
                 return 0
         except Exception:
@@ -192,8 +257,13 @@ def main():
 
     payload['asof'] = a.fetched_at
     if not payload['asof']:
-        from datetime import datetime, timezone, timedelta
-        payload['asof'] = datetime.now(timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M:%S+02:00')
+        from datetime import datetime
+        try:
+            from zoneinfo import ZoneInfo
+            payload['asof'] = datetime.now(ZoneInfo('Africa/Cairo')).isoformat(timespec='seconds')
+        except Exception:
+            from datetime import timezone, timedelta
+            payload['asof'] = datetime.now(timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M:%S+02:00')
 
     json.dump(payload, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     cov = coverage

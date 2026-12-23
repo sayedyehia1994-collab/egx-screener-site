@@ -265,12 +265,19 @@ def spike_offenders(P, window=200, move=0.90):
     market moves, and any flag computed on a window containing one is meaningless."""
     bad=[]
     for t in sorted(P):
-        c=[x[4] for x in P[t][-window-1:]]
+        # This guard needs a complete `window` of returns, which takes window+1 bars.
+        # Newer listings can still be scored with min_bars, but they do not have a full
+        # spike-check window. Skip them here instead of indexing before the series starts.
+        rows=P[t]
+        if len(rows) < window + 1:
+            continue
+        window_rows=rows[-window-1:]
+        c=[x[4] for x in window_rows]
         for i in range(1,len(c)-1):
             if c[i-1]<=0 or c[i]<=0: continue
             r1=c[i]/c[i-1]-1; r2=c[i+1]/c[i]-1
             if abs(r1)>=move and r2*r1<0 and abs(r2)>=move:
-                bad.append((t, P[t][-window-1+i][0], round(r1*100,1), round(r2*100,1)))
+                bad.append((t, window_rows[i][0], round(r1*100,1), round(r2*100,1)))
                 break
     return bad
 
@@ -414,14 +421,9 @@ def patch_archive(dirpath, asof):
     if not cands:
         print('archive: no session files in %s, skipped'%dirpath)
         return
-    # the newest record whose session is not after the refreshed session
-    target=None
-    for f in reversed(cands):
-        if f[:-5] <= asof:
-            target=f
-            break
-    if target is None:
-        print('archive: no record on or before %s, skipped'%asof)
+    target = asof + '.json'
+    if target not in cands:
+        print('archive: no record for exact session %s, left prior sessions untouched' % asof)
         return
     path=os.path.join(dirpath,target)
     try:
