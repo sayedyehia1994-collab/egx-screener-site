@@ -188,7 +188,10 @@ jobs:
           python3 - <<'PY'
           import json, sys
           want = str(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')
-          got = str(json.load(open('probability.json', encoding='utf-8')).get('session') or '')
+          prob = json.load(open('probability.json', encoding='utf-8'))
+          # build-probability.py stamps the session as 'asof'; the older file used 'session'.
+          # Reading only 'session' failed every run on a file that was in fact correct (run 24).
+          got = str(prob.get('asof') or prob.get('session') or '')
           if not want:
               sys.exit('probability asof check: no session for this run')
           if got != want:
