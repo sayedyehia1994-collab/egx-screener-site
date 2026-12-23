@@ -3401,16 +3401,30 @@ function catRow(r,CATAR,showGrade){
     // a waiting row's own line already says whether it needs 5-minute, 1-hour or 4-hour bars
     '<span class="ln">'+((r.verdict==='intraday'&&r.state==='measured')?resChip(r):'')+(function(){var L2=(r.line||'');if(!g) return esc2(L2);var parts=L2.split(' · ');return esc2(parts[0])+gh+(parts.length>1?(' · '+esc2(parts.slice(1).join(' · '))):'');})()+'</span></div>';
 }
+function resLabel(raw){
+  var m=String(raw||'').trim().match(/^(\d+)\s*([mhd])$/i);
+  if(!m) return String(raw||'');
+  var n=parseInt(m[1],10), u=m[2].toLowerCase();
+  if(u==='d') return 'يومي';
+  if(u==='m' && n>=60 && n%60===0){ u='h'; n=n/60; }
+  var arh={1:'ساعة',2:'ساعتين',3:'٣ ساعات',4:'٤ ساعات',5:'٥ ساعات',6:'٦ ساعات',8:'٨ ساعات',12:'١٢ ساعة'};
+  if(u==='h') return arh[n]||(n+' ساعات');
+  var arm={5:'٥ دقائق',10:'١٠ دقائق',15:'١٥ دقيقة',20:'٢٠ دقيقة',30:'٣٠ دقيقة',45:'٤٥ دقيقة',60:'ساعة'};
+  return arm[n]||(n+' دقيقة');
+}
 function resChip(r){
-  // The chip names the resolution the row was MEASURED on, taken from the row itself: the first
-  // intraday batch mixes 5-minute and 4-hour rows, and a fixed label would state a timeframe a
-  // row was never measured on. No field, no claim.
+  // The chip names the resolution the row was MEASURED on, read from the row itself: the first
+  // intraday batch mixes 5-minute and 240-minute rows, and the row states it in `base`
+  // ("TradingView split-adjusted 240m bars"). A fixed label would state a timeframe the row was
+  // never measured on, so with no readable field the chip says only «داخلي».
   var raw=String(r.resolution||r.tf||r.timeframe||r.interval||'').trim();
+  if(!raw && r.base){
+    var bm=String(r.base).match(/(\d+)\s*m\b/i);
+    if(bm) raw=bm[1]+'m';
+    else if(/daily|1d|يومي/i.test(r.base)) raw='1d';
+  }
   if(!raw) return '<span class="ibasis">داخلي</span>';
-  var m=raw.match(/^(\d+)\s*([mhd])$/i);
-  var ar={'5m':'٥ دقائق','10m':'١٠ دقائق','15m':'١٥ دقيقة','30m':'٣٠ دقيقة','1h':'ساعة','2h':'ساعتين','3h':'٣ ساعات','4h':'٤ ساعات','1d':'يومي'};
-  var key=m?(m[1]+m[2].toLowerCase()):raw.toLowerCase();
-  return '<span class="ibasis">'+esc2(ar[key]||raw)+' · داخلي</span>';
+  return '<span class="ibasis">'+esc2(resLabel(raw))+' · داخلي</span>';
 }
 function belowRow(r){
   // a measured row that did not clear the grade: shown with its own figure, t, event count,
