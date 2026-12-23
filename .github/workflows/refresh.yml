@@ -241,6 +241,25 @@ jobs:
           print('charts asof check: %s matches the run session' % got)
           PY
 
+      # chart_guard.json is what stops the card drawing a series that jumps 30% in one session
+      # with no corporate action behind it: without it a bad splice is drawn as a stock falling
+      # 40% in a day. It was written by hand and had been three sessions behind, so a name whose
+      # jump appeared after that stamp had its chart drawn anyway (ORAS, +900% on the 23rd).
+      # Append-only, like extend-charts.py: an entry already in the file is never rewritten.
+      - name: Guard the charts against an unexplained 30% session
+        run: |
+          python3 scripts/build-chart-guard.py --root .
+          python3 - <<'PY'
+          import json, sys
+          want = str(json.load(open('charts.json', encoding='utf-8')).get('asof') or '')
+          got = str(json.load(open('chart_guard.json', encoding='utf-8')).get('charts_asof') or '')
+          if not want:
+              sys.exit('chart guard check: charts.json carries no asof')
+          if got != want:
+              sys.exit('chart guard check: guard is on %s but the charts are on %s' % (got or 'nothing', want))
+          print('chart guard check: %s matches the charts' % got)
+          PY
+
       # The chain itself writes four of the files the page reads. The rest - charts,
       # probability, levels, mcdx, state - come from producers outside this repo, and one
       # of them can stamp a fresh generated_at over a stale panel, which is how a file
