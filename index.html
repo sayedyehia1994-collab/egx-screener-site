@@ -848,6 +848,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <nav class="sectabs" id="sectabs" aria-label="أقسام الصفحة">
 <a class="sectab" href="chart.html" id="tabChart" onclick="var o=document.querySelector('.row.open .tkw[data-tick]')||document.querySelector('.row .tkw[data-tick]');if(o){this.href='chart.html?ticker='+encodeURIComponent(o.getAttribute('data-tick'));}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V9M6 13V5M10 13V7M14 13V3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><span>الشارت</span></a>
   <a class="sectab on" href="#/list" data-view="list" aria-current="page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M13.2 2.9v3.3H9.9" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>تحديث السوق</span></a>
+  <a class="sectab" href="#/mo" data-view="mo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5 6 8l3 2.5 5-6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>نظرة على السوق</span></a>
   <a class="sectab" href="#/ind" data-view="ind"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>المؤشرات</span></a>
   <a class="sectab" href="#/va" data-view="va"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.5 12.5 3M6.5 3h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>الاختراق</span></a>
   <a class="sectab" href="#/fib" data-view="fib"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h7.5M2.5 12h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span>فيبوناتشي</span></a>
@@ -881,6 +882,26 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #fsBlock .fs-b{font-style:normal;font-size:10px;font-weight:700;color:#0f5132;background:#e7f6ec;
   border:1px solid #c3e6d1;border-radius:999px;padding:1px 7px;margin-inline-end:7px;vertical-align:middle;white-space:nowrap}
 @media (max-width:560px){#fsBlock .fs-why{max-width:100%}}
+#asofBar{margin:8px 11px 0;padding:9px 11px;border-radius:10px;background:#fff4e5;border:1px solid #f0c48a;
+  color:#6b3f00;font-size:12px;line-height:1.85}
+#asofBar[hidden]{display:none}
+#asofBar b{color:#4a2b00}
+html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inline-block;margin-inline-start:8px;
+  font-size:10px;font-weight:700;color:#8a5a00;background:#fff4e5;border:1px solid #f0c48a;border-radius:999px;padding:1px 7px}
+#v-mo{padding:10px 11px 26px}
+#v-mo .mocard{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:11px 12px;margin:0 0 10px}
+#v-mo h3{margin:0 0 8px;font-size:13.5px;color:#111;font-weight:800}
+#v-mo .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f0f2f5;font-size:12.5px;color:#2a2e39}
+#v-mo .mrow:first-of-type{border-top:0}
+#v-mo .mv{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#v-mo .up{color:#0f7b4f}#v-mo .dn{color:#a51c33}#v-mo .neu{color:#5b6472}
+#v-mo .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#v-mo .mcell{background:#f7f8fa;border-radius:9px;padding:9px 6px;text-align:center}
+#v-mo .mcell b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+#v-mo .mcell span{font-size:10.5px;color:#5b6472}
+#v-mo .mnote{font-size:10.5px;color:#787b86;line-height:1.85;margin:7px 0 0}
+#v-mo .mload{font-size:12px;color:#787b86;padding:8px 2px}
+
 </style>
 <div class="fs-h"><b>الفلاتر اختارت</b><span id="fsAsOf"></span></div>
 <div id="fsBody"><div style="font-size:12px;color:#5b6472;padding:6px 2px">بنجيب الاختيار…</div></div>
@@ -916,22 +937,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     return out+'</div>';
   }
   function loadFS(){
-  Promise.all([
-    fetch('filters-shortlist.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }),
-    fetch('screener.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }),
-    fetch('signals.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; })
-  ]).then(function(a){
-    var d=a[0], screen=a[1], signals=a[2];
-    var block=document.getElementById('fsBlock');
-    if(!block) return;
-    var filterSession=String((d&&d.asof)||'').slice(0,10);
-    var screenSession=String((screen&&screen.asof)||'').slice(0,10);
-    var signalSession=String((signals&&signals.asof)||'').slice(0,10);
-    if(!filterSession||!screenSession||!signalSession||filterSession!==screenSession||filterSession!==signalSession){
-      block.hidden=true;
-      return;
-    }
-    block.hidden=false;
+  fetch('filters-shortlist.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+    if(!d) return;
     var host=document.getElementById('fsBody');
     if(!host) return;
     var combo=d.strong_combo||{};
@@ -948,21 +955,21 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
     }
     host.innerHTML=html;
     var asof=document.getElementById('fsAsOf'); if(asof&&d.asof) asof.textContent='جلسة '+d.asof;
+    if(window.noteAsof) window.noteAsof('filters-shortlist.json',d.asof);
     host.querySelectorAll('.fs-more').forEach(function(b){
       b.addEventListener('click',function(){
         var t=document.getElementById(b.getAttribute('data-t'));
         if(t){ t.hidden=false; b.style.display='none'; }
       });
     });
-  }).catch(function(){
-    var block=document.getElementById('fsBlock'); if(block) block.hidden=true;
-  });
+  }).catch(function(){});
   }
   loadFS();
   window.addEventListener('egx-logos-ready',function(){ try{ loadFS(); }catch(e){} });
 })();
 </script>
 
+<div id="asofBar" hidden></div>
 <div class="view on" id="v-list">
 <section class="mo" id="mo" aria-live="polite"></section>
 
@@ -1020,6 +1027,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 
 </div>
 
+<div class="view" id="v-mo"></div>
 <div class="view" id="v-ind">
 <div class="vbackBar"><a class="backBtn" href="#/list">→ رجوع للقايمة</a></div>
 
@@ -2881,6 +2889,58 @@ renderMO();
 try{ setTimeout(renderSessLine, 2500); setTimeout(renderSessLine, 6000); }catch(e){}
   /* The logo file is a 300 KB map of data URIs for every ticker. Rows draw a sector icon
      until it lands and the logo replaces it, so the list is not held back by it. */
+  /* page-level date consistency: every file says which session it carries; if one lags,
+     the page says so instead of showing its numbers as if they were today's */
+  window.__egxAsof=window.__egxAsof||{};
+  var AEOF_NAME={'screener.json':'بيانات الجلسة','signals.json':'الإشارات','indicators.json':'المؤشرات',
+    'criteria.json':'المعايير','filters-shortlist.json':'قائمة الاختيار','filters.json':'الفلاتر','chart-data-index.json':'الشموع'};
+  function arDate(v){
+    if(!v) return '—';
+    var p=String(v).slice(0,10).split('-');
+    return (p[2]?Number(p[2]):'')+'/'+(p[1]?Number(p[1]):'');
+  }
+  function noteAsof(k,v){
+    if(!v) return;
+    var d=String(v).slice(0,10);
+    if(window.__egxAsof[k]===d) return;
+    window.__egxAsof[k]=d;
+    renderAsofBar();
+  }
+  window.noteAsof=noteAsof;
+  function renderAsofBar(){
+    var bar=document.getElementById('asofBar'); if(!bar) return;
+    var m=window.__egxAsof||{}, page=m['screener.json'], stale=[], staleDates={};
+    if(!page){ bar.hidden=true; document.documentElement.removeAttribute('data-stale'); return; }
+    for(var k in m){
+      if(k==='screener.json'||!m[k]) continue;
+      if(m[k]!==page){ stale.push(AEOF_NAME[k]||k); staleDates[m[k]]=1; }
+    }
+    if(!stale.length){
+      bar.hidden=true;
+      document.documentElement.removeAttribute('data-stale');
+      var fsb=document.getElementById('fsBlock'); if(fsb) fsb.removeAttribute('data-stale');
+      return;
+    }
+    var older=Object.keys(staleDates).sort()[0];
+    bar.hidden=false;
+    bar.innerHTML='<b>الصفحة على جلسة '+arDate(page)+'</b> — '+stale.join(' و')+
+      ' لسه على جلسة '+arDate(older)+' (مش متحدثة). الأرقام اللي جاية منها مش للجلسة الحالية.';
+    document.documentElement.setAttribute('data-stale','1');
+    var fs2=document.getElementById('fsBlock');
+    if(fs2) fs2.setAttribute('data-stale', (m['filters-shortlist.json']&&m['filters-shortlist.json']!==page)?'1':'');
+  }
+  window.addEventListener('egx-asof',function(e){ var d=(e&&e.detail)||{}; for(var k in d) noteAsof(k,d[k]); });
+  /* the page session comes from the small status file, not from a 250 KB screener read */
+  (function(){
+    fetch('status.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(st){
+      if(!st) return;
+      var s=st.signals_asof||(st.freshness&&st.freshness.data_session)||null;
+      if(s) noteAsof('screener.json',s);
+    }).catch(function(){});
+    fetch('filters.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+      if(d&&d.asof) noteAsof('filters.json',d.asof);
+    }).catch(function(){});
+  })();
   /* every renderer that draws a logo has to run again once the local logo file lands,
      otherwise a view drawn before the file arrived keeps its sector icon for the whole visit */
   function rerenderAll(){
@@ -3421,6 +3481,89 @@ window.addEventListener('egx-logos-ready',function(){
   try{ if(shown('v-fib')&&typeof fibDraw==='function') fibDraw(FIB.tick||'',FIB.n||120); }catch(e){}
   try{ if(typeof noHistGroup==='function') noHistGroup(); }catch(e){}
 });
+var SECT_AR={'Commercial Services':'الخدمات التجارية','Industrial Manufacturing':'التصنيع الإنتاجي','Finance':'المالية','Health Technology':'تكنولوجيا الصحة','Health Services':'الخدمات الصحية','Electronic Technology':'التكنولوجيا الإلكترونية','Communications':'الاتصالات','Utilities':'المرافق','Retail Trade':'تجارة التجزئة','Industrial Services':'الخدمات الصناعية','Consumer Durables':'سلع معمرة','Consumer Non-Durables':'سلع استهلاكية','Process Industries':'صناعات تحويلية','Distribution Services':'خدمات التوزيع','Transportation':'النقل','Energy Minerals':'طاقة','Non-Energy Minerals':'تعدين','Technology Services':'خدمات التكنولوجيا','Producer Manufacturing':'التصنيع','Consumer Services':'خدمات استهلاكية','Miscellaneous':'متنوع','Commercial Services ':'الخدمات التجارية'};
+function moPct(v){ return (v>0?'+':'')+(Math.round(v*100)/100).toFixed(2)+'%'; }
+function moNum(v){ if(v==null||isNaN(v)) return '—'; return Number(v).toLocaleString('en-US',{maximumFractionDigits:2}); }
+function renderMO(){
+  var el=$('v-mo'); if(!el) return;
+  var rows=(STATE.rows||[]).filter(function(r){ return r&&r.traded!==false&&r.close!=null; });
+  var h='';
+  h+='<div class="mocard"><h3>المؤشرات</h3><div id="moIdx"><div class="mload">بنجيب المؤشرات…</div></div></div>';
+  if(rows.length){
+    var up=0,dn=0,fl=0;
+    rows.forEach(function(r){ var c=r.chg; if(c==null) return; if(c>0) up++; else if(c<0) dn++; else fl++; });
+    h+='<div class="mocard"><h3>الصاعد والهابط</h3><div class="mgrid">'+
+      '<div class="mcell"><b class="up">'+up+'</b><span>صاعد</span></div>'+
+      '<div class="mcell"><b class="dn">'+dn+'</b><span>هابط</span></div>'+
+      '<div class="mcell"><b class="neu">'+fl+'</b><span>ثابت</span></div></div>'+
+      '<div class="mnote">محسوبة على '+rows.length+' سهم اتداولوا في الجلسة.</div></div>';
+
+    var turn=0, vals=[];
+    rows.forEach(function(r){ var t=r.turnover; if(t==null) return; turn+=t; vals.push(t); });
+    vals.sort(function(a,b){ return a-b; });
+    var med=vals.length?vals[Math.floor(vals.length/2)]:0;
+    var ratio=(med>0)?(turn/med):0;
+    h+='<div class="mocard"><h3>قيمة التداول</h3>'+
+      '<div class="mrow"><span>إجمالي الجلسة</span><span class="mv">'+moNum(turn)+' جنيه</span></div>'+
+      '<div class="mrow"><span>وسيط السهم الواحد</span><span class="mv">'+moNum(med)+' جنيه</span></div>'+
+      '<div class="mrow"><span>الإجمالي ÷ الوسيط</span><span class="mv">'+(ratio?ratio.toFixed(1)+'×':'—')+'</span></div>'+
+      '<div class="mnote">الإجمالي مجموع قيمة تداول الأسهم المتداولة، والوسيط سعر السهم الوسطي في الجلسة نفسها.</div></div>';
+
+    var bySec={};
+    rows.forEach(function(r){
+      var c=r.chg; if(c==null||!r.sector) return;
+      var o=bySec[r.sector]=bySec[r.sector]||{n:0,s:0};
+      o.n++; o.s+=c;
+    });
+    var secs=Object.keys(bySec).map(function(k){ return {k:k, n:bySec[k].n, avg:bySec[k].s/bySec[k].n}; })
+      .filter(function(x){ return x.n>=3; }).sort(function(a,b){ return b.avg-a.avg; });
+    if(secs.length){
+      var top=secs.slice(0,3), bot=secs.slice(-3).reverse();
+      h+='<div class="mocard"><h3>أقوى القطاعات</h3>'+top.map(function(x){
+        return '<div class="mrow"><span>'+esc2(SECT_AR[x.k]||x.k)+' <i style="font-style:normal;color:#787b86">('+x.n+')</i></span><span class="mv '+(x.avg>=0?'up':'dn')+'">'+moPct(x.avg)+'</span></div>';}).join('')+
+        '</div><div class="mocard"><h3>أضعف القطاعات</h3>'+bot.map(function(x){
+        return '<div class="mrow"><span>'+esc2(SECT_AR[x.k]||x.k)+' <i style="font-style:normal;color:#787b86">('+x.n+')</i></span><span class="mv '+(x.avg>=0?'up':'dn')+'">'+moPct(x.avg)+'</span></div>';}).join('')+
+        '<div class="mnote">متوسط التغير لكل قطاع، والقطاعات اللي أقل من 3 أسهم مستبعدة.</div></div>';
+    }
+
+    var sorted=rows.filter(function(r){ return r.chg!=null; }).slice().sort(function(a,b){ return b.chg-a.chg; });
+    var pick=function(list){ return list.map(function(r){
+      return '<div class="mrow"><span>'+esc2(r.tick)+' <i style="font-style:normal;color:#787b86">'+esc2((nameOf(r.tick)||{}).ar||r.desc||'')+'</i></span><span class="mv '+(r.chg>=0?'up':'dn')+'">'+moPct(r.chg)+'</span></div>';}).join(''); };
+    h+='<div class="mocard"><h3>أقوى 5 أسهم</h3>'+pick(sorted.slice(0,5))+'</div>';
+    h+='<div class="mocard"><h3>أضعف 5 أسهم</h3>'+pick(sorted.slice(-5).reverse())+'</div>';
+
+    var withSma=rows.filter(function(r){ return r.sma50!=null&&r.close!=null; });
+    var above=withSma.filter(function(r){ return r.close>r.sma50; }).length;
+    var pct=withSma.length?Math.round(above*100/withSma.length):0;
+    h+='<div class="mocard"><h3>حالة السوق</h3>'+
+      '<div class="mrow"><span>فوق متوسط 50 يوم</span><span class="mv">'+above+' من '+withSma.length+' · '+pct+'%</span></div>'+
+      '<div class="mrow"><span>القراءة</span><span class="mv '+(pct>=55?'up':(pct<35?'dn':'neu'))+'">'+(pct>=55?'يوم شراء':(pct<35?'ضعيف':'محايد'))+'</span></div>'+
+      '<div class="mnote">نفس قاعدة الأرشيف: يوم شراء لما 55% أو أكتر من الأسهم المتداولة فوق متوسطها 50 يوم.</div></div>';
+  } else {
+    h+='<div class="mocard"><div class="mload">مفيش داتا جلسة محمّلة لحد دلوقتي.</div></div>';
+  }
+  el.innerHTML=h;
+  moIndices();
+}
+function moIndices(){
+  var host=document.getElementById('moIdx'); if(!host) return;
+  if(STATE.moIdx){ paintMoIdx(host,STATE.moIdx); return; }
+  var syms=['EGX:EGX30','EGX:EGX70','EGX:EGX100'];
+  var body={filter:[],options:{lang:'en'},markets:['egypt'],
+    symbols:{query:{types:[]},tickers:syms},columns:['name','close','change'],range:[0,3]};
+  fetch(SCAN,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(j){ STATE.moIdx=j.data||[]; paintMoIdx(host,j.data||[]); })
+    .catch(function(){ host.innerHTML='<div class="mload">مش قادر أجيب المؤشرات دلوقتي.</div>'; });
+}
+function paintMoIdx(host,data){
+  if(!data||!data.length){ host.innerHTML='<div class="mload">مفيش قراءة للمؤشرات.</div>'; return; }
+  host.innerHTML=data.map(function(o){
+    var d=o.d||[]; var nm=String(d[0]||'').replace('EGX','EGX ');
+    var cl=d[1], ch=d[2];
+    return '<div class="mrow"><span>'+esc2(nm)+'</span><span class="mv">'+moNum(cl)+' <b class="'+(ch>0?'up':(ch<0?'dn':'neu'))+'">'+((ch==null)?'—':moPct(ch))+'</b></span></div>';
+  }).join('')+'<div class="mnote">قيم المؤشرات من نفس مصدر بيانات المنصة (TradingView).</div>';
+}
 function renderVA(){
   var el=$('vaBox'); if(!el) return;
   var rows=vaRows(), asof=(SIG&&SIG.asof)?SIG.asof:'';
@@ -3903,8 +4046,8 @@ function trendCoverageNote(){
 
 
 /* ---------- separate views: one page per tab (2026-12-22) ---------- */
-var VIEWS=['list','ind','va','fib'];
-var VIEW_EL={list:'v-list',ind:'v-ind',va:'v-va',fib:'v-fib'};
+var VIEWS=['list','mo','ind','va','fib'];
+var VIEW_EL={list:'v-list',mo:'v-mo',ind:'v-ind',va:'v-va',fib:'v-fib'};
 var VIEW_SCROLL={list:0,ind:0,va:0,fib:0};
 function viewFromHash(){
   var h=String(location.hash||'').replace(/^#\/?/,'').replace(/\/+$/,'').toLowerCase();
@@ -3936,7 +4079,14 @@ function applyView(name){
   var fsb=document.getElementById('fsBlock');
   if(fsb) fsb.style.display=(name==='list'||name==='va')?'':'none';
   try{
-    if(name==='ind'){ STATE.indOpen=true; renderInd(); }
+    if(name==='mo'){
+      renderMO();
+      if(!(STATE.rows&&STATE.rows.length)){
+        var mtries=0;
+        var mt=setInterval(function(){ mtries++; renderMO(); if((STATE.rows&&STATE.rows.length)||mtries>25) clearInterval(mt); },1000);
+      }
+    }
+    else if(name==='ind'){ STATE.indOpen=true; renderInd(); }
     else if(name==='va'){ renderVA(); }
     else if(name==='fib'){
       if(!STATE.ohlc) loadOHLC();
