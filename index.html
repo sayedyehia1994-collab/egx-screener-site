@@ -1052,6 +1052,8 @@ svg text{fill:#5b6472}
 .icrow .ci.ni{color:#8a6d1f;background:#fbf6e9}
 .catbar select{font:inherit;font-size:11.5px;padding:5px 7px;border:1px solid var(--line,#e3e7ee);border-radius:8px;background:#fff;color:inherit}
 .icrow .gr{display:inline-block;margin-inline-start:5px;font-size:10px;font-weight:700;border-radius:6px;padding:1px 7px;white-space:nowrap;vertical-align:middle}
+.icrow .ibasis{display:inline-block;margin-inline-end:5px;font-size:9.5px;font-weight:700;border-radius:999px;padding:1px 6px;border:1px solid #dbe6f2;background:#f4f8fc;color:#115882;white-space:nowrap;vertical-align:middle}
+.icat .basisNote{font-size:11px;line-height:1.7;color:#4a5563;background:#fbfcfe;border-bottom:1px solid #eef2f7;padding:8px 10px}
 .gr.g4{background:#e8f5ec;color:#136b3a}.gr.g3{background:#eef7e9;color:#2f6b1f}.gr.g2{background:#f4f8e6;color:#5a6b12}
 .gr.g1{background:#fdf7e3;color:#8a6d1f}.gr.g0{background:#fbf1e6;color:#9a5a1f}.gr.gn{background:#fbecec;color:#a51c33}
 .icrow.s-measured .ln{color:#1e614e;font-weight:600}
@@ -3392,7 +3394,7 @@ function catRow(r,CATAR,showGrade){
     '<span class="nm"><a href="'+esc2(r.href)+'" target="_blank" rel="noopener">'+esc2(r.name)+'</a></span>'+
     '<span class="cc">ص'+(r.page||'')+'</span>'+
     (r.author?'<span class="au">'+esc2(r.author)+'</span>':'')+
-    '<span class="ln">'+(function(){var L2=(r.line||'');if(!g) return esc2(L2);var parts=L2.split(' · ');return esc2(parts[0])+gh+(parts.length>1?(' · '+esc2(parts.slice(1).join(' · '))):'');})()+'</span></div>';
+    '<span class="ln">'+(r.verdict==='intraday'?'<span class="ibasis">٥ دقائق · داخلي</span>':'')+(function(){var L2=(r.line||'');if(!g) return esc2(L2);var parts=L2.split(' · ');return esc2(parts[0])+gh+(parts.length>1?(' · '+esc2(parts.slice(1).join(' · '))):'');})()+'</span></div>';
 }
 function renderCat(){
   var el=$('indCat'); if(!el) return;
@@ -3411,9 +3413,18 @@ function renderCat(){
     var rest=rows.filter(function(r){ return !(r.state==='measured' && r.fig && r.fig.ex5!==null && r.fig.ex5!==undefined); });
     rest=rest.filter(function(r){ return match(r, r.cat); });
     shown=measured.length+rest.length;
-    if(measured.length){
-      h+='<div class="cath"><b>مرتّب من الأقوى</b><span>'+measured.length+' مؤشر متقاس</span></div>';
-      measured.forEach(function(r){ h+=catRow(r,CATAR,true); });
+    // Two bases, split by the row's own verdict field so a new row classifies itself:
+    // verdict "daily" was measured on our own daily panel, verdict "intraday" on 5-minute
+    // TradingView bars. The figures are not comparable line for line, so they never share a list.
+    var mDaily=measured.filter(function(r){ return r.verdict!=='intraday'; });
+    var mIntra=measured.filter(function(r){ return r.verdict==='intraday'; });
+    if(mDaily.length){
+      h+='<div class="cath"><b>متقاس على لوحة اليومي — ٢٠٠٧ إلى ٢٠٢٦</b><span>'+mDaily.length+' مؤشر متقاس</span></div>';
+      mDaily.forEach(function(r){ h+=catRow(r,CATAR,true); });
+    }
+    if(mIntra.length){
+      h+='<div class="cath"><b>متقاس على شموع داخلية — ٥ دقائق، ٢٠٢٦-٠٨-٠٢ إلى ٢٠٢٦-١٢-٢٣</b><span>'+mIntra.length+' مؤشر متقاس</span></div>';
+      mIntra.forEach(function(r){ h+=catRow(r,CATAR,true); });
     }
     var byCat={}; rest.forEach(function(r){ (byCat[r.cat]=byCat[r.cat]||[]).push(r); });
     cats.forEach(function(c){
@@ -3431,7 +3442,9 @@ function renderCat(){
       list.forEach(function(r){ h+=catRow(r,CATAR,true); });
     });
   }
-  el.innerHTML=h||'<div class="cath"><b>مفيش نتايج للفلتر ده</b></div>';
+  // one line, said once for both bases, directly under the tab header
+  var basisNote='<div class="basisNote">صفوف اليومي مقاسة على لوحة يومية من ٢٠٠٧. صفوف الشموع الداخلية مقاسة على شموع TradingView من ٢٠٢٦-٠٨-٠٢، أربعة شهور ونص وسوق واحد، فالدليل أضعف. وفي الحالتين الإشارات بتتجمّع على نفس الوقت، فالـ t حد أعلى للدليل مش حد أدنى.</div>';
+  el.innerHTML=h?(basisNote+h):'<div class="cath"><b>مفيش نتايج للفلتر ده</b></div>';
   var n=$('catN'); if(n){ var c=(D.catalogue&&D.catalogue.counts)||[]; var tot=rows.length;
     n.textContent=tot+' مؤشر · ظاهر '+shown+(q?'':' · '+(function(){var o={};c.forEach(function(x){o[x[0]]=x[1];});return 'متقاس '+(o.measured||0)+' · مستني '+((o.waiting||0))+' · داخل الجلسة '+((o.waiting_intraday||0))+' · مش بيشتغل '+((o.cannot||0));})()); }
 }
