@@ -170,9 +170,6 @@ table.ftab td.n{font-variant-numeric:tabular-nums}
 </nav>
 
 <div id="viewFilter">
-<!-- filter-consensus section (filter-picks.js). Keep these three lines: the ranked filter
-     list and the handoff into the indicators tab are mounted from here. -->
-<div id="fpFilter"></div>
 <div class="preset" id="presetCard">
   <h2>صاعد وقوي <span class="big" id="pCount">…</span> <span id="pullTime" style="font-size:11px;font-weight:600;color:var(--grey)"></span></h2>
   <div class="hint" id="sigLine" style="font-size:11px;color:var(--grey);margin:0 0 6px">بنجيب إشارات المؤشرات…</div>
@@ -783,7 +780,5 @@ function loadFilters(){
 loadCriteria();
 })();
 </script>
-<script src="./filter-picks.js"></script>
-<script>try{FILTER_PICKS.mount(document.getElementById('fpFilter'),{mode:'screener',title:'أقوى الأسهم بإجماع الفلاتر'});}catch(e){}</script>
 </body>
 </html>
