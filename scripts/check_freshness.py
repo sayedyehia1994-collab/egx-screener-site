@@ -31,7 +31,7 @@ MANIFEST = [
     ('state.json',          'last_bar',    True),
     ('market_summary.json', 'session_date', True),
     ('chart_guard.json',    'charts_asof', False),
-    ('index_series.json',   'ticker_asof', False),
+    ('index_series.json',   'window_to',   False),   # the file carries window.to, never a ticker asof
     ('hlc_sessions.json',   'last_session', False),
 ]
 
@@ -60,6 +60,14 @@ def session_of(doc, marker):
                         return last[k]
             elif isinstance(last, str):
                 return last
+        return None
+    if marker == 'window_to':
+        # index_series.json stamps the session as window.to; reading ticker_asof there reported
+        # "no-session-marker" for a file that was current, so the check never verified it at all
+        w = doc.get('window')
+        if isinstance(w, dict):
+            v = w.get('to')
+            return v if isinstance(v, str) else None
         return None
     if marker == 'last_session':
         s = doc.get('sessions')
