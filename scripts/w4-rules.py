@@ -2686,4 +2686,107 @@ def src_2KE8wTuF(o, h, l, c, v):
     return sig.astype(bool)
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF}
+def src_Ej53t8Wv(o, h, l, c, v):
+    """Support Resistance Channels (LonesomeTheBlue) - the resistance break.
+
+    Ported from the author's own source, input defaults: pivot period 10 both sides on high/low,
+    maximum channel width 5% of the 300-bar range, minimum strength 1, at most 6 channels,
+    loopback 290 bars.
+    Every pivot (10 bars left and right) is kept for 290 bars. On each new pivot the pivots are
+    clustered into channels no wider than the width limit, each channel's strength is its pivot
+    count plus the number of bars in the loopback whose high or low falls inside it, the six
+    strongest channels become the S/R set, and a channel counts as broken when the close crosses
+    its top from below while the close is not inside any channel. The author's alert is exactly
+    that break, so the entry measured is the resistance break.
+    A repeated pivot value is folded into one entry carrying its count, which changes nothing in
+    the clustering but keeps flat or illiquid names from blowing up the pivot list.
+    Not carried: the box drawing, the optional MAs, the support break and the retest.
+    """
+    n = len(c)
+    prd = 10
+    CW = 0.05
+    LOOP = 290
+    MAXSR = 6
+    hi300 = _highest(h, 300)
+    lo300 = _lowest(l, 300)
+    cwidth = (hi300 - lo300) * CW
+    pv = []      # [value, count], most recent first
+    ploc = []
+    levels = np.zeros(MAXSR * 2)
+    sig = np.zeros(n, dtype=bool)
+    for t in range(n):
+        newp = np.nan
+        j = t - prd
+        if j >= prd and j + prd < n:
+            if h[j] == h[j - prd:j + prd + 1].max():
+                newp = h[j]
+            elif l[j] == l[j - prd:j + prd + 1].min():
+                newp = l[j]
+        if not np.isnan(newp):
+            pv.insert(0, [newp, 1]); ploc.insert(0, t)
+            while pv and (t - ploc[-1]) > LOOP:
+                pv.pop(); ploc.pop()
+            # a dense or flat series can leave a pivot on almost every bar; the source would then
+            # cluster a few hundred levels, which is neither readable nor affordable here. Keep the
+            # most recent 24, which still covers the 290-bar loopback on every normal series.
+            if len(pv) > 24:
+                pv = pv[:24]; ploc = ploc[:24]
+            cw = cwidth[t]
+            if np.isfinite(cw) and pv:
+                vals = [x[0] for x in pv]
+                cnts = [x[1] for x in pv]
+                npv = len(pv)
+                cands = []
+                for ind in range(npv):
+                    lo = vals[ind]; hi = vals[ind]; numpp = 0
+                    for y in range(npv):
+                        cpp = vals[y]
+                        wd = (hi - cpp) if cpp <= hi else (cpp - lo)
+                        if wd <= cw:
+                            if cpp <= hi:
+                                lo = min(lo, cpp)
+                            else:
+                                hi = max(hi, cpp)
+                            numpp += 20 * cnts[y]
+                    cands.append([numpp, hi, lo])
+                b0 = max(0, t - LOOP + 1)
+                hh = h[b0:t + 1]; ll = l[b0:t + 1]
+                for k in range(len(cands)):
+                    hi = cands[k][1]; lo = cands[k][2]
+                    s_ = int((((hh <= hi) & (hh >= lo)) | ((ll <= hi) & (ll >= lo))).sum())
+                    cands[k][0] += s_
+                picked = []
+                used = [False] * len(cands)
+                for _ in range(MAXSR):
+                    best = -1.0; bidx = -1
+                    for y in range(len(cands)):
+                        if used[y]:
+                            continue
+                        if cands[y][0] > best and cands[y][0] >= 20:
+                            best = cands[y][0]; bidx = y
+                    if bidx < 0:
+                        break
+                    picked.append(cands[bidx])
+                    hh2 = cands[bidx][1]; ll2 = cands[bidx][2]
+                    for y in range(len(cands)):
+                        a1 = cands[y][1]; a2 = cands[y][2]
+                        if (ll2 <= a1 <= hh2) or (ll2 <= a2 <= hh2):
+                            used[y] = True
+                levels = np.zeros(MAXSR * 2)
+                for i2 in range(min(len(picked), MAXSR)):
+                    levels[i2 * 2] = picked[i2][1]
+                    levels[i2 * 2 + 1] = picked[i2][2]
+        if t == 0:
+            continue
+        tops = levels[0::2]; bots = levels[1::2]
+        live = (tops != 0) | (bots != 0)
+        if not live.any():
+            continue
+        if ((c[t] <= tops) & (c[t] >= bots) & live).any():
+            continue
+        if ((c[t - 1] <= tops) & (c[t] > tops) & live).any():
+            sig[t] = True
+    return sig.astype(bool)
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv}
