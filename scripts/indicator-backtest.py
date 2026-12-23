@@ -77,7 +77,10 @@ def load_panel(path, min_bars=200):
 def events_grid(pn, fn):
     n, m = pn['n'], pn['m']
     ev = np.zeros((n, m), dtype=bool)
+    use = pn.get('use')
     for i, t in enumerate(pn['tickers']):
+        if use is not None and not use[i]:
+            continue
         rows = pn['P'][t]
         d = [r[0] for r in rows]
         o = np.array([r[1] for r in rows]); h = np.array([r[2] for r in rows])
@@ -246,6 +249,9 @@ def main():
     ap.add_argument('--from', dest='start', default='2007-12-10')
     ap.add_argument('--module', default='tv-indicators.py')
     ap.add_argument('--to', dest='end', default='')
+    ap.add_argument('--sample-top', dest='sample_top', type=int, default=0,
+                    help='measure on the N most liquid tickers only, chosen by median turnover in '
+                         'the window (liquidity, never the result); the sample is recorded in _meta')
     a = ap.parse_args()
     tv = load_tv(a.module)
     pn = load_panel(a.panel)
@@ -253,6 +259,19 @@ def main():
     lo = pn['didx'].get(a.start, 0)
     hi = pn['didx'].get(a.end, m-1) if a.end else m-1
     window = np.zeros(m, dtype=bool); window[lo:hi+1] = True
+    sample_meta = None
+    if a.sample_top and a.sample_top < pn['n']:
+        turn = pn['G']['close'] * pn['G']['volume']
+        turn = np.where(window[None, :], turn, np.nan)
+        with np.errstate(invalid='ignore'):
+            med = np.nanmedian(turn, axis=1)
+        order = np.argsort(-np.nan_to_num(med, nan=-1.0))[:a.sample_top]
+        keep = np.zeros(pn['n'], dtype=bool); keep[order] = True
+        pn['liquid'] = pn['liquid'] & keep[:, None]
+        pn['use'] = keep
+        sample_meta = dict(n=int(a.sample_top), of=int(pn['n']), by='median turnover in the window',
+                           tickers=[pn['tickers'][i] for i in order])
+        print('sample: %d most liquid of %d' % (a.sample_top, pn['n']))
     names = [x.strip() for x in a.only.split(',') if x.strip()] or list(tv.EVENTS)
     res = {}
     if a.out and os.path.exists(a.out):
@@ -275,7 +294,7 @@ def main():
     print('base rate (any liquid stock, %d sessions):' % base['span'],
           {k: base[k] for k in base if k.startswith('t')})
     res['_meta'] = dict(window_start=pn['dates'][lo], window_end=pn['dates'][-1],
-                        base_touch=base,
+                        base_touch=base, sample=sample_meta,
                         sessions=int(window.sum()), tickers=pn['n'], clip=CLIP)
     if a.out:
         json.dump(res, open(a.out, 'w'), indent=1)

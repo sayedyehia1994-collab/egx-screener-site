@@ -2961,4 +2961,151 @@ def src_vcsWo8mh(o, h, l, c, v):
     return sig.astype(bool)
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv, 'Uz2AJ0i4': src_Uz2AJ0i4, 'VTPMMOrx': src_VTPMMOrx, 'R8g2YHdg': src_R8g2YHdg, 'zX3fvduH': src_zX3fvduH, 'OQs2lVvr': src_OQs2lVvr, 'vcsWo8mh': src_vcsWo8mh}
+def _lz_norm_expand(x):
+    out = np.full(len(x), np.nan); lo = 1e10; hi = -1e10
+    for i, xv in enumerate(x):
+        if not np.isfinite(xv):
+            continue
+        lo = min(lo, xv); hi = max(hi, xv)
+        out[i] = (xv - lo) / max(hi - lo, 1e-10)
+    return out
+
+
+def _lz_rsi(x, n):
+    d = np.zeros(len(x)); d[1:] = np.diff(x)
+    up = np.where(d > 0, d, 0.0); dn = np.where(d < 0, -d, 0.0)
+    def rma(a):
+        out = np.full(len(a), np.nan); s = np.nanmean(a[1:n + 1]); out[n] = s
+        for i in range(n + 1, len(a)):
+            s = (s * (n - 1) + a[i]) / n; out[i] = s
+        return out
+    au = rma(up); ad = rma(dn)
+    return np.where(ad > 0, 100.0 - 100.0 / (1.0 + au / ad), np.nan)
+
+
+def _lz_cci(x, n):
+    out = np.full(len(x), np.nan)
+    for i in range(n - 1, len(x)):
+        w = x[i - n + 1:i + 1]
+        ma = w.mean(); md = np.abs(w - ma).mean()
+        out[i] = (x[i] - ma) / (0.015 * md) if md > 0 else 0.0
+    return out
+
+
+def _lz_adx(h, l, c, n=20):
+    m = len(c); tr = np.empty(m); tr[0] = h[0] - l[0]
+    for i in range(1, m):
+        tr[i] = max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1]))
+    dmp = np.zeros(m); dmm = np.zeros(m)
+    for i in range(1, m):
+        up = h[i] - h[i - 1]; dn = l[i - 1] - l[i]
+        dmp[i] = max(up, 0) if up > dn else 0.0
+        dmm[i] = max(dn, 0) if dn > up else 0.0
+    st = np.zeros(m); sp = np.zeros(m); sm = np.zeros(m)
+    for i in range(1, m):
+        st[i] = st[i - 1] - st[i - 1] / n + tr[i]
+        sp[i] = sp[i - 1] - sp[i - 1] / n + dmp[i]
+        sm[i] = sm[i - 1] - sm[i - 1] / n + dmm[i]
+    with np.errstate(divide='ignore', invalid='ignore'):
+        dip = np.where(st > 0, sp / st * 100, np.nan)
+        dim = np.where(st > 0, sm / st * 100, np.nan)
+        dx = np.where((dip + dim) > 0, np.abs(dip - dim) / (dip + dim) * 100, np.nan)
+    return _lz_sma(dx, n)
+
+
+def _lz_sma(x, n):
+    out = np.full(len(x), np.nan)
+    for i in range(n - 1, len(x)):
+        out[i] = np.nanmean(x[i - n + 1:i + 1])
+    return out
+
+
+def _lz_ema(x, k):
+    out = np.full(len(x), np.nan); a = None; al = 2.0 / (k + 1.0)
+    for i, xv in enumerate(x):
+        if not np.isfinite(xv):
+            out[i] = a if a is not None else np.nan
+            continue
+        a = xv if a is None else a + al * (xv - a); out[i] = a
+    return out
+
+
+def src_WhBzgfDu(o, h, l, c, v):
+    """Machine Learning: Lorentzian Classification (jdehorty) - the model's buy signal.
+
+    Ported from the author's own source with its defaults: five features (RSI 14/1, WaveTrend
+    10/11, CCI 20/1, ADX 20/2, RSI 9/1) normalised the way the author's MLExtensions library
+    normalises them (the RSI ones divided by 100, the others rescaled by an expanding min/max),
+    training labels from the sign of the four-bar forward return, an approximate nearest-neighbour
+    search in Lorentzian space over the last 2000 bars that only looks at every fourth bar and keeps
+    the eight accepted neighbours, the sum of their labels as the prediction, the three default
+    filters (volatility, regime, ADX) and the rational-quadratic kernel rate as the trade filter.
+    A buy is the bar the filtered signal turns long while the kernel estimate is rising.
+    Not carried: the dynamic exits, the trade statistics panel and the sell side.
+    The panel is 210 stocks and the search costs about a second per stock, so this row is measured
+    on the 30 most liquid (chosen by median turnover, never by result) with the author's full
+    2000-bar window; the row says so.
+    """
+
+    n=len(c)
+    f1=_lz_ema(_lz_rsi(c,14),1)/100.0
+    ap=(h+l+c)/3.0
+    esa=_lz_ema(ap,10); d=_lz_ema(np.abs(ap-esa),10)
+    with np.errstate(divide='ignore',invalid='ignore'):
+        ci=(ap-esa)/(0.015*d)
+    wt1=_lz_ema(ci,11); wt2=_lz_sma(wt1,4)
+    f2=_lz_norm_expand(wt1-wt2)
+    f3=_lz_norm_expand(_lz_ema(_lz_cci(c,20),1))
+    f4=_lz_norm_expand(_lz_adx(h,l,c,20))
+    f5=_lz_ema(_lz_rsi(c,9),1)/100.0
+    y=np.zeros(n,dtype=int)
+    for i in range(4,n):
+        if c[i-4]<c[i]: y[i]=-1
+        elif c[i-4]>c[i]: y[i]=1
+    atr1=np.empty(n); atr1[0]=h[0]-l[0]
+    for i in range(1,n): atr1[i]=max(h[i]-l[i],abs(h[i]-c[i-1]),abs(l[i]-c[i-1]))
+    volok=atr1>_lz_sma(atr1,10)
+    ohlc4=(o+h+l+c)/4.0
+    reg=np.full(n,np.nan)
+    for i in range(50,n):
+        reg[i]=(ohlc4[i]-ohlc4[i-50])/ohlc4[i]*100.0
+    regok=reg>-0.1
+    adx=_lz_adx(h,l,c,14)
+    adxok=adx>20
+    filt=volok&regok&adxok
+    # kernel estimate
+    lb=8; rw=8.0
+    w=np.array([(1.0+(i*i)/(2.0*rw*lb*lb))**(-rw) for i in range(lb)])
+    yhat=np.full(n,np.nan)
+    for t in range(lb-1,n):
+        seg=c[t-lb+1:t+1][::-1]
+        yhat[t]=float((w*seg).sum()/w.sum())
+    bull=np.zeros(n,dtype=bool)
+    bull[1:]=yhat[:-1]<yhat[1:]
+    sig_state=np.zeros(n,dtype=int); pred=np.zeros(n)
+    start=2000
+    for t in range(start,n):
+        if not np.isfinite(f1[t]): continue
+        base=np.arange(t-start,t)
+        dd=(np.log(1+np.abs(f1[t]-f1[base]))+np.log(1+np.abs(f2[t]-f2[base]))+
+            np.log(1+np.abs(f3[t]-f3[base]))+np.log(1+np.abs(f4[t]-f4[base]))+
+            np.log(1+np.abs(f5[t]-f5[base])))
+        ok=np.isfinite(dd)
+        last=-1.0; preds=[]; dists=[]
+        for k in range(start):
+            if not ok[k] or base[k]%4==0: continue
+            dv=dd[k]
+            if dv>=last:
+                last=dv; preds.append(int(y[base[k]])); dists.append(dv)
+                if len(preds)>8:
+                    last=dists[6]; preds.pop(0); dists.pop(0)
+        pred[t]=sum(preds)
+        if pred[t]>0 and filt[t]: sig_state[t]=1
+        elif pred[t]<0 and filt[t]: sig_state[t]=-1
+        else: sig_state[t]=sig_state[t-1]
+    out=np.zeros(n,dtype=bool)
+    out[1:]=(sig_state[1:]==1)&(sig_state[1:]!=sig_state[:-1])&bull[1:]
+    return out
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX, 'VW50jcG8': src_VW50jcG8, 'rn9oyS7C': src_rn9oyS7C, '9TkW2vfo': src_9TkW2vfo, 'hMJl6kNC': src_hMJl6kNC, 'nqQ1DT5a': src_nqQ1DT5a, 'r6dAP7yi': src_r6dAP7yi, 'OQx7vju0': src_OQx7vju0, 'DkE7UniD': src_DkE7UniD, 'og7JPrRA': src_og7JPrRA, 'n8ss8BID': src_n8ss8BID, '2KE8wTuF': src_2KE8wTuF, 'Ej53t8Wv': src_Ej53t8Wv, 'Uz2AJ0i4': src_Uz2AJ0i4, 'VTPMMOrx': src_VTPMMOrx, 'R8g2YHdg': src_R8g2YHdg, 'zX3fvduH': src_zX3fvduH, 'OQs2lVvr': src_OQs2lVvr, 'vcsWo8mh': src_vcsWo8mh, 'WhBzgfDu': src_WhBzgfDu}
