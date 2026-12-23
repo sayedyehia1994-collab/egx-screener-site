@@ -638,13 +638,23 @@ function renderCriteria(){
   var noDataShown=false;
   var growthNote=null;
   var gcls=function(x){ return x==='ممتاز'?'g4':x==='جيد جدا'?'g3':x==='جيد'?'g2':x==='مقبول'?'g1':x==='ضعيف'?'g0':x==='ضعيف جدا'?'gn':'gu'; };
+  var shortReason=function(f){
+    if(f.status==='no egx data') return 'المزوّر مفيش عنده رقم للسوق المصري';
+    if(f.status==='single-valued') return 'قيمة واحدة مكررة لكل الأسهم، مفيش اختلاف نقيس عليه';
+    if(f.status==='not measured') return 'لسه ما اتقاسش';
+    var r=(f.reason||'').trim();
+    if(!r) return 'مش قابل للقياس';
+    if(r.length<=90) return r;
+    var cut=r.slice(0,90); var sp=cut.lastIndexOf(' ');
+    return (sp>40?cut.slice(0,sp):cut)+'…';
+  };
   var gradeCell=function(f){
     if(f.g){
       var nums=(f.ex5!=null)?'<span class="len">5ج '+(f.ex5>0?'+':'')+f.ex5.toFixed(2)+' · t '+(f.t5==null?'—':f.t5.toFixed(1))+'</span>':'';
       return '<span class="grade '+gcls(f.g)+'">'+esc(f.g)+'</span>'+nums;
     }
-    var lbl=(f.reason?'بدون تقييم':'لم تُقَس');
-    return '<span class="grade">'+lbl+'</span>'+(f.reason?'<span class="len">'+esc(f.reason)+'</span>':'');
+    var lbl=(f.reason||f.status?'بدون تقييم':'لم تُقَس');
+    return '<span class="grade" title="'+esc(f.reason||'')+'">'+lbl+'</span><span class="len">'+esc(shortReason(f))+'</span>';
   };
   document.getElementById('cbody').innerHTML=list.length?list.map(function(f){
     var n=(f.n==null?'—':f.n), of=(f.of||tot);
