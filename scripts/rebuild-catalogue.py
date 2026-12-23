@@ -183,6 +183,11 @@ def main():
     print('FINAL graded %d | tier2 %d | weak %d | ports %d | instruments %d | dupes %d | total %d' % (
         len(c['rows']), c['tier_two']['count'], c['removed_weak']['count'],
         c['description_ports']['count'], c['removed_instruments']['count'], c['duplicates']['count'], tot))
+
+    # longer horizons and the play label, from whatever the recompute has finished so far.
+    # This runs last, on the file as written, so nothing after it can overwrite the text.
+    print(run([sys.executable, 'scripts/apply-horizons.py', '--in', cur, '--out', cur,
+               '--recalc', os.path.join(a.work, 'recalc')]))
     print('counts', c['counts'])
 
 
