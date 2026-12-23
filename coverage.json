@@ -4,10 +4,10 @@
  "note": "every name in the universe, whether we can compute from it, and why not when we cannot; a name that traded and has no history is a gap we own, a name that did not trade is correctly absent",
  "counts": {
   "universe": 290,
-  "computable": 210,
+  "computable": 209,
   "thin": 0,
-  "no_bars": 80,
-  "no_bars_traded": 48,
+  "no_bars": 81,
+  "no_bars_traded": 49,
   "no_bars_suspended": 32
  },
  "names": {
@@ -143,7 +143,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 304218212,
+   "volume": 304218210,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -272,6 +272,14 @@
    "bars": 0,
    "traded": true,
    "volume": 1006,
+   "reason": "the source has no series for this ticker",
+   "source_code": "NO_SERIES"
+  },
+  "GTWL": {
+   "state": "no_bars",
+   "bars": 0,
+   "traded": true,
+   "volume": 514704,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },

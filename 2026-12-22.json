@@ -2,11 +2,11 @@
  "schema_version": 2,
  "capture": {
   "kind": "snapshot",
-  "signals_asof": "2026-12-21",
+  "signals_asof": "2026-12-23",
   "signals_is_session": false,
   "captured_at": "2026-12-22T21:35:10.595Z",
-  "refreshed_at": null,
-  "refreshed_asof": null,
+  "refreshed_at": "2026-12-23T14:48:14+00:00",
+  "refreshed_asof": "2026-12-23",
   "note": "The four bar-derived votes (SuperTrend, Ichimoku, CCI, value area) belong to signals_asof, not to this session. Score this record for what the scanner itself provides; the signal refresh corrects the votes in place when it reaches this session."
  },
  "session_date": "2026-12-22",
@@ -144,9 +144,10 @@
  "reference_sources": {
   "signals": {
    "file": "signals.json",
-   "asof": "2026-12-21",
+   "asof": "2026-12-23",
    "is_session": false,
-   "note": "SuperTrend, Ichimoku, CCI(20), value-area levels and divergence come from this file. If is_session is false the four bar-derived votes belong to an older session and must not be scored as this one."
+   "note": "SuperTrend, Ichimoku, CCI(20), value-area levels and divergence come from this file. If is_session is false the four bar-derived votes belong to an older session and must not be scored as this one.",
+   "refreshed_at": "2026-12-23T14:48:14+00:00"
   },
   "indicators": {
    "file": "indicators.json",
@@ -33781,4 +33782,3 @@
   }
  ]
 }
-

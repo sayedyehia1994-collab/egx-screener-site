@@ -1,6 +1,6 @@
 {
  "schema": "no-history-v1",
- "asof": "2026-12-22",
+ "asof": "2026-12-23",
  "note": "names the session file lists that have no bars in the panel, so there is nothing to compute from: they are shown with this state, not hidden",
  "names": {
   "ACAP": {
@@ -132,6 +132,10 @@
    "why": "in the session file, no bars in the panel"
   },
   "GTHE": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "GTWL": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },

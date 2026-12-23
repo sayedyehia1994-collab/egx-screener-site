@@ -1,44 +1,45 @@
 {
- "last_attempt_at": "2026-12-23T14:43:53+00:00",
- "last_attempt_status": "success",
+ "last_attempt_at": "2026-12-23T14:48:57+00:00",
+ "last_attempt_status": "stale_layers",
  "last_success_at": "2026-12-23T14:44:12Z",
- "session": "2026-12-22",
+ "session": "2026-12-23",
  "session_closed": true,
- "signals_asof": "2026-12-22",
- "workflow_run": "51358186052",
+ "signals_asof": "2026-12-23",
+ "workflow_run": "51359514040",
  "freshness": {
-  "expected": "2026-12-22",
-  "checked_at": "2026-12-23T14:44:12Z",
-  "ok": true,
-  "stale": [],
-  "missing": [],
+  "expected": "2026-12-23",
+  "checked_at": "2026-12-23T14:48:57Z",
+  "ok": false,
+  "stale": [
+   "market_summary.json"
+  ],
   "files": {
    "signals.json": {
-    "session": "2026-12-22",
+    "session": "2026-12-23",
     "state": "fresh"
    },
    "indicators.json": {
-    "session": "2026-12-22",
+    "session": "2026-12-23",
     "state": "fresh"
    },
    "ohlc.json": {
-    "session": "2026-12-22",
+    "session": "2026-12-23",
     "state": "fresh"
    },
    "probability.json": {
-    "session": "2026-12-22",
+    "session": "2026-12-23",
     "state": "fresh"
    },
    "charts.json": {
-    "session": "2026-12-22",
+    "session": "2026-12-23",
     "state": "fresh"
    },
    "levels.json": {
-    "session": "2026-12-22",
+    "session": "2026-12-23",
     "state": "fresh"
    },
    "mcdx.json": {
-    "session": "2026-12-22",
+    "session": "2026-12-23",
     "state": "fresh"
    },
    "state.json": {
@@ -47,7 +48,7 @@
    },
    "market_summary.json": {
     "session": "2026-12-22",
-    "state": "fresh"
+    "state": "behind"
    },
    "chart_guard.json": {
     "session": "2026-12-20",
@@ -55,17 +56,17 @@
    },
    "index_series.json": {
     "session": "2026-12-22",
-    "state": "fresh"
+    "state": "behind"
    },
    "hlc_sessions.json": {
     "session": "2026-12-23",
-    "state": "ahead"
+    "state": "fresh"
    }
   }
  },
  "screener": {
-  "asof": "2026-12-23T15:58:36+02:00",
-  "age_minutes": 45,
+  "asof": "2026-12-23T16:48:57+02:00",
+  "age_minutes": 0,
   "names": 299,
   "state": "fresh",
   "limit_minutes": 720
