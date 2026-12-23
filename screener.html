@@ -570,14 +570,14 @@ function load(){
       var t=new Date(d.asof);
       var hm=t.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'});
       var dt=t.toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',timeZone:'Africa/Cairo'});
-      line+=' · آخر سحب للبيانات: '+dt+' '+hm+' القاهرة';
+      line+=' · آخر سحب غيّر البيانات: '+dt+' '+hm+' القاهرة';
     }
     line+='<br><span class="warn">الأرقام المالية ناقصة عند المصدر لبعض الأسهم: المكرر على '+COV.pe+' سهم، ربحية السهم على '+COV.eps+'، عائد الأرباح على '+COV.div_yield+'.</span>';
     document.getElementById('dataLine').innerHTML=line;
     var pt=document.getElementById('pullTime');
     if(pt&&d.asof){
       var t0=new Date(d.asof);
-      pt.textContent='· أرقام السعر من سحب '+t0.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'})+' القاهرة';
+      pt.textContent='· أرقام السعر من آخر سحب غيّر البيانات: '+t0.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'})+' القاهرة';
     }
     buildFilters();
     renderHead();
