@@ -3417,7 +3417,7 @@ function resChip(r){
   // intraday batch mixes 5-minute and 240-minute rows, and the row states it in `base`
   // ("TradingView split-adjusted 240m bars"). A fixed label would state a timeframe the row was
   // never measured on, so with no readable field the chip says only «داخلي».
-  var raw=String(r.resolution||r.tf||r.timeframe||r.interval||'').trim();
+  var raw=String(r.res||r.resolution||r.tf||r.timeframe||r.interval||'').trim();
   if(!raw && r.base){
     var bm=String(r.base).match(/(\d+)\s*m\b/i);
     if(bm) raw=bm[1]+'m';
@@ -3454,13 +3454,19 @@ function renderCat(){
   function match(r,c){ return !q || (((r.name||'')+' '+(r.author||'')+' '+(CATAR[c]||c)).toLowerCase().indexOf(q)>=0); }
   var h='', shown=0;
   if(sort==='strong'){
-    var measured=rows.filter(function(r){ return r.state==='measured' && r.fig && r.fig.ex5!==null && r.fig.ex5!==undefined; });
+    // a daily row carries its figure in fig.ex5; an intraday row carries it in horizons['5'].ex
+    function exOf(r){
+      if(r.fig && r.fig.ex5!==null && r.fig.ex5!==undefined) return r.fig.ex5;
+      if(r.horizons && r.horizons['5'] && r.horizons['5'].ex!==null && r.horizons['5'].ex!==undefined) return r.horizons['5'].ex;
+      return null;
+    }
+    var measured=rows.filter(function(r){ return r.state==='measured' && exOf(r)!==null; });
     measured=measured.filter(function(r){ return match(r,''); });
-    measured.sort(function(a,b){ return b.fig.ex5-a.fig.ex5; });
+    measured.sort(function(a,b){ return exOf(b)-exOf(a); });
     var blk=(D.catalogue&&D.catalogue.below_line)||null;
     var blRows=(blk&&blk.rows)||[];
     var blIds={}; blRows.forEach(function(r){ blIds[r.id]=1; });
-    var rest=rows.filter(function(r){ return !(r.state==='measured' && r.fig && r.fig.ex5!==null && r.fig.ex5!==undefined) && !blIds[r.id]; });
+    var rest=rows.filter(function(r){ return !(r.state==='measured' && exOf(r)!==null) && !blIds[r.id]; });
     rest=rest.filter(function(r){ return match(r, r.cat); });
     shown=measured.length+rest.length;
     // Two bases, split by the row's own verdict field so a new row classifies itself:
