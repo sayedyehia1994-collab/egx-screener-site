@@ -1,18 +1,16 @@
 {
  "last_attempt_at": "2026-12-23T14:48:57+00:00",
- "last_attempt_status": "stale_layers",
- "last_success_at": "2026-12-23T14:44:12Z",
+ "last_attempt_status": "success",
+ "last_success_at": "2026-12-23T15:02:59Z",
  "session": "2026-12-23",
  "session_closed": true,
  "signals_asof": "2026-12-23",
  "workflow_run": "51359514040",
  "freshness": {
   "expected": "2026-12-23",
-  "checked_at": "2026-12-23T14:49:30Z",
-  "ok": false,
-  "stale": [
-   "market_summary.json"
-  ],
+  "checked_at": "2026-12-23T15:02:59Z",
+  "ok": true,
+  "stale": [],
   "missing": [],
   "files": {
    "signals.json": {
@@ -48,8 +46,8 @@
     "state": "behind"
    },
    "market_summary.json": {
-    "session": "2026-12-22",
-    "state": "behind"
+    "session": "2026-12-23",
+    "state": "fresh"
    },
    "chart_guard.json": {
     "session": "2026-12-20",
