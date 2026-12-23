@@ -1,0 +1,45 @@
+name: Filter-consensus guard
+
+# screener.html is hand-maintained and edited by more than one agent. An edit made from a copy
+# taken before the filter-consensus mount existed drops the three lines that load
+# filter-picks.js, and the ranked filter list vanishes from the live page. This guard puts them
+# back after every push, changes nothing else, and commits only when the mount is missing.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: filter-picks-guard
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Ensure the mount is on screener.html
+        run: python3 scripts/ensure-filter-picks-mount.py
+
+      - name: Commit when it had to be restored
+        run: |
+          if git diff --quiet -- screener.html; then echo "nothing to restore"; exit 0; fi
+          git config user.name "filter-picks-guard"
+          git config user.email "actions@users.noreply.github.com"
+          git add screener.html
+          git commit -m "screener: restore the filter-consensus mount an edit dropped"
+          pushed=0
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main || true
+            if git push; then pushed=1; break; fi
+            sleep 5
+          done
+          if [ "$pushed" != "1" ]; then echo "push failed" >&2; exit 1; fi
