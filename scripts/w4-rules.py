@@ -2042,4 +2042,62 @@ def src_LdRlQEAp(o, h, l, c, v):
     return sig
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp}
+
+def src_mb8SgcRX(o, h, l, c, v):
+    """Quorum 1.12 - the stock buy: nine or more of eighteen votes on.
+
+    Nine lookbacks (5, 10, 20, 30, 60, 90, 150, 250, 360) vote twice each. The momentum vote is
+    on when the close is above the close that many bars back. The breakout vote is on when the
+    close makes the highest close of that many bars, and stays on until the close falls below a
+    trail, which is the midpoint of the highest and lowest close of the window and only rises
+    while the vote is on. A buy fires when the account is not fully in and the votes reach nine.
+    Not carried: the sell-down to the stay-in share when all eighteen votes are off, the crypto
+    profile, the volatility size cap, the commission and slippage model and the 2018 account
+    start date.
+    """
+    n = len(c)
+    LB = (5, 10, 20, 30, 60, 90, 150, 250, 360)
+    votes = np.zeros(n, dtype=np.int32)
+    brk_state = {k: False for k in LB}
+    brk_trail = {k: np.nan for k in LB}
+    for i in range(n):
+        tot = 0
+        for k in LB:
+            if i >= k and c[i] > c[i - k]:
+                tot += 1
+        for k in LB:
+            if i < k:
+                continue
+            hi = c[i - k + 1:i + 1].max()
+            lo = c[i - k + 1:i + 1].min()
+            mid = (hi + lo) / 2.0
+            on = brk_state[k]
+            trail = brk_trail[k]
+            if on:
+                if c[i] < trail:
+                    on = False
+                else:
+                    trail = max(trail, mid)
+            if (not on) and c[i] >= hi:
+                on = True
+                trail = mid
+            brk_state[k] = on
+            brk_trail[k] = trail
+            if on:
+                tot += 1
+        votes[i] = tot
+    sig = np.zeros(n, dtype=bool)
+    state = 0
+    WARM = 200
+    for i in range(n):
+        if i < WARM:
+            continue
+        if state != 1 and votes[i] >= 9:
+            sig[i] = True
+            state = 1
+        elif state == 1 and votes[i] <= 0:
+            state = 0
+    return sig
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa, 'HkasP5Bf': src_HkasP5Bf, 'gOBJGB3w': src_gOBJGB3w, 'I7Evdri0': src_I7Evdri0, 'VjWnL2Hx': src_VjWnL2Hx, 'LdRlQEAp': src_LdRlQEAp, 'mb8SgcRX': src_mb8SgcRX}
