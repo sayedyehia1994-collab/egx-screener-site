@@ -1111,11 +1111,73 @@ function weeklyBars(daily){
   return out;
 }
 function syncTfButtons(){
-  var ids={tfW:'W',tfD:'D',tf4H:'4H'}, k, b;
+  var ids={tfW:'W',tfD:'D',tf4H:'4H',tf1H:'1H',tf15M:'15M',tf5M:'5M'}, k, b;
   for(k in ids){ b=el(k); if(!b) continue; b.className='tf'+((S.tf===ids[k])?' on':''); if(S.tf===ids[k]) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); }
+}
+var BARS_STORE=null, BARS_TRIED=false;
+var TF_AR={'1H':'الساعة','15M':'١٥ دقيقة','5M':'٥ دقايق'};
+function loadBarstore(){
+  if(BARS_TRIED) return Promise.resolve(BARS_STORE);
+  BARS_TRIED=true;
+  return new Promise(function(res){
+    var sc=document.createElement('script');
+    sc.src='data/bars/barstore.js'; sc.async=true;
+    sc.onload=function(){
+      BARS_STORE=(typeof window.loadBars==='function')?window.loadBars:null;
+      if(BARS_STORE) enableIntraday();
+      res(BARS_STORE);
+    };
+    sc.onerror=function(){ BARS_STORE=null; res(null); };
+    document.head.appendChild(sc);
+  });
+}
+function enableIntraday(){
+  ['tf1H','tf15M','tf5M'].forEach(function(id){
+    var b=el(id); if(!b) return;
+    b.disabled=false; b.className='tf'; b.title='شموع محفوظة داخل اليوم';
+  });
+  var n=el('tfn');
+  if(n) n.textContent='شمعة الأربع ساعات = الجلسة الكاملة. الساعة و١٥د و٥د بتتقرا من مخزن الشموع المحفوظ.';
+}
+function barsFromStore(tk,tf){
+  if(!BARS_STORE) return Promise.reject(new Error('لا يوجد مخزن شموع'));
+  return Promise.resolve(BARS_STORE(tk,tf)).then(function(res){
+    var arr=(res&&res.bars)||res;
+    if(!arr||!arr.length) throw new Error('فاضي');
+    var out=[];
+    for(var i=0;i<arr.length;i++){
+      var b=arr[i]||{}, d=b.d||b.date||b.t||b.time;
+      if(typeof d==='number'){ var dt=new Date(d<1e12?d*1000:d); d=dt.toISOString().slice(0,10); }
+      if(d==null) continue;
+      var o=+b.o,h=+b.h,l=+b.l,c=+b.c,v=+(b.v||0);
+      if(!(isFinite(o)&&isFinite(h)&&isFinite(l)&&isFinite(c)&&c>0&&h>=l)) continue;
+      out.push({d:String(d).slice(0,10),o:o,h:h,l:l,c:c,v:isFinite(v)?v:0});
+    }
+    if(out.length<30) throw new Error('قليل');
+    return out;
+  });
+}
+function intradayTF(tf){
+  if(!S.barsDaily||!S.ticker) return;
+  if(S.tf===tf){ syncTfButtons(); return; }
+  var tk=S.ticker, seq=++S.reqSeq;
+  S.tf=tf; syncTfButtons();
+  setStatus('بنزّل شموع '+TF_AR[tf]+' لـ <b>'+esc(tk)+'</b>…');
+  barsFromStore(tk,tf).then(function(bars){
+    if(seq!==S.reqSeq) return;
+    buildSeries(tk,bars,false);
+    syncTfButtons();
+    setStatus('شموع '+TF_AR[tf]+' · <b>'+bars.length.toLocaleString('en-US')+'</b> شمعة من المخزن المحفوظ');
+  }).catch(function(){
+    if(seq!==S.reqSeq) return;
+    S.tf='D'; syncTfButtons();
+    buildSeries(tk,S.barsDaily,S.more);
+    setStatus('مفيش شموع '+TF_AR[tf]+' للسهم ده في المخزن — رجعت لليومي.');
+  });
 }
 function applyTF(tf){
   if(!S.barsDaily) return;
+  if(tf==='1H'||tf==='15M'||tf==='5M'){ intradayTF(tf); return; }
   S.tf=(tf==='W')?'W':((tf==='4H')?'4H':'D');
   var src=(S.tf==='W')?S.barsW:S.barsDaily;
   buildSeries(S.ticker,src,(S.tf==='W')?false:S.more);
@@ -1133,7 +1195,7 @@ function buildSeries(tk,bars,more){
                 bars.map(function(b){return b.l}),bars.map(function(b){return b.c}),
                 bars.map(function(b){return b.v}));
   S.insts={};
-  if(S.tf!=='W'){
+  if(S.tf==='D'||S.tf==='4H'){
     for(i=0;i<PATS.length;i++){
       var list=[];
       try{ list=PATS[i].fn(S.ctx)||[]; }catch(e){ list=[]; }
@@ -1226,6 +1288,7 @@ function useRows(tk,rows){
 }
 function boot(){
   loadInd();
+  loadBarstore();
   if(/[?&]dbg=1/.test(location.search)){
     window.__ind=function(){
       var out={}, idx=(S.bars?S.bars.length:0)-1, i, k;
@@ -1650,6 +1713,9 @@ document.addEventListener('visibilitychange',function(){ if(document.hidden) sto
 if(el('tfW')) el('tfW').addEventListener('click',function(){ applyTF('W'); });
 if(el('tfD')) el('tfD').addEventListener('click',function(){ applyTF('D'); });
 if(el('tf4H')) el('tf4H').addEventListener('click',function(){ applyTF('4H'); });
+if(el('tf1H')) el('tf1H').addEventListener('click',function(){ applyTF('1H'); });
+if(el('tf15M')) el('tf15M').addEventListener('click',function(){ applyTF('15M'); });
+if(el('tf5M')) el('tf5M').addEventListener('click',function(){ applyTF('5M'); });
 el('zIn').addEventListener('click',function(){ zoomBy(0.8); });
 el('zOut').addEventListener('click',function(){ zoomBy(1.25); });
 el('zLast').addEventListener('click',function(){ S.view=defaultView(); S.drawings=visibleInstances(); renderRead(); renderPanel(); drawChart(); });
