@@ -24,7 +24,7 @@ MANIFEST = [
     ('signals.json',        'asof',        True),
     ('indicators.json',     'asof',        True),
     ('ohlc.json',           'asof',        True),
-    ('probability.json',    'session',     True),
+    ('probability.json',    'asof',        True),   # build-probability.py stamps asof; 'session' was never written
     ('charts.json',         'asof',        True),
     ('levels.json',         'ticker_asof', True),
     ('mcdx.json',           'last_bar',    True),
@@ -73,7 +73,14 @@ def session_of(doc, marker):
                 return last
         return None
     v = doc.get(marker)
-    return v if isinstance(v, str) else None
+    if isinstance(v, str):
+        return v
+    # an older copy of a file may carry its session under 'session'; accept it rather than
+    # reporting "no-session-marker" for a file that is in fact on the right session
+    if marker == 'asof':
+        v = doc.get('session')
+        return v if isinstance(v, str) else None
+    return None
 
 
 def _ts(v):

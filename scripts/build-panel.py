@@ -361,6 +361,32 @@ def main(argv=None):
             log.extend(repair(rows, splits, ticker))
             data[ticker] = rows
 
+    # A name the source serves can still come back 404 inside a full build. Yahoo answers 404
+    # intermittently while six requests are in flight: GTWL returned 404 twice in a row inside a
+    # build and 4,977 bars to a single request a minute later, and the ledger records that 404 as
+    # "the source has no series". So every NO_SERIES name gets one more attempt on its own, after
+    # the rest of the universe is in and the burst has passed, before it is called absent.
+    noseries = [e for e in skipped if e.startswith('NO_SERIES')]
+    if noseries:
+        time.sleep(3.0)
+        still, recovered = [], []
+        for err in noseries:
+            ticker = err.split(':', 1)[1].strip().split(' ')[0]
+            try:
+                payload = fetch_raw(ticker, args.cache_dir)
+                rows, splits = extract(payload, ticker)
+                if len(rows) < 60:
+                    raise PanelBuildError('SHORT_SERIES: %s has only %d bars' % (ticker, len(rows)))
+            except PanelBuildError as exc:
+                still.append(str(exc))
+                continue
+            log.extend(repair(rows, splits, ticker))
+            data[ticker] = rows
+            recovered.append('%s(%d)' % (ticker, len(rows)))
+        skipped = [e for e in skipped if not e.startswith('NO_SERIES')] + still
+        print('second pass: %d of %d no-series names came back%s'
+              % (len(recovered), len(noseries), (': ' + ', '.join(recovered)) if recovered else ''))
+
     hard = failures
     if hard and not args.allow_partial:
         raise PanelBuildError('PARTIAL_PULL: %d tickers failed to build, refusing to write. First: %s'
