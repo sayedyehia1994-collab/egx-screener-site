@@ -110,6 +110,23 @@ table.cat .len{display:block;font-size:10.5px;color:var(--dim);direction:ltr;uni
 .covbar i b{position:absolute;inset-block:0;inset-inline-start:0;background:#146c2e;border-radius:2px}
 .nodata{color:#a3241b}
 .catnote{font-size:11px;color:var(--grey);line-height:1.8;margin:8px 2px 0}
+
+/* preset card */
+.preset{border:1px solid #cfe0f8;background:linear-gradient(180deg,#f7fbff,#fff);border-radius:14px;padding:13px 14px 12px;margin:14px 0}
+.preset h2{font-size:15px;margin:0 0 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.preset .big{font-size:26px;font-weight:700;color:var(--blue);direction:ltr;unicode-bidi:isolate;line-height:1.1}
+.preset .rule{font-size:12.5px;line-height:1.95;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:9px 0}
+.preset .rule b{color:var(--blue)}
+.preset .why{font-size:11px;color:var(--dim);line-height:1.9;margin:8px 0 0}
+.preset .why b{color:var(--ink)}
+.plist{display:flex;flex-direction:column;gap:6px;margin:10px 0 0}
+.pitem{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:4px 10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px}
+.pitem .t{font-weight:700;direction:ltr;unicode-bidi:isolate}
+.pitem .nm3{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitem .v{font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--dim);white-space:nowrap}
+.pitem .v b{color:var(--ink)}
+.pempty{font-size:12.5px;color:var(--dim);padding:8px 2px}
+@media (max-width:560px){.pitem{grid-template-columns:auto 1fr;grid-auto-rows:auto}.pitem .v{grid-column:2}}
 </style>
 </head>
 <body>
@@ -137,6 +154,18 @@ table.cat .len{display:block;font-size:10.5px;color:var(--dim);direction:ltr;uni
 </nav>
 
 <div id="viewFilter">
+<div class="preset" id="presetCard">
+  <h2>صاعد وقوي <span class="big" id="pCount">…</span></h2>
+  <div class="rule" id="pRule">
+    <b>القاعدة:</b> السهم فوق متوسط 200 يوم، و RSI(14) فوق 70، واتداول النهارده (كمية أكبر من صفر).<br>
+    <b>الترتيب:</b> الأقرب لأعلى قمة 52 أسبوع الأول، وبعده الأعلى في الحجم النسبي.
+  </div>
+  <div class="plist" id="pList"></div>
+  <div class="why">
+    <b>ليه القاعدة دي بالذات:</b> RSI فوق 70 هو أقوى معيار فني اتقاس لحد دلوقتي (+0.42 زيادة في 5 جلسات، t = 9.86، ونصين الفترة متفقين). «فوق متوسط 200 يوم» اتقاس +0.07 إلى +0.10 بـ t = 4 إلى 5.6 — حقيقي بس ضعيف، و«فوق 50» و«فوق 200» و«تقييم شراء» نفس الفكرة، فأخدنا واحد بس. ATR مستثنى: +0.74 بس نصين الفترة مختلفين. وكل معيار بيختار أسهم واقعة طلع سلبي، فمش موجود هنا.<br>
+    <b>ليه شرط التداول:</b> فيه أسهم RSI بتاعها عالي وهي مش بتتداول أصلاً (حجم صفر) — دي مش «بتصعد دلوقتي»، فبتتشال.
+  </div>
+</div>
 <div class="card">
   <h2>الفلتر</h2>
   <div class="hint">سيب أي خانة فاضية معناها مفيش شرط عليها. الأرقام المالية (المكرر، ربحية السهم، العائد) المصدر مفيش عنده رقم لكل الأسهم، واللي مفيش له رقم بيتشال من الفلتر اللي بيطلبه — وبيظهر «—» في الجدول، مش صفر.</div>
@@ -432,7 +461,32 @@ function cell(r,c){
   return '<td class="'+cls+'">'+txt+'</td>';
 }
 
+function renderPreset(){
+  var host=document.getElementById('pList');
+  if(!host) return;
+  var pick=rows.filter(function(r){
+    return r.sma200!=null && r.rsi!=null && r.price>r.sma200 && r.rsi>70 && (r.volume||0)>0;
+  });
+  pick.sort(function(a,b){
+    var x=(a.dist_52w==null?-999:a.dist_52w), y=(b.dist_52w==null?-999:b.dist_52w);
+    if(y!==x) return y-x;
+    return (b.relvol||0)-(a.relvol||0);
+  });
+  document.getElementById('pCount').textContent=pick.length+' سهم';
+  host.innerHTML=pick.length?pick.map(function(r){
+    var ch=r.change, cls=ch>0?'up':(ch<0?'dn':'');
+    var sym=encodeURIComponent('EGX:'+r.ticker);
+    return '<div class="pitem">'
+      +'<a class="sym" href="https://www.tradingview.com/chart/?symbol='+sym+'" target="_blank" rel="noopener"><span class="t">'+esc(r.ticker)+'</span></a>'
+      +'<span class="nm3">'+esc(r.name_ar||r.name||'')+'</span>'
+      +'<span class="v">'+fmtNum(r.price,2)+' <span class="'+(cls==='up'?'up':'dn')+'" style="font-size:11px">'+(ch==null?'':pct(ch,2))+'</span></span>'
+      +'<span class="v">RSI <b>'+fmtNum(r.rsi,1)+'</b></span>'
+      +'<span class="v">من القمة <b>'+fmtNum(r.dist_52w,1)+'%</b> · حجم نسبي <b>'+fmtNum(r.relvol,2)+'</b></span>'
+      +'</div>';
+  }).join(''):'<div class="pempty">مفيش سهم مطابق للقاعدة دلوقتي. ده مش عطل: القاعدة بتطلب سهم قوي وصاعد فعلاً، وفي جلسات مفيش ولا واحد.</div>';
+}
 function render(){
+  renderPreset();
   var tb=document.getElementById('tbody');
   if(!view.length){
     tb.innerHTML='<tr><td class="empty" colspan="'+COLUMNS.length+'">مفيش سهم مطابق للفلتر ده. وسّع شرط أو امسح واحد.</td></tr>';
