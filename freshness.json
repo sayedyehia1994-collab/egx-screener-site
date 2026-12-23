@@ -1,8 +1,14 @@
 {
  "expected": "2026-12-23",
- "checked_at": "2026-12-23T16:52:25Z",
- "ok": true,
- "stale": [],
+ "checked_at": "2026-12-23T17:33:28Z",
+ "ok": false,
+ "state": "stale_layers",
+ "calendar_expected": "2026-12-23",
+ "data_session": "2026-12-23",
+ "red_after": "2026-12-24T14:30:00Z",
+ "stale": [
+  "index_series.json"
+ ],
  "missing": [],
  "files": {
   "signals.json": {
@@ -62,7 +68,7 @@
   "index_series.json": {
    "session": "2026-12-22",
    "state": "behind",
-   "required": false,
+   "required": true,
    "marker": "window_to"
   },
   "hlc_sessions.json": {
