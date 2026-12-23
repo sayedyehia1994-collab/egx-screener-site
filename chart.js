@@ -906,6 +906,7 @@ function analysisData(){
   for(i=n-20;i<n;i++){ if(b[i].l>maxLow) maxLow=b[i].l; if(b[i].h<minHigh) minHigh=b[i].h; }
   return {c:c,chg:chg,chp:chp,hi:hi,hiDate:hiDate,drop:drop,ma20:ma20,closest:closest,lo:lo,hi20:hi20,pos:pos,vToday:vToday,v20:v20,v60:v60,maxLow:maxLow,minHigh:minHigh,n:n};
 }
+function isoNums(s){ return String(s).replace(/[0-9][0-9.,+\-%]*/g,function(m){ return '\u2066'+m+'\u2069'; }); }
 function analysisText(){
   var d=analysisData();
   if(!d) return {txt:'مفيش داتا كفاية للتحليل.', spk:'مفيش داتا كفاية للتحليل.'};
@@ -949,7 +950,7 @@ function analysisText(){
   // levels
   txt.push('المستويات: أعلى قاع في ٢٠ جلسة '+f2(d.maxLow)+'، وأوطى قمة '+f2(d.minHigh)+'، والسعر '+(d.c>=d.maxLow&&d.c>=d.minHigh?'فوق الاتنين':(d.c>=d.maxLow?'فوق أعلى قاع وتحت أوطى قمة':(d.c>=d.minHigh?'تحت أعلى قاع وفوق أوطى قمة':'تحت الاتنين')))+'.');
   spk.push('المستويات: أعلى قاع في عشرين جلسة '+spPrice(d.maxLow)+'، وأوطى قمة '+spPrice(d.minHigh)+'، والسعر '+(d.c>=d.maxLow&&d.c>=d.minHigh?'فوق الاتنين':(d.c>=d.maxLow?'فوق أعلى قاع وتحت أوطى قمة':'تحت أعلى قاع وفوق أوطى قمة'))+'.');
-  return {txt:txt.join(' '), spk:spk.join(' ')};
+  return {txt:isoNums(txt.join(' ')), spk:spk.join(' ')};
 }
 var SPK={on:false,u:null,voice:null};
 function pickVoice(){
