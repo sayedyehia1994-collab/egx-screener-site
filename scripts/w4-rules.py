@@ -1644,4 +1644,94 @@ def src_ndTQ9Kuc(o, h, l, c, v):
             sig[i] = True
     return sig
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc}
+
+def _span_osc(o, h, l, c, spans=(7, 14, 28), wLen=50):
+    """Three buying-pressure spans, weighted by 1/variance of each span's own ratio."""
+    n = len(c)
+    pc = np.empty(n); pc[0] = c[0]; pc[1:] = c[:-1]
+    bp = c - np.minimum(l, pc)
+    tr = np.maximum(h, pc) - np.minimum(l, pc)
+    ctr = np.concatenate([[0.0], np.cumsum(tr)])
+    cbp = np.concatenate([[0.0], np.cumsum(bp)])
+    def span(m):
+        out = np.full(n, np.nan)
+        for i in range(m - 1, n):
+            s = ctr[i + 1] - ctr[i + 1 - m]
+            b = cbp[i + 1] - cbp[i + 1 - m]
+            out[i] = b / s if s > 0 else 0.5
+        return out
+    aS, aM, aL = span(spans[0]), span(spans[1]), span(spans[2])
+    def var(x):
+        out = np.full(n, np.nan)
+        for i in range(wLen - 1, n):
+            seg = x[i - wLen + 1:i + 1]
+            if not np.isnan(seg).any():
+                out[i] = seg.var()
+        return out
+    vS, vM, vL = var(aS), var(aM), var(aL)
+    osc = np.full(n, np.nan)
+    for i in range(n):
+        if np.isnan(vS[i]) or np.isnan(vM[i]) or np.isnan(vL[i]):
+            continue
+        iS = 1.0 / vS[i] if vS[i] > 0 else 0.0
+        iM = 1.0 / vM[i] if vM[i] > 0 else 0.0
+        iL = 1.0 / vL[i] if vL[i] > 0 else 0.0
+        tot = iS + iM + iL
+        wS, wM, wL = (iS / tot, iM / tot, iL / tot) if tot > 0 else (4.0 / 7.0, 2.0 / 7.0, 1.0 / 7.0)
+        osc[i] = 100.0 * (wS * aS[i] + wM * aM[i] + wL * aL[i])
+    return osc, aS, aM, aL
+
+
+def src_jDxCuBsa(o, h, l, c, v):
+    """Three Span Oscillator [SoberLine] - the long signal.
+
+    Three buying-pressure spans (7, 14, 28), each weighted by 1/variance of its own ratio over 50
+    bars and scaled to sum to 1, give an oscillator; the signal is a cross above 50 that is at
+    least 4 bars after the previous cross and carries at least 3 of the 5 checks: the cross
+    itself, the oscillator having visited 35 or below within 15 bars, the short span above the
+    long one, the close above the 50 EMA, and the higher-timeframe oscillator above 50.
+    Not carried: the sell side, the arcs, the weight board and the checklist table.
+    The higher timeframe is the script's default (4x the chart), built here as groups of four
+    consecutive daily bars and read one group behind, which is how the script reads a closed
+    higher-timeframe bar.
+    """
+    n = len(c)
+    osc, aS, aM, aL = _span_osc(o, h, l, c)
+    g = np.arange(n) // 4
+    gs = np.unique(g)
+    gO, gH, gL, gC = [], [], [], []
+    for k in gs:
+        idx = np.where(g == k)[0]
+        gO.append(o[idx[0]]); gH.append(h[idx].max()); gL.append(l[idx].min()); gC.append(c[idx[-1]])
+    osc4, _, _, _ = _span_osc(np.array(gO), np.array(gH), np.array(gL), np.array(gC))
+    hOsc = np.full(n, np.nan)
+    for k in range(1, len(gs)):
+        hOsc[np.where(g == gs[k])[0]] = osc4[k - 1]
+    ema = _ema(c, 50)
+    lo15 = np.full(n, np.nan); hi15 = np.full(n, np.nan)
+    for i in range(n):
+        seg = osc[max(0, i - 14):i + 1]
+        if not np.isnan(seg).any():
+            lo15[i] = seg.min(); hi15[i] = seg.max()
+    sig = np.zeros(n, dtype=bool)
+    last_cross = None
+    for i in range(1, n):
+        if np.isnan(osc[i]) or np.isnan(osc[i - 1]):
+            continue
+        upX = osc[i] > 50 and osc[i - 1] <= 50
+        dnX = osc[i] < 50 and osc[i - 1] >= 50
+        if not (upX or dnX):
+            continue
+        since = (i - last_cross) if last_cross is not None else 100001
+        if upX and since >= 4:
+            m2 = (not np.isnan(lo15[i])) and lo15[i] <= 35
+            m3 = aS[i] > aL[i]
+            m4 = (not np.isnan(ema[i])) and c[i] > ema[i]
+            m5 = (not np.isnan(hOsc[i])) and hOsc[i] > 50
+            if 1 + int(m2) + int(m3) + int(m4) + int(m5) >= 3:
+                sig[i] = True
+        last_cross = i
+    return sig
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi, '2zCuJSdl': src_2zCuJSdl, '53JFmBQy': src_53JFmBQy, '2a04PxZH': src_2a04PxZH, 'EKIYf0bX': src_EKIYf0bX, 'rZT9qpPS': src_rZT9qpPS, 'lwKuQYuA': src_lwKuQYuA, 'oLgqb17S': src_oLgqb17S, 'i55tluhn': src_i55tluhn, 'o6ITfsST': src_o6ITfsST, 'YMj4Li94': src_YMj4Li94, 'AtyphGSJ': src_AtyphGSJ, 't5HlVUml': src_t5HlVUml, '84bfhiw3': src_84bfhiw3, 'KJifsQdT': src_KJifsQdT, 'EXGh8zSg': src_EXGh8zSg, '6RLPGwCh': src_6RLPGwCh, 'cfjM9WzO': src_cfjM9WzO, '8o4rAiUd': src_8o4rAiUd, 'BssuTLg0': src_BssuTLg0, 'ndTQ9Kuc': src_ndTQ9Kuc, 'jDxCuBsa': src_jDxCuBsa}

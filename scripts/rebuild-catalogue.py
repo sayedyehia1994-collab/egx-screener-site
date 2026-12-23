@@ -232,6 +232,8 @@ def main():
     # daily here"), which is wrong for a script that was never tied to a market. These rows
     # replace it with what the port actually does and does not carry.
     ROW_NOTES = {
+        'jDxCuBsa': 'النص الأصلي مش مربوط بسوق معين · الفريم الأعلى (٤× الفريم = ٤ أيام) اتبني هنا من ٤ '
+                    'شموع يومية متتالية وبيتقرأ متأخر جروب واحد · مش منقول: جانب البيع والأقواس ولوحة الأوزان',
         'ndTQ9Kuc': 'النص الأصلي مش مربوط بسوق معين · الفريمين التانيين (60 و240 دقيقة) تحت اليومي '
                     'فمش شغالين هنا · الإشارة كلها من فريم اليومي',
     }
