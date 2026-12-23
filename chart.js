@@ -1055,23 +1055,48 @@ function spPrice(x){ var i=Math.floor(x), f=Math.round((x-i)*100); if(f>=100){ i
 function spPct(x){ return spInt(Math.round(Math.abs(x)))+' في المية'; }
 function maAt(arr,n,i){ if(i<n-1) return null; var s=0,k; for(k=i-n+1;k<=i;k++) s+=arr[k]; return s/n; }
 function analysisData(){
-  var b=S.bars; if(!b||b.length<25) return null;
-  var n=b.length, last=b[n-1], prev=b[n-2]||last, i, k;
-  var c=last.c, chg=c-prev.c, chp=prev.c?(chg/prev.c*100):0;
-  var win=Math.min(250,n), hi=-Infinity, hiDate='';
-  for(i=n-win;i<n;i++){ if(b[i].h>hi){ hi=b[i].h; hiDate=b[i].d; } }
-  var drop=hi>0?((hi-c)/hi*100):0;
-  var closes=b.map(function(x){return x.c});
-  var mas=[{n:20,v:maAt(closes,20,n-1)},{n:50,v:maAt(closes,50,n-1)},{n:100,v:maAt(closes,100,n-1)},{n:200,v:maAt(closes,200,n-1)}];
-  var ma20=mas[0].v, closest=null, cd=Infinity;
-  for(i=0;i<mas.length;i++){ if(mas[i].v!=null){ var d=Math.abs(c-mas[i].v); if(d<cd){ cd=d; closest=mas[i]; } } }
-  var lo=Infinity, hi20=-Infinity;
-  for(i=n-20;i<n;i++){ if(b[i].l<lo) lo=b[i].l; if(b[i].h>hi20) hi20=b[i].h; }
-  var pos=(hi20>lo)?((c-lo)/(hi20-lo)*100):50;
-  var vToday=last.v, v20=maAt(b.map(function(x){return x.v||0}),20,n-1), v60=maAt(b.map(function(x){return x.v||0}),60,n-1);
-  var maxLow=-Infinity, minHigh=Infinity;
-  for(i=n-20;i<n;i++){ if(b[i].l>maxLow) maxLow=b[i].l; if(b[i].h<minHigh) minHigh=b[i].h; }
-  return {c:c,chg:chg,chp:chp,hi:hi,hiDate:hiDate,drop:drop,ma20:ma20,closest:closest,lo:lo,hi20:hi20,pos:pos,vToday:vToday,v20:v20,v60:v60,maxLow:maxLow,minHigh:minHigh,n:n};
+  var b=S.bars; if(!b||b.length<60) return null;
+  var n=b.length, last=b[n-1], prev=b[n-2]||last, i, j;
+  var c=last.c, closes=b.map(function(x){return x.c}), vols=b.map(function(x){return x.v||0});
+  var v20=maAt(vols,20,n-1), v60=maAt(vols,60,n-1);
+  var ma10=maAt(closes,10,n-1), ma20=maAt(closes,20,n-1), ma50=maAt(closes,50,n-1), ma200=maAt(closes,200,n-1);
+  var ma20prev=maAt(closes,20,n-11);
+  var slope=(ma20!=null&&ma20prev!=null)?(ma20-ma20prev):null;
+  var K=3, hs=[], ls=[];
+  for(i=Math.max(K,n-90);i<n-K;i++){
+    var isH=true, isL=true;
+    for(j=i-K;j<=i+K;j++){ if(j===i) continue; if(b[j].h>=b[i].h) isH=false; if(b[j].l<=b[i].l) isL=false; }
+    if(isH) hs.push(b[i].h);
+    if(isL) ls.push(b[i].l);
+  }
+  var hh=(hs.length>=2)?(hs[hs.length-1]>hs[hs.length-2]):null;
+  var hl=(ls.length>=2)?(ls[ls.length-1]>ls[ls.length-2]):null;
+  var lo20=Infinity, hi20=-Infinity;
+  for(i=Math.max(0,n-20);i<n;i++){ if(b[i].l<lo20) lo20=b[i].l; if(b[i].h>hi20) hi20=b[i].h; }
+  var res=null, sup=null;
+  for(i=Math.max(0,n-60);i<n;i++){
+    if(b[i].h>c&&(res==null||b[i].h<res)) res=b[i].h;
+    if(b[i].l<c&&(sup==null||b[i].l>sup)) sup=b[i].l;
+  }
+  if(res==null) res=hi20;
+  if(sup==null) sup=lo20;
+  var outIdx=-1;
+  if(v20>0){ for(i=Math.max(0,n-10);i<n;i++){ if(vols[i]>=3*v20) outIdx=i; } }
+  var above=0, below=0, pairs=0;
+  if(ma10!=null){ pairs++; if(c>=ma10) above++; else below++; }
+  if(ma20!=null){ pairs++; if(c>=ma20) above++; else below++; }
+  if(ma50!=null){ pairs++; if(c>=ma50) above++; else below++; }
+  if(ma200!=null){ pairs++; if(c>=ma200) above++; else below++; }
+  var score=0;
+  if(ma20!=null) score+=(c>=ma20?1:-1);
+  if(ma50!=null) score+=(c>=ma50?1:-1);
+  if(ma200!=null) score+=(c>=ma200?1:-1);
+  if(slope!=null) score+=(slope>0?1:-1);
+  if(hh===true&&hl===true) score+=1; else if(hh===false&&hl===false) score-=1;
+  var trend=score>=2?'up':(score<=-2?'down':'flat');
+  return {c:c,ma10:ma10,ma20:ma20,ma50:ma50,ma200:ma200,slope:slope,hh:hh,hl:hl,
+          lo20:lo20,hi20:hi20,res:res,sup:sup,vToday:vols[n-1],v20:v20,v60:v60,outIdx:outIdx,
+          above:above,below:below,pairs:pairs,score:score,trend:trend,n:n,lastDate:last.d};
 }
 function isoNums(s){ return String(s).replace(/[0-9][0-9.,+\-%]*/g,function(m){ return '\u2066'+m+'\u2069'; }); }
 function analysisText(){
@@ -1079,45 +1104,57 @@ function analysisText(){
   if(!d) return {txt:'مفيش داتا كفاية للتحليل.', spk:'مفيش داتا كفاية للتحليل.'};
   var txt=[], spk=[];
   var tf=tfAr();
-  txt.push(S.ticker+' — '+tf+' — '+f2(d.c));
-  spk.push(S.ticker+'، فريم '+tf+'.');
-  // 1) price + change + move from peak
-  var up=d.chg>=0;
-  txt.push('آخر سعر '+f2(d.c)+'، '+(up?'على '+f2(Math.abs(d.chg)):'نازل '+f2(Math.abs(d.chg)))+' ('+(up?'+':'−')+Math.abs(d.chp).toFixed(2)+'%).');
-  spk.push('آخر سعر '+spPrice(d.c)+'، '+(up?'زاد ':'نزل ')+spPrice(Math.abs(d.chg))+'، يعني '+spPct(d.chp)+(up?' طلوع':' هبوط')+'.');
-  txt.push('نازل '+d.drop.toFixed(1)+'% من قمته '+dAr(d.hiDate)+' ('+f2(d.hi)+').');
-  spk.push('السهم نازل '+spPct(d.drop)+' من قمته اللي كانت في '+dAr(d.hiDate)+'.');
-  // 2) moving averages
-  if(d.ma20!=null){
-    var above=d.c>=d.ma20;
-    txt.push((above?'فوق':'تحت')+' متوسط ٢٠ ('+f2(d.ma20)+')'+(d.closest&&d.closest.n!==20?'، وأقرب متوسط ليه متوسط '+d.closest.n+' ('+f2(d.closest.v)+')':', وأقرب متوسط ليه هو نفسه')+'.');
-    spk.push((above?'السعر فوق':'السعر تحت')+' متوسط عشرين جلسة، وأقرب متوسط ليه هو متوسط '+spInt(d.closest?d.closest.n:20)+' جلسة.');
-  }
-  // 3) 20-session range position
-  txt.push('جوّه مدى آخر ٢٠ جلسة ('+f2(d.lo)+' – '+f2(d.hi20)+') عند '+d.pos.toFixed(0)+'% من المدى.');
-  spk.push('في آخر عشرين جلسة السعر عند '+spPct(d.pos)+' من المدى، بين '+spPrice(d.lo)+' و'+spPrice(d.hi20)+'.');
-  // 4) volume
+  // 1) الاتجاه
+  var trAr=d.trend==='up'?'صاعد':(d.trend==='down'?'هابط':'عرضي');
+  var maTxt=[], maSpk=[];
+  if(d.pairs>0){ maTxt.push('السعر فوق '+d.above+' من '+d.pairs+' متوسطات'); maSpk.push('السعر فوق '+spInt(d.above)+' من '+spInt(d.pairs)+' متوسطات'); }
+  if(d.slope!=null){ maTxt.push('متوسط ٢٠ '+(d.slope>0?'طالع':'نازل')+' على آخر ١٠ جلسات'); maSpk.push('متوسط عشرين جلسة '+(d.slope>0?'طالع':'نازل')+' على آخر عشر جلسات'); }
+  if(d.hh!=null&&d.hl!=null){ var piv=(d.hh&&d.hl)?'قمم وقيعان أعلى':((!d.hh&&!d.hl)?'قمم وقيعان أقل':'قمم وقيعان متلخبطة'); maTxt.push(piv); maSpk.push(piv); }
+  txt.push('الاتجاه '+trAr+': '+maTxt.join('، ')+'.');
+  spk.push('الاتجاه '+trAr+'. '+maSpk.join('، ')+'.');
+  // 2) قوة الحركة
   if(d.vToday>0&&d.v20>0){
-    var r=d.vToday/d.v20, lvl = r<0.7?'ضعيف':(r>1.5?'عالي':'طبيعي');
-    txt.push('الفوليوم النهاردة '+Math.round(r*100)+'% من متوسط ٢٠ جلسة ('+lvl+')'+(d.v60>0?'، و'+Math.round(d.vToday/d.v60*100)+'% من متوسط ٦٠':'' )+'.');
-    spk.push('الفوليوم النهاردة '+spPct(r*100)+' من متوسط عشرين جلسة، يعني '+lvl+(d.v60>0?'، و'+spPct(d.vToday/d.v60*100)+' من متوسط ستين جلسة':'')+'.');
+    var r=d.vToday/d.v20;
+    var lvlTxt = r<0.7?'فوليوم ضعيف':(r>1.5?'فوليوم عالي غير معتاد':'فوليوم طبيعي');
+    var lvlSpk = r<0.7?'فوليوم ضعيف':(r>1.5?'فوليوم عالي غير معتاد':'فوليوم طبيعي');
+    var judge = (d.trend==='up'&&r>=1)?'الحركة مدعومة بفوليوم':((d.trend==='up'&&r<0.7)?'الحركة على فوليوم ضعيف':((d.trend==='down'&&r<0.7)?'الهبوط على فوليوم ضعيف':((d.trend==='down'&&r>1.5)?'الهبوط مدعوم بفوليوم عالي':'مفيش إشارة قوية من الفوليوم')));
+    txt.push('قوة الحركة: الفوليوم النهاردة '+Math.round(r*100)+'% من متوسط ٢٠ جلسة و'+(d.v60>0?Math.round(d.vToday/d.v60*100):'—')+'% من متوسط ٦٠ — '+lvlTxt+'، '+judge+'.');
+    spk.push('قوة الحركة. الفوليوم النهاردة '+spPct(r*100)+' من متوسط عشرين جلسة'+(d.v60>0?' و'+spPct(d.vToday/d.v60*100)+' من متوسط ستين جلسة':'')+'، '+lvlSpk+'، '+judge+'.');
   } else {
-    txt.push('فوليوم الجلسة الأخيرة مش متاح في الداتا.');
-    spk.push('فوليوم الجلسة الأخيرة مش متاح في الداتا.');
+    txt.push('قوة الحركة: فوليوم الجلسة الأخيرة مش متاح في الداتا، فمش هحكم على الفوليوم.');
+    spk.push('قوة الحركة. فوليوم الجلسة الأخيرة مش متاح في الداتا، فمش هحكم على الفوليوم.');
   }
-  // pattern
+  if(d.outIdx>=0){
+    txt.push('فيه يوم فوليوم شاذ في آخر ١٠ جلسات: '+dAr(S.bars[d.outIdx].d)+' بفوليوم '+Math.round(S.bars[d.outIdx].v/d.v20)+' أضعاف المتوسط.');
+    spk.push('وفيه يوم فوليوم شاذ في آخر عشر جلسات: '+dAr(S.bars[d.outIdx].d)+'، بفوليوم '+spInt(Math.round(S.bars[d.outIdx].v/d.v20))+' أضعاف المتوسط.');
+  }
+  // 3) النموذج
   var p=S.sel?patById(S.sel):null;
   if(p){
-    txt.push('النمط: '+p.ar+'، درجة '+p.grade+'، '+p.n.toLocaleString('en-US')+' حالة، فائض +'+p.ex.toFixed(2)+' نقطة، t '+p.t.toFixed(2)+'.');
-    spk.push('النمط المختار '+p.ar+'، درجته '+p.grade+'، عدد حالاته '+spInt(p.n)+'، وفايضه '+spPrice(p.ex)+' بعد خمس جلسات.');
+    txt.push('النموذج: '+p.ar+'، درجة '+p.grade+'، '+p.n.toLocaleString('en-US')+' حالة في الكتالوج، فائض +'+p.ex.toFixed(2)+' نقطة بعد ٥ جلسات.');
+    spk.push('النموذج المختار '+p.ar+'، درجته '+p.grade+'، عدد حالاته في الكتالوج '+spInt(p.n)+'، وفايضه بعد خمس جلسات '+spPrice(p.ex)+'.');
   } else {
-    txt.push('مفيش نمط مختار.');
-    spk.push('مفيش نمط مختار.');
+    txt.push('النموذج: مفيش نمط مختار.');
+    spk.push('النموذج: مفيش نمط مختار.');
   }
-  // levels
-  txt.push('المستويات: أعلى قاع في ٢٠ جلسة '+f2(d.maxLow)+'، وأوطى قمة '+f2(d.minHigh)+'، والسعر '+(d.c>=d.maxLow&&d.c>=d.minHigh?'فوق الاتنين':(d.c>=d.maxLow?'فوق أعلى قاع وتحت أوطى قمة':(d.c>=d.minHigh?'تحت أعلى قاع وفوق أوطى قمة':'تحت الاتنين')))+'.');
-  spk.push('المستويات: أعلى قاع في عشرين جلسة '+spPrice(d.maxLow)+'، وأوطى قمة '+spPrice(d.minHigh)+'، والسعر '+(d.c>=d.maxLow&&d.c>=d.minHigh?'فوق الاتنين':(d.c>=d.maxLow?'فوق أعلى قاع وتحت أوطى قمة':'تحت أعلى قاع وفوق أوطى قمة'))+'.');
-  return {txt:isoNums(txt.join(' ')), spk:spk.join(' ')};
+  // 4) الخلاصة
+  var volUp=(d.vToday>0&&d.v20>0)?(d.vToday/d.v20):null;
+  var concl, conclS;
+  if(d.trend==='down'){
+    if(volUp!=null&&volUp<0.7){ concl='استنى — مفيش سبب تدخل: الاتجاه هابط والهبوط على فوليوم ضعيف.'; conclS='استنى. مفيش سبب تدخل. الاتجاه هابط والهبوط على فوليوم ضعيف.'; }
+    else { concl='ابعد دلوقتي — الاتجاه هابط، والكلام يتغير لو قفل فوق '+f2(d.res)+'.'; conclS='ابعد دلوقتي. الاتجاه هابط، والكلام يتغير لو قفل فوق '+spPrice(d.res)+'.'; }
+  } else if(d.trend==='up'){
+    if(volUp!=null&&volUp>=1){ concl='الحركة مدعومة — أقرب منطقة اهتمام فوق '+f2(d.res)+'، والوقف تحت '+f2(d.sup)+'.'; conclS='الحركة مدعومة. أقرب منطقة اهتمام فوق '+spPrice(d.res)+'، والوقف تحت '+spPrice(d.sup)+'.'; }
+    else { concl='صاعد بس الفوليوم مش سانده — استنى تأكيد فوق '+f2(d.res)+'.'; conclS='صاعد، بس الفوليوم مش سانده. استنى تأكيد فوق '+spPrice(d.res)+'.'; }
+  } else {
+    concl='مفيش اتجاه — استنى كسر '+f2(d.res)+' فوق أو '+f2(d.sup)+' تحت.'; conclS='مفيش اتجاه. استنى كسر '+spPrice(d.res)+' فوق، أو '+spPrice(d.sup)+' تحت.';
+  }
+  txt.push('الخلاصة: '+concl);
+  spk.push('الخلاصة. '+conclS);
+  // 5) اللي يغيّر الكلام
+  txt.push('اللي يغيّر الكلام: فوق '+f2(d.res)+'، وتحت '+f2(d.sup)+'.');
+  spk.push('اللي يغيّر الكلام: مستوى فوق '+spPrice(d.res)+'، ومستوى تحت '+spPrice(d.sup)+'.');
+  return {txt:isoNums(txt.join(' ')), spk:spk.join(' '), trend:d.trend};
 }
 var SPK={on:false,u:null,voice:null};
 function pickVoice(){
