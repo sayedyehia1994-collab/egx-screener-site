@@ -426,4 +426,68 @@ def src_QmKDDsRn(o, h, l, c, v):
     return ev
 
 
-EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn}
+def _adx(h, l, c, n=14):
+    m = len(c)
+    tr = np.zeros(m); pdm = np.zeros(m); ndm = np.zeros(m)
+    for i in range(1, m):
+        tr[i] = max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1]))
+        up = h[i] - h[i - 1]; dn = l[i - 1] - l[i]
+        pdm[i] = up if (up > dn and up > 0) else 0.0
+        ndm[i] = dn if (dn > up and dn > 0) else 0.0
+    def rma(x, n):
+        out = np.full(len(x), np.nan); a = np.nanmean(x[1:n + 1]); out[n] = a
+        for i in range(n + 1, len(x)):
+            a = (a * (n - 1) + x[i]) / n; out[i] = a
+        return out
+    atr = rma(tr, n); pdi = 100.0 * rma(pdm, n) / atr; ndi = 100.0 * rma(ndm, n) / atr
+    dx = 100.0 * np.abs(pdi - ndi) / np.where((pdi + ndi) == 0, np.nan, pdi + ndi)
+    adx = rma(np.nan_to_num(dx), n)
+    return adx, pdi, ndi
+
+
+def src_fTDEQdDi(o, h, l, c, v):
+    """VZ SELF-AWARE TREND SYSTEM [Kelly carter] - the "VZ BUY", source lines 61-214.
+
+    bullMarket = EMA21 > EMA50, close > EMA200, RSI14 > 50, DI+ > DI-, ADX >= its minimum;
+    volumeOK = volume > SMA(volume,20). The buy is a close crossing above EMA21 while
+    bullMarket and volumeOK hold, and the script allows only one active trade at a time.
+    """
+    n = len(c)
+    def ema(x, k):
+        out = np.full(len(x), np.nan); a = None; al = 2.0 / (k + 1.0)
+        for i, xv in enumerate(x):
+            a = xv if a is None else a + al * (xv - a); out[i] = a
+        return out
+    f21 = ema(c, 21); s50 = ema(c, 50); b200 = ema(c, 200)
+    adx, pdi, ndi = _adx(h, l, c, 14)
+    # RSI(14) with Wilder smoothing
+    d = np.zeros(n); d[1:] = np.diff(c)
+    up = np.where(d > 0, d, 0.0); dn = np.where(d < 0, -d, 0.0)
+    def rma0(x, k):
+        out = np.full(len(x), np.nan); a = x[1:k + 1].mean(); out[k] = a
+        for i in range(k + 1, len(x)):
+            a = (a * (k - 1) + x[i]) / k; out[i] = a
+        return out
+    ru = rma0(up, 14); rd = rma0(dn, 14)
+    rsi = 100.0 - 100.0 / (1.0 + ru / np.where(rd == 0, np.nan, rd))
+    vavg = np.full(n, np.nan)
+    for i in range(19, n):
+        vavg[i] = v[i - 19:i + 1].mean()
+    ev = np.zeros(n, dtype=bool)
+    in_trade = False
+    for i in range(201, n):
+        if np.isnan(adx[i]) or np.isnan(rsi[i]):
+            continue
+        bull = (f21[i] > s50[i] and c[i] > b200[i] and rsi[i] > 50
+                and pdi[i] > ndi[i] and adx[i] >= 20)
+        volok = not np.isnan(vavg[i]) and v[i] > vavg[i]
+        cross = c[i] > f21[i] and c[i - 1] <= f21[i - 1]
+        if not in_trade and bull and volok and cross:
+            ev[i] = True
+            in_trade = True
+        if in_trade and c[i] < f21[i]:
+            in_trade = False
+    return ev
+
+
+EVENTS = {'kQ7uMLMD': kQ7uMLMD, '1XC4X75D': src_1XC4X75D, 'hmcO01SL': src_hmcO01SL, 'abYJownq': src_abYJownq, 'jsOKY0XZ': src_jsOKY0XZ, 'GwtVDVFT': src_GwtVDVFT, 'Z65ubq9i': src_Z65ubq9i, 'C3XbLMD2': src_C3XbLMD2, 'fVXAyEp9': src_fVXAyEp9, 'dQ4I3ERQ': src_dQ4I3ERQ, 'NktVBct2': src_NktVBct2, 'hcrvrGbc': src_hcrvrGbc, 'skstGox6': src_skstGox6, 'QmKDDsRn': src_QmKDDsRn, 'fTDEQdDi': src_fTDEQdDi}
