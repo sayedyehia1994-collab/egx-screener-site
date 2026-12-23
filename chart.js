@@ -266,7 +266,7 @@ var PATS=[
 var cv=document.getElementById('cv'), cx=cv.getContext('2d');
 var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var S={bars:null,up20:null,lo10:null,turtle:true,pats:true,insts:{},drawings:[],ctx:null,ticker:null,
-       view:null,more:false,loadingOld:false,asof:'',reqSeq:0,tf:'D',barsDaily:null,barsW:null,sel:null};
+       view:null,more:false,loadingOld:false,asof:'',reqSeq:0,tf:'D',barsDaily:null,barsW:null,sel:null,fs:false};
 function f2(x){return (Math.round(x*100)/100).toFixed(2)}
 function defaultView(){
   var W=cv.parentNode.clientWidth||880, mob=W<520;
@@ -369,7 +369,7 @@ function drawShape(p,inst,g){
 function drawChart(){
   var W=cv.parentNode.clientWidth;
   if(W<200||!S.bars||!S.bars.length) return;
-  var mob=W<520, H=mob?340:470, dpr=2;
+  var mob=W<520, H=S.fs?Math.max(300,Math.min(620,Math.round(((window.innerHeight||720)-210)*0.72))):(mob?340:470), dpr=2;
   cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.height=H+'px';
   cx.setTransform(dpr,0,0,dpr,0,0);
   var B=S.bars, n=B.length, v=clampView(S.view||defaultView()); S.view=v;
@@ -704,11 +704,7 @@ function boot(){
 el('go').addEventListener('click',function(){ start(el('q').value.trim()); });
 el('q').addEventListener('change',function(){ start(el('q').value.trim()); });
 el('q').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); start(el('q').value.trim()); } });
-el('tTurtle').addEventListener('click',function(){
-  S.turtle=!S.turtle; this.classList.toggle('on',S.turtle); this.classList.toggle('off',!S.turtle);
-  this.setAttribute('aria-pressed',S.turtle?'true':'false');
-  if(S.bars){ renderHead(); renderRead(); drawChart(); }
-});
+el('tTurtle').addEventListener('click',toggleTurtle);
 function openPat(){ var w=el('patSheet'); if(w) w.hidden=false; el('tPats').setAttribute('aria-expanded','true'); el('tPats').classList.add('on'); }
 function closePat(){ var w=el('patSheet'); if(w) w.hidden=true; el('tPats').setAttribute('aria-expanded','false'); }
 el('tPats').addEventListener('click',function(e){
@@ -726,7 +722,76 @@ if(el('patList')) el('patList').addEventListener('click',function(e){
   closePat();
   if(S.bars){ S.drawings=visibleInstances(); renderRead(); renderPanel(); drawChart(); }
 });
-document.addEventListener('keydown',function(e){ if(e.key==='Escape') closePat(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ closePat(); if(S.fs) exitFS(); } });
+document.addEventListener('pointerdown',function(e){
+  var box=el('fsRes'); if(!box||box.hidden) return;
+  if(e.target===el('fsQ')||box.contains(e.target)) return;
+  box.hidden=true;
+},true);
+function toggleTurtle(){
+  S.turtle=!S.turtle;
+  var a=el('tTurtle'), b=el('fsTurtle');
+  [a,b].forEach(function(x){ if(!x) return; x.classList.toggle('on',S.turtle); x.classList.toggle('off',!S.turtle); x.setAttribute('aria-pressed',S.turtle?'true':'false'); });
+  if(S.bars){ renderHead(); renderRead(); drawChart(); }
+}
+function enterFS(){
+  if(S.fs) return;
+  var tv=el('tv'); if(!tv) return;
+  S.fs=true;
+  S._infoNext=el('patInfo')?el('patInfo').nextSibling:null;
+  S._readNext=el('read')?el('read').nextSibling:null;
+  tv.classList.add('tv-fs');
+  if(el('fsRow')) el('fsRow').hidden=false;
+  if(el('fsChips')) el('fsChips').hidden=false;
+  if(el('patInfo')) tv.appendChild(el('patInfo'));
+  if(el('read')) tv.appendChild(el('read'));
+  document.body.classList.add('fs-open');
+  if(el('fsBtn')){ el('fsBtn').textContent='⤡'; el('fsBtn').setAttribute('aria-label','اقفل ملء الشاشة'); }
+  setTimeout(function(){ if(S.bars){ S.drawings=visibleInstances(); renderRead(); renderPanel(); drawChart(); } },60);
+}
+function exitFS(){
+  if(!S.fs) return;
+  var tv=el('tv'), wrap=tv?tv.parentNode:null;
+  S.fs=false;
+  if(tv) tv.classList.remove('tv-fs');
+  if(el('fsRow')) el('fsRow').hidden=true;
+  if(el('fsChips')) el('fsChips').hidden=true;
+  if(el('fsRes')){ el('fsRes').hidden=true; el('fsRes').innerHTML=''; }
+  if(el('fsQ')) el('fsQ').value='';
+  document.body.classList.remove('fs-open');
+  if(wrap){
+    if(el('patInfo')){ if(S._infoNext&&S._infoNext.parentNode===wrap) wrap.insertBefore(el('patInfo'),S._infoNext); else wrap.appendChild(el('patInfo')); }
+    if(el('read')){ if(S._readNext&&S._readNext.parentNode===wrap) wrap.insertBefore(el('read'),S._readNext); else wrap.appendChild(el('read')); }
+  }
+  if(el('fsBtn')){ el('fsBtn').textContent='⛶'; el('fsBtn').setAttribute('aria-label','ملء الشاشة'); }
+  setTimeout(function(){ if(S.bars){ S.drawings=visibleInstances(); renderRead(); renderPanel(); drawChart(); } },60);
+}
+function fsSearch(){
+  var box=el('fsRes'), q=el('fsQ').value.trim();
+  if(!box) return;
+  if(!q||!IDX){ box.hidden=true; box.innerHTML=''; return; }
+  var qu=q.toUpperCase(), out=[], i, t, nm, hit, rank;
+  for(i=0;i<IDX.tickers.length;i++){
+    t=IDX.tickers[i]; nm=(NAMES&&NAMES.names&&NAMES.names[t])?NAMES.names[t].ar:'';
+    hit=(t.indexOf(qu)>-1)||(nm&&nm.indexOf(q)>-1);
+    if(!hit) continue;
+    rank=(t===qu)?0:((t.indexOf(qu)===0)?1:2);
+    out.push({t:t,nm:nm,rank:rank});
+  }
+  out.sort(function(a,b){ return a.rank-b.rank || (a.t.length-b.t.length) || (a.t<b.t?-1:1); });
+  out=out.slice(0,8);
+  box.innerHTML=out.length?out.map(function(o){ return '<button type="button" data-t="'+o.t+'"><span class="rk">'+esc(o.t)+'</span><span class="rn">'+esc(o.nm||'')+'</span></button>'; }).join(''):'<button type="button" disabled>مفيش سهم بالاسم ده</button>';
+  box.hidden=false;
+}
+if(el('fsBtn')) el('fsBtn').addEventListener('click',function(){ if(S.fs) exitFS(); else enterFS(); });
+if(el('fsClose')) el('fsClose').addEventListener('click',exitFS);
+if(el('fsPats')) el('fsPats').addEventListener('click',function(){ openPat(); });
+if(el('fsTurtle')) el('fsTurtle').addEventListener('click',toggleTurtle);
+if(el('fsQ')){
+  el('fsQ').addEventListener('input',fsSearch);
+  el('fsQ').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); var b=el('fsRes').querySelector('button[data-t]'); if(b){ el('fsRes').hidden=true; var t=b.getAttribute('data-t'); el('fsQ').value=''; start(t); } } });
+}
+if(el('fsRes')) el('fsRes').addEventListener('click',function(e){ var b=e.target.closest?e.target.closest('button[data-t]'):null; if(!b) return; var t=b.getAttribute('data-t'); el('fsRes').hidden=true; el('fsQ').value=''; start(t); });
 if(el('tfW')) el('tfW').addEventListener('click',function(){ applyTF('W'); });
 if(el('tfD')) el('tfD').addEventListener('click',function(){ applyTF('D'); });
 if(el('tf4H')) el('tf4H').addEventListener('click',function(){ applyTF('4H'); });
@@ -739,6 +804,7 @@ function dist(){ var k=Object.keys(ptrs); if(k.length<2) return 0;
   var a=ptrs[k[0]], b=ptrs[k[1]]; var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
 cv.addEventListener('pointerdown',function(e){
   ptrs[e.pointerId]={x:e.clientX,y:e.clientY}; moved=false;
+  S._t0=Date.now(); S._x0=e.clientX; S._y0=e.clientY;
   if(cv.setPointerCapture) cv.setPointerCapture(e.pointerId);
   if(Object.keys(ptrs).length===2) lastDist=dist();
 });
@@ -760,7 +826,12 @@ cv.addEventListener('pointermove',function(e){
   }
 });
 function endPtr(e){ delete ptrs[e.pointerId]; lastDist=0; }
-cv.addEventListener('pointerup',endPtr);
+cv.addEventListener('pointerup',function(e){
+  var tap=(S.fs&&!moved&&S._t0&&(Date.now()-S._t0)<320&&Math.abs(e.clientX-S._x0)<10&&Math.abs(e.clientY-S._y0)<10);
+  S._t0=0;
+  endPtr(e);
+  if(tap) exitFS();
+});
 cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('pointerleave',function(e){ if(ptrs[e.pointerId]) endPtr(e); });
 cv.addEventListener('wheel',function(e){

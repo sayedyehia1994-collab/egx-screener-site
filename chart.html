@@ -103,6 +103,22 @@ input[type=search]{flex:1 1 150px;max-width:280px;min-width:120px;padding:7px 10
 .prow .pg{font-size:11px}
 .prow .pc{margin-inline-start:auto;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sheetF{font-size:10.5px;color:var(--grey);line-height:1.7;padding:4px 2px 0}
+body.fs-open{overflow:hidden}
+.tv-fs{position:fixed;inset:0;z-index:900;height:100dvh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;background:var(--tv-bg);border:0}
+.tv-fs .tvbar{position:sticky;top:0;z-index:3;background:var(--tv-bg)}
+.tv-fs .cwrap{flex:0 0 auto}
+.tv-fs .tfn{flex:0 0 auto}
+.fsrow{display:flex;gap:6px;align-items:center;padding:6px 9px;border-bottom:1px solid var(--tv-line);background:var(--tv-bg);position:sticky;top:0;z-index:4}
+.fsrow[hidden]{display:none}
+.fsrow input{flex:1;min-width:0;padding:9px 11px;border-radius:9px;border:1px solid var(--tv-line);background:#1e222d;color:#d1d4dc;font:inherit;font-size:16px;outline:none}
+.fsres{position:absolute;left:9px;right:9px;top:104px;z-index:8;background:#1e222d;border:1px solid #2a2e39;border-radius:11px;max-height:46vh;overflow:auto;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.fsres[hidden]{display:none}
+.fsres button{display:flex;width:100%;gap:8px;align-items:center;background:none;border:0;border-bottom:1px solid #2a2e39;color:#d1d4dc;font:inherit;font-size:14px;padding:12px;text-align:right;min-height:46px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.fsres button:last-child{border-bottom:0}
+.fsres .rk{font-weight:700;direction:ltr}
+.fsres .rn{color:#787b86;font-size:12px;margin-inline-start:auto}
+.fschips{display:flex;gap:6px;padding:6px 9px;border-bottom:1px solid var(--tv-line);background:var(--tv-bg);flex-wrap:wrap}
+.fschips[hidden]{display:none}
 @media(max-width:520px){
  h1{font-size:17.5px}.sub{font-size:11.5px}
  .sectab{font-size:11px;padding:6px 9px;gap:5px}
@@ -149,7 +165,7 @@ input[type=search]{flex:1 1 150px;max-width:280px;min-width:120px;padding:7px 10
     <button class="chip q pat" id="tPats" type="button" aria-haspopup="listbox" aria-expanded="false" title="قايمة النماذج المتقاسة">النماذج ▾</button>
   </div>
 
-  <div class="tv">
+  <div class="tv" id="tv">
     <div class="tvbar">
       <div class="sym"><i></i><span id="symTxt">—</span></div>
       <div class="tfs">
@@ -160,7 +176,16 @@ input[type=search]{flex:1 1 150px;max-width:280px;min-width:120px;padding:7px 10
         <button class="tf off" type="button" disabled title="مفيش داتا داخل اليوم في المنصة">١٥ د</button>
         <button class="tf off" type="button" disabled title="مفيش داتا داخل اليوم في المنصة">٥ د</button>
       </div>
-      <div class="zoombox"><button class="tf zbtn" id="zOut" type="button" title="تصغير">−</button><span class="zl" id="zoomLbl">—</span><button class="tf zbtn" id="zIn" type="button" title="تكبير">+</button><button class="tf zbtn" id="zLast" type="button" title="آخر الشموع">آخر</button></div>
+      <div class="zoombox"><button class="tf zbtn" id="zOut" type="button" title="تصغير">−</button><span class="zl" id="zoomLbl">—</span><button class="tf zbtn" id="zIn" type="button" title="تكبير">+</button><button class="tf zbtn" id="zLast" type="button" title="آخر الشموع">آخر</button><button class="tf zbtn" id="fsBtn" type="button" title="ملء الشاشة" aria-label="ملء الشاشة">⛶</button></div>
+    </div>
+    <div class="fsrow" id="fsRow" hidden>
+      <input type="search" id="fsQ" placeholder="ابحث عن سهم: كود أو اسم" autocomplete="off" enterkeyhint="search" aria-label="ابحث عن سهم">
+      <button class="tf zbtn" id="fsClose" type="button" title="اقفل ملء الشاشة" aria-label="اقفل ملء الشاشة">✕</button>
+    </div>
+    <div class="fsres" id="fsRes" hidden></div>
+    <div class="fschips" id="fsChips" hidden>
+      <button class="chip q on" id="fsTurtle" type="button">قنوات السلاحف 20/10</button>
+      <button class="chip q" id="fsPats" type="button" aria-haspopup="listbox">النماذج ▾</button>
     </div>
     <div class="cwrap">
       <canvas id="cv"></canvas>
