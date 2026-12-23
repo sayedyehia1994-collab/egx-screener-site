@@ -162,7 +162,7 @@ table.cat .len{display:block;font-size:10.5px;color:var(--dim);direction:ltr;uni
 
 <div id="viewFilter">
 <div class="preset" id="presetCard">
-  <h2>صاعد وقوي <span class="big" id="pCount">…</span></h2>
+  <h2>صاعد وقوي <span class="big" id="pCount">…</span> <span id="pullTime" style="font-size:11px;font-weight:600;color:var(--grey)"></span></h2>
   <div class="hint" id="sigLine" style="font-size:11px;color:var(--grey);margin:0 0 6px">بنجيب إشارات المؤشرات…</div>
   <div class="rule" id="pRule">
     <b>القاعدة (شرطين):</b> واحد من أقوى المؤشرات المُقاسة يقول إشارة على قفلة آخر جلسة، والسعر جوه 10% من أعلى قمة له في 52 أسبوع.<br>
@@ -574,6 +574,11 @@ function load(){
     }
     line+='<br><span class="warn">الأرقام المالية ناقصة عند المصدر لبعض الأسهم: المكرر على '+COV.pe+' سهم، ربحية السهم على '+COV.eps+'، عائد الأرباح على '+COV.div_yield+'.</span>';
     document.getElementById('dataLine').innerHTML=line;
+    var pt=document.getElementById('pullTime');
+    if(pt&&d.asof){
+      var t0=new Date(d.asof);
+      pt.textContent='· أرقام السعر من سحب '+t0.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Cairo'})+' القاهرة';
+    }
     buildFilters();
     renderHead();
     apply();
