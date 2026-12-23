@@ -56,13 +56,13 @@ def load_panel(path, min_bars=200):
         med = np.nanmedian(turn, axis=0)
     liquid = (turn >= med) & (G['close'] >= 2.0) & np.isfinite(G['close'])
     fwd = {}
-    for h in (5, 10, 20):
+    for h in (5, 10, 15, 20):
         f = np.full((n, m), np.nan)
         if m > h + 1:
             f[:, :m - h - 1] = G['close'][:, h + 1:] / G['open'][:, 1:m - h] - 1.0
         fwd[h] = np.clip(f, -CLIP, CLIP)
     bench = {}
-    for h in (5, 10, 20):
+    for h in (5, 10, 15, 20):
         f = fwd[h]; b = np.full(m, np.nan)
         for j in range(m):
             col = f[:, j][liquid[:, j] & np.isfinite(f[:, j])]
@@ -91,7 +91,7 @@ def events_grid(pn, fn):
 
 def stats(pn, ev, window):
     out = {}
-    for h in (5, 10, 20):
+    for h in (5, 10, 15, 20):
         f = pn['fwd'][h] - pn['bench'][h][None, :]
         mask = ev & np.isfinite(f) & pn['liquid'] & window[None, :]
         idx = np.argwhere(mask)
@@ -148,6 +148,29 @@ def descriptive(pn, tv, window):
                                                     stopped=round(st / n, 3) if n else None,
                                                     note='1R/2R/3R before the stop, stop = the 90% level of the past 250 entries over 10 bars')
     return out
+def persistence(pn, ev, window):
+    """After the signal: how many of the next 20 sessions closed above the entry price,
+    and how far below the entry the price went inside those 20 sessions."""
+    G = pn['G']; closes = G['close']; lows = G['low']; opens = G['open']
+    idx = np.argwhere(ev & window[None, :] & pn['liquid'])
+    held, mae = [], []
+    for i, j in idx:
+        entry = opens[i, j + 1] if j + 1 < pn['m'] else np.nan
+        if not np.isfinite(entry) or entry <= 0:
+            continue
+        c = closes[i, j + 2:j + 22]; lo = lows[i, j + 2:j + 22]
+        c = c[np.isfinite(c)]
+        if c.size < 5:
+            continue
+        held.append(float((c > entry).mean()))
+        lo = lo[np.isfinite(lo)]
+        if lo.size:
+            mae.append(float((lo.min() - entry) / entry) * 100)
+    if not held:
+        return dict(n=0, held=None, mae=None)
+    return dict(n=len(held), held=round(float(np.mean(held)), 3),
+                mae=round(float(np.mean(mae)), 2) if mae else None)
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -172,7 +195,8 @@ def main():
         if name in tv.EVENTS:
             ev = events_grid(pn, tv.EVENTS[name])
             st = stats(pn, ev, window)
-            res[name] = dict(kind='signal', stats={str(k): v for k, v in st.items()})
+            res[name] = dict(kind='signal', stats={str(k): v for k, v in st.items()},
+                             persist=persistence(pn, ev, window))
             s5 = st[5]
             print('%-38s events %6d  ex5 %s  t5 %s  med5 %s  hit5 %s' % (
                 name, s5['n'], s5['ex'], s5['t'], s5['med'], s5['hit']))
