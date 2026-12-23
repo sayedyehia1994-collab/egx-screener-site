@@ -1823,10 +1823,9 @@ function sectorIcon(sector){
 function logoHTML(r){
   var ico=sectorIcon(r.sector);
   var loc=(r&&r.tick&&STATE.logoLocal)?STATE.logoLocal[r.tick]:null;
-  var src=loc||((r&&r.logo)?('https://s3-symbol-logo.tradingview.com/'+encodeURIComponent(r.logo)+'--big.svg'):null);
-  if(!src) return '<span class="lg">'+ico+'</span>';
-  return '<span class="lg"><img alt="" loading="lazy" src="'+src+'" onload="this.nextElementSibling.style.visibility=\'hidden\'" '+
-    'onerror="this.remove()">'+ico+'</span>';
+  if(!loc) return '<span class="lg">'+ico+'</span>';
+  return '<span class="lg"><img alt="" loading="lazy" src="'+loc+'" onload="this.nextElementSibling.style.visibility=\'hidden\'" '+
+    'onerror="this.style.display=\'none\'">'+ico+'</span>';
 }
 
 function failDetail(r){
