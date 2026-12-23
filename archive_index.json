@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "updated_at": "2026-12-23T13:28:51.990Z",
- "count": 3,
+ "updated_at": "2026-12-23T23:30:27.412Z",
+ "count": 4,
  "sessions": [
   {
    "date": "2026-12-20",
@@ -88,6 +88,38 @@
     "armed": 0
    },
    "armed": 0
+  },
+  {
+   "date": "2026-12-23",
+   "label": "الأربعاء 23 ديسمبر 2026",
+   "market": "EGX",
+   "kind": "universe",
+   "instrument": null,
+   "file": "2026-12-23.json",
+   "regime": {
+    "verdict": "يوم قعود",
+    "verdict_rule": "يوم شراء لما EGX30 فوق متوسط 200 يوم و55% أو أكتر من الأسهم المتداولة فوق متوسطها 200 يوم؛ غير كده يوم قعود",
+    "idx_symbol": "EGX:EGX30",
+    "idx_close": 50806.1,
+    "idx_sma200": 51773.589,
+    "pct_above_sma200": 35,
+    "stocks_above_sma200": 92,
+    "n_with_sma200": 261,
+    "pct_above_sma50": 27,
+    "stocks_above_sma50": 71,
+    "universe": 261,
+    "state": "off"
+   },
+   "funnel": {
+    "universe": 261,
+    "liquidity": 98,
+    "regime": 98,
+    "trend": 6,
+    "setup": 2,
+    "trigger": 1,
+    "armed": 1
+   },
+   "armed": 1
   }
  ]
 }
