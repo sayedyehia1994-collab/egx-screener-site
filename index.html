@@ -1107,6 +1107,8 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
 .umR .umV{font-size:11px;font-weight:700;color:#0f6b3a;background:#eef7f0;border:1px solid #cfe6d6;border-radius:999px;padding:2px 8px;white-space:nowrap}
 .umR .umV.z{color:#8a4b00;background:#fff4e5;border-color:#f0c48a}
 .umR .umM{font-size:11.5px;color:#5b6472;margin-inline-start:auto;text-align:end;line-height:1.6}
+.umR.out .umT{color:#8b95a3}
+.umR.out .umV{opacity:.75}
 .umCard .umF{margin-top:10px;font-size:11px;color:#7b8794;line-height:1.8;border-top:1px solid #eef1f5;padding-top:8px}
 .umMore{display:block;width:100%;min-height:44px;margin-top:8px;background:#f4f7fa;border:1px solid #dbe4ee;border-radius:12px;font:inherit;font-weight:800;font-size:12.5px;color:#12507e}
 .allBtn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin:12px 0 0;background:#0b6b3a;color:#fff;border-radius:12px;font-weight:800;font-size:14px;text-decoration:none}
@@ -2817,31 +2819,53 @@ function renderUnderManagement(j){
   if(!j||!j.candidates||!j.candidates.length){ box.hidden=true; return; }
   var need=2;   /* القاعدة المكتوبة في decision.json: صوتين على الأقل + إشارة في آخر ٥ جلسات */
   var cs=j.candidates.slice().sort(function(a,b){ return (b.n||0)-(a.n||0); });
-  function miss(c){
-    var n=c.n||0;
-    if(n<need){ var k=need-n; return 'ناقصه '+(k===1?'صوت':k+' أصوات'); }
-    return 'ناقصه إشارة في آخر 5 جلسات';
-  }
-  function row(c){
-    var n=c.n||0, cls=(n<need)?' z':'';
-    return '<div class="umR"><b class="umT">'+esc(c.t)+'</b>'+
-      '<span class="umV'+cls+'">'+n+(n===1?' صوت':' أصوات')+'</span>'+
-      '<span class="umM">'+esc(miss(c))+'</span></div>';
-  }
-  var ready=cs.filter(function(c){ return (c.n||0)>=need; });
-  var rest=cs.filter(function(c){ return (c.n||0)<need; });
-  var h='<div class="umH"><b>تحت الإدارة</b><span class="umA">جلسة '+esc(String(j.asof||'').slice(0,10))+'</span></div>'+
-    '<div class="umS">'+cs.length+' سهم متابَع — القرار بيتاخد لما الشرطين يتحققوا: صوتين على الأقل، وإشارة في آخر 5 جلسات.</div>';
-  h+=ready.map(row).join('');
-  if(rest.length){
-    h+='<div id="umRest" hidden>'+rest.map(row).join('')+'</div>'+
-      '<button type="button" class="umMore" id="umMore">و'+rest.length+' سهم بصوت واحد</button>';
-  }
+  var asofTxt=esc(String(j.asof||'').slice(0,10));
   var ruleTxt=String(j.rule||'').replace(/[\u0660-\u0669]/g,function(d){ return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); });
-  h+='<div class="umF">قاعدة القرار: '+esc(ruleTxt)+'</div>';
-  box.innerHTML=h; box.hidden=false;
-  var b=document.getElementById('umMore');
-  if(b) b.addEventListener('click',function(){ var r=document.getElementById('umRest'); if(r){ r.hidden=false; b.style.display='none'; } });
+
+  function paint(filSet, filN){
+    function miss(c){
+      var n=c.n||0;
+      /* المرحلة الأولى فلتر: اللي مش في مخرج الفلاتر مينفعش يبقى قرار مهما كانت أصواته */
+      if(filSet && !filSet[c.t]) return 'ناقصه شروط الفلاتر';
+      if(n<need){ var k=need-n; return 'ناقصه '+(k===1?'صوت':k+' أصوات'); }
+      return 'مستني إشارة';
+    }
+    function row(c){
+      var n=c.n||0, out=(filSet && !filSet[c.t]);
+      return '<div class="umR'+(out?' out':'')+'"><b class="umT">'+esc(c.t)+'</b>'+
+        '<span class="umV'+((n<need)?' z':'')+'">'+n+(n===1?' صوت':' أصوات')+'</span>'+
+        '<span class="umM">'+esc(miss(c))+'</span></div>';
+    }
+    var ready=cs.filter(function(c){ return (c.n||0)>=need; });
+    var rest=cs.filter(function(c){ return (c.n||0)<need; });
+    var h='<div class="umH"><b>تحت الإدارة</b><span class="umA">جلسة '+asofTxt+'</span></div>'+
+      '<div class="umS">'+cs.length+' سهم متابعة، مش قرار. القرار بيتاخد من مخرج الفلاتر بس'+
+      (filN?(' ('+filN+' سهم النهاردة)'):'')+' — والترتيب: الفلاتر الأول، وبعدها المؤشرات.</div>';
+    h+=ready.map(row).join('');
+    if(rest.length){
+      h+='<div id="umRest" hidden>'+rest.map(row).join('')+'</div>'+
+        '<button type="button" class="umMore" id="umMore">و'+rest.length+' سهم بصوت واحد</button>';
+    }
+    h+='<div class="umF">قاعدة القرار: '+esc(ruleTxt)+'</div>';
+    box.innerHTML=h; box.hidden=false;
+    var b=document.getElementById('umMore');
+    if(b) b.addEventListener('click',function(){ var r=document.getElementById('umRest'); if(r){ r.hidden=false; b.style.display='none'; } });
+  }
+
+  /* مخرج الفلاتر نفسه هو المرجع: بنحسبه من نفس الملفات اللي الصفحة بتقراها */
+  try{
+    if(window.FILTER_PICKS && window.FILTER_PICKS.load && window.FILTER_PICKS.compute){
+      window.FILTER_PICKS.load().then(function(D){
+        var C=null; try{ C=window.FILTER_PICKS.compute(D); }catch(e){}
+        if(C&&C.list&&C.list.length){
+          var set={}; C.list.forEach(function(x){ set[x.t]=1; });
+          paint(set, C.list.length);
+        } else paint(null, 0);
+      }).catch(function(){ paint(null, 0); });
+      return;
+    }
+  }catch(e){}
+  paint(null, 0);
 }
 function renderDecision(){
   var box=document.getElementById('decCard'); if(!box) return;
