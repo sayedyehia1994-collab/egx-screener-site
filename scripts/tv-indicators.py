@@ -379,6 +379,26 @@ import importlib.util as _ilu
 _b = _ilu.spec_from_file_location(
     'batch_2026_12_24_a', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'batch-2026-12-24-a.py'))
 _bm = _ilu.module_from_spec(_b); _b.loader.exec_module(_bm)
+_b2 = _ilu.spec_from_file_location(
+    'batch_2026_12_24_b', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'batch-2026-12-24-b.py'))
+_bm2 = _ilu.module_from_spec(_b2); _b2.loader.exec_module(_bm2)
+EVENTS.update({
+    'MOMENTUM BREAKOUT PRO [Kelly carter]': _bm2.EVENTS['jZDQicaJ'],
+    'RVOL Breakout Candles': _bm2.EVENTS['6CMpDeM5'],
+})
+# batch 2 continued: the three whose source ports already lived in the repo
+_w13 = _ilu.spec_from_file_location('w1r13', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'w1-rules13.py'))
+_w13m = _ilu.module_from_spec(_w13); _w13.loader.exec_module(_w13m)
+_w12 = _ilu.spec_from_file_location('w1r12', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'w1-rules12.py'))
+_w12m = _ilu.module_from_spec(_w12); _w12.loader.exec_module(_w12m)
+_w4 = _ilu.spec_from_file_location('w4r', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'w4-rules.py'))
+_w4m = _ilu.module_from_spec(_w4); _w4.loader.exec_module(_w4m)
+EVENTS.update({
+    'Slipstream Pressure Breakout': _w13m.EVENTS['E88XeBrh'],
+    'ALBERT Market Structure Intelligence V6': _w4m.EVENTS['o6ITfsST'],
+    'Channel Ratchet Desk': _w12m.EVENTS['FqxQvZI5'],
+    'Support and Resistance Scorecard': _bm2.EVENTS['X7Dohim0'],
+})
 EVENTS.update({
     "Freedom SMA's": _bm.EVENTS['7iE4jpFE'],
     'Adaptive Breakout Pattern Filter': _bm.EVENTS['rVl6bofO'],

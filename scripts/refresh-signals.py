@@ -686,6 +686,33 @@ def main():
              'سحب سيولة تحت قاع سوينج أو CHOCH صاعد، بجسم 0.8 ATR وفوق EMA50',
              line2_extra='كسور البوس العادية مش إشارة في السكربت، فالإشارات نص اللي في الكتالوج',
              cat='93PGIvsh', hit_line1=True),
+      # ---- batch 2 (2026-12-24): re-ported from the source; the old description-based build
+      # is replaced. Only the two that cleared both gates are here.
+      tvcard('momentum','MOMENTUM BREAKOUT PRO [Kelly carter]','MOMENTUM BREAKOUT PRO [Kelly carter]',
+             'https://www.tradingview.com/script/jZDQicaJ-MOMENTUM-BREAKOUT-PRO-Kelly-carter/',
+             'كسر قمة 20 جلسة فوق EMA20/50، RSI>55، +DI>-DI، ADX>=20 وفوليوم فوق المتوسط',
+             cat='jZDQicaJ', hit_line1=True),
+      tvcard('rvolbo','RVOL Breakout Candles','RVOL Breakout Candles',
+             'https://www.tradingview.com/script/6CMpDeM5-RVOL-Breakout-Candles/',
+             'كسر قمة 20 جلسة بشمعة خضراء وفوليوم 1.3 ضعف متوسطه',
+             cat='6CMpDeM5', hit_line1=True),
+      # the three the reference table cleared and whose source ports the repo already carried
+      tvcard('slipstream','Slipstream Pressure Breakout','Slipstream | Pressure Breakout with Swing-Vector Trendlines',
+             'https://www.tradingview.com/script/E88XeBrh-Slipstream-Pressure-Breakout-with-Swing-Vector-Trendlines/',
+             'كسر سقف قناة الضغط والاتجاه صاعد',
+             cat='E88XeBrh', hit_line1=True),
+      tvcard('albert','ALBERT Market Structure Intelligence V6','ALBERT Market Structure Intelligence V6',
+             'https://www.tradingview.com/script/o6ITfsST-ALBERT-Market-Structure-Intelligence-V6/',
+             'كسر بنية سوق صاعد مع اتجاه ALBERT',
+             cat='o6ITfsST', hit_line1=True),
+      tvcard('ratchet','Channel Ratchet Desk','Channel Ratchet Desk: Breakout with a Ratchet Stop',
+             'https://www.tradingview.com/script/FqxQvZI5-Channel-Ratchet-Desk-Breakout-with-a-Ratchet-Stop/',
+             'كسر سقف قناة الدونشيان 20 والسقاطة بتحمي الدخول',
+             cat='FqxQvZI5', hit_line1=True),
+      tvcard('srscore','Support and Resistance Scorecard','Support and Resistance Scorecard [Quantum Algo]',
+             'https://www.tradingview.com/script/X7Dohim0-Support-and-Resistance-Scorecard-Quantum-Algo-v1/',
+             'إغلاق فوق منطقة مقاومة اتختبرت، والمنطقة بتنقلب دعم',
+             cat='X7Dohim0', hit_line1=True),
     ]
     # the two that are descriptive: a measured statistic, no entry signal, no strength score
     mc=tvfig('Movement Cost Reality'); sl=tvfig('Stop Loss & Take Profit Hit Rates')
@@ -734,7 +761,7 @@ def main():
     # the four batch-2026-12-24 cards show today's picks but do not vote yet: enrolling them
     # would change which stocks the agreement block lists, and that change is the user's call.
     _NOVOTE={'div','chop','tvcost','tvsltp','tvsteve','tveoc','tvrush','tvny',
-             'freedom','abpf','powerbar','smrm'}
+             'freedom','abpf','powerbar','smrm','momentum','rvolbo','slipstream','albert','ratchet','regime','srscore'}
     _voters=[c for c in cards if c['id'] not in _NOVOTE]
     _votes=defaultdict(list)
     for c in _voters:
