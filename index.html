@@ -3350,7 +3350,7 @@ renderMO();
   var box=document.getElementById('fvCard'); if(!box) return;
   fetch('final-verdict-fragment.html',{cache:'no-cache'})
     .then(function(r){ return r.ok?r.text():''; })
-    .then(function(h){ if(!h){ box.hidden=true; return; } box.innerHTML=h; box.hidden=false; })
+    .then(function(h){ if(!h){ box.hidden=true; return; } box.innerHTML=h; box.hidden=false; try{ decorateStale(box); }catch(e){} })
     .catch(function(){ box.hidden=true; });
   document.addEventListener('click',function(e){
     var b=e.target.closest?e.target.closest('#fvCard .more'):null; if(!b) return;
@@ -4158,6 +4158,7 @@ function applyStatusStale(j){
       var m={};
       for(var i=0;i<ns.length;i++){ var e=ns[i]; if(e&&e.t) m[String(e.t)]=String(e.d||'').slice(0,10); }
       STALE_SET=m;
+      try{ decorateStale(document.getElementById('fvCard')); }catch(e){}
     }
   }catch(e){}
 }
@@ -4180,6 +4181,32 @@ function lastSessionOf(t){
     var d=o.d||o.dates||null; if(!d||!d.length) return null;
     return String(d[d.length-1]).slice(0,10);
   }catch(e){ return null; }
+}
+function staleLineFor(t){
+  var s=(STATE.status&&String(STATE.status.session||'').slice(0,10))||PANEL_ASOF;
+  var d=lastSessionOf(t);
+  if(!s||!d||d===s) return '';
+  return 'آخر جلسة: '+d.slice(8,10)+'/'+d.slice(5,7);
+}
+/* The card at the top of the page is a fragment the run writes (build-verdict-page.py), so the
+   label cannot live in that file: it would be overwritten on the next run. It is added here,
+   after the fragment is injected, from the same stale list status.json carries. */
+function decorateStale(root){
+  if(!root||!root.querySelectorAll) return;
+  var cards=root.querySelectorAll('.card');
+  for(var i=0;i<cards.length;i++){
+    var card=cards[i];
+    if(card.querySelector('.staleTag')) continue;
+    var tk=card.querySelector('.tk')||card.querySelector('.tkr');
+    if(!tk) continue;
+    var line=staleLineFor((tk.textContent||'').trim());
+    if(!line) continue;
+    var el=document.createElement('span');
+    el.className='staleTag staleLine';
+    el.textContent=line;
+    var host=card.querySelector('.tkw')||tk.parentElement||card;
+    host.appendChild(el);
+  }
 }
 function staleChip(t){
   var s=(STATE.status&&String(STATE.status.session||'').slice(0,10))||PANEL_ASOF;
@@ -5457,6 +5484,7 @@ setInterval(autoTick,30000);
 }
 
 .staleTag{display:inline-block;margin-inline-start:6px;padding:2px 7px;border-radius:999px;background:#fff4e5;border:1px solid #f0c98a;color:#8a5a00;font-size:11px;font-weight:700}
+.staleTag.staleLine{display:block;margin:3px 0 0;padding:0;border:0;border-radius:0;background:none;color:#8a5a00;font-size:11px;font-weight:700}
 </style>
 <script src="statusbar.js" defer></script>
 </body>
