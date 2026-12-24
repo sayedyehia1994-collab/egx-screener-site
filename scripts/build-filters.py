@@ -34,7 +34,7 @@ and the shortlist rules were fixed before this script existed.
 """
 import argparse
 import gzip
-import json
+import hashlib, json
 import os
 import sys
 from datetime import date, datetime
@@ -221,6 +221,7 @@ CATALOGUE = [
         "id": "s1_breakout_veto",
         "name_ar": "s1_breakout_veto",
         "grade": "ممتاز",
+        "ex5_raw": 1.133,
         "ex5": 1.13,
         "t5": 16.16,
         "n5": 15241,
@@ -232,6 +233,7 @@ CATALOGUE = [
         "id": "above_upper_price_channel_55",
         "name_ar": "اختراق قناة 55 جلسة",
         "grade": "ممتاز",
+        "ex5_raw": 1.07,
         "ex5": 1.07,
         "t5": 13.4,
         "n5": 12999,
@@ -243,6 +245,7 @@ CATALOGUE = [
         "id": "breakout_vol",
         "name_ar": "اختراق بفوليوم 1.5× وإغلاق في أعلى 25%",
         "grade": "ممتاز",
+        "ex5_raw": 1.325,
         "ex5": 1.33,
         "t5": 10.9,
         "n5": 6027,
@@ -256,6 +259,7 @@ CATALOGUE = [
         "id": "donchian20_break",
         "name_ar": "اختراق أعلى 20 جلسة",
         "grade": "جيد جدًا",
+        "ex5_raw": 0.833,
         "ex5": 0.83,
         "t5": 14.16,
         "n5": 20522,
@@ -267,6 +271,7 @@ CATALOGUE = [
         "id": "gravestone_doji",
         "name_ar": "gravestone_doji",
         "grade": "جيد جدًا",
+        "ex5_raw": 0.729,
         "ex5": 0.73,
         "t5": 11.49,
         "n5": 11529,
@@ -278,6 +283,7 @@ CATALOGUE = [
         "id": "strong_vol_gainer",
         "name_ar": "صعود +3% بفوليوم 1.5×",
         "grade": "جيد جدًا",
+        "ex5_raw": 0.61,
         "ex5": 0.61,
         "t5": 12.36,
         "n5": 29152,
@@ -289,6 +295,7 @@ CATALOGUE = [
         "id": "bb_above_upper",
         "name_ar": "فوق البولنجر العلوي",
         "grade": "جيد",
+        "ex5_raw": 0.495,
         "ex5": 0.49,
         "t5": 10.66,
         "n5": 30498,
@@ -300,6 +307,7 @@ CATALOGUE = [
         "id": "chg_gt3",
         "name_ar": "جلسة +3%",
         "grade": "جيد",
+        "ex5_raw": 0.46,
         "ex5": 0.46,
         "t5": 11.48,
         "n5": 42828,
@@ -311,6 +319,7 @@ CATALOGUE = [
         "id": "chgopen_gt2",
         "name_ar": "إغلاق فوق الافتتاح +2%",
         "grade": "جيد",
+        "ex5_raw": 0.451,
         "ex5": 0.45,
         "t5": 13.47,
         "n5": 53327,
@@ -322,6 +331,7 @@ CATALOGUE = [
         "id": "oversold_improving_rsi",
         "name_ar": "oversold_improving_rsi",
         "grade": "مقبول",
+        "ex5_raw": 0.396,
         "ex5": 0.4,
         "t5": 5.14,
         "n5": 7312,
@@ -333,6 +343,7 @@ CATALOGUE = [
         "id": "two_day_follow",
         "name_ar": "جلستين +2% متتاليتين",
         "grade": "مقبول",
+        "ex5_raw": 0.37,
         "ex5": 0.37,
         "t5": 5.54,
         "n5": 17349,
@@ -344,6 +355,7 @@ CATALOGUE = [
         "id": "shortlist_union",
         "name_ar": "shortlist_union",
         "grade": "مقبول",
+        "ex5_raw": 0.344,
         "ex5": 0.34,
         "t5": 14.41,
         "n5": 76616,
@@ -355,6 +367,7 @@ CATALOGUE = [
         "id": "close_in_range_top",
         "name_ar": "إغلاق فوق الافتتاح +1%",
         "grade": "مقبول",
+        "ex5_raw": 0.335,
         "ex5": 0.34,
         "t5": 12.65,
         "n5": 75374,
@@ -366,6 +379,7 @@ CATALOGUE = [
         "id": "macd_cross_up",
         "name_ar": "MACD كروس لأعلى",
         "grade": "مقبول",
+        "ex5_raw": 0.325,
         "ex5": 0.33,
         "t5": 5.25,
         "n5": 12330,
@@ -377,6 +391,7 @@ CATALOGUE = [
         "id": "macd_hist_turn",
         "name_ar": "تحوّل MACD للموجب",
         "grade": "مقبول",
+        "ex5_raw": 0.325,
         "ex5": 0.33,
         "t5": 5.25,
         "n5": 12330,
@@ -388,6 +403,7 @@ CATALOGUE = [
         "id": "psar_flip_up",
         "name_ar": "انقلاب Parabolic SAR",
         "grade": "مقبول",
+        "ex5_raw": 0.319,
         "ex5": 0.32,
         "t5": 6.01,
         "n5": 16304,
@@ -399,6 +415,7 @@ CATALOGUE = [
         "id": "bull_engulf",
         "name_ar": "ابتلاع شرائي",
         "grade": "مقبول",
+        "ex5_raw": 0.305,
         "ex5": 0.3,
         "t5": 6.7,
         "n5": 22229,
@@ -410,6 +427,7 @@ CATALOGUE = [
         "id": "near_52w_high_5",
         "name_ar": "داخل 5% من أعلى 52 أسبوع",
         "grade": "مقبول",
+        "ex5_raw": 0.288,
         "ex5": 0.29,
         "t5": 10.41,
         "n5": 50028,
@@ -421,6 +439,7 @@ CATALOGUE = [
         "id": "shooting_star",
         "name_ar": "shooting_star",
         "grade": "مقبول",
+        "ex5_raw": 0.284,
         "ex5": 0.28,
         "t5": 8.34,
         "n5": 37336,
@@ -432,6 +451,7 @@ CATALOGUE = [
         "id": "vol_dryup_then_up",
         "name_ar": "جفاف فوليوم ثم صعود",
         "grade": "مقبول",
+        "ex5_raw": 0.268,
         "ex5": 0.27,
         "t5": 5.28,
         "n5": 21463,
@@ -443,6 +463,7 @@ CATALOGUE = [
         "id": "weekly_up",
         "name_ar": "أسبوع صاعد +1%",
         "grade": "مقبول",
+        "ex5_raw": 0.261,
         "ex5": 0.26,
         "t5": 9.24,
         "n5": 69456,
@@ -454,6 +475,7 @@ CATALOGUE = [
         "id": "three_white",
         "name_ar": "ثلاث شموع بيضاء",
         "grade": "مقبول",
+        "ex5_raw": 0.25,
         "ex5": 0.25,
         "t5": 5.3,
         "n5": 24611,
@@ -465,6 +487,7 @@ CATALOGUE = [
         "id": "cmf_gt0_1",
         "name_ar": "Chaikin Money Flow فوق 0.1",
         "grade": "مقبول",
+        "ex5_raw": 0.235,
         "ex5": 0.23,
         "t5": 7.96,
         "n5": 58379,
@@ -476,6 +499,7 @@ CATALOGUE = [
         "id": "relvol_gt2",
         "name_ar": "فوليوم 2× المعدل",
         "grade": "مقبول",
+        "ex5_raw": 0.219,
         "ex5": 0.22,
         "t5": 8.0,
         "n5": 67577,
@@ -487,6 +511,7 @@ CATALOGUE = [
         "id": "elder_green",
         "name_ar": "elder_green",
         "grade": "مقبول",
+        "ex5_raw": 0.2,
         "ex5": 0.2,
         "t5": 5.23,
         "n5": 25949,
@@ -497,7 +522,8 @@ CATALOGUE = [
     {
         "id": "rsi14_gt70",
         "name_ar": "RSI(14) فوق 70",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.195,
         "ex5": 0.2,
         "t5": 6.18,
         "n5": 54074,
@@ -508,7 +534,8 @@ CATALOGUE = [
     {
         "id": "keltner_above",
         "name_ar": "فوق كيلتنر العلوي",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.186,
         "ex5": 0.19,
         "t5": 5.82,
         "n5": 59293,
@@ -519,7 +546,8 @@ CATALOGUE = [
     {
         "id": "new_52w_high",
         "name_ar": "أعلى 52 أسبوع جديد",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.175,
         "ex5": 0.17,
         "t5": 5.13,
         "n5": 20221,
@@ -530,7 +558,8 @@ CATALOGUE = [
     {
         "id": "mfi_gt80",
         "name_ar": "MFI فوق 80",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.161,
         "ex5": 0.16,
         "t5": 4.71,
         "n5": 46681,
@@ -541,7 +570,8 @@ CATALOGUE = [
     {
         "id": "s2_selective_veto",
         "name_ar": "s2_selective_veto",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.148,
         "ex5": 0.15,
         "t5": 6.13,
         "n5": 61375,
@@ -552,7 +582,8 @@ CATALOGUE = [
     {
         "id": "aroon_up_gt70",
         "name_ar": "aroon_up_gt70",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.146,
         "ex5": 0.15,
         "t5": 6.57,
         "n5": 104410,
@@ -563,7 +594,8 @@ CATALOGUE = [
     {
         "id": "volchg_gt50",
         "name_ar": "الفوليوم +50% عن أمس",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.139,
         "ex5": 0.14,
         "t5": 7.73,
         "n5": 128049,
@@ -574,7 +606,8 @@ CATALOGUE = [
     {
         "id": "perf5_gt5",
         "name_ar": "+5% في 5 جلسات",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.134,
         "ex5": 0.13,
         "t5": 4.35,
         "n5": 65227,
@@ -585,7 +618,8 @@ CATALOGUE = [
     {
         "id": "relvol_gt1_5",
         "name_ar": "فوليوم 1.5× المعدل",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.134,
         "ex5": 0.13,
         "t5": 6.21,
         "n5": 103674,
@@ -596,7 +630,8 @@ CATALOGUE = [
     {
         "id": "roc20_pos",
         "name_ar": "roc20_pos",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.108,
         "ex5": 0.11,
         "t5": 5.82,
         "n5": 141256,
@@ -607,7 +642,8 @@ CATALOGUE = [
     {
         "id": "mom10_pos",
         "name_ar": "مومنتيوم 10 موجب",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.103,
         "ex5": 0.1,
         "t5": 5.67,
         "n5": 144185,
@@ -618,7 +654,8 @@ CATALOGUE = [
     {
         "id": "px_gt_vwap20",
         "name_ar": "السعر فوق VWAP 20",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.093,
         "ex5": 0.09,
         "t5": 5.14,
         "n5": 144916,
@@ -629,7 +666,8 @@ CATALOGUE = [
     {
         "id": "adx_gt25",
         "name_ar": "adx_gt25",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.089,
         "ex5": 0.09,
         "t5": 4.78,
         "n5": 135936,
@@ -640,7 +678,8 @@ CATALOGUE = [
     {
         "id": "psar_bullish",
         "name_ar": "Parabolic SAR صاعد",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.088,
         "ex5": 0.09,
         "t5": 5.66,
         "n5": 171973,
@@ -651,7 +690,8 @@ CATALOGUE = [
     {
         "id": "px_gt_sma20",
         "name_ar": "السعر فوق متوسط 20",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.075,
         "ex5": 0.07,
         "t5": 4.23,
         "n5": 149250,
@@ -684,6 +724,24 @@ METHOD = ("corrected EGX daily panel, 209 names, 2006-12-24..2026-12-22; signal 
 HIDDEN = "weak (10) / very weak (5) / not enough evidence (58) are not shown as recommendations"
 
 
+VISIBLE_GRADES = ('ممتاز', 'جيد جدًا', 'جيد')
+
+
+def grade_of(ex5):
+    """MEASURE.md section 6, applied to the row's own five-session excess."""
+    if ex5 >= 0.90:
+        return 'ممتاز'
+    if ex5 >= 0.60:
+        return 'جيد جدًا'
+    if ex5 >= 0.40:
+        return 'جيد'
+    if ex5 >= 0.20:
+        return 'مقبول'
+    if ex5 >= 0:
+        return 'ضعيف'
+    return 'ضعيف جدًا'
+
+
 def session_date_from_screener(doc):
     # session_date is the trading session the screener was built for. asof is when the scan ran,
     # which is a later timestamp (a scan at 02:02 on the 24th still describes the 23rd's close),
@@ -710,6 +768,7 @@ def main(argv=None):
     ap.add_argument('--out-filters', default='filters.json')
     ap.add_argument('--out-shortlist', default='filters-shortlist.json')
     ap.add_argument('--catalogue', default='', help='existing filters.json to copy the graded catalogue from')
+    ap.add_argument('--panel-commit', default='', help='repo commit the panel was built from, recorded in both outputs')
     a = ap.parse_args(argv)
 
     scr = json.load(open(a.screener, encoding='utf-8'))
@@ -719,6 +778,11 @@ def main(argv=None):
     if panel_last != sess:
         raise SystemExit('SESSION_MISMATCH: screener is %s, panel ends %s - refusing to write a shortlist '
                          'measured on a different session' % (sess, panel_last))
+
+    # provenance: every published figure carries the panel it was measured on
+    panel_sha = hashlib.sha256(open(a.panel, 'rb').read()).hexdigest() if os.path.exists(a.panel) else ''
+    provenance = {'file': os.path.basename(a.panel), 'sha256': panel_sha,
+                  'commit': a.panel_commit, 'last_session': panel_last}
 
     W = {k: df.pivot(index='date', columns='ticker', values=k).sort_index()
          for k in ('open', 'high', 'low', 'close', 'volume')}
@@ -774,12 +838,24 @@ def main(argv=None):
 
     counts = {}
     for row in cat:
+        # the grade is a function of the row's own figure, never a separate opinion: a row whose
+        # stored grade disagrees with MEASURE.md's table is a bug, so it stops the run.
+        want = grade_of(row['ex5_raw'])
+        if row['grade'] != want:
+            raise SystemExit('GRADE_MISMATCH: %s carries %r but its own measured ex5 %.4f grades %r'
+                             % (row['id'], row['grade'], row['ex5_raw'], want))
+        row['visible'] = row['grade'] in VISIBLE_GRADES
         counts[row['grade']] = counts.get(row['grade'], 0) + 1
-    filters_doc = {'asof': sess, 'measured_rules': 112, 'shown': len(cat), 'counts': counts,
+    n_vis = sum(1 for row in cat if row['visible'])
+    filters_doc = {'asof': sess, 'panel': provenance, 'measured_rules': 112,
+                   'shown': n_vis, 'in_data': len(cat), 'counts': counts,
+                   'visible_rule': ' · '.join(VISIBLE_GRADES),
+                   'note': 'بنعرض %d من %d — الباقي درجته أقل من جيد' % (n_vis, len(cat)),
                    'method': METHOD, 'hidden': HIDDEN, 'catalogue': cat}
 
     short_doc = {
         'asof': sess,
+        'panel': provenance,
         'note': 'liquid names only (%d of %d on this session)' % (len(names), len(c.columns)),
         'section1': {'title': 'اختراق مؤكد',
                      'rule': "معيار أونيل: إغلاق فوق أعلى 20 جلسة + فوليوم ≥ 1.5× متوسط 50 جلسة + الإغلاق في أعلى 25% من مدى الشمعة؛ ومن غير أي تحذير",
