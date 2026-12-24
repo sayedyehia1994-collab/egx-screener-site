@@ -1055,6 +1055,7 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
 
 <div id="asofBar" hidden></div>
 <div class="view on" id="v-list">
+  <section class="decCard" id="decCard" hidden></section>
 <section class="mo" id="mo" aria-live="polite"></section>
 
 <section class="stateCard" id="stateCard">
@@ -2745,10 +2746,62 @@ function cmpProb(a,b){
   if(nb!==na) return nb-na;
   return (b.score||0)-(a.score||0);
 }
+/* ---------- plans.json: entry / stop / target for every ticker, measured from its own bars ---------- */
+var PLANS=null;
+/* ---------- قرار اليوم: the one name that cleared the two-vote rule ---------- */
+function renderDecision(){
+  var box=document.getElementById('decCard'); if(!box) return;
+  fetch('decision.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+    if(!j||!j.decision) return;
+    var d=j.decision, pl=d.plan||{}, g=(pl.entry!=null&&pl.entry>0)?null:null;
+    var px=null;
+    try{ (STATE.rows||[]).forEach(function(r){ if(r.tick===d.t) px=r.close; }); }catch(e){}
+    if(px==null){ var tries=0; var t=setInterval(function(){ tries++; var q=null; try{ (STATE.rows||[]).forEach(function(r){ if(r.tick===d.t) q=r.close; }); }catch(e){} if(q!=null||tries>12){ clearInterval(t); if(q!=null) renderDecision(); } },1000); }
+    var gap=(px&&pl.entry)?((pl.entry/px-1)*100):null;
+    var gapTxt=(gap==null)?'':(gap>0?('بعيد '+gap.toFixed(1)+'٪ فوق السعر'):(gap<0?('السعر فوق الدخول '+Math.abs(gap).toFixed(1)+'٪'):'عند السعر'));
+    var h='<div class="decH"><b>قرار اليوم</b><span class="decAsof">جلسة '+esc(String(j.asof||'').slice(0,10))+'</span></div>'+
+      '<div class="decT"><span class="decSym">'+esc(d.t)+'</span><span class="decNm">'+esc(d.nm||'')+'</span></div>'+
+      '<div class="decG">'+
+        '<div class="decC"><span>الدخول</span><b>'+num(pl.entry)+'</b></div>'+
+        '<div class="decC"><span>الوقف</span><b class="dn">'+num(pl.stop)+'</b></div>'+
+        '<div class="decC"><span>الهدف</span><b class="up">'+num(pl.target)+'</b></div>'+
+      '</div>'+
+      '<div class="decM">RR <b>'+num(pl.rr,1)+'</b> · وقف <b>'+num(pl.stop_pct,1)+'٪</b> · هدف <b>'+num(pl.target_pct,1)+'٪</b> · ATR <b>'+num(pl.atr)+'</b>'+
+        (gapTxt?(' · <span class="decGap'+(gap!=null&&Math.abs(gap)>15?' far':'')+'">'+gapTxt+'</span>'):'')+'</div>'+
+      '<div class="decI">الأصوات ('+d.n+'): '+esc((d.inds||[]).join(' · '))+'</div>';
+    var cs=(j.candidates||[]);
+    if(cs.length){
+      h+='<div class="decCh"><b>مرشحين — لسه مستنيين إشارة ('+cs.length+')</b></div><div class="decL">'+
+        cs.slice(0,20).map(function(c){ return '<span class="decIt">'+esc(c.t)+'<i>'+num(c.n)+'</i></span>'; }).join('')+'</div>';
+    }
+    box.innerHTML=h; box.hidden=false;
+  }).catch(function(){});
+}
+function loadPlans(){
+  fetch('plans.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+    if(!j||!j.tickers) return;
+    PLANS=j.tickers;
+    try{ renderTop(); }catch(e){}
+    try{ if(document.getElementById('v-list').classList.contains('on')) renderTop(); }catch(e){}
+  }).catch(function(){});
+}
+function planHTML(t){
+  if(!PLANS) return '';
+  var p=PLANS[t]; if(!p) return '';
+  if(p.suspect) return '<span class="pl sus">مفيش مستوى: '+esc(p.suspect)+'</span>';
+  var g=p.entry_gap_pct, far=(g!=null&&Math.abs(g)>15);
+  var gap='';
+  if(g!=null) gap=(g>0)?('بعيد '+g.toFixed(1)+'٪ فوق السعر'):(g<0?('السعر فوق الدخول '+Math.abs(g).toFixed(1)+'٪'):'عند السعر');
+  return '<span class="pl e">دخول '+num(p.entry)+'</span>'+
+         '<span class="pl s">وقف '+num(p.stop)+'</span>'+
+         '<span class="pl t">هدف '+num(p.target)+(p.target_label==='هدف 2R'?' · 2R':'')+'</span>'+
+         (gap?('<span class="pl g'+(far?' far':'')+'">'+gap+'</span>'):'');
+}
 function probLag(){ var P=STATE.prob||{}; var s=(STATE.status&&STATE.status.session)?String(STATE.status.session).slice(0,10):null;
   return !!(s&&P.session&&s!==String(P.session).slice(0,10)); }
 function probTag(){ var P=STATE.prob||{}; var v=String(P.version||'').replace(/^egx-prob-/,'v'); return v||'—'; }
 function probChip(r){
+  return '';   /* Sayed: no probabilities on the cards or the rows */
   var x=probOf(r.tick); if(!x) return '';
   var P=STATE.prob||{};
   var tip='P(+2% في الجلسة اللي بعدها) — موديل '+String(P.version||'—')+' · جلسة '+String(P.session||'—');
@@ -2970,6 +3023,8 @@ function renderMO(){
     }).catch(function(){ el.style.display='none'; });
 }
 renderMO();
+try{ loadPlans(); }catch(e){}
+try{ renderDecision(); }catch(e){}
 try{ setTimeout(renderSessLine, 2500); setTimeout(renderSessLine, 6000); }catch(e){}
   /* The logo file is a 300 KB map of data URIs for every ticker. Rows draw a sector icon
      until it lands and the logo replaces it, so the list is not held back by it. */
@@ -4010,7 +4065,7 @@ function renderTop(){
   var C=idxCounts();
   var nq=0,nm=0,nd=0,nn=0;
   rows.forEach(function(r){ var s=strengthOf(r); if(!s){nn++;return;} if(s.lvl==='قوي')nq++; else if(s.lvl==='متوسط')nm++; else nd++; });
-  var h='<div class="t10h"><b>أقوى الأسهم في الجلسة</b><span>مرتبة باحتمال الحركة · '+
+  var h='<div class="t10h"><b>أقوى الأسهم في الجلسة</b><span>مرتبة بقوة القراية · '+
     (rows.length? (rows.length+' سهم · قوي '+nq+' · متوسط '+nm+' · ضعيف '+nd+(nn?(' · بدون قراية '+nn):'')) : ('مفيش سهم فوق الحد '+SCORE_CUT))+'</span></div>'+
     '<div class="idxbar">'+
       '<button type="button" id="idxT" class="idxT'+(STATE.onlyIdx?' on':'')+'" aria-pressed="'+(STATE.onlyIdx?'true':'false')+'">المؤشرات بس</button>'+
@@ -4029,7 +4084,7 @@ function renderTop(){
       '<span class="px">'+num(r.close)+'</span>'+
       chgCell(r)+
       '<span class="sc">'+r.score+'</span></div>'+
-      '<div class="wy">'+weakBadge(r.tick)+rowChips(r)+'</div></div>';
+      '<div class="wy">'+planHTML(r.tick)+weakBadge(r.tick)+rowChips(r)+'</div></div>';
   });
   if(rows.length) rowsHTML+='</div>';
   TOP_HTML=rowsHTML;
@@ -4916,6 +4971,35 @@ setInterval(autoTick,30000);
   .t10r .l1 .chg.dn{background:#fbeceb;color:#a51b12}
 }
 .wdot{display:none}
+#decCard{background:#fff;border:1px solid #dbe4ee;border-radius:14px;padding:12px 13px;margin:12px 0 0}
+#decCard .decH{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#decCard .decH b{font-size:14px;font-weight:800}
+#decCard .decAsof{font-size:11px;color:#8b95a3}
+#decCard .decT{display:flex;align-items:baseline;gap:8px;margin:6px 0 8px}
+#decCard .decSym{font-size:20px;font-weight:800;letter-spacing:.3px}
+#decCard .decNm{font-size:11.5px;color:#5b6472}
+#decCard .decG{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#decCard .decC{background:#f5f8fb;border-radius:10px;padding:7px 8px;text-align:center}
+#decCard .decC span{display:block;font-size:10.5px;color:#7b8794}
+#decCard .decC b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+#decCard .decC b.dn{color:#a51b12}
+#decCard .decC b.up{color:#0f6b2e}
+#decCard .decM{margin-top:8px;font-size:11px;color:#4d5766}
+#decCard .decM b{font-weight:800;color:#243040}
+#decCard .decGap{background:#f2f5f9;border-radius:999px;padding:1px 7px}
+#decCard .decGap.far{background:#fff4e5;color:#8a4b00}
+#decCard .decI{margin-top:6px;font-size:10.5px;color:#7b8794;line-height:1.6}
+#decCard .decCh{margin-top:10px;padding-top:8px;border-top:1px solid #eef1f5;font-size:12px;font-weight:800}
+#decCard .decL{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+#decCard .decIt{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;background:#f5f8fb;border-radius:999px;padding:3px 8px}
+#decCard .decIt i{font-style:normal;font-size:10px;color:#7b8794}
+.pl{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:#f2f5f9;color:#33414f;white-space:nowrap}
+.pl.e{background:#eaf3ff;color:#12507e}
+.pl.s{background:#fdeeee;color:#9a2118}
+.pl.t{background:#eaf7ee;color:#0f6b2e}
+.pl.g{background:#f6f7f9;color:#6b7280;font-weight:600}
+.pl.g.far{background:#fff4e5;color:#8a4b00}
+.pl.sus{background:#f6f7f9;color:#6b7280;font-weight:600}
 /* design pass 4 — «تحديث السوق» row: 64px, price and change in two aligned columns, chips on their own line */
 @media (max-width:640px){
   .t10rows .t10r{display:grid;grid-template-columns:14px 26px minmax(0,1fr) 62px 58px;
