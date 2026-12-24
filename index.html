@@ -931,6 +931,7 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
     <a class="sectab" href="archive.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.2 8 2l6 3.2v6.4L8 14.8 2 11.6z" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M2 5.2 8 8.4l6-3.2M8 8.4v6.4" stroke="currentColor" stroke-width="1.2" fill="none"/></svg><span>الأرشيف</span></a>
 </nav>
 
+<div id="failBar" hidden></div>
   <section class="decCard" id="decCard" hidden></section>
 <section id="fsBlock" dir="rtl" aria-label="اختيار الفلاتر">
 <style>
@@ -961,6 +962,9 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
 #asofBar{margin:8px 11px 0;padding:9px 11px;border-radius:10px;background:#fff4e5;border:1px solid #f0c48a;
   color:#6b3f00;font-size:12px;line-height:1.85}
 #asofBar[hidden]{display:none}
+#failBar{margin:8px 11px 0;padding:10px 12px;border-radius:10px;background:#fdecec;border:1px solid #f0a9a9;font-size:12.5px;line-height:1.9;color:#7a1414}
+#failBar[hidden]{display:none}
+#failBar b{color:#7a1414}
 #asofBar b{color:#4a2b00}
 html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inline-block;margin-inline-start:8px;
   font-size:10px;font-weight:700;color:#8a5a00;background:#fff4e5;border:1px solid #f0c48a;border-radius:999px;padding:1px 7px}
@@ -2981,6 +2985,29 @@ function statusLineFor(j,k,now){
   }
   return {msg:'البيانات مش محدّثة \u00b7 آخر تحديث ناجح \u2066'+(stDate(j.last_success_at)||'\u2014')+'\u2069 \u2066'+(s||'')+'\u2069', cls:'statusline warn'};
 }
+window.renderFailBar=function(st){
+  var el=document.getElementById('failBar'); if(!el) return;
+  if(!st){ el.hidden=true; return; }
+  var pf=st.panel_freshness||null;
+  var pfBad=!!(pf&&(pf.state==='fail'||pf.state==='error'));
+  var bad=(st.last_attempt_status==='failed')||pfBad;
+  if(!bad){ el.hidden=true; return; }
+  function fd(x){ x=String(x||''); return x.length>=10?(x.slice(8,10)+'/'+x.slice(5,7)):x; }
+  var sess=st.session?String(st.session).slice(0,10):null;
+  var h='<b>التحديث النهاردة فشل</b> — البيانات المعروضة جلسة '+(sess?fd(sess):'قديمة')+', مش جلسة النهاردة.';
+  if(pfBad){
+    var pct=(pf.stale_percent!=null)?Number(pf.stale_percent):null;
+    h+='<br>السبب: بانل الشموع ناقص — ';
+    if(pct!=null) h+=pct+'٪ من الأسهم آخر بار عندهم قبل الجلسة المتوقعة';
+    else h+='بارات الأسهم مش على الجلسة المتوقعة';
+    if(pf.expected_session) h+=' ('+fd(pf.expected_session)+')';
+    if(pf.stale_tickers!=null&&pf.panel_tickers) h+=' — '+pf.stale_tickers+' من '+pf.panel_tickers+' سهم';
+    h+='.';
+    if(pf.state==='error'&&pf.error) h+='<br>'+esc(String(pf.error));
+  }
+  h+='<br>الأرقام اللي تحت من آخر جلسة ناجحة، مش النهاردة.';
+  el.innerHTML=h; el.hidden=false;
+}
 function renderStatus(){
   var el=document.getElementById('statusLine'); if(!el) return;
   fetch('status.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -3112,6 +3139,7 @@ try{ setTimeout(renderSessLine, 2500); setTimeout(renderSessLine, 6000); }catch(
       if(!st) return;
       var s=st.signals_asof||(st.freshness&&st.freshness.data_session)||null;
       if(s) noteAsof('screener.json',s);
+      try{ renderFailBar(st); }catch(e){}
     }).catch(function(){});
     fetch('filters.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
       if(d&&d.asof) noteAsof('filters.json',d.asof);
@@ -4131,6 +4159,7 @@ function renderTop(){
   try{ renderHot(); }catch(e){}
   }catch(e){}
 }
+var HOME_CAP=10;   /* صفوف الرئيسية — الباقي في تاب «كل الأسهم» */
 var __rlQueued=false;
 /* One repaint per frame. Every data file used to repaint the whole list the moment it
    landed: eight or nine full repaints of ~150 rows, which is the main thread's work on
@@ -4146,7 +4175,7 @@ function renderListNow(){
   if(!STATE.uni||!STATE.s1) return;   /* nothing to draw until the session record is in */
   renderStageBar();
   if(STATE.stageView!=null){ renderStageView(); return; }
-  var rows, poolN;
+  var rows, poolN, poolAll=null;
   if(STATE.onlyPass) { rows=STATE.armed.slice(); poolN=STATE.armed.length; }
   else {
     rows=STATE.uni.slice();
@@ -4159,8 +4188,9 @@ function renderListNow(){
       rows=pool;
       if(STATE.universe!=='ALL') rows=rows.filter(inUniverse);
       rows.sort(cmpProb);
-      rows=rows.slice(0,25);
-    } else rows=rows.slice(0,STATE.showAllList?400:80);
+      poolN=rows.length;
+    } else { poolAll=rows.slice(); rows=rows.slice(0,STATE.showAllList?400:80); }
+    if(!poolAll) poolAll=rows.slice();
   }
   if(STATE.forceTick){
     var fr=null;
@@ -4194,20 +4224,34 @@ function renderListNow(){
   Array.prototype.forEach.call(document.querySelectorAll('.row.open'),function(el){
     openSyms.push(el.getAttribute('data-i'));
   });
+  /* الرئيسية بتعرض ١٠ صفوف بس؛ القايمة الكاملة بتتفتح في تاب لوحدها بنفس الصفوف ونفس الترتيب */
+  var plain=!(q||aids.length||facts.length);
+  var fullRows=null;
+  if(plain && !STATE.onlyPass && rows.length>HOME_CAP){ fullRows=(poolAll&&poolAll.length>rows.length)?poolAll:rows; poolN=fullRows.length; rows=rows.slice(0,HOME_CAP); }
   var h='';
   rows.forEach(function(r){ r.armedNow=STATE.armed.indexOf(r)>=0; h+=rowHTML(r); });
   if(!h) h='<div class="err">مفيش أسهم مطابقة.</div>';
   /* كم سهم القايمة بترسمه فعلاً من كام */
   var filtered=!!(q||aids.length||facts.length);
-  if(rows.length<poolN && (STATE.onlyPass||STATE.armed.length>0||filtered)){
+  if(rows.length<poolN && !fullRows && (STATE.onlyPass||STATE.armed.length>0||filtered)){
     h+='<div class="listcap" id="listCap">'+(filtered?'مطابق ':'بترسم ')+
       '<b>'+rows.length+'</b> من <b>'+poolN+'</b> سهم'+
       (filtered?'':' — '+(STATE.showAllList?'شيل الفلاتر ترجع تاني':'<button type="button" id="capAll" class="capbtn">اعرض الكل</button>'))+'</div>';
+  }
+  if(fullRows){
+    h+='<div class="listcap" id="listCap">بترسم <b>'+rows.length+'</b> من <b>'+poolN+'</b> سهم'+
+      ' — <a class="capbtn" href="#" id="capOpenAll" role="button">اعرض كل الـ'+poolN+' \u2039</a></div>';
   }
   try{ var nhg=noHistGroup(q); if(nhg) h=h+nhg; }catch(e){}
   $('list').innerHTML=h;
   var ca=document.getElementById('capAll');
   if(ca) ca.addEventListener('click',function(){ STATE.showAllList=true; renderList(); });
+  var coa=document.getElementById('capOpenAll');
+  if(coa) coa.addEventListener('click',function(e){
+    if(e&&e.preventDefault) e.preventDefault();
+    var all=''; fullRows.forEach(function(r){ r.armedNow=STATE.armed.indexOf(r)>=0; all+=rowHTML(r); });
+    viewPush('كل الأسهم: '+fullRows.length+' سهم', all);
+  });
   try{ renderAlerts(); }catch(e){} try{ renderUnscored(); }catch(e){} try{ renderQRes(); }catch(e){} try{ renderMine(); }catch(e){} try{ renderFields(); }catch(e){}
   STATE.shownRows=rows;
   openSyms.forEach(function(sym){
@@ -4218,8 +4262,8 @@ function renderListNow(){
     if(STATE.armed.length===0 && !STATE.onlyPass && STATE.uni.length){
       wn.className='watch show';
       wn.innerHTML=(STATE.held
-        ?('مفيش حكم على المؤهلين لسه (المرحلة 5 معلّقة). اللي تحت <b>أقوى 25 سهم</b> من اللي عدّوا السيولة — متابعة، مش دخول.')
-        :'مفيش سهم عدّى مرحلة التفعيل في الجلسة دي، فالصفحة بتوريك <b>أقوى 25 سهم</b> من اللي عدّوا السيولة، مرتبين بالسكور. الدعم والمقاومة والقوة النسبية ووقف أي مرحلة كلهم جوه «التفاصيل» بتاعة كل سهم. دي قايمة متابعة، مش توصية دخول.');
+        ?('مفيش حكم على المؤهلين لسه (المرحلة 5 معلّقة). اللي تحت <b>أقوى 10 أسهم</b> من اللي عدّوا السيولة — متابعة، مش دخول.')
+        :'مفيش سهم عدّى مرحلة التفعيل في الجلسة دي، فالصفحة بتوريك <b>أقوى 10 أسهم</b> من اللي عدّوا السيولة، مرتبين بالسكور. الدعم والمقاومة والقوة النسبية ووقف أي مرحلة كلهم جوه «التفاصيل» بتاعة كل سهم. دي قايمة متابعة، مش توصية دخول.');
     } else wn.className='watch';
   }
 }
