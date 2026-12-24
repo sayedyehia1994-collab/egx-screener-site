@@ -64,16 +64,21 @@ bar.innerHTML=TOOLS.map(function(t){return btn(t.k,t.ar,t.ic);}).join('')+
  btn('undo','تراجع','M6 4 2.5 7.5 6 11M2.5 7.5h7A3.5 3.5 0 0 1 13 11v1.5')+
  btn('redo','إعادة','M10 4l3.5 3.5L10 11M13.5 7.5h-7A3.5 3.5 0 0 0 3 11v1.5')+
  btn('dw','بيانات','M2.5 3.5h11v9h-11zM2.5 6.5h11M6 6.5v6')+
- btn('sc','سكيل','M2.5 13.5 6 6.5l3.2 4 2.4-6 2.4 9');
+ btn('sc','سكيل','M2.5 13.5 6 6.5l3.2 4 2.4-6 2.4 9')+
+ btn('cmp','مقارنة','M3 12V6M3 8l3-4 3 5 3-3v6');
 var tvbar=document.querySelector('.tvbar');
 var stat=document.createElement('div'); stat.className='dstat'; stat.id='dHint'; stat.textContent='مفيش أداة';
+var cmpBox=document.createElement('div'); cmpBox.className='dfib'; cmpBox.id='dcmp'; cmpBox.hidden=true;
+cmpBox.innerHTML='<span class="dlab">قارن مع</span><input id="dcmpTk" placeholder="كود السهم" autocomplete="off" aria-label="كود سهم المقارنة" style="width:110px">'+
+ '<button class="db" id="dcmpGo" type="button">اعرض</button>'+
+ '<button class="db" id="dcmpOff" type="button">شيل</button>';
 var fibBox=document.createElement('div'); fibBox.className='dfib'; fibBox.id='dfib'; fibBox.hidden=true;
 fibBox.innerHTML='<span class="dlab">ارتداد</span><input id="dfibR" inputmode="decimal" value="0, 23.6, 38.2, 50, 61.8, 78.6, 100" aria-label="مستويات الارتداد">'+
  '<span class="dlab">امتداد</span><input id="dfibE" inputmode="decimal" value="127.2, 161.8" aria-label="مستويات الامتداد">'+
  '<button class="db" id="dfibOk" type="button">تم</button>'+
  '<button class="db" id="dfibReset" type="button">أرقام صفحة الفيب</button>';
-if(tvbar&&tvbar.parentNode){ tvbar.parentNode.insertBefore(fibBox,tvbar.nextSibling); tvbar.parentNode.insertBefore(stat,tvbar.nextSibling); tvbar.parentNode.insertBefore(bar,tvbar.nextSibling); }
-else { wrap.parentNode.insertBefore(fibBox,wrap); wrap.parentNode.insertBefore(stat,wrap); wrap.parentNode.insertBefore(bar,wrap); }
+if(tvbar&&tvbar.parentNode){ tvbar.parentNode.insertBefore(cmpBox,tvbar.nextSibling); tvbar.parentNode.insertBefore(fibBox,tvbar.nextSibling); tvbar.parentNode.insertBefore(stat,tvbar.nextSibling); tvbar.parentNode.insertBefore(bar,tvbar.nextSibling); }
+else { wrap.parentNode.insertBefore(cmpBox,wrap); wrap.parentNode.insertBefore(fibBox,wrap); wrap.parentNode.insertBefore(stat,wrap); wrap.parentNode.insertBefore(bar,wrap); }
 
 /* ---------- overlay canvas ---------- */
 var oc=document.createElement('canvas'); oc.id='dov'; oc.setAttribute('aria-hidden','true');
@@ -269,6 +274,9 @@ function syncFib(){
  document.getElementById('dfibE').value=lv.e.join(', ');
  fibBox.hidden=false;
 }
+document.getElementById('dcmpGo').addEventListener('click',function(){ setCmp(document.getElementById('dcmpTk').value); });
+document.getElementById('dcmpOff').addEventListener('click',function(){ setCmp(''); });
+document.getElementById('dcmpTk').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); setCmp(this.value); } });
 document.getElementById('dfibOk').addEventListener('click',function(){
  var d=curFib(); if(!d) return;
  var r=parseLv(document.getElementById('dfibR').value), e=parseLv(document.getElementById('dfibE').value);
@@ -303,6 +311,48 @@ function dwShow(q){
  rows.push('<span style="color:#787b86">شمعة '+(i+1)+' من '+B.length+'</span>');
  dwEl.innerHTML=rows.join('<br>');
  dwEl.hidden=false;
+}
+/* ---------- مقارنة سهمين بالنسبة ---------- */
+var cmp=null, CMPCOL='#ff9800', IDXC=null;
+function loadIdxC(){
+ if(IDXC) return Promise.resolve(IDXC);
+ return fetch('chart-data-index.json').then(function(r){return r.json();}).then(function(j){ IDXC=j.dates; return IDXC; });
+}
+function setCmp(tk){
+ tk=(tk||'').trim().toUpperCase();
+ if(!tk){ cmp=null; paint(); hint('المقارنة اتشالت'); return; }
+ Promise.all([loadIdxC(), fetch('chart-data/'+encodeURIComponent(tk)+'.json').then(function(r){ if(!r.ok) throw 0; return r.json(); })]).then(function(res){
+  var D=res[0], j=res[1], by={}, k;
+  for(k=0;k<j.i.length;k++){ var dt=D[j.i[k]]; if(dt&&j.c[k]!=null) by[dt]=j.c[k]; }
+  if(!Object.keys(by).length) throw 0;
+  cmp={tk:tk,by:by}; paint(); hint('مقارنة مع '+tk+' — النسبة من أول شمعة ظاهرة');
+ }).catch(function(){ cmp=null; paint(); hint('مفيش بيانات للسهم '+tk); });
+}
+function drawCmp(){
+ if(!cmp||!S.bars||!M()) return;
+ var m=M(), B=S.bars, n=B.length, st=m.start, cnt=Math.min(n,st+m.count), k;
+ if(!B[st]) return;
+ var p0=B[st].c, c0=null;
+ for(k=st;k<cnt;k++){ var v=cmp.by[B[k].d]; if(v!=null){ c0=v; break; } }
+ if(!c0) return;
+ ox.save(); ox.strokeStyle=CMPCOL; ox.lineWidth=1.7; ox.beginPath();
+ var started=false, lastY=null, lastK=null;
+ for(k=st;k<cnt;k++){
+  var c=cmp.by[B[k].d]; if(c==null) continue;
+  var x=xOf(k), y=yOf(p0*(c/c0));
+  if(!started){ ox.moveTo(x,y); started=true; } else ox.lineTo(x,y);
+  lastY=y; lastK=k;
+ }
+ ox.stroke();
+ if(lastK!=null&&lastY!=null&&lastY>=m.y0&&lastY<=m.y1){
+  var lastC=cmp.by[B[lastK].d], pct=(lastC/c0-1)*100;
+  var txt=cmp.tk+' '+(pct>=0?'+':'')+pct.toFixed(2)+'%';
+  ox.font='10px system-ui,sans-serif';
+  var tw=ox.measureText(txt).width+8;
+  ox.fillStyle=CMPCOL; ox.fillRect(m.x1-tw-2, Math.max(m.y0+2,lastY-8), tw, 15);
+  ox.fillStyle='#111'; ox.textAlign='center'; ox.fillText(txt, m.x1-tw/2-2, Math.max(m.y0+2,lastY-8)+11);
+ }
+ ox.restore();
 }
 function drawMeas(){
  if(!meas||meas.pts.length<2) return;
@@ -346,6 +396,7 @@ function paint(){
   if(preview&&(armed==='tl'||armed==='ray'||armed==='ext'||armed==='ch')) pv.pts=pending.concat([preview]);
   drawOne(pv,'#2962ff');
  }
+ drawCmp();
  drawMeas();
  if(sel){
   for(i=0;i<list.length;i++) if(list[i].id===sel){
@@ -537,6 +588,7 @@ bar.addEventListener('click',function(e){
   if(lockAll){ hint('الرسومات مقفولة'); return; }
   snap(); list=[]; sel=null; saveList(); paint(); hint('اتمسح كله — تقدر ترجع بـ«تراجع»'); return;
  }
+ if(k==='cmp'){ cmpBox.hidden=!cmpBox.hidden; if(!cmpBox.hidden){ var el2=document.getElementById('dcmpTk'); if(el2){ el2.value=cmp?cmp.tk:''; el2.focus(); } } return; }
  if(k==='sc'){
   var order=['auto','log','pct'], cur2=(S.scale||'auto'), nx=order[(order.indexOf(cur2)+1)%3];
   if(EG.setScale) EG.setScale(nx);
