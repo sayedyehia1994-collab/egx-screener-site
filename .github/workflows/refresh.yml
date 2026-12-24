@@ -100,6 +100,7 @@ jobs:
             --dead ORAS,BIDI,DCCC,ELNA,EPPK,GPPL,ICLE,MEGM,MISR,NAHO,NDRL,SAIB,SPHT,TRTO \
             --from "$(date -u -d '2 years ago' +%F)" \
             --to "$(cat /tmp/session.txt)" \
+            --also-in history.json \
             --exchange-hlc hlc_sessions.json \
             --out history.json || echo "history: the source did not answer; the names it covers stay absent this run"
 
