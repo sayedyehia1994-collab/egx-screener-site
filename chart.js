@@ -832,13 +832,17 @@ function renderPanel(){
 }
 function renderHead(){
   var b=S.bars, last=b[b.length-1], prev=b[b.length-2]||last;
-  var chg=last.c-prev.c, chgp=prev.c?chg/prev.c*100:0, cls=chg>=0?'up':'dn';
+  /* the header's change is the closed session's change, whatever timeframe is drawn:
+     on a monthly or 5-minute chart the last bar's own change is not the day's change. */
+  var db=(S.barsDaily&&S.barsDaily.length)?S.barsDaily:null;
+  var dLast=db?db[db.length-1]:last, dPrev=db?(db[db.length-2]||dLast):prev;
+  var chg=dLast.c-dPrev.c, chgp=dPrev.c?chg/dPrev.c*100:0, cls=chg>=0?'up':'dn';
   var nm=(NAMES&&NAMES.names&&NAMES.names[S.ticker])?NAMES.names[S.ticker].ar:S.ticker;
   el('lg').textContent=S.ticker.slice(0,2);
   el('tk').textContent=S.ticker;
   el('nm').textContent=nm; el('nm').title=nm;
   var px=el('px'), cg=el('chg');
-  px.textContent=f2(last.c); px.className='p '+cls;
+  px.textContent=f2(dLast.c); px.className='p '+cls;
   cg.textContent=(chg>=0?'+':'')+f2(chg)+' ('+(chgp>=0?'+':'')+chgp.toFixed(2)+'%)'; cg.className='c '+cls;
   el('symTxt').textContent=S.ticker+' · EGX';
   el('legSym').textContent=S.ticker+' · '+(({W:'1W','4H':'4H',M:'1M','1H':'1H','10M':'10M','5M':'5M'})[S.tf]||'1D')+' · EGX';
