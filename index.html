@@ -901,6 +901,13 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
   .row .r1 .lg{flex:0 0 auto}
 }
 
+/* design pass 1f — price and change sit on the ticker line, name stays under the ticker */
+.row .r1{align-items:flex-start}
+.row .r1 .px,.row .r1 .chg{align-self:flex-start}
+.row .r1 .px{margin-top:-1.5px}
+.row .r1 .chg{margin-top:-3.5px}
+.row .r1 .lg{align-self:flex-start;margin-top:1px}
+
 /* design pass 2 — «نظرة على السوق»: one rhythm, and a compact investor table on a phone */
 #v-mo{padding:10px 11px 26px}
 #v-mo .mocard{padding:12px 13px;border-radius:14px;margin:0 0 10px}
