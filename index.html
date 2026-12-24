@@ -2939,8 +2939,8 @@ function renderUnderManagement(j, qualSet){
 function renderDecision(){
   var box=document.getElementById('decCard'); if(!box) return;
   function jget(u){ return fetch(u,{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); }
-  Promise.all([jget('decision.json'), jget('filters-shortlist.json'), jget('decision-v2.json'), jget('status.json')]).then(function(a){
-    var j=a[0], fsj=a[1], v2=a[2], stj=a[3];
+  Promise.all([jget('filters-shortlist.json'), jget('decision-v2.json'), jget('status.json')]).then(function(a){
+    var fsj=a[0], v2=a[1], stj=a[2];
     var v2On=!!(v2&&v2.asof&&String(v2.asof).slice(0,10)>='2026-12-25');
     var bn=document.getElementById('decBanner');
     if(bn){
@@ -2952,70 +2952,24 @@ function renderDecision(){
       }
     }
     if(v2On){ renderDecisionV2(v2); return; }
-    if(!j){ box.hidden=true; return; }
-    var asof=esc(String(j.asof||'').slice(0,10));
-    /* المرحلة 1 — التركيبة الكاملة: قناة 55 + جفاف فوليوم + جوه 5% من أعلى 52 أسبوع */
-    var s1={}, n1=0;
-    if(fsj){ [fsj.section1,fsj.section2].forEach(function(sec){ ((sec&&sec.stocks)||[]).forEach(function(x){ var t=x&&x.ticker; if(t&&!s1[t]){ s1[t]=1; n1++; } }); }); }
-    /* المرحلة 2 — المؤشرات: صوتين على الأقل */
-    var votes={}, nm={}, inds={};
-    (j.candidates||[]).forEach(function(c){ votes[c.t]=c.n||0; nm[c.t]=c.nm||''; inds[c.t]=c.inds||[]; });
-    if(j.decision){ votes[j.decision.t]=j.decision.n||0; nm[j.decision.t]=j.decision.nm||''; inds[j.decision.t]=j.decision.inds||[]; }
-    var n2=Object.keys(votes).filter(function(t){ return votes[t]>=2; }).length;
-    var qual=Object.keys(votes).filter(function(t){ return s1[t]&&votes[t]>=2; });
-    qual.sort(function(x,y){ return votes[y]-votes[x]; });
-    var chain='المرحلة 1 التركيبة الكاملة: '+n1+' سهم · المرحلة 2 المؤشرات: '+n2+' سهم · عدّوا الاتنين: '+qual.length;
-    /* A decision recorded on an older session is an archive line, not today's decision.
-       Showing it as today's made the same name read as a decision here and as "not a
-       decision" in the block under it, on one screen. */
+    /* decision.json has no producer in this repo: the card is driven by decision-v2.json,
+       which every run writes. Until the new standard goes live on 25/12 the card states what
+       that standard produced for this session, with its date, instead of showing an older
+       card as today's decision. */
+    if(!v2){ box.hidden=true; return; }
+    var v2sess=v2.asof?String(v2.asof).slice(0,10):null;
     var pageSess=((stj&&stj.session)||(STATE.status&&STATE.status.session))?String((stj&&stj.session)||STATE.status.session).slice(0,10):null;
-    if(pageSess&&asof&&asof<pageSess){
-      var anames=qual.slice();
-      if(!anames.length&&j.decision&&j.decision.t) anames=[j.decision.t];
-      var dlab='قرار '+(asof.slice(8,10)+'/'+asof.slice(5,7));
-      var body=anames.length?('<b>'+anames.map(function(t){return esc(t);}).join(' · ')+'</b> — بالقاعدة القديمة'):
-                             'مفيش قرار مسجل للجلسة دي — بالقاعدة القديمة';
-      box.innerHTML='<div class="decArch">'+esc(dlab)+': '+body+'</div>';
-      box.hidden=false;
-      try{ renderUnderManagement(j, {}); }catch(e){}
-      return;
-    }
-    var h='<div class="decH"><b>قرار اليوم</b><span class="decAsof">جلسة '+asof+'</span></div>';
-    if(!qual.length){
-      h+='<div class="decEmpty"><b>مفيش قرار للجلسة</b> — مفيش سهم عدّى المرحلتين. مش بنعرض مرشح كأنه قرار.</div>'+
-         '<div class="decChain">'+chain+'</div>';
-      box.innerHTML=h; box.hidden=false;
-      try{ renderUnderManagement(j, {}); }catch(e){}
-      return;
-    }
-    var px={};
-    try{ (STATE.rows||[]).forEach(function(r){ px[r.tick]=r.close; }); }catch(e){}
-    h+=qual.map(function(t){
-      var n=votes[t], plan=(PLANS&&PLANS[t])||null;
-      if(!plan && j.decision && j.decision.t===t) plan=j.decision.plan||null;
-      var p=plan||{};
-      var gap=(px[t]&&p.entry)?((p.entry/px[t]-1)*100):null;
-      var gapTxt=(gap==null)?'':(gap>0?('بعيد '+gap.toFixed(1)+'٪ فوق السعر'):(gap<0?('السعر فوق الدخول '+Math.abs(gap).toFixed(1)+'٪'):'عند السعر'));
-      return '<div class="decOne">'+
-        '<div class="decT"><span class="decSym">'+esc(t)+'</span><span class="decNm">'+esc(nm[t]||'')+'</span></div>'+
-        '<div class="decMarks"><span class="mk">الاختراق ✓</span><span class="mk">المؤشرات ✓ ('+n+')</span></div>'+
-        '<div class="decG">'+
-          '<div class="decC"><span>الدخول</span><b>'+num(p.entry)+'</b></div>'+
-          '<div class="decC"><span>الوقف</span><b class="dn">'+num(p.stop)+'</b></div>'+
-          '<div class="decC"><span>الهدف</span><b class="up">'+num(p.target)+'</b></div>'+
-        '</div>'+
-        '<div class="decM">RR <b>'+num(p.rr,1)+'</b> · وقف <b>'+num(p.stop_pct,1)+'٪</b> · هدف <b>'+num(p.target_pct,1)+'٪</b> · ATR <b>'+num(p.atr)+'</b>'+
-          (gapTxt?(' · <span class="decGap'+(gap!=null&&Math.abs(gap)>15?' far':'')+'">'+gapTxt+'</span>'):'')+'</div>'+
-        '<div class="decI">الأصوات ('+n+'): '+esc((inds[t]||[]).join(' · '))+'</div>'+
-      '</div>';
-    }).join('');
-    h+='<div class="decChain">'+chain+'</div>';
-    h+='<div class="decNote">القاعدة الحالية عليها ملاحظة قوية على 15 سنة — التحقق جاري بالسجل اليومي.</div>';
-    box.innerHTML=h; box.hidden=false;
-    var qs={}; qual.forEach(function(t){ qs[t]=1; });
-    try{ renderUnderManagement(j, qs); }catch(e){}
+    var dn=(v2.decision||[]).slice();
+    var when=v2sess?('جلسة '+(v2sess.slice(8,10)+'/'+v2sess.slice(5,7))):'جلسة غير معروفة';
+    var stale=!!(pageSess&&v2sess&&v2sess<pageSess);
+    var dbody=dn.length?('<b>'+dn.map(function(t){return esc(t);}).join(' · ')+'</b>'):'مفيش سهم عدّى المعيار';
+    box.innerHTML='<div class="decArch">'+(stale?'أرشيف — ':'')+'قرار '+esc(when)+': '+dbody
+      +' — المعيار الجديد (3 أصوات وجوه 5٪ من قمة 52 أسبوع) بيتطبق من 25/12</div>';
+    box.hidden=false;
+    return;
   }).catch(function(){ box.hidden=true; });
 }
+
 function renderDecisionV2(v2){
   var box=document.getElementById('decCard'); if(!box) return;
   var asof=esc(String(v2.asof||'').slice(0,10));
