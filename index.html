@@ -830,6 +830,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .mixpane .view{display:block !important}
 .mixfull{display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 10px;padding:9px 12px;border-radius:11px;border:1px solid #b6d3ea;background:#e8f1ff;color:#1d4ed8;font-size:12.5px;font-weight:700;text-decoration:none}
 .mixfull:active{background:#dbe9ff}
+.tscroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tscroll table{max-width:none}
 .vbackBar{display:flex;justify-content:flex-start;margin:10px 0 4px}
 .backBtn{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;padding:7px 14px;
   border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-decoration:none}
@@ -4856,6 +4858,11 @@ function mixShow(key,silent){
     else { b.classList.remove('on'); b.setAttribute('aria-selected','false'); }
   });
   ['filter','patterns','ind'].forEach(function(k){ var p=$('mixp-'+k); if(p){ if(k===key) p.classList.add('on'); else p.classList.remove('on'); } });
+  try{ Array.prototype.forEach.call(document.querySelectorAll('#v-mix table'),function(t){
+    var par=t.parentNode; if(par&&par.className==='tscroll') return;
+    var d=document.createElement('div'); d.className='tscroll';
+    par.insertBefore(d,t); d.appendChild(t);
+  }); }catch(e){}
   try{ if(key==='patterns') renderPatterns(); else if(key==='ind'){ STATE.indOpen=true; renderInd(); } }catch(e){}
   if(!silent) requestAnimationFrame(function(){ try{ bidiSigns(document.body); }catch(e){} });
 }
