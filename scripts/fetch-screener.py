@@ -264,6 +264,11 @@ def main():
         except Exception:
             from datetime import timezone, timedelta
             payload['asof'] = datetime.now(timezone(timedelta(hours=2))).strftime('%Y-%m-%dT%H:%M:%S+02:00')
+    # asof is when the scan ran; the session the tape covers is its own field. The page and
+    # the archive read `session` (or session_date), never the timestamp: a pre-open scan
+    # stamped 2026-12-24 still carries the 23rd's close and must not be called the 24th.
+    payload['session'] = session_date
+    payload['fetched_at'] = payload['asof']
 
     json.dump(payload, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     cov = coverage
