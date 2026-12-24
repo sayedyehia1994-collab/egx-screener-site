@@ -11,7 +11,7 @@
 // timestamp, so a chart that re-reads the file replaces the last candle instead of adding one.
 
 const TF_DIRS = new Set(['M', 'W', 'D', '240', '60', '10', '5']);
-const BASE = new URL('./', import.meta.url).pathname.slice(0, -1);
+const BASE = new URL('./', import.meta.url).href.slice(0, -1);
 
 const cache = new Map();
 
@@ -20,7 +20,8 @@ export async function loadBars(symbol, tf, { base = BASE, cache: useCache = true
   const key = `${tf}/${symbol}`;
   if (useCache && cache.has(key)) return cache.get(key);
 
-  const res = await fetch(`${base}/${tf}/${symbol}.json`);
+  const v = (typeof window !== 'undefined' && window.__egxBarsV) ? ('?v=' + encodeURIComponent(window.__egxBarsV)) : '';
+  const res = await fetch(`${base}/${tf}/${symbol}.json${v}`);
   if (!res.ok) return null;
 
   const doc = await res.json();
