@@ -64,12 +64,14 @@
  },
  "freshness": {
   "expected": "2026-12-24",
-  "calendar_expected": "2026-12-24",
-  "red_after": "2026-12-27T14:30:00Z",
-  "state": "ok",
-  "checked_at": "2026-12-24T18:54:33Z",
+  "checked_at": "2026-12-24T18:58:11Z",
   "ok": true,
+  "state": "ok",
+  "calendar_expected": "2026-12-24",
+  "data_session": "2026-12-24",
+  "red_after": "2026-12-27T14:30:00Z",
   "stale": [],
+  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-24",
@@ -104,8 +106,8 @@
     "state": "fresh"
    },
    "chart_guard.json": {
-    "session": "2026-12-24",
-    "state": "fresh"
+    "session": "2026-12-23",
+    "state": "behind"
    },
    "index_series.json": {
     "session": "2026-12-24",
