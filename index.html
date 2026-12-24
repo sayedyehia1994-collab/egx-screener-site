@@ -68,29 +68,9 @@ button.st.on .chev{color:#0051ac}
 
 /* stock icon */
 .nm{display:inline-flex;align-items:center;gap:.5em;font-size:13.5px;line-height:1.3;min-width:0}
-.lg{position:relative;width:1.8em;height:1.8em;border-radius:.42em;background:#e7edf4;display:inline-flex;align-items:center;
+.lg{width:1.8em;height:1.8em;border-radius:.42em;background:#e7edf4;display:inline-flex;align-items:center;
   justify-content:center;overflow:hidden;flex:0 0 auto;position:relative}
 .lg img{position:absolute;inset:.1em;width:calc(100% - .2em);height:calc(100% - .2em);object-fit:contain;display:block}
-.lgf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:inherit;color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em;line-height:1}
-/* the ticker line carries the TV badge; the company name sits under it and wraps to two
-   lines, cut at the END with an ellipsis — clipping the start turned «استخلاصة» into
-   «ستخلاصة», which reads as a different company */
-.tkw{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:1px}
-.tkw .tkr{flex:0 0 auto}
-.tkw .tvIco{flex:0 0 auto;margin-inline-start:0}
-.tkw .tnm{flex:1 1 100%;order:3;white-space:normal!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:start;line-height:1.35;max-width:none!important}
-.gauge b{font-size:13px}
-/* the score circle closes the row, then the TradingView mark as a link to that stock's chart */
-.rowfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 0;height:46px}
-.rowfoot .gauge{transform:none;width:46px;height:46px}
-.rowfoot .gauge b{font-size:14px}
-.rowfoot .g100{font-size:.36em}
-.row .detBtn{margin-top:10px;margin-bottom:10px}
-.tvLogo{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:#fff;border:1px solid #dbe4ee;text-decoration:none;flex:0 0 auto}
-.tvLogo img{width:22px;height:22px;display:block;border-radius:5px}
-.g100{font-size:.5em}
-.top10 .l1 .lg .lgf{font-size:9px}
-.row .lg .lgf{font-size:10px}
 .lg .sic{width:.78em;height:.78em;color:#4e5764;flex:0 0 auto}
 .st.s0 .n{color:var(--ink)} .st.s1 .n{color:#0054b4} .st.s2 .n{color:#6f00e5}
 .st.s3 .n{color:#6410f2} .st.s4 .n{color:var(--amber)} .st.s5 .n{color:#8a400b}
@@ -288,7 +268,6 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .gmeta{display:flex;flex-direction:column;line-height:1.2;text-align:start}
 .gmeta i{font-style:normal;font-size:9px;color:var(--dim)}
 .gmeta em{font-style:normal;font-size:9px;color:var(--dim)}
-.gprob{display:flex;flex-direction:column;line-height:1.25;margin-top:2px;font-size:9px;color:var(--dim);white-space:nowrap;text-align:start}.gprob .gpv{font-weight:700;color:#1f3350;font-size:10px}.gprob .gpv i{font-style:normal;font-weight:400;color:var(--dim);font-size:9px}
 .g100{font-style:normal;font-size:.52em;font-weight:600;opacity:.7;margin-inline-start:1px}
 .scoreLeg{font-size:11px;line-height:1.85;color:#425671;background:#f2f4f8;border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin:10px 0 0}
 .scoreLeg b{color:#235897;font-weight:700}
@@ -700,9 +679,9 @@ html{scroll-padding-top:64px}
 }
 
 /* one row layout everywhere */
-.row .r1{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.row .r1{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}
 .row .r1 .lg{order:1;flex:0 0 auto}
-.row .r1 .tkw{order:2;min-width:0;overflow:hidden;margin:0}
+.row .r1 .tkw{order:2;min-width:0;overflow:hidden}
 .row .r1 .px{order:3;margin-inline-start:auto}
 .row .r1 .chg{order:4;flex:0 0 auto}
 .row .r1 .sp,.row .r1 svg.spark{order:5;flex:0 0 auto}
@@ -848,7 +827,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .row .r1{gap:5px}
   .row .r1 .chg{gap:3px}
   .row .r1 .chg .cw{display:none}
-  .row .r1 .tkw{display:flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.2}
+  .row .r1 .tkw{display:flex;flex-direction:column;align-items:flex-end;gap:0;line-height:1.2}
   .row .r1 .tnm{max-width:100%;white-space:normal;overflow:hidden;text-overflow:clip;
     line-height:1.3;max-height:2.6em}
 }
@@ -902,13 +881,6 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
   .row .r1 .lg{flex:0 0 auto}
 }
 
-/* design pass 1f — price and change sit on the ticker line, name stays under the ticker */
-.row .r1{align-items:flex-start}
-.row .r1 .px,.row .r1 .chg{align-self:flex-start}
-.row .r1 .px{margin-top:-1.5px}
-.row .r1 .chg{margin-top:-3.5px}
-.row .r1 .lg{align-self:flex-start;margin-top:1px}
-
 /* design pass 2 — «نظرة على السوق»: one rhythm, and a compact investor table on a phone */
 #v-mo{padding:10px 11px 26px}
 #v-mo .mocard{padding:12px 13px;border-radius:14px;margin:0 0 10px}
@@ -950,20 +922,71 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
 <div class="srcnote">بيانات الأسعار التاريخية: مباشر (Mubasher)</div>
 <nav class="sectabs" id="sectabs" aria-label="أقسام الصفحة">
 <a class="sectab" href="chart.html" id="tabChart" onclick="var o=document.querySelector('.row.open .tkw[data-tick]')||document.querySelector('.row .tkw[data-tick]');if(o){this.href='chart.html?ticker='+encodeURIComponent(o.getAttribute('data-tick'));}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V9M6 13V5M10 13V7M14 13V3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><span>الشارت</span></a>
-  <a class="sectab on" href="#/list" data-view="list" aria-current="page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M13.2 2.9v3.3H9.9" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>قرار اليوم</span></a>
+  <a class="sectab on" href="#/list" data-view="list" aria-current="page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M13.2 2.9v3.3H9.9" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>تحديث السوق</span></a>
   <a class="sectab" href="#/mo" data-view="mo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5 6 8l3 2.5 5-6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>نظرة على السوق</span></a>
   <a class="sectab" href="#/ind" data-view="ind"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>المؤشرات</span></a>
   <a class="sectab" href="#/va" data-view="va"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.5 12.5 3M6.5 3h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>الاختراق</span></a>
   <a class="sectab" href="#/fib" data-view="fib"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h7.5M2.5 12h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span>فيبوناتشي</span></a>
-  <a class="sectab" href="#/all" data-view="all"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span>كل الأسهم</span></a>
-  <a class="sectab" href="#/top" data-view="top"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5 9.9 6l4 .6-2.9 2.8.7 4L8 11.5 4.3 13.4l.7-4L2.1 6.6l4-.6z" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"/></svg><span>أقوى الأسهم</span></a>
-  <a class="sectab" href="#/picks" data-view="picks"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M4.5 8h7M6 12h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span>الفلاتر اختارت</span></a>
   <a class="sectab" href="screener.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12L9.6 8.4V13l-3.2 1V8.4z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg><span>فلترة الأسهم</span></a>
     <a class="sectab" href="archive.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.2 8 2l6 3.2v6.4L8 14.8 2 11.6z" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M2 5.2 8 8.4l6-3.2M8 8.4v6.4" stroke="currentColor" stroke-width="1.2" fill="none"/></svg><span>الأرشيف</span></a>
 </nav>
 
-<div id="failBar" hidden></div>
+<section id="fsBlock" dir="rtl" aria-label="اختيار الفلاتر">
+<style>
+#fsBlock{margin:12px 0 4px;background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:12px 13px 11px}
+#fsBlock .fs-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+#fsBlock .fs-h b{font-size:14.5px}
+#fsBlock .fs-h span{font-size:11px;color:#5b6472}
+#fsBlock .fs-sec{margin:10px 0 0}
+#fsBlock .fs-t{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;margin:0 0 6px}
+#fsBlock .fs-t i{font-style:normal;font-size:10.5px;font-weight:700;color:#1d4ed8;background:#e8f1ff;
+  border:1px solid #b6d3ea;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
+#fsBlock .fs-r{padding:7px 9px;border:1px solid #eef1f5;border-radius:10px;margin:0 0 5px;background:#fcfdfe;
+  line-height:1.95}
+#fsBlock .fs-tk{font-weight:700;direction:ltr;unicode-bidi:isolate;color:#111418;text-decoration:none;
+  font-variant-numeric:tabular-nums;display:inline-block;margin-inline-end:9px;vertical-align:middle}
+#fsBlock .fs-tk:hover{color:#1d4ed8;text-decoration:underline}
+#fsBlock .fs-why{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle;max-width:calc(100% - 84px)}
+#fsBlock .fs-why em{font-style:normal;font-size:10.5px;background:#eef4fd;border:1px solid #dbe7f8;color:#1d4ed8;
+  border-radius:6px;padding:1px 7px}
+#fsBlock .fs-also{display:block;font-size:10.5px;color:#8a93a0;line-height:1.7;margin-top:1px}
+#fsBlock .fs-more{margin-top:6px;font:inherit;font-size:11.5px;padding:5px 12px;border-radius:999px;
+  border:1px solid #d7dce4;background:#eef1f5;color:#374151;cursor:pointer}
+#fsBlock .fs-f{font-size:11px;color:#5b6472;line-height:1.85;margin:9px 0 0}
+#fsBlock .fs-w{font-size:10.5px;color:#8a5a00;line-height:1.8;margin:4px 0 0}
+#fsBlock .fs-b{font-style:normal;font-size:10px;font-weight:700;color:#0f5132;background:#e7f6ec;
+  border:1px solid #c3e6d1;border-radius:999px;padding:1px 7px;margin-inline-end:7px;vertical-align:middle;white-space:nowrap}
+@media (max-width:560px){#fsBlock .fs-why{max-width:100%}}
+#asofBar{margin:8px 11px 0;padding:9px 11px;border-radius:10px;background:#fff4e5;border:1px solid #f0c48a;
+  color:#6b3f00;font-size:12px;line-height:1.85}
+#asofBar[hidden]{display:none}
+#asofBar b{color:#4a2b00}
+html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inline-block;margin-inline-start:8px;
+  font-size:10px;font-weight:700;color:#8a5a00;background:#fff4e5;border:1px solid #f0c48a;border-radius:999px;padding:1px 7px}
+#v-mo{padding:10px 11px 26px}
+#v-mo .mocard{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:11px 12px;margin:0 0 10px}
+#v-mo h3{margin:0 0 8px;font-size:13.5px;color:#111;font-weight:800}
+#v-mo .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f0f2f5;font-size:12.5px;color:#2a2e39}
+#v-mo .mrow:first-of-type{border-top:0}
+#v-mo .mv{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#v-mo .up{color:#0f7b4f}#v-mo .dn{color:#a51c33}#v-mo .neu{color:#5b6472}
+#v-mo .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#v-mo .mcell{background:#f7f8fa;border-radius:9px;padding:9px 6px;text-align:center}
+#v-mo .mcell b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+#v-mo .mcell span{font-size:10.5px;color:#5b6472}
+#v-mo .mnote{font-size:10.5px;color:#787b86;line-height:1.85;margin:7px 0 0}
+#v-mo .mload{font-size:12px;color:#787b86;padding:8px 2px}
+#v-mo .mo{padding:0}
+#v-mo .mo .moh{margin-top:0}
+#v-mo .mcard{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:2px 12px 10px;margin:0 0 10px}
+.listcap{font-size:11.5px;color:#5b6472;text-align:center;line-height:1.9;padding:10px 8px 14px}
+.listcap b{color:#111;font-variant-numeric:tabular-nums}
+.capbtn{font:inherit;font-weight:800;color:#0b6b3a;background:#eef7f0;border:1px solid #cfe6d6;border-radius:9px;padding:8px 12px;min-height:40px;margin:0 4px;cursor:pointer}
 
+</style>
+<div class="fs-h"><b>الفلاتر اختارت</b><span id="fsAsOf"></span></div>
+<div id="fsBody"><div style="font-size:12px;color:#5b6472;padding:6px 2px">بنجيب الاختيار…</div></div>
+</section>
 
 
 <script>
@@ -1029,14 +1052,24 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
 
 <div id="asofBar" hidden></div>
 <div class="view on" id="v-list">
-  <section class="fvCard" id="fvCard" hidden></section>
-  <div class="decBanner" id="decBanner" hidden></div>
-  <section class="decCard" id="decCard" hidden></section>
-  <section class="umCard" id="umCard" hidden></section>
-  <a class="allBtn" id="allBtn" href="#/all" hidden>كل الأسهم ‹</a>
-</div>
+<section class="mo" id="mo" aria-live="polite"></section>
 
-<div class="view" id="v-all">
+<section class="stateCard" id="stateCard">
+  <div class="hero"><div class="heroMain" id="heroMain">بنحسب…</div><div class="heroSub" id="heroSub"></div></div>
+  <div class="stateLine" id="chopNote"></div>
+  <div class="metaLine" id="meta">بنجيب البيانات…</div>
+</section>
+
+<div class="top10" id="top10"></div>
+
+<div class="hot" id="hot"></div>
+
+<div class="regime" id="regime"><div class="big">—</div><div class="lbl">بنحسب حالة السوق…</div></div>
+
+<div class="stages" id="stages"></div>
+<div class="count" id="count"></div>
+<div class="src" id="srcNote"></div>
+
 <div class="univ" id="univ">
   <button class="chip u on" data-u="ALL">السوق كله</button>
   <button class="chip u" data-u="IDX">مؤشرات السوق</button>
@@ -1064,7 +1097,7 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
   قوة السهم مقابل السوق <span class="n">٣٥٪</span>، قربه من قمة ٥٢ أسبوع <span class="n">٢٥٪</span>،
   الفوليوم النسبي مقابل السوق <span class="n">٢٠٪</span>، السيولة <span class="n">١٠٪</span>،
   واستقرار التذبذب <span class="n">١٠٪</span>. القايمة مرتبة بالأعلى سكور الأول.<br>
-  الكلمة اللي جنب الحلقة هي قوة السهم النسبية: <b>قوة نسبية</b> 75 وأكتر · <b>متوسط</b> 50–74 · <b>ضعيف</b> أقل من 50.
+  الكلمة اللي جنب الحلقة هي حكم الصف: <b>قوي</b> 75 وأكتر · <b>متوسط</b> 50–74 · <b>ضعيف</b> أقل من 50.
 </div>
 <div class="list" id="list"></div>
 
@@ -1075,128 +1108,6 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
 
 </div>
 
-<div class="view" id="v-top">
-<div class="mkLine" id="mkLine" hidden></div>
-
-<section class="stateCard" id="stateCard">
-  <div class="hero"><div class="heroMain" id="heroMain">بنحسب…</div><div class="heroSub" id="heroSub"></div></div>
-  <div class="stateLine" id="chopNote"></div>
-  <div class="metaLine" id="meta">بنجيب البيانات…</div>
-</section>
-
-<div class="top10" id="top10"></div>
-
-<div class="hot" id="hot"></div>
-
-<div class="regime" id="regime"><div class="big">—</div><div class="lbl">بنحسب حالة السوق…</div></div>
-
-<div class="stages" id="stages"></div>
-<div class="count" id="count"></div>
-<div class="src" id="srcNote"></div>
-</div>
-
-<div class="view" id="v-picks"><section id="fsBlock" dir="rtl" aria-label="اختيار الفلاتر">
-<style>
-#fsBlock{margin:12px 0 4px;background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:12px 13px 11px}
-#fsBlock .fs-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 8px}
-#fsBlock .fs-h b{font-size:14.5px}
-#fsBlock .fs-h span{font-size:11px;color:#5b6472}
-#fsBlock .fs-sec{margin:10px 0 0}
-#fsBlock .fs-t{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;margin:0 0 6px}
-#fsBlock .fs-t i{font-style:normal;font-size:10.5px;font-weight:700;color:#1d4ed8;background:#e8f1ff;
-  border:1px solid #b6d3ea;border-radius:999px;padding:1px 8px;font-variant-numeric:tabular-nums}
-#fsBlock .fs-r{padding:7px 9px;border:1px solid #eef1f5;border-radius:10px;margin:0 0 5px;background:#fcfdfe;
-  line-height:1.95}
-#fsBlock .fs-tk{font-weight:700;direction:ltr;unicode-bidi:isolate;color:#111418;text-decoration:none;
-  font-variant-numeric:tabular-nums;display:inline-block;margin-inline-end:9px;vertical-align:middle}
-#fsBlock .fs-tk:hover{color:#1d4ed8;text-decoration:underline}
-#fsBlock .fs-why{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:middle;max-width:calc(100% - 84px)}
-#fsBlock .fs-why em{font-style:normal;font-size:10.5px;background:#eef4fd;border:1px solid #dbe7f8;color:#1d4ed8;
-  border-radius:6px;padding:1px 7px}
-#fsBlock .fs-also{display:block;font-size:10.5px;color:#8a93a0;line-height:1.7;margin-top:1px}
-#fsBlock .fs-more{margin-top:6px;font:inherit;font-size:11.5px;padding:5px 12px;border-radius:999px;
-  border:1px solid #d7dce4;background:#eef1f5;color:#374151;cursor:pointer}
-#fsBlock .fs-f{font-size:11px;color:#5b6472;line-height:1.85;margin:9px 0 0}
-#fsBlock .fs-w{font-size:10.5px;color:#8a5a00;line-height:1.8;margin:4px 0 0}
-#fsBlock .fs-b{font-style:normal;font-size:10px;font-weight:700;color:#0f5132;background:#e7f6ec;
-  border:1px solid #c3e6d1;border-radius:999px;padding:1px 7px;margin-inline-end:7px;vertical-align:middle;white-space:nowrap}
-@media (max-width:560px){#fsBlock .fs-why{max-width:100%}}
-#asofBar{margin:8px 11px 0;padding:9px 11px;border-radius:10px;background:#fff4e5;border:1px solid #f0c48a;
-  color:#6b3f00;font-size:12px;line-height:1.85}
-#asofBar[hidden]{display:none}
-#failBar{margin:8px 11px 0;padding:10px 12px;border-radius:10px;background:#fdecec;border:1px solid #f0a9a9;font-size:12.5px;line-height:1.9;color:#7a1414}
-#failBar[hidden]{display:none}
-#failBar b{color:#7a1414}
-#failBar.calm{background:#fff7ea;border-color:#efd2a2;color:#6b4a12}
-#failBar.calm b{color:#6b4a12}
-.umCard{background:#fff;border:1px solid #dbe4ee;border-radius:14px;padding:12px 13px;margin:12px 0 0}
-.decArch{background:#f6f7f9;border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin:12px 0 0;font-size:12.5px;color:#425671}
-.decArch b{color:#1f3350}
-.umCard .umH{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 4px}
-.umCard .umH b{font-size:14px;font-weight:800}
-.umCard .umA{font-size:11px;color:#8b95a3}
-.umCard .umS{font-size:11px;color:#7b8794;line-height:1.8;margin:0 0 8px}
-.umR{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #eef1f5;min-height:44px}
-.umR .umT{font-weight:800;font-size:13px;min-width:56px}
-.umR .umV{font-size:11px;font-weight:700;color:#0f6b3a;background:#eef7f0;border:1px solid #cfe6d6;border-radius:999px;padding:2px 8px;white-space:nowrap}
-.umR .umV.z{color:#8a4b00;background:#fff4e5;border-color:#f0c48a}
-.umR .umM{font-size:11.5px;color:#5b6472;margin-inline-start:auto;text-align:end;line-height:1.6}
-.umR.out .umT{color:#8b95a3}
-.umR.out .umV{opacity:.75}
-.umCard .umF{margin-top:10px;font-size:11px;color:#7b8794;line-height:1.8;border-top:1px solid #eef1f5;padding-top:8px}
-.umMore{display:block;width:100%;min-height:44px;margin-top:8px;background:#f4f7fa;border:1px solid #dbe4ee;border-radius:12px;font:inherit;font-weight:800;font-size:12.5px;color:#12507e}
-.blkSrc{font-size:11px;color:#8b95a3;margin:8px 0 0;line-height:1.75;text-align:start}
-.decMarks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-.decMarks .mk{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#eef7f0;border:1px solid #cfe6d6;color:#0f6b3a;white-space:nowrap}
-.decMarks .mk.no{background:#f4f6f9;border-color:#e2e7ee;color:#98a2b0}
-.decOne{border-top:1px solid #eef1f5;padding-top:10px;margin-top:10px}
-.decOne:first-of-type{border-top:0;padding-top:0;margin-top:0}
-.decEmpty{background:#fff4e5;border:1px solid #f0c48a;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.9;color:#6b3f00;margin:6px 0 0}
-.decEmpty b{color:#4a2b00}
-.decChain{font-size:11px;color:#7b8794;line-height:1.85;margin:8px 0 0}
-.decBanner{margin:12px 0 0;background:#fff4e5;border:1px solid #f0c48a;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.9;color:#6b3f00}
-.decBanner b{color:#4a2b00}
-.decNote{margin:8px 0 0;font-size:11px;color:#7b8794;line-height:1.8}
-.allBtn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin:12px 0 0;background:#0b6b3a;color:#fff;border-radius:12px;font-weight:800;font-size:14px;text-decoration:none}
-#v-top > section,#v-top > div.top10,#v-top > div.hot,#v-top > div.stages{margin:12px 0 0}
-#v-top #stateCard,#v-top .hot,#v-top #top10{background:var(--panel);border:1px solid var(--cardline);border-radius:14px;padding:12px 13px}
-#v-top #top10 .t10c{border:0;background:transparent;padding:0;margin-top:9px;border-radius:0}
-#v-top h2,#v-top h3,#v-top .t10h b,#v-top .t10c b,#v-top .hot b:first-child{font-size:14px;font-weight:800;line-height:1.45;margin:0 0 7px;text-align:start}
-#v-top #top10 .t10h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0}
-#v-top #top10 .t10h b{margin:0}
-#v-top #stages{margin-top:14px}
-#asofBar b{color:#4a2b00}
-html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inline-block;margin-inline-start:8px;
-  font-size:10px;font-weight:700;color:#8a5a00;background:#fff4e5;border:1px solid #f0c48a;border-radius:999px;padding:1px 7px}
-#v-mo{padding:10px 11px 26px}
-#v-mo .mocard{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:11px 12px;margin:0 0 10px}
-#v-mo .mo{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:12px 13px;margin:0 0 10px}
-#v-mo .mo .moh,#v-mo .mo .moh b{font-size:14px;font-weight:800}
-#v-mo .mo table td:last-child,#v-mo .mo .mv{white-space:nowrap}
-#v-mo h3{margin:0 0 8px;font-size:13.5px;color:#111;font-weight:800}
-#v-mo .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f0f2f5;font-size:12.5px;color:#2a2e39}
-#v-mo .mrow:first-of-type{border-top:0}
-#v-mo .mv{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-#v-mo .up{color:#0f7b4f}#v-mo .dn{color:#a51c33}#v-mo .neu{color:#5b6472}
-#v-mo .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#v-mo .mcell{background:#f7f8fa;border-radius:9px;padding:9px 6px;text-align:center}
-#v-mo .mcell b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
-#v-mo .mcell span{font-size:10.5px;color:#5b6472}
-#v-mo .mnote{font-size:10.5px;color:#787b86;line-height:1.85;margin:7px 0 0}
-#v-mo .mload{font-size:12px;color:#787b86;padding:8px 2px}
-#v-mo .mo{padding:0}
-#v-mo .mo .moh{margin-top:0}
-#v-mo .mcard{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:2px 12px 10px;margin:0 0 10px}
-.listcap{font-size:11.5px;color:#5b6472;text-align:center;line-height:1.9;padding:10px 8px 14px}
-.listcap b{color:#111;font-variant-numeric:tabular-nums}
-.capbtn{font:inherit;font-weight:800;color:#0b6b3a;background:#eef7f0;border:1px solid #cfe6d6;border-radius:9px;padding:8px 12px;min-height:40px;margin:0 4px;cursor:pointer}
-
-</style>
-<div class="fs-h"><b>الفلاتر اختارت</b><span id="fsAsOf"></span></div>
-<div id="fsBody"><div style="font-size:12px;color:#5b6472;padding:6px 2px">بنجيب الاختيار…</div></div>
-<div class="blkSrc">المرحلة 1 — التركيبة الكاملة: قناة 55 + جفاف فوليوم + جوه 5٪ من أعلى 52 أسبوع</div>
-</section></div>
-
 <div class="view" id="v-mo"></div>
 <div class="view" id="v-ind">
 <div class="vbackBar"><a class="backBtn" href="#/list">→ رجوع للقايمة</a></div>
@@ -1204,7 +1115,6 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
 <div class="sechead" id="indSec"><b>المؤشرات</b><span>أرقام باك تست لكل مؤشر، واختيار آخر جلسة</span></div>
 <div class="secnav" id="secnav"><button type="button" class="secbtn" id="indBtn" aria-expanded="false"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>افتح الكروت</span></button></div>
 <div id="fpInd"></div>
-<div class="blkSrc">تشيك ليست — 12 شرط قوة، قطع 10 من 12 (مش بوّابة للقرار)</div>
 <div class="indbox" id="indBox"></div>
 <div class="cons" id="indCons"></div>
 <div class="catbar"><input id="catQ" type="search" placeholder="فلتر بالاسم أو النوع أو المؤلف" autocomplete="off"><select id="catSort"><option value="strong">الأقوى أولاً</option><option value="cat">بالنوع</option></select><span class="catn" id="catN"></span></div>
@@ -1774,7 +1684,7 @@ function renderRegime(){
       '<b>'+(g.idxAbove?'فوق':'تحت')+'</b> متوسطه (<span dir="ltr" style="unicode-bidi:isolate">'+
       (dist>0?'+':'')+dist.toFixed(1)+'%</span>)';
   } else {
-    idxLine='EGX30: مش قادرين نقراه من الفيد ('+(STATE.idxErr||'خطأ')+')';
+    idxLine='EGX30: مش قادرين نقراه من الفيد دلوقتي ('+(STATE.idxErr||'خطأ')+')';
   }
   var brLine=(g.breadth200==null)?'مفيش أسهم كفاية عندها متوسط 200 يوم.'
     :('<b>'+g.breadth200+'%</b> من الأسهم فوق متوسطها 200 يوم ('+g.above200+' من '+g.n200+')'+
@@ -1783,7 +1693,7 @@ function renderRegime(){
     '<div class="lbl">'+idxLine+'</div>'+
     '<div class="expl">'+brLine+'</div>'+
     '<div class="expl">القاعدة: يوم شراء لما EGX30 فوق متوسط 200 يوم <b>و</b> 55% أو أكتر من الأسهم فوق متوسطها 200 يوم؛ غير كده يوم قعود. '+
-      (g.why?('<b>القراءة:</b> '+g.why):'')+'</div>';
+      (g.why?('<b>النهاردة:</b> '+g.why):'')+'</div>';
 }
 
 function renderStages(){
@@ -1818,7 +1728,7 @@ function renderStages(){
     $('count').textContent='مؤهل للدخول: مش قابل للحكم لسه — المرحلة 5 معلّقة لحد نص الجلسة (عدّى '+
       Math.round(STATE.prog.f*100)+'% من الجلسة)';
   } else {
-    $('count').textContent='مؤهل للدخول: '+STATE.armed.length+' سهم';
+    $('count').textContent='مؤهل للدخول النهاردة: '+STATE.armed.length+' سهم';
   }
   var ss=STATE.lastSession?STATE.lastSession.label:'—';
   var f=STATE.fetched?cairoParts(STATE.fetched):null;
@@ -1832,7 +1742,7 @@ function renderStages(){
     (f?('الساعة '+f.hour+':'+f.minute):'—')+' بتوقيت القاهرة<br>'+
     'وسيط قيمة التداول: <b>'+(STATE.medTurn?num(Math.round(STATE.medTurn),0):'—')+'</b> جنيه · وسيط فوليوم السوق (مقارنة بيوم كامل): <b>'+
     (STATE.medRvol?num(STATE.medRvol,2):'—')+'×</b>'+
-    (STATE.held?('<br>المرحلة 5 معلّقة: شرط التفعيل بيقارن حجم الجلسة بمتوسط يوم كامل، فقبل نص الجلسة الرقم مش معناه إن مفيش سهم مؤهل — معناه إن الاختبار لسه مش ممكن.'):'');
+    (STATE.held?('<br>المرحلة 5 معلّقة: شرط التفعيل بيقارن حجم النهاردة بمتوسط يوم كامل، فقبل نص الجلسة الرقم مش معناه إن مفيش سهم مؤهل — معناه إن الاختبار لسه مش ممكن.'):'');
 }
 
 function inUniverse(r){
@@ -1905,7 +1815,7 @@ function planHTML(r){
         '<span class="d">'+pctFrom(p3)+'</span></div>'+
     '</div>';
   if(held){
-    return '<div class="refNote"><b>مستويات مرجعية — مش خطة دخول.</b> المرحلة 5 معلّقة، فالصفحة مش بتقول إن السهم ده فرصة في الجلسة دي. '+
+    return '<div class="refNote"><b>مستويات مرجعية — مش خطة دخول.</b> المرحلة 5 معلّقة، فالصفحة مش بتقول إن السهم ده فرصة النهاردة. '+
       'الأرقام دي مستويات محسوبة من السعر والـATR للمتابعة، ومفيش حجم مركز ولا دخول لحد ما التفعيل يفتح.</div>'+
       '<div class="plan">'+
         cell('buy','سعر مرجعي (الإغلاق)',r.close,null,'سعر الإغلاق')+
@@ -1925,7 +1835,7 @@ function planHTML(r){
     '</div>'+
     tiles2+
     '<div class="planNote">'+nl('خطة على بيانات السعر، مش توصية. الهدف = سعر الإغلاق + 2× متوسط المدى اليومي (ATR). '+
-    '<b>وقف الخروج</b> = الأقرب للسعر من أقرب دعم حقيقي أو 2×ATR — في الجلسة دي: <b>'+sp.why+'</b>. ده اللي بيخرجك من الصفقة لو السعر عكّس، وهو اللي بتتصرف عليه. '+
+    '<b>وقف الخروج</b> = الأقرب للسعر من أقرب دعم حقيقي أو 2×ATR — النهاردة: <b>'+sp.why+'</b>. ده اللي بيخرجك من الصفقة لو السعر عكّس، وهو اللي بتتصرف عليه. '+
     'إبطال الفكرة حاجة تانية: مستوى أوسع في صفحة «أسهم بكرة» معناه إن التحليل نفسه غلط، ومش أمر خروج. '+
     'R = المسافة بين الشراء والوقف، و2R و3R سعرين على نفس المسافة ×2 و×3.'+
     (rr==null?'':' العائد/المخاطرة عند الهدف: <span dir="ltr" style="unicode-bidi:isolate">'+rr.toFixed(1)+' : 1</span>'+
@@ -1978,7 +1888,7 @@ function cardHTML(r){
     bars+
     '<div class="grid">'+
       '<div><span>قيمة التداول</span><b>'+(r.turnover?Math.round(r.turnover).toLocaleString('en-US'):'—')+'</b></div>'+
-      '<div><span>فوليوم الجلسة / متوسطه 10 أيام</span><b>'+(r.rvol==null?'—':r.rvol.toFixed(2)+'×')+'</b></div>'+
+      '<div><span>فوليوم النهاردة / متوسطه 10 أيام</span><b>'+(r.rvol==null?'—':r.rvol.toFixed(2)+'×')+'</b></div>'+
       '<div><span>فوليوم مقابل السوق</span><b>'+(r.relRvol==null?'—':r.relRvol.toFixed(2)+'×')+'</b></div>'+
       '<div><span>تدوير معدّل بالوقت</span><b>'+(r.turnPace==null?'—':r.turnPace.toFixed(2)+'×')+'</b></div>'+
       '<div><span>متوسط 10 أيام</span><b>'+(r.av10?Math.round(r.av10).toLocaleString('en-US'):'—')+'</b></div>'+
@@ -2025,23 +1935,12 @@ function sectorIcon(sector){
   return '<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '+
     'stroke-linecap="round" stroke-linejoin="round">'+P+'</svg>';
 }
-/* every row carries a mark: the real logo when the file has one, and otherwise a clean
-   two-letter square on a fixed colour for that ticker — never an empty slot or a broken icon */
-function logoColor(t){
-  var pal=['#0f6b3a','#1d4ed8','#8a4b00','#7c2d12','#12507e','#4c1d95','#9d174d','#065f46','#374151','#b45309'];
-  var h=0, s=String(t||'');
-  for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
-  return pal[h%pal.length];
-}
 function logoHTML(r){
-  var t=String((r&&r.tick)||'');
-  var letters=t.replace(/[^A-Za-z0-9]/g,'').slice(0,2).toUpperCase()||'\u2014';
-  var sq='<span class="lgf" style="background:'+logoColor(t)+'">'+letters+'</span>';
-  var loc=(t&&STATE.logoLocal)?STATE.logoLocal[t]:null;
-  if(!loc) return '<span class="lg">'+sq+'</span>';
-  return '<span class="lg"><img alt="" loading="lazy" src="'+loc+'" '+
-    'onload="this.nextElementSibling.style.display=\'none\'" '+
-    'onerror="this.style.display=\'none\'">'+sq+'</span>';
+  var ico=sectorIcon(r.sector);
+  var loc=(r&&r.tick&&STATE.logoLocal)?STATE.logoLocal[r.tick]:null;
+  if(!loc) return '<span class="lg">'+ico+'</span>';
+  return '<span class="lg"><img alt="" loading="lazy" src="'+loc+'" onload="this.nextElementSibling.style.visibility=\'hidden\'" '+
+    'onerror="this.style.display=\'none\'">'+ico+'</span>';
 }
 try{ window.__logoHTML=logoHTML; }catch(e){}
 
@@ -2063,10 +1962,10 @@ function failDetail(r){
   if(!(r.fromHigh>=-10)) return 'أبعد من 10% عن قمة 52 أسبوع';
   if(!(r.rsi>=45&&r.rsi<=70)) return 'RSI بره 45–70';
   if(!(r.posInMonth>=0.70)) return 'مكانه في مدى الشهر تحت 0.70';
-  if(!(r.relRvol!=null&&r.relRvol>=2)) return 'فوليوم مقابل السوق تحت <span class="n">2×</span>'+(r.relRvol==null?'':' (الجلسة <span class="n">'+r.relRvol.toFixed(2)+'×</span>)');
-  if(!(r.chg>=1&&r.chg<9)) return 'التغير بره النطاق <span class="n">+1%</span> لـ <span class="n">+9%</span>'+(r.chg==null?'':' (الجلسة <span class="n">'+(r.chg>0?'+':'')+r.chg.toFixed(2)+'%</span>)');
+  if(!(r.relRvol!=null&&r.relRvol>=2)) return 'فوليوم مقابل السوق تحت <span class="n">2×</span>'+(r.relRvol==null?'':' (النهاردة <span class="n">'+r.relRvol.toFixed(2)+'×</span>)');
+  if(!(r.chg>=1&&r.chg<9)) return 'التغير بره النطاق <span class="n">+1%</span> لـ <span class="n">+9%</span>'+(r.chg==null?'':' (النهاردة <span class="n">'+(r.chg>0?'+':'')+r.chg.toFixed(2)+'%</span>)');
   if(STATE.held) return 'مستني التفعيل — الجلسة لسه بدري';
-  if(!(r.turnPace!=null&&r.turnPace>=1.5)) return 'التدوير المعدّل بالوقت تحت <span class="n">1.5×</span>'+(r.turnPace==null?'':' (الجلسة <span class="n">'+r.turnPace.toFixed(2)+'×</span>)');
+  if(!(r.turnPace!=null&&r.turnPace>=1.5)) return 'التدوير المعدّل بالوقت تحت <span class="n">1.5×</span>'+(r.turnPace==null?'':' (النهاردة <span class="n">'+r.turnPace.toFixed(2)+'×</span>)');
   return '';
 }
 function rsTxt(v){ return (v>0?'+':'')+v.toFixed(1); }
@@ -2120,7 +2019,7 @@ function lokenChip(r){
   var tip='LOKEN BULLISH MCDX v2.2 (آخر شمعة '+m.asof+'): hbma '+l.hbma+' · major '+l.major+
     ' · rsi_Banker '+l.banker+' · rsi_HotMoney '+l.hotmoney+
     ' · bankma '+l.bankma+' / signal '+l.banksignal+' · hotma '+l.hotma+' / signal '+l.hotsignal+
-    (l.signals.length?(' · إشارات الجلسة: '+l.signals.join(', ')):' · مفيش إشارة عبور في الجلسة');
+    (l.signals.length?(' · إشارات النهاردة: '+l.signals.join(', ')):' · مفيش إشارة عبور النهاردة');
   return '<span class="stc lkn '+(up?'up':'dn')+'" title="'+tip+'">LOKEN <span class="n">'+l.hbma.toFixed(1)+'</span> '+(up?'▲':'▼')+'</span>';
 }
 function mcdxCardLine(r){
@@ -2210,7 +2109,7 @@ function checklist(r){
   var stock=[['الاتجاه',c2],['القوة',c3],['السيولة',c4]];
   var met=stock.filter(function(x){return x[1]===true;}).length;
   var held=stock.filter(function(x){return x[1]===null;}).length;
-  var vd=(met===3)?'<span class="vd buy">عدّى الشروط</span>'
+  var vd=(met===3)?'<span class="vd buy">فرصة شراء</span>'
     :('<span class="vd wait">'+met+' من 3'+(held?(' ('+held+' معلّقة)'):'')+'</span>');
   var chips=stock.map(function(x){
     var cls=x[1]===true?'ok':(x[1]===false?'no':'hold');
@@ -2237,16 +2136,8 @@ function structHTML(r){
   h+='</div>';
   return h;
 }
-function scoreWord(v){ return (v==null)?null:(v>=75?'قوة نسبية':(v>=50?'متوسط':'ضعيف')); }
-function gprobHTML(tick){
-  if(tick==null) return '';
-  var P=STATE.prob||{}, pr=probNum(tick);
-  var ttl='موديل '+String(P.version||'—')+' · جلسة '+String(P.asof||P.session||'—');
-  if(pr==null) return '<span class="gprob" title="'+esc2(ttl)+'"><span class="gpl">احتمال +٢٪ الجلسة الجاية</span><span class="gpv">مش محسوب</span></span>';
-  var b=(P.base_rate_pct!=null)?((Math.round(P.base_rate_pct*10)/10)+'٪'):null;
-  return '<span class="gprob" title="'+esc2(ttl)+'"><span class="gpl">احتمال +٢٪ الجلسة الجاية</span><span class="gpv">'+(Math.round(pr*10)/10)+'٪'+(b?(' <i>· الأساس '+b+'</i>'):'')+'</span></span>';
-}
-function gaugeHTML(v,tick){
+function scoreWord(v){ return (v==null)?null:(v>=75?'قوي':(v>=50?'متوسط':'ضعيف')); }
+function gaugeHTML(v){
   if(v==null) return '<span class="scoreWrap"><span class="gauge b-none"><b>—</b></span><span class="gmeta"><em>السكور</em></span></span>';
   var band=v>=75?'high':(v>=50?'mid':'low');
   var C=2*Math.PI*15.5;
@@ -2257,7 +2148,7 @@ function gaugeHTML(v,tick){
       '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="15.5"/>'+
       '<circle class="fg" cx="18" cy="18" r="15.5" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>'+
       '<b>'+v+'<i class="g100">/100</i></b></span>'+
-    '<span class="gmeta"><em class="gword w-'+band+'">'+w+'</em>'+gprobHTML(tick)+'</span></span>';
+    '<span class="gmeta"><em class="gword w-'+band+'">'+w+'</em></span></span>';
 }
 
 /* ---------- analysis view (added 2026-12-21) ---------- */
@@ -2333,10 +2224,10 @@ function volHTML(r){
   var v10=(r.rvol!=null?r.rvol:null), vm=(r.relRvol!=null?r.relRvol:null);
   var tr=(r.turnover!=null&&STATE.medTurn)?(r.turnover/STATE.medTurn):null;
   return '<div class="an">'+
-    aRow('فوليوم الجلسة / متوسط 10 أيام',v10==null?'—':v10.toFixed(2)+'×',v10==null?null:(v10>=1?'up':'dn'))+
+    aRow('فوليوم النهاردة / متوسط 10 أيام',v10==null?'—':v10.toFixed(2)+'×',v10==null?null:(v10>=1?'up':'dn'))+
     aRow('فوليوم السهم مقابل وسيط السوق',vm==null?'—':vm.toFixed(2)+'×',vm==null?null:(vm>=1?'up':'dn'))+
     aRow('متوسط الفوليوم 10 أيام',(r.av10!=null?Math.round(r.av10).toLocaleString('en-US'):'—'),null)+
-    aRow('قيمة التداول في الجلسة',(r.turnover!=null?Math.round(r.turnover).toLocaleString('en-US'):'—'),null)+
+    aRow('قيمة التداول النهاردة',(r.turnover!=null?Math.round(r.turnover).toLocaleString('en-US'):'—'),null)+
     aRow('قيمة التداول / وسيط السوق',(tr==null?'—':tr.toFixed(2)+'×'),tr==null?null:(tr>=1?'up':'dn'))+
     aRow('وسيط السوق',(STATE.medTurn?Math.round(STATE.medTurn).toLocaleString('en-US'):'—'),null)+
     '</div>';
@@ -2617,7 +2508,7 @@ function bigMoveLine(r){
   var b=bigMoveOf(r);
   if(!b) return '';
   if(b.n==null) return 'مفيش طلعة ١٠٪ في آخر <span class="n">'+b.bars+'</span> جلسة محفوظة.';
-  if(b.n===0) return 'الجلسة نفسها يوم طلعة <span class="n">+'+b.pct.toFixed(1)+'%</span>.';
+  if(b.n===0) return 'النهاردة نفسه يوم طلعة <span class="n">+'+b.pct.toFixed(1)+'%</span>.';
   return 'آخر طلعة ١٠٪ كانت قبل <span class="n">'+b.n+'</span> جلسة'+(b.date?(' — <b>'+esc(b.date)+'</b>'):'')+'.';
 }
 function hotOf(r){
@@ -2634,10 +2525,10 @@ function renderHot(){
   var el=$('hot'); if(!el) return;
   var rows=(STATE.rows||[]).filter(function(r){ return hotOf(r); });
   rows.sort(function(a,b){ return (b.score||0)-(a.score||0); });
-  var h='<div class="t10h"><b>الساخن</b><span>'+rows.length+' سهم على الشرط في الجلسة</span></div>';
+  var h='<div class="t10h"><b>الساخن</b><span>'+rows.length+' سهم على الشرط النهاردة</span></div>';
   h+='<div class="ar">الشرط: فوليوم أكبر من 2× متوسط السهم نفسه في 10 أيام · الإغلاق أعلى من متوسط 50 يوم بأكتر من 5% · مكسب 3 شهور أكبر من 20% · ويوم طلعة 10% في آخر 20 جلسة.</div>';
   h+='<div class="ar">الرقم اللي بيتبني عليه: الاحتمال التاريخي إن السهم يعمل 10% في الجلسة اللي بعدها <b>8.1%</b> مقابل <b>0.7%</b> للسوق كله — يعني 11 ضعف. وفي نفس الوقت القايمة دي <b>بتغلط 92% من المرات</b>: من كل 100 سهم عليها، 8 بس بيعملوا الحركة. دي قايمة متابعة، مش توصية.</div>';
-  if(!rows.length){ el.className='hot show'; el.innerHTML=h+'<div class="ar">مفيش سهم عدّى الشرط في الجلسة.</div>'; return; }
+  if(!rows.length){ el.className='hot show'; el.innerHTML=h+'<div class="ar">مفيش سهم عدّى الشرط النهاردة.</div>'; return; }
   h+='<div class="hotrows">';
   rows.forEach(function(r){
     var k=hotOf(r);
@@ -2851,209 +2742,10 @@ function cmpProb(a,b){
   if(nb!==na) return nb-na;
   return (b.score||0)-(a.score||0);
 }
-/* ---------- plans.json: entry / stop / target for every ticker, measured from its own bars ---------- */
-var PLANS=null;
-/* ---------- قرار اليوم: the one name that cleared the two-vote rule ---------- */
-/* ---------- the one-line market strip that replaced the whole «نظرة على السوق» block ---------- */
-function renderMkLine(){
-  var el=document.getElementById('mkLine'); if(!el) return;
-  function paint(idx){
-    var v=(idx&&idx[0])?idx[0]:null;
-    var cl=v?v.d[1]:null, ch=v?v.d[2]:null;
-    var sess=null;
-    try{ sess=(STATE.rows&&STATE.rows.length)?(STATE.lastSession||null):null; }catch(e){}
-    el.innerHTML='<span class="mkN">EGX 30</span>'+
-      '<span class="mkV">'+(cl!=null?moNum(cl):'—')+'</span>'+
-      '<span class="mkC '+(ch>0?'up':(ch<0?'dn':'neu'))+'">'+(ch==null?'—':moPct(ch))+'</span>'+
-      (sess?('<span class="mkS">جلسة '+esc(String(sess).slice(0,10))+'</span>'):'')+
-      '<a class="mkB" href="#/mo">التفاصيل \u2039</a>';
-    el.hidden=false;
-  }
-  if(STATE.moIdx&&STATE.moIdx.length&&STATE.lastSession){ paint(STATE.moIdx); return; }
-  if(STATE.moIdx&&STATE.moIdx.length){
-    paint(STATE.moIdx);
-    var tries=0, t=setInterval(function(){ tries++; if(STATE.lastSession||tries>12){ clearInterval(t); paint(STATE.moIdx); } },1000);
-    return;
-  }
-  var body={filter:[],options:{lang:'en'},markets:['egypt'],symbols:{query:{types:[]},tickers:['EGX:EGX30']},columns:['name','close','change'],range:[0,1]};
-  fetch(SCAN,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)})
-    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
-    .then(function(j){ STATE.moIdx=j.data||[]; paint(j.data||[]); })
-    .catch(function(){ el.innerHTML='<span class="mkN">EGX 30</span><span class="mkV">—</span><a class="mkB" href="#/mo">التفاصيل \u2039</a>'; el.hidden=false; });
-}
-function renderUnderManagement(j, qualSet){
-  var box=document.getElementById('umCard'); if(!box) return;
-  if(!j||!j.candidates||!j.candidates.length){ box.hidden=true; return; }
-  var need=2;   /* القاعدة المكتوبة في decision.json: صوتين على الأقل + إشارة في آخر ٥ جلسات */
-  var cs=j.candidates.filter(function(c){ return !(qualSet&&qualSet[c.t]); })
-                   .sort(function(a,b){ return (b.n||0)-(a.n||0); });
-  var asofTxt=esc(String(j.asof||'').slice(0,10));
-  var ruleTxt=String(j.rule||'').replace(/[\u0660-\u0669]/g,function(d){ return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); });
-
-  var brkSet=null;
-  function paint(filSet, filN, brk, brkN){ brkSet=brk||null;
-    function miss(c){
-      var n=c.n||0;
-      /* الترتيب الرسمي: التركيبة الكاملة ← المؤشرات. أول مرحلة مش واقف فيها هي اللي بتتكتب */
-      if(brkSet && !brkSet[c.t]) return 'ناقصه التركيبة الكاملة (قناة 55 + جفاف فوليوم)';
-      if(n<need){ var k=need-n; return 'ناقصه '+(k===1?'صوت':k+' أصوات'); }
-      return 'مستني إشارة';
-    }
-    function row(c){
-      var n=c.n||0, out=(filSet && !filSet[c.t])||(brkSet && !brkSet[c.t]);
-      return '<div class="umR'+(out?' out':'')+'"><b class="umT">'+esc(c.t)+'</b>'+
-        '<span class="umV'+((n<need)?' z':'')+'">'+n+(n===1?' صوت':' أصوات')+'</span>'+
-        '<span class="umM">'+esc(miss(c))+'</span></div>';
-    }
-    var ready=cs.filter(function(c){ return (c.n||0)>=need; });
-    var rest=cs.filter(function(c){ return (c.n||0)<need; });
-    var h='<div class="umH"><b>تحت الإدارة — متابعة مش قرار</b><span class="umA">جلسة '+asofTxt+'</span></div>'+
-      '<div class="umS">'+cs.length+' سهم متابعة، مش قرار. القرار بيتاخد من مخرج الفلاتر بس'+
-      (filN?(' ('+filN+' سهم في الجلسة)'):'')+' — والترتيب: الفلاتر الأول، وبعدها المؤشرات.</div>';
-    h+=ready.map(row).join('');
-    if(rest.length){
-      h+='<div id="umRest" hidden>'+rest.map(row).join('')+'</div>'+
-        '<button type="button" class="umMore" id="umMore">و'+rest.length+' سهم بصوت واحد</button>';
-    }
-    h+='<div class="umF">قاعدة القرار: '+esc(ruleTxt)+'</div>';
-    h+='<div class="blkSrc">المرحلة 2 — مرشحين بالمؤشرات، مش قرار</div>';
-    box.innerHTML=h; box.hidden=false;
-    var b=document.getElementById('umMore');
-    if(b) b.addEventListener('click',function(){ var r=document.getElementById('umRest'); if(r){ r.hidden=false; b.style.display='none'; } });
-  }
-
-  /* المرجع هو نفس دوال الصفحة: الفلاتر من FILTER_PICKS، والاختراق من filters-shortlist.json */
-  var pFp=(window.FILTER_PICKS&&window.FILTER_PICKS.load)
-    ? window.FILTER_PICKS.load().then(function(D){ try{ return window.FILTER_PICKS.compute(D); }catch(e){ return null; } }).catch(function(){ return null; })
-    : Promise.resolve(null);
-  var pBr=fetch('filters-shortlist.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; });
-  Promise.all([pFp,pBr]).then(function(a){
-    var C=a[0], fsj=a[1];
-    var set=null, n=0;
-    if(C&&C.list&&C.list.length){ set={}; C.list.forEach(function(x){ set[x.t]=1; }); n=C.list.length; }
-    var brk=null, bn=0;
-    if(fsj){ brk={}; [fsj.section1,fsj.section2].forEach(function(sec){ ((sec&&sec.stocks)||[]).forEach(function(x){ var t=x&&x.ticker; if(t&&!brk[t]){ brk[t]=1; bn++; } }); }); }
-    paint(set, n, brk, bn);
-  }).catch(function(){ paint(null, 0, null, 0); });
-}
-function renderDecision(){
-  var box=document.getElementById('decCard'); if(!box) return;
-  function jget(u){ return fetch(u,{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); }
-  Promise.all([jget('filters-shortlist.json'), jget('decision-v2.json'), jget('status.json')]).then(function(a){
-    var fsj=a[0], v2=a[1], stj=a[2];
-    var v2On=!!(v2&&v2.asof&&String(v2.asof).slice(0,10)>='2026-12-25');
-    var bn=document.getElementById('decBanner');
-    if(bn){
-      if(v2On){ bn.hidden=true; }
-      else{
-        bn.innerHTML='<b>القاعدة اتحدّثت</b> — من جلسة 25/12 القرار بيشترط 3 أصوات وموقع جوه 5٪ من قمة 52 أسبوع. قرار الجلسة اللي تحت لسه بالمعيار القديم.';
-        bn.hidden=false;
-      }
-    }
-    if(v2On){ renderDecisionV2(v2); return; }
-    function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-    /* decision.json has no producer in this repo: the card is driven by decision-v2.json,
-       which every run writes. Until the new standard goes live on 25/12 the card states what
-       that standard produced for this session, with its date, instead of showing an older
-       card as today's decision. */
-    if(!v2){ box.hidden=true; return; }
-    var v2sess=v2.asof?String(v2.asof).slice(0,10):null;
-    var pageSess=((stj&&stj.session)||(STATE.status&&STATE.status.session))?String((stj&&stj.session)||STATE.status.session).slice(0,10):null;
-    var dn=(v2.decision||[]).slice();
-    var when=v2sess?('جلسة '+(v2sess.slice(8,10)+'/'+v2sess.slice(5,7))):'جلسة غير معروفة';
-    var stale=!!(pageSess&&v2sess&&v2sess<pageSess);
-    var dbody=dn.length?('<b>'+dn.map(function(t){return esc(t);}).join(' · ')+'</b>'):'مفيش سهم عدّى المعيار';
-    box.innerHTML='<div class="decArch">'+(stale?'أرشيف — ':'')+'قرار '+esc(when)+': '+dbody
-      +' — المعيار الجديد (3 أصوات وجوه 5٪ من قمة 52 أسبوع) بيتطبق من 25/12</div>';
-    box.hidden=false;
-    return;
-  }).catch(function(){ box.hidden=true; });
-}
-
-function renderDecisionV2(v2){
-  var box=document.getElementById('decCard'); if(!box) return;
-  var asof=esc(String(v2.asof||'').slice(0,10));
-  var cs=(v2.candidates||[]).slice();
-  var nBrk=cs.length;
-  var nNear=cs.filter(function(c){ return c.near_high_5pct; }).length;
-  var nV3=cs.filter(function(c){ return c.votes_3plus; }).length;
-  var dec=(v2.decision||[]).slice();
-  var chain='عدّوا الاختراق: '+nBrk+' سهم · جوه 5٪ من القمة: '+nNear+' · 3 أصوات أو أكتر: '+nV3+' · عدّوا الشرطين: '+dec.length;
-  var h='<div class="decH"><b>قرار اليوم</b><span class="decAsof">جلسة '+asof+'</span></div>';
-  if(!dec.length){
-    h+='<div class="decEmpty"><b>مفيش قرار للجلسة</b> — مفيش سهم عدّى الشروط. ودي نتيجة طبيعية مش عطل: القاعدة بتستنى اختراق بجفاف فوليوم، والسهم يبقى جوه 5٪ من قمة 52 أسبوع، ومعاه 3 أصوات على الأقل.</div>'+
-       '<div class="decChain">'+chain+'</div>';
-  }else{
-    var byT={}; cs.forEach(function(c){ byT[c.ticker]=c; });
-    h+=dec.map(function(t){
-      var c=byT[t]||{}, plan=(PLANS&&PLANS[t])||null, p=plan||{};
-      var nmTxt=''; try{ nmTxt=(nameOf(t)||{}).ar||''; }catch(e){}
-      var dist=(c.dist_from_52w_high_pct!=null)?(' ('+Number(c.dist_from_52w_high_pct).toFixed(1)+'٪)'):'';
-      return '<div class="decOne">'+
-        '<div class="decT"><span class="decSym">'+esc(t)+'</span><span class="decNm">'+esc(nmTxt)+'</span></div>'+
-        '<div class="decMarks"><span class="mk">الاختراق ✓</span><span class="mk">جوه 5٪ ✓'+dist+'</span><span class="mk">الأصوات ✓ ('+(c.votes!=null?c.votes:'—')+'/5)</span></div>'+
-        '<div class="decG">'+
-          '<div class="decC"><span>الدخول</span><b>'+num(p.entry)+'</b></div>'+
-          '<div class="decC"><span>الوقف</span><b class="dn">'+num(p.stop)+'</b></div>'+
-          '<div class="decC"><span>الهدف</span><b class="up">'+num(p.target)+'</b></div>'+
-        '</div>'+
-        '<div class="decM">RR <b>'+num(p.rr,1)+'</b> · وقف <b>'+num(p.stop_pct,1)+'٪</b> · هدف <b>'+num(p.target_pct,1)+'٪</b> · ATR <b>'+num(p.atr)+'</b></div>'+
-      '</div>';
-    }).join('')+'<div class="decChain">'+chain+'</div>';
-  }
-  h+='<div class="decNote">القاعدة الحالية عليها ملاحظة قوية على 15 سنة — التحقق جاري بالسجل اليومي.</div>';
-  box.innerHTML=h; box.hidden=false;
-  try{ renderUnderManagementV2(v2); }catch(e){}
-}
-function renderUnderManagementV2(v2){
-  var box=document.getElementById('umCard'); if(!box) return;
-  var cs=(v2.candidates||[]).filter(function(c){ return !c.strong; });
-  if(!cs.length){ box.hidden=true; return; }
-  cs=cs.slice().sort(function(a,b){ return (b.votes||0)-(a.votes||0)||(b.turnover||0)-(a.turnover||0); });
-  function miss(c){
-    if(!c.near_high_5pct) return 'ناقصه قرب من قمة 52 أسبوع';
-    var v=c.votes||0;
-    if(v<3){ var k=3-v; return 'ناقصه '+(k===1?'صوت':k+' أصوات'); }
-    return 'مستني تأكيد';
-  }
-  function row(c){
-    var v=c.votes||0, out=!c.near_high_5pct;
-    return '<div class="umR'+(out?' out':'')+'"><b class="umT">'+esc(c.ticker)+'</b>'+
-      '<span class="umV'+(v<3?' z':'')+'">'+v+'/'+(5)+'</span>'+
-      '<span class="umM">'+esc(miss(c))+'</span></div>';
-  }
-  var h='<div class="umH"><b>تحت الإدارة — متابعة مش قرار</b><span class="umA">جلسة '+esc(String(v2.asof||'').slice(0,10))+'</span></div>'+
-    '<div class="umS">'+cs.length+' سهم عدّوا الاختراق بجفاف الفوليوم، ومش قرار لسه — القرار محتاج جوه 5٪ من قمة 52 أسبوع و3 أصوات على الأقل.</div>'+
-    cs.map(row).join('')+
-    '<div class="blkSrc">تحت الإدارة — مش قرار</div>';
-  box.innerHTML=h; box.hidden=false;
-}
-function loadPlans(){
-  fetch('plans.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
-    if(!j||!j.tickers) return;
-    PLANS=j.tickers;
-    try{ renderTop(); }catch(e){}
-    try{ renderDecision(); }catch(e){}
-    try{ if(document.getElementById('v-top').classList.contains('on')) renderTop(); }catch(e){}
-  }).catch(function(){});
-}
-function planHTML(t){
-  if(!PLANS) return '';
-  var p=PLANS[t]; if(!p) return '';
-  if(p.suspect) return '<span class="pl sus">مفيش مستوى: '+esc(p.suspect)+'</span>';
-  var g=p.entry_gap_pct, far=(g!=null&&Math.abs(g)>15);
-  var gap='';
-  if(g!=null) gap=(g>0)?('بعيد '+g.toFixed(1)+'٪ فوق السعر'):(g<0?('السعر فوق الدخول '+Math.abs(g).toFixed(1)+'٪'):'عند السعر');
-  return '<span class="pl e">دخول '+num(p.entry)+'</span>'+
-         '<span class="pl s">وقف '+num(p.stop)+'</span>'+
-         '<span class="pl t">هدف '+num(p.target)+(p.target_label==='هدف 2R'?' · 2R':'')+'</span>'+
-         (gap?('<span class="pl g'+(far?' far':'')+'">'+gap+'</span>'):'');
-}
 function probLag(){ var P=STATE.prob||{}; var s=(STATE.status&&STATE.status.session)?String(STATE.status.session).slice(0,10):null;
   return !!(s&&P.session&&s!==String(P.session).slice(0,10)); }
 function probTag(){ var P=STATE.prob||{}; var v=String(P.version||'').replace(/^egx-prob-/,'v'); return v||'—'; }
 function probChip(r){
-  return '';   /* Sayed: no probabilities on the cards or the rows */
   var x=probOf(r.tick); if(!x) return '';
   var P=STATE.prob||{};
   var tip='P(+2% في الجلسة اللي بعدها) — موديل '+String(P.version||'—')+' · جلسة '+String(P.session||'—');
@@ -3063,7 +2755,7 @@ function probChip(r){
 function probHTML(r){
   var P=STATE.prob; if(!P) return '<div class="anNote">ملف الاحتمال لسه مش محمّل.</div>';
   var x=probOf(r.tick);
-  var sess='<div class="anNote">موديل <b>'+esc(P.version||'—')+'</b> · الجلسة: <b>'+esc(P.session)+'</b>'+(probLag()?' — الفيد بيسيب جلسة، فالرقم ده بتاع الجلسة دي، مش الجلسة المعروضة.':' · نفس الجلسة اللي على الصفحة.')+' · الهدف: +2% في الجلسة اللي بعدها.</div>';
+  var sess='<div class="anNote">موديل <b>'+esc(P.version||'—')+'</b> · الجلسة: <b>'+esc(P.session)+'</b>'+(probLag()?' — الفيد بيسيب جلسة، فالرقم ده بتاع الجلسة دي مش النهاردة.':' · نفس الجلسة اللي على الصفحة.')+' · الهدف: +2% في الجلسة اللي بعدها.</div>';
   var hi=P.lookup[P.lookup.length-1].observed_pct, lo=P.lookup[0].observed_pct;
   if(!x) return '<div class="anNote"><b>مش مقيس</b> — السهم مش في ملف الاحتمال.</div>'+sess;
   if(!x.ok){
@@ -3170,12 +2862,8 @@ function renderSessLine(){
   var k=(STATE.lastSession&&STATE.lastSession.key)?String(STATE.lastSession.key).slice(0,10):null;
   var a=(SIG&&SIG.asof)?String(SIG.asof).slice(0,10):null;
   if(!k){ el.textContent=''; return; }
-  /* the line says what the screen is actually doing: live prices are today's session, the
-     card and the readings sit on the last closed session — nothing is hidden, and the text
-     must never claim otherwise */
-  var h;
-  if(!a || a===k){ h='الصفوف والقراءات على جلسة \u2066'+fdd(k)+'\u2069'; }
-  else { h='أسعار TradingView (متأخر 15 دقيقة) لجلسة \u2066'+fdd(k)+'\u2069 \u00b7 القرار والقراءات على آخر جلسة مقفولة (\u2066'+fdd(a)+'\u2069)'; }
+  var h='الصفوف على جلسة \u2066'+fdd(k)+'\u2069';
+  if(a) h+=' \u00b7 القراءات محفوظة على جلسة \u2066'+fdd(a)+'\u2069'+(a===k?'':' \u2014 مش نفس الجلسة، فالقراءات مخفية');
   el.innerHTML=h;
 }
 function statusLineFor(j,k,now){
@@ -3197,59 +2885,9 @@ function statusLineFor(j,k,now){
     return {msg:'الجلسة شغالة \u00b7 آخر تحديث \u2066'+(t||'\u2014')+'\u2069', cls:'statusline'};
   }
   if(rec && k && rec===k){
-    return {msg:'تم تحديث جلسة \u2066'+dTag(rec)+'\u2069 \u00b7 دي البيانات اللي عليها الدور \u00b7 آخر تحديث \u2066'+(t||'\u2014')+'\u2069', cls:'statusline'};
-  }
-  if(rec && k && rec<k){
-    /* a newer live session is open and the last closed one is fully refreshed: that is the
-       normal state during the trading day, not a warning */
-    return {msg:'آخر جلسة مقفولة \u2066'+dTag(rec)+'\u2069 \u00b7 آخر تحديث ناجح \u2066'+(stDate(j.last_success_at)||'\u2014')+'\u2069 \u2066'+(s||'')+'\u2069', cls:'statusline'};
+    return {msg:'تم تحديث جلسة \u2066'+dTag(rec)+'\u2069 \u00b7 دي البيانات اللي هنشتغل عليها بكرة \u00b7 آخر تحديث \u2066'+(t||'\u2014')+'\u2069', cls:'statusline'};
   }
   return {msg:'البيانات مش محدّثة \u00b7 آخر تحديث ناجح \u2066'+(stDate(j.last_success_at)||'\u2014')+'\u2069 \u2066'+(s||'')+'\u2069', cls:'statusline warn'};
-}
-window.renderFailBar=function(st){
-  var el=document.getElementById('failBar'); if(!el) return;
-  if(!st){ el.hidden=true; el.className=''; return; }
-  function fd(x){ x=String(x||''); return x.length>=10?(x.slice(8,10)+'/'+x.slice(5,7)):x; }
-  var fr=st.freshness||{};
-  var files=fr.files||{};
-  var badFiles=[];
-  for(var n in files){ if(!Object.prototype.hasOwnProperty.call(files,n)) continue;
-    var fs=files[n]&&files[n].state; if(fs==='stale'||fs==='missing') badFiles.push(n); }
-  var dataSession=st.session?String(st.session).slice(0,10):null;
-  var expected=fr.expected?String(fr.expected).slice(0,10):(fr.calendar_expected?String(fr.calendar_expected).slice(0,10):null);
-  var staleArr=(fr.stale||[]).concat(fr.missing||[]);
-  /* the page only misleads the reader when the data it shows is behind the session the
-     calendar expects. A failed build on its own is a source problem, not a data problem. */
-  var dataBad=(fr.ok===false)||(expected&&dataSession&&dataSession!==expected)||badFiles.length>0||staleArr.length>0;
-  var pf=st.panel_freshness||null;
-  var buildFailed=!!(pf&&(pf.state==='fail'||pf.state==='error'))||st.last_attempt_status==='failed';
-  function esc(s){ return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c];}); }
-  var fail=st.last_failure||{};
-  var hasRecordedFailure=(typeof fail.summary_ar==='string'&&fail.summary_ar.trim().length>0);
-  var failReason=hasRecordedFailure?fail.summary_ar:'السبب مش مسجل في هذا التشغيل';
-  if(dataBad){
-    var h='<b>البيانات مش محدّثة</b> — المعروض جلسة '+(dataSession?fd(dataSession):'قديمة');
-    if(expected) h+=' والمطلوب جلسة '+fd(expected);
-    h+='.';
-    if(badFiles.length) h+='<br>ملفات مش محدّثة: '+badFiles.slice(0,4).join(' · ')+(badFiles.length>4?(' و'+(badFiles.length-4)+' غيرها'):'')+'.';
-    h+='<br>الأرقام اللي تحت من آخر جلسة ناجحة.';
-    if(buildFailed||hasRecordedFailure) h+='<br>سبب فشل المحاولة: '+esc(failReason);
-    el.className=''; el.innerHTML=h; el.hidden=false; return;
-  }
-  if(buildFailed){
-    el.className='calm';
-    /* never claim the shown session is the required one: say both when they differ, and
-       say nothing about sessions when they are the same. */
-    var h2='<b>آخر محاولة بناء فشلت</b>. '+esc(failReason);
-    if(dataSession&&expected&&expected!==dataSession){
-      h2+='<br>البيانات المعروضة جلسة '+fd(dataSession)+'، والمطلوبة جلسة '+fd(expected)+'.';
-    }else if(dataSession&&!expected){
-      h2+='<br>البيانات المعروضة جلسة '+fd(dataSession)+'.';
-    }
-    el.innerHTML=h2;
-    el.hidden=false; return;
-  }
-  el.hidden=true; el.className='';
 }
 function renderStatus(){
   var el=document.getElementById('statusLine'); if(!el) return;
@@ -3329,25 +2967,6 @@ function renderMO(){
     }).catch(function(){ el.style.display='none'; });
 }
 renderMO();
-/* الرأي النهائي — the first thing the page answers. The fragment is written by
-   scripts/build-verdict-page.py --fragment from final-verdict.json, so the screen keeps
-   its own styles and the page keeps only this loader. */
-(function loadFinalVerdict(){
-  var box=document.getElementById('fvCard'); if(!box) return;
-  fetch('final-verdict-fragment.html',{cache:'no-store'})
-    .then(function(r){ return r.ok?r.text():''; })
-    .then(function(h){ if(!h){ box.hidden=true; return; } box.innerHTML=h; box.hidden=false; })
-    .catch(function(){ box.hidden=true; });
-  document.addEventListener('click',function(e){
-    var b=e.target.closest?e.target.closest('#fvCard .more'):null; if(!b) return;
-    var d=b.parentNode.querySelector('.det'); if(!d) return;
-    var open=d.classList.toggle('open');
-    b.textContent=open?'إخفاء التفاصيل':'التفاصيل';
-  });
-})();
-try{ loadPlans(); }catch(e){}
-try{ renderDecision(); }catch(e){}
-try{ renderMkLine(); }catch(e){}
 try{ setTimeout(renderSessLine, 2500); setTimeout(renderSessLine, 6000); }catch(e){}
   /* The logo file is a 300 KB map of data URIs for every ticker. Rows draw a sector icon
      until it lands and the logo replaces it, so the list is not held back by it. */
@@ -3363,8 +2982,6 @@ try{ setTimeout(renderSessLine, 2500); setTimeout(renderSessLine, 6000); }catch(
   }
   function noteAsof(k,v){
     if(!v) return;
-    /* a full timestamp is a fetch time, not a session: only a plain date counts here */
-    if(String(v).length>10 && String(v).indexOf('T')>0) return;
     var d=String(v).slice(0,10);
     if(window.__egxAsof[k]===d) return;
     window.__egxAsof[k]=d;
@@ -3400,7 +3017,6 @@ try{ setTimeout(renderSessLine, 2500); setTimeout(renderSessLine, 6000); }catch(
       if(!st) return;
       var s=st.signals_asof||(st.freshness&&st.freshness.data_session)||null;
       if(s) noteAsof('screener.json',s);
-      try{ renderFailBar(st); }catch(e){}
     }).catch(function(){});
     fetch('filters.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
       if(d&&d.asof) noteAsof('filters.json',d.asof);
@@ -3744,16 +3360,12 @@ function rowHTML(r){
   var tags='';
   if(r.shares&&r.vol&&r.vol/r.shares>=0.05) tags+='<span class="tag">دوران عالي</span>';
   return '<div class="row'+(armed?' armed':'')+'" data-i="'+r.sym+'">'+
-    '<div class="r1">'+logoHTML(r)+'<span class="tkw" data-tick="'+esc(r.tick)+'" title="افتح الشارت بتاعنا"><span class="tkr">'+r.tick+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span></span>'+
+    '<div class="r1">'+logoHTML(r)+'<span class="tkw" data-tick="'+esc(r.tick)+'" title="افتح الشارت بتاعنا"><span class="tkr">'+r.tick+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span><a class="tvIco" href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.sym)+'" target="_blank" rel="noopener" title="TradingView" aria-label="TradingView">TV</a></span>'+
       '<span class="px">'+num(r.close)+'</span>'+
       chgCell(r)+
-      sparkSVG(r)+'</div>'+
+      sparkSVG(r)+gaugeHTML(r.score)+'</div>'+
     checklist(r)+
     (function(){ var c=weakBadge(r.tick)+fvgChip(r)+idxChip(r.tick)+bigMoveChip(r)+probChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
-    '<div class="rowfoot">'+gaugeHTML(r.score,r.tick)+
-      '<a class="tvLogo" href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.sym)+'" target="_blank" rel="noopener" title="افتح شارت '+esc(r.tick)+' على TradingView" aria-label="TradingView">'+
-        '<img alt="TradingView" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAJhUExURQAAABMWIhMVIhMXIhIWIhIZJBMaJBIXIhQaIxMZJBMaJRQVIhEUIhMXIhMXIhMXIhMXIhMXIhMXIhMXIhEWIRIWIhMXIhMXIhMXIhMXIhIXIhEWIRIXIhMXIhMXIhIWIRMXIhMXIhMXIhMXIhMXIhMWIhIUIhMXIhMXIhIWIREVIA8THhAUHyUoMy8yPC4yOx0gKxIXIjI1P1pcZGRnbk9SWiUpMxcbJSsvOS4yPBwgKpqcoejo6eTk5lxfZxEVISMnMYmLkN3e3/n5+v7+/vT19crLzmFkaxUZJFBTW9zc3uTl5uXm59DR0zo9R62vsv///2dpcB8jLaKkqPDw8WxvdqGjp7K0txoeKRIWIqytsWZpcG9xePv7/ODg4Tg7RDo9RuXl5vj4+V9iaQ4SHR0hK76/wnx+hRAUIIGDic3N0CYqNA0RHCwvOd/f4aWnq87P0X+Bh2JlbPn5+eLj5Dg8Rb2+wX1/hhkdKLO0uJ+hpW1wd/v7++Dh4jk8RkZJUuzt7fLz81FUXP7//5OVmr2/wh4hLK+wtImLkd/g4fT09cnKzDAzPdrb3Pz8/HZ4f6qssMnKzRQYIzM2QCQoMnN1fP39/dfY2i0wOiAkLsHCxY+RllVYX+rr7ENGTxYaJaSmqq6vsxkcJzs/SPf3+F5haISHjMrLzSgrNc/Q0n2Ahvr6+uHi4zY6QxsfKbS1uZ2fpEhLVO/v8PLy8k5RWZSWm7y9wB4iLDE1Ptzd32tudXV4ftXW2CwwOsTFyIyOk1dZYfX19enq60FETRcbJqeorKussBgcJjA0PWZob1ZZYVR/n70AAAAodFJOUwAAAAAAAAAAAAAAAAc9icjr/Mk6BjOg6eefMgVl4WUGfPX2ZjMzB+o6oeRyAAAAAWJLR0RQ425MvAAAAuFJREFUWMPtl2dXE0EUhifZlYiaQoIhIYGE6szsqKjYS1RQomLBLqBYUKPYK1bsKHbFgr333nsv6K9yw5LdwQSzs+snj++nmfvOfc6d3Zlz5gIAgMHIdTBbrLYkqFJJNrvFkcwZDaBJPN+mozNFbXJELndqAseF8zmTx5vGmh5WWrrPxIv1cz5/hpZ8CDP9Ht4AjG2zMrXlQ5jhTTQCLltT/c27yOGAz609H0JnLnC49ABSzMCiJx9CC7DrA1iBTR/ABlSf39hKAvryIfwP+IsAhGMINVlYEAiKrI+yI4DOXbpGK6+bSIbde+T37IWlZb379FXsfjSg/4CB0RokwMDgIUMLCocNLwqGV5ERI0dFzOLRYzAFGDsuhkoENH6CNJw4KbwqOJlyp0ydRgFKYwHKBFw+vXk8owJDPHOWYs6eQ2BcQOXcefJkfgjiBZS5sArFByxavESeLIWoahllLseQFUBWrFS8VavVACrz1siTtaR6HeWtD0IVACG0YWPzeNPmypotirV1G1EFEH/jdvk37qCsnbtQS0BtbIB4kHbvKSis21sUxPv2K86BcvLbXThYWyrp0OEWAIiOHBWPcj2G5NhxxTlxErd2G4WyloDIZUINp6jaTrd+naMBksiZOsU4e44wA85foAq4eIm5Any5WIlfuUrYAdeoAq7XI1YAunGTAtzCkBVA8m8r4Tt3mQHo3n2qgAdByAogDx8p0cdPCDMAPqUKePYcsQLwi5fUNXhFF6AOEHpNXYM3bwOsANTwjtrBewRZAeTDRyX26XOIGfDlK1XAt+/wz4BA4w9ZjdJuq3+WyKGyChQHAAOCrMjXIkpIwDAegFH/AkD3Q1P3U9eqD2DX/9w3Mzd8tFwOkOvUA3AnAy5HT9OVygFjoldj2yg2jukJRmDgPX6NjWOG38eJ7TNv8mVpa329HpPUPHPtst0u1vQUZ04iz0vtu6E953NY7AztfyerxZwrtf+/AEe1LKOk2jxIAAAAAElFTkSuQmCC" width="26" height="26" loading="lazy">'+
-      '</a></div>'+
     '<button class="detBtn" type="button">التفاصيل</button>'+
     '<div class="det" data-det="1"></div>'+
   '</div>';
@@ -3786,7 +3398,7 @@ function detHTML(r){
       '<div class="blk"><h3>MCDX Plus r12</h3><div class="b">'+mcdxCardLine(r)+'</div></div>'+
       '<div class="blk"><h3>LOKEN MCDX</h3><div class="b">'+lokenCardLine(r)+'</div></div>'+
       '<div class="blk"><h3>الهيكل والقوة النسبية</h3><div class="b">'+structHTML(r)+'</div></div>'+
-      '<div class="stop'+(armed?' ok':'')+'">'+(armed?'عدّى شروط الفلتر':
+      '<div class="stop'+(armed?' ok':'')+'">'+(armed?'مؤهل: عدّى كل المراحل':
         (st.held?'مستني التفعيل — الجلسة لسه بدري':
           ('وقف عند: '+st.label+(failDetail(r)?(' — '+failDetail(r)):''))))+'</div>'+
       '<div class="blk"><h3>أرقام السهم</h3><div class="b">'+cardHTML(r)+'</div></div>'+
@@ -3814,7 +3426,7 @@ function renderStageBar(){
   else if(i===3) hint='اللي عدّى السيولة ووقع في الترند. السبب اللي أسقطه مكتوب على صفه.';
   else if(i===4) hint='اللي عدّى الترند ووقع في التجهيز. السبب مكتوب على صفه.';
   else if(i===5) hint=held?'المرحلة معلّقة لحد نص الجلسة، فمفيش قايمة خروج لسه — الاختبار نفسه مش ممكن قبل كده.':'اللي عدّى التجهيز ووقع في التفعيل. السبب مكتوب على صفه.';
-  else if(i===6) hint='اللي عدّى شروط الفلتر.';
+  else if(i===6) hint='اللي عدّى كل المراحل.';
   el.className='stageBar show';
   el.innerHTML=head+(hint?('<div class="hint">'+hint+'</div>'):'');
 }
@@ -3965,8 +3577,8 @@ function renderMOTab(){
     var top=parts[0]||'';
     var inv='';
     for(var pi=1;pi<parts.length;pi++){ if(parts[pi].indexOf('نشاط المستثمرين')>=0){ inv='<div class="moh2"'+parts[pi]; break; } }
-    h+='<div class="mo">'+top+'</div>';
-    if(inv) h+='<div class="mo">'+inv+'</div>';
+    h+='<div class="mocard"><div class="mo">'+top+'</div></div>';
+    if(inv) h+='<div class="mocard"><div class="mo">'+inv+'</div></div>';
   } else {
     h+='<div class="mocard"><h3>تقرير البورصة</h3><div class="mload">بنجيب تقرير البورصة…</div></div>';
     setTimeout(function(){ var v=$('v-mo'); if((typeof MO_FULL==='string')&&MO_FULL&&v&&v.classList.contains('on')) renderMOTab(); },1600);
@@ -4021,7 +3633,7 @@ function renderMOTab(){
       '<div class="mrow"><span>القراءة</span><span class="mv '+(pct>=55?'up':(pct<35?'dn':'neu'))+'">'+(pct>=55?'يوم شراء':(pct<35?'ضعيف':'محايد'))+'</span></div>'+
       '<div class="mnote">نفس قاعدة الأرشيف: يوم شراء لما 55% أو أكتر من الأسهم المتداولة فوق متوسطها 50 يوم.</div></div>';
   } else {
-    h+='<div class="mocard"><div class="mload">مفيش داتا جلسة محمّلة.</div></div>';
+    h+='<div class="mocard"><div class="mload">مفيش داتا جلسة محمّلة لحد دلوقتي.</div></div>';
   }
   el.innerHTML=h;
   moIndices();
@@ -4035,7 +3647,7 @@ function moIndices(){
   fetch(SCAN,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)})
     .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(function(j){ STATE.moIdx=j.data||[]; paintMoIdx(host,j.data||[]); })
-    .catch(function(){ host.innerHTML='<div class="mload">مش قادر أجيب المؤشرات.</div>'; });
+    .catch(function(){ host.innerHTML='<div class="mload">مش قادر أجيب المؤشرات دلوقتي.</div>'; });
 }
 function paintMoIdx(host,data){
   if(!data||!data.length){ host.innerHTML='<div class="mload">مفيش قراءة للمؤشرات.</div>'; return; }
@@ -4080,7 +3692,7 @@ function rowChips(r){
   // one reading decides the row: the strength verdict, its count, and who agrees and who does not.
   if(!votesOn()) return '';
   var s=strengthOf(r);
-  if(!s) return '<span class="wc wcweak">مفيش سلسلة كافية</span>';
+  if(!s) return '<span class="wc">مفيش سلسلة كافية</span>';
   return '<span class="stl">مع: '+esc(s.ag.join('، ')||'مفيش')+' · ضد: '+esc(s.an.join('، ')||'مفيش')+'</span>'+
     (adxLine(r)?('<span class="stl adxl">'+esc(adxLine(r))+'</span>'):'');
 }
@@ -4102,10 +3714,10 @@ function renderChop(){
   if(!s){ el.style.display='none'; el.innerHTML=''; return; }
   var v=(s.state==='trend')?'ترند':(s.state==='mixed'?'بين الاتنين':'عرضي');
   var tools=(s.state==='trend')
-    ? 'أدوات الترند تستاهل في الجلسة دي: إيشيموكو، سوبر ترند، والاختراقات.'
+    ? 'أدوات الترند تستاهل النهاردة: إيشيموكو، سوبر ترند، والاختراقات.'
     :(s.state==='mixed'
-      ? 'أدوات الترند بتشتغل نص شغل في الجلسة دي، خد الإشارة بس لو السهم نفسه قوي.'
-      : 'أدوات الترند مش في مكانها في الجلسة دي، السوق بيتحرك في مكانه.');
+      ? 'أدوات الترند بتشتغل نص شغل النهاردة، خد الإشارة بس لو السهم نفسه قوي.'
+      : 'أدوات الترند مش في مكانها النهاردة، السوق بيتحرك في مكانه.');
   el.style.display='';
   el.innerHTML='<b>حالة السوق ('+v+'):</b> <b>'+s.in_state+'</b> من <b>'+s.names+'</b> سهم في حالة ترند صاعد '+
     '(تشوبي تحت 38 والإغلاق فوق متوسط 50) · <b>'+Number(s.share).toFixed(1)+'%</b> من الأسهم السايلة · '+
@@ -4395,7 +4007,7 @@ function renderTop(){
   var C=idxCounts();
   var nq=0,nm=0,nd=0,nn=0;
   rows.forEach(function(r){ var s=strengthOf(r); if(!s){nn++;return;} if(s.lvl==='قوي')nq++; else if(s.lvl==='متوسط')nm++; else nd++; });
-  var h='<div class="t10h"><b>أقوى الأسهم في الجلسة</b><span>مرتبة بقوة القراية · '+
+  var h='<div class="t10h"><b>أقوى الأسهم في الجلسة</b><span>مرتبة باحتمال الحركة · '+
     (rows.length? (rows.length+' سهم · قوي '+nq+' · متوسط '+nm+' · ضعيف '+nd+(nn?(' · بدون قراية '+nn):'')) : ('مفيش سهم فوق الحد '+SCORE_CUT))+'</span></div>'+
     '<div class="idxbar">'+
       '<button type="button" id="idxT" class="idxT'+(STATE.onlyIdx?' on':'')+'" aria-pressed="'+(STATE.onlyIdx?'true':'false')+'">المؤشرات بس</button>'+
@@ -4410,11 +4022,11 @@ function renderTop(){
   rows.forEach(function(r,ix){
     var chgCls=(r.chg==null)?'fl':(r.chg>0?'up':(r.chg<0?'dn':'fl'));
     rowsHTML+='<div class="t10r'+(ix<3?' top':'')+'" data-open="'+esc(r.tick)+'" data-i="'+esc(r.sym)+'" data-t="'+esc(r.tick)+'" role="button" tabindex="0">'+
-      '<div class="l1"><span class="rk">'+(ix+1)+'</span>'+logoHTML({sector:r.sector,logo:r.logo,tick:r.tick})+'<span class="tkw"><span class="tk">'+esc(r.tick)+(strengthOf(r)?'':'<i class="wdot" title="مفيش سلسلة كافية"></i>')+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span></span>'+
+      '<div class="l1"><span class="rk">'+(ix+1)+'</span>'+logoHTML({sector:r.sector,logo:r.logo,tick:r.tick})+'<span class="tkw"><span class="tk">'+esc(r.tick)+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span></span>'+
       '<span class="px">'+num(r.close)+'</span>'+
       chgCell(r)+
       '<span class="sc">'+r.score+'</span></div>'+
-      '<div class="wy">'+planHTML(r.tick)+weakBadge(r.tick)+rowChips(r)+'</div></div>';
+      '<div class="wy">'+weakBadge(r.tick)+rowChips(r)+'</div></div>';
   });
   if(rows.length) rowsHTML+='</div>';
   TOP_HTML=rowsHTML;
@@ -4424,7 +4036,6 @@ function renderTop(){
   try{ renderHot(); }catch(e){}
   }catch(e){}
 }
-var HOME_CAP=10;   /* صفوف الرئيسية — الباقي في تاب «كل الأسهم» */
 var __rlQueued=false;
 /* One repaint per frame. Every data file used to repaint the whole list the moment it
    landed: eight or nine full repaints of ~150 rows, which is the main thread's work on
@@ -4440,29 +4051,21 @@ function renderListNow(){
   if(!STATE.uni||!STATE.s1) return;   /* nothing to draw until the session record is in */
   renderStageBar();
   if(STATE.stageView!=null){ renderStageView(); return; }
-  var rows, poolN, poolAll=null;
+  var rows, poolN;
   if(STATE.onlyPass) { rows=STATE.armed.slice(); poolN=STATE.armed.length; }
   else {
     rows=STATE.uni.slice();
     if(STATE.universe!=='ALL') rows=rows.filter(inUniverse);
     rows.sort(cmpProb);
     poolN=rows.length;
-    if(STATE.view==='all'){                              // the «كل الأسهم» tab: the whole universe
-      rows=STATE.uni.slice();
-      if(STATE.universe!=='ALL') rows=rows.filter(inUniverse);
-      rows.sort(cmpProb);
-      poolN=rows.length;
-      poolAll=rows.slice();
-    }
-    else if(STATE.armed.length===0){                     // nothing armed: ranked watchlist
+    if(STATE.armed.length===0){                          // nothing armed: ranked watchlist
       var pool=STATE.uni.filter(function(r){return STATE.s1.indexOf(r)>=0;});
       if(!pool.length) pool=STATE.uni.slice();
       rows=pool;
       if(STATE.universe!=='ALL') rows=rows.filter(inUniverse);
       rows.sort(cmpProb);
-      poolN=rows.length;
-    } else { poolAll=rows.slice(); rows=rows.slice(0,400); }
-    if(!poolAll) poolAll=rows.slice();
+      rows=rows.slice(0,25);
+    } else rows=rows.slice(0,STATE.showAllList?400:80);
   }
   if(STATE.forceTick){
     var fr=null;
@@ -4496,38 +4099,20 @@ function renderListNow(){
   Array.prototype.forEach.call(document.querySelectorAll('.row.open'),function(el){
     openSyms.push(el.getAttribute('data-i'));
   });
-  /* الرئيسية بتعرض ١٠ صفوف بس؛ القايمة الكاملة بتتفتح في تاب لوحدها بنفس الصفوف ونفس الترتيب */
-  var plain=!(q||aids.length||facts.length);
-  var fullRows=null;
   var h='';
   rows.forEach(function(r){ r.armedNow=STATE.armed.indexOf(r)>=0; h+=rowHTML(r); });
   if(!h) h='<div class="err">مفيش أسهم مطابقة.</div>';
   /* كم سهم القايمة بترسمه فعلاً من كام */
   var filtered=!!(q||aids.length||facts.length);
-  if(rows.length<poolN && !fullRows && (STATE.onlyPass||STATE.armed.length>0||filtered)){
+  if(rows.length<poolN && (STATE.onlyPass||STATE.armed.length>0||filtered)){
     h+='<div class="listcap" id="listCap">'+(filtered?'مطابق ':'بترسم ')+
       '<b>'+rows.length+'</b> من <b>'+poolN+'</b> سهم'+
       (filtered?'':' — '+(STATE.showAllList?'شيل الفلاتر ترجع تاني':'<button type="button" id="capAll" class="capbtn">اعرض الكل</button>'))+'</div>';
   }
-  if(fullRows){
-    h+='<div class="listcap" id="listCap">بترسم <b>'+rows.length+'</b> من <b>'+poolN+'</b> سهم'+
-      ' — <a class="capbtn" href="#" id="capOpenAll" role="button">اعرض كل الـ'+poolN+' \u2039</a></div>';
-  }
   try{ var nhg=noHistGroup(q); if(nhg) h=h+nhg; }catch(e){}
-  try{
-    var ab=document.getElementById('allBtn');
-    if(ab){ var tot=(STATE.uni&&STATE.uni.length)?STATE.uni.length:poolN;
-      ab.textContent='كل الأسهم ('+tot+') \u2039'; ab.hidden=false; }
-  }catch(e){}
   $('list').innerHTML=h;
   var ca=document.getElementById('capAll');
   if(ca) ca.addEventListener('click',function(){ STATE.showAllList=true; renderList(); });
-  var coa=document.getElementById('capOpenAll');
-  if(coa) coa.addEventListener('click',function(e){
-    if(e&&e.preventDefault) e.preventDefault();
-    var all=''; fullRows.forEach(function(r){ r.armedNow=STATE.armed.indexOf(r)>=0; all+=rowHTML(r); });
-    viewPush('كل الأسهم: '+fullRows.length+' سهم', all);
-  });
   try{ renderAlerts(); }catch(e){} try{ renderUnscored(); }catch(e){} try{ renderQRes(); }catch(e){} try{ renderMine(); }catch(e){} try{ renderFields(); }catch(e){}
   STATE.shownRows=rows;
   openSyms.forEach(function(sym){
@@ -4538,8 +4123,8 @@ function renderListNow(){
     if(STATE.armed.length===0 && !STATE.onlyPass && STATE.uni.length){
       wn.className='watch show';
       wn.innerHTML=(STATE.held
-        ?('مفيش حكم على المؤهلين لسه (المرحلة 5 معلّقة). اللي تحت أقوى الأسهم من اللي عدّوا السيولة — متابعة، مش دخول.')
-        :'مفيش سهم عدّى مرحلة التفعيل في الجلسة دي، فالصفحة بتوريك أقوى الأسهم من اللي عدّوا السيولة، مرتبين بالسكور. الدعم والمقاومة والقوة النسبية ووقف أي مرحلة كلهم جوه «التفاصيل» بتاعة كل سهم. دي قايمة متابعة، مش توصية دخول.');
+        ?('مفيش حكم على المؤهلين لسه (المرحلة 5 معلّقة). اللي تحت <b>أقوى 25 سهم</b> من اللي عدّوا السيولة — متابعة، مش دخول.')
+        :'مفيش سهم عدّى مرحلة التفعيل في الجلسة دي، فالصفحة بتوريك <b>أقوى 25 سهم</b> من اللي عدّوا السيولة، مرتبين بالسكور. الدعم والمقاومة والقوة النسبية ووقف أي مرحلة كلهم جوه «التفاصيل» بتاعة كل سهم. دي قايمة متابعة، مش توصية دخول.');
     } else wn.className='watch';
   }
 }
@@ -4564,8 +4149,8 @@ function trendCoverageNote(){
 
 
 /* ---------- separate views: one page per tab (2026-12-22) ---------- */
-var VIEWS=['list','all','top','picks','mo','ind','va','fib'];
-var VIEW_EL={list:'v-list',all:'v-all',top:'v-top',picks:'v-picks',mo:'v-mo',ind:'v-ind',va:'v-va',fib:'v-fib'};
+var VIEWS=['list','mo','ind','va','fib'];
+var VIEW_EL={list:'v-list',mo:'v-mo',ind:'v-ind',va:'v-va',fib:'v-fib'};
 var VIEW_SCROLL={list:0,ind:0,va:0,fib:0};
 function viewFromHash(){
   var h=String(location.hash||'').replace(/^#\/?/,'').replace(/\/+$/,'').toLowerCase();
@@ -4573,9 +4158,6 @@ function viewFromHash(){
   if(h==='ind'||h==='indicators') return 'ind';
   if(h==='va'||h==='breakout') return 'va';
   if(h==='fib'||h==='fibonacci') return 'fib';
-  if(h==='all'||h==='stocks') return 'all';
-  if(h==='top'||h==='strongest') return 'top';
-  if(h==='picks'||h==='filters') return 'picks';
   return 'list';
 }
 function goView(name){
@@ -4598,6 +4180,8 @@ function applyView(name){
     else { x.classList.remove('on'); x.removeAttribute('aria-current'); }
   });
   document.documentElement.setAttribute('data-view',name);
+  var fsb=document.getElementById('fsBlock');
+  if(fsb) fsb.style.display=(name==='list'||name==='va')?'':'none';
   try{
     if(name==='mo'){
       renderMOTab();
@@ -4620,8 +4204,7 @@ function applyView(name){
       }
       fibDraw(ft||'',FIB.n||120);
     }
-    else if(name==='all'){ renderList(); }
-    else if(name==='top'){ renderTop(); }
+    else { renderList(); }
   }catch(e){}
   var y=(cur===name)?(window.scrollY||0):(VIEW_SCROLL[name]||0);
   requestAnimationFrame(function(){
@@ -4662,7 +4245,7 @@ function renderHero(f){
   var A=STATE.archiveMode;
   if(A){ main.textContent='آخر جلسة مقفولة: '+(A.label||A.date||'')+' — مؤهل '+STATE.armed.length+' سهم'; }
   else if(STATE.held){ main.textContent='مؤهل للدخول: لسه مش قابل للحكم (عدّى '+Math.round((STATE.prog?STATE.prog.f:0)*100)+'% من الجلسة)'; }
-  else { main.textContent='مؤهل للدخول: '+STATE.armed.length+' سهم'; }
+  else { main.textContent='مؤهل للدخول النهاردة: '+STATE.armed.length+' سهم'; }
   var g=STATE.regime||{}, idx=STATE.idx, parts=[];
   if(g.verdict) parts.push('<b>'+g.verdict+'</b>');
   if(idx&&idx.close!=null&&idx.sma200!=null){
@@ -4681,7 +4264,7 @@ function renderStale(){
   if(!A){ el.className='stale'; el.innerHTML=''; return; }
   var m=A.rec.market_medians||{};
   el.className='stale show';
-  el.innerHTML='<b>دي مش بيانات لايف.</b> الصفحة مش قادرة توصل لبيانات TradingView، فبتعرض '+
+  el.innerHTML='<b>دي مش بيانات لايف.</b> الصفحة مش قادرة توصل لبيانات TradingView دلوقتي، فبتعرض '+
     '<b>آخر جلسة مقفولة محفوظة: '+esc(A.label||A.date||'')+'</b> (الملف: <span class="n">'+esc(A.file||'')+'</span>). '+
     'كل الأرقام والمراحل تحت محسوبة من الجلسة دي، ومفيش أي رقم لايف مخلوط بيها.<br>'+
     'الناقص في الوضع ده: <b>سلسلة EGX30</b> مش محفوظة في ملف الجلسة، فحكم السوق فوق مبني على اتساع السوق بس، '+
@@ -4849,7 +4432,7 @@ function load(manual){
       build(archiveToScan(a.rec)); render();
       $('err').innerHTML='';
     }).catch(function(e2){
-      $('err').innerHTML='<div class="err">مش قادر أجيب بيانات TradingView ('+
+      $('err').innerHTML='<div class="err">مش قادر أجيب بيانات TradingView دلوقتي ('+
         (err&&err.message?err.message:'خطأ في الشبكة')+')، ومقدرتش أقرأ آخر جلسة محفوظة كمان ('+
         (e2&&e2.message?e2.message:'خطأ')+').</div>';
     });
@@ -5295,7 +4878,6 @@ setInterval(autoTick,30000);
 </div>
 <!-- build-marker chart-numbers 2026-12-22 -->
 <script src="./filter-picks.js"></script>
-<script src="./picks-v2.js?v=20261225-0100"></script>
 <script>
 /* The filter section is on its own tab and needs three files of its own. Mounted at idle,
    or on the first visit to the tab, whichever comes first: it no longer competes with the
@@ -5330,72 +4912,7 @@ setInterval(autoTick,30000);
   .t10r .l1 .chg.up{background:#e9f7ee;color:#0f6b2e}
   .t10r .l1 .chg.dn{background:#fbeceb;color:#a51b12}
 }
-.wdot{display:none}
-#mkLine{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:9px 12px;background:#fff;border:1px solid #e4e7ec;border-radius:12px;font-size:12px}
-#mkLine .mkN{font-weight:800;color:#243040}
-#mkLine .mkV{font-weight:800;font-variant-numeric:tabular-nums}
-#mkLine .mkC{font-weight:700;font-variant-numeric:tabular-nums}
-#mkLine .mkC.up{color:#0f6b2e}#mkLine .mkC.dn{color:#a51b12}#mkLine .mkC.neu{color:#6b7280}
-#mkLine .mkS{color:#8b95a3;font-size:11px;margin-inline-start:2px}
-#mkLine .mkB{margin-inline-start:auto;color:#12507e;font-weight:700;text-decoration:none}
-#decCard{background:#fff;border:1px solid #dbe4ee;border-radius:14px;padding:12px 13px;margin:12px 0 0}
-#decCard .decH{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-#decCard .decH b{font-size:14px;font-weight:800}
-#decCard .decAsof{font-size:11px;color:#8b95a3}
-#decCard .decT{display:flex;align-items:baseline;gap:8px;margin:6px 0 8px}
-#decCard .decSym{font-size:20px;font-weight:800;letter-spacing:.3px}
-#decCard .decNm{font-size:11.5px;color:#5b6472}
-#decCard .decG{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#decCard .decC{background:#f5f8fb;border-radius:10px;padding:7px 8px;text-align:center}
-#decCard .decC span{display:block;font-size:10.5px;color:#7b8794}
-#decCard .decC b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
-#decCard .decC b.dn{color:#a51b12}
-#decCard .decC b.up{color:#0f6b2e}
-#decCard .decM{margin-top:8px;font-size:11px;color:#4d5766}
-#decCard .decM b{font-weight:800;color:#243040}
-#decCard .decGap{background:#f2f5f9;border-radius:999px;padding:1px 7px}
-#decCard .decGap.far{background:#fff4e5;color:#8a4b00}
-#decCard .decI{margin-top:6px;font-size:10.5px;color:#7b8794;line-height:1.6}
-#decCard .decCh{margin-top:10px;padding-top:8px;border-top:1px solid #eef1f5;font-size:12px;font-weight:800}
-#decCard .decL{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-#decCard .decIt{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;background:#f5f8fb;border-radius:999px;padding:3px 8px}
-#decCard .decIt i{font-style:normal;font-size:10px;color:#7b8794}
-.pl{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:#f2f5f9;color:#33414f;white-space:nowrap}
-.pl.e{background:#eaf3ff;color:#12507e}
-.pl.s{background:#fdeeee;color:#9a2118}
-.pl.t{background:#eaf7ee;color:#0f6b2e}
-.pl.g{background:#f6f7f9;color:#6b7280;font-weight:600}
-.pl.g.far{background:#fff4e5;color:#8a4b00}
-.pl.sus{background:#f6f7f9;color:#6b7280;font-weight:600}
-/* design pass 4 — «تحديث السوق» row: 64px, price and change in two aligned columns, chips on their own line */
-@media (max-width:640px){
-  .t10rows .t10r{display:grid;grid-template-columns:14px 26px minmax(0,1fr) 62px 58px;
-    align-items:center;column-gap:8px;row-gap:0;min-height:64px;padding:3px 2px;
-    border-top:1px solid #eef1f5}
-  .t10rows .t10r:first-child{border-top:0}
-  .t10r .l1{display:contents}
-  .t10r .rk{grid-column:1;grid-row:1/3;font-size:11px;color:#98a1ae;text-align:center}
-  .t10r .lg{grid-column:2;grid-row:1/3;margin:0}
-  .t10r .tkw{display:contents}
-  .t10r .tk{grid-column:3;grid-row:1;font-size:13px;font-weight:800;direction:ltr;unicode-bidi:isolate;
-    text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
-  .t10r .tnm{grid-column:3;grid-row:2;font-size:11px;color:#4d5766;line-height:1.25;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .t10r .px{grid-column:4;grid-row:1;text-align:end;font-size:12.5px;font-weight:700;
-    font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.35}
-  .t10r .chg{grid-column:5;grid-row:1;text-align:end;font-size:11px;font-weight:700;
-    font-variant-numeric:tabular-nums;white-space:nowrap;background:none;padding:0;line-height:1.35}
-  .t10r .chg.up{color:#0f6b2e}
-  .t10r .chg.dn{color:#a51b12}
-  .t10r .sc{grid-column:4/6;grid-row:2;text-align:end;font-size:10.5px;color:#98a1ae;line-height:1.2}
-  .t10r .wy{grid-column:1/-1;grid-row:3;display:flex;flex-wrap:wrap;gap:4px;margin-top:1px;line-height:1.2}
-  .t10r .wy:empty{display:none}
-  .t10r .wy .wcweak{display:none}
-  .t10r .wdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#c3cad4;margin-inline-start:6px;vertical-align:middle}
-}
-
 </style>
-<script src="statusbar.js" defer></script>
 </body>
 </html>
 
