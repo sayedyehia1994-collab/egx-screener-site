@@ -3266,6 +3266,10 @@ function renderStatus(){
   fetch('status.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){
       noteSession(j); STATE.status=j;
+      /* the rows may already be painted by the time status.json lands, and they compare their
+         last bar against this session: repaint once so a stock that is a session behind says
+         so on its own row instead of waiting for the next interaction */
+      try{ renderList(); }catch(e){}
       var k=(STATE.lastSession&&STATE.lastSession.key)?String(STATE.lastSession.key).slice(0,10):null;
       var o=statusLineFor(j,k,Date.now());
       el.textContent=o.msg; el.className=o.cls;
@@ -4150,6 +4154,7 @@ function lastSessionOf(t){
 }
 function staleChip(t){
   var s=(STATE.status&&String(STATE.status.session||'').slice(0,10))||'';
+  if(!s && STATE.ohlc && STATE.ohlc.asof) s=String(STATE.ohlc.asof).slice(0,10);
   var d=lastSessionOf(t);
   if(!s||!d||d===s) return '';
   return '<span class="staleTag" title="آخر شمعة محسوبة للسهم ده — مش جلسة الصفحة">آخر جلسة: '+d.slice(8,10)+'/'+d.slice(5,7)+'</span>';
