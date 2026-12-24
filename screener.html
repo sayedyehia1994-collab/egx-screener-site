@@ -768,7 +768,7 @@ function loadFilters(){
     // Sayed's rule: only ممتاز / جيد جدًا / جيد are shown. The file carries a visible flag per
     // row; a file written before the flag existed still obeys the same rule through the grade.
     var VIS=['ممتاز','جيد جدًا','جيد'];
-    var visGrade=function(g){ var x=String(g||'').replace('ً','ا').replace('جدًا','جيدًا').replace('جيدًا','جيدا'); return x==='ممتاز'||x==='جيد جدا'||x==='جيد'; };
+    var visGrade=function(g){ var x=String(g||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/\s+/g,' ').trim(); return x==='ممتاز'||x==='جيد جدا'||x==='جيد'; };
     var all=d.catalogue;
     var rows=all.filter(function(r){ return (typeof r.visible==='boolean')?r.visible:visGrade(r.grade); })
                 .sort(function(x,y){ return (y.ex5||0)-(x.ex5||0); });
