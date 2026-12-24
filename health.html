@@ -137,17 +137,32 @@
       var na  = rows.filter(function(r){ return r.state === 'na'; });
       var refs = rows.filter(function(r){ return r.state === 'ref'; });
       var sum = document.getElementById('sum');
+      /* The file rows can all be on this session while names inside the panel are not:
+         status.json carries panel_freshness.stale_tickers for exactly that, and a page that
+         says «كله متسق» while 21 of 251 names stop a session earlier is the one thing that
+         makes the whole board untrustworthy. So the banner carries both numbers. */
+      var pf = (st && st.panel_freshness) || null;
+      var staleN = (pf && typeof pf.stale_tickers === 'number') ? pf.stale_tickers : null;
+      var panelN = (pf && typeof pf.panel_tickers === 'number') ? pf.panel_tickers : null;
+      var staleTail = (staleN && panelN)
+        ? (' · <b>' + staleN + ' سهم من ' + panelN + ' آخر شمعة عندهم قبل جلسة ' + d2 + '</b>')
+        : '';
       if (!session){
         sum.className = 'sum'; sum.innerHTML = 'جلسة الصفحة مش معروفة — status.json مش مقروء';
-      } else if (!bad.length && !na.length){
+      } else if (!bad.length && !na.length && !staleN){
         sum.className = 'sum ok';
         sum.innerHTML = 'كل التابات على جلسة ' + d2 + '<small>' + (rows.length - refs.length) + ' ملف بجلسة · مفيش حاجة واقفة'
           + (refs.length ? ' · ' + refs.length + ' ملف مرجعي مالوش جلسة' : '') + '</small>';
+      } else if (!bad.length && !na.length && staleN){
+        sum.className = 'sum bad';
+        sum.innerHTML = 'الملفات كلها على جلسة ' + d2 + ' — بس فيه أسهم جوّاها مش عليها'
+          + '<small>' + (rows.length - refs.length) + ' ملف بجلسة · ' + staleN + ' سهم من ' + panelN
+          + ' آخر شمعة عندهم قبل ' + d2 + ' · ' + (pf.stale_percent != null ? pf.stale_percent + '%' : '') + '</small>';
       } else {
         sum.className = 'sum bad';
         var names = bad.map(function(r){ return r.tab + ' (' + (r.session ? r.session.slice(8,10)+'/'+r.session.slice(5,7) : 'مفيش') + ')'; });
         sum.innerHTML = (bad.length ? 'تابات واقفة: ' + names.join(' · ') : 'فيه ملفات مالها تاريخ')
-          + '<small>جلسة الصفحة ' + d2 + ' · ' + bad.length + ' واقف · ' + na.length + ' من غير تاريخ</small>';
+          + '<small>جلسة الصفحة ' + d2 + ' · ' + bad.length + ' واقف · ' + na.length + ' من غير تاريخ' + (staleN ? ' · ' + staleN + ' سهم مش على الجلسة' : '') + '</small>';
       }
       document.getElementById('rows').innerHTML = rows.map(function(r){
         var sday = r.session ? (r.session.slice(8,10) + '/' + r.session.slice(5,7) + '/' + r.session.slice(0,4)) : '—';

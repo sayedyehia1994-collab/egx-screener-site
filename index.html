@@ -3760,7 +3760,7 @@ function rowHTML(r){
       chgCell(r)+
       sparkSVG(r)+'</div>'+
     checklist(r)+
-    (function(){ var c=weakBadge(r.tick)+fvgChip(r)+idxChip(r.tick)+bigMoveChip(r)+probChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
+    (function(){ var c=weakBadge(r.tick)+fvgChip(r)+idxChip(r.tick)+bigMoveChip(r)+probChip(r)+staleChip(r.tick); return c?('<div class="fchips">'+c+'</div>'):''; })()+
     '<div class="rowfoot">'+gaugeHTML(r.score,r.tick)+
       '<a class="tvLogo" href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.sym)+'" target="_blank" rel="noopener" title="افتح شارت '+esc(r.tick)+' على TradingView" aria-label="TradingView">'+
         '<img alt="TradingView" src="data:image/png;base64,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" width="26" height="26" loading="lazy">'+
@@ -4136,6 +4136,24 @@ function loadWeak(){
 }
 function weakOf(t){ var W=WEAK&&WEAK.names; return (W&&W[t])?W[t]:null; }
 function weakWhy(w){ var k=String(w||'').trim(); return WEAK_AR[k]||k; }
+/* A stock whose last computed bar is not the page's session must say so on its own row.
+   status.json reports how many are behind (panel_freshness.stale_tickers); this is the same
+   fact per name, read from ohlc.json's own date list, so the row can never look current
+   while its series stops a session earlier. Display only: nothing here changes a price,
+   a filter or which names appear. */
+function lastSessionOf(t){
+  try{
+    var o=STATE.ohlc&&STATE.ohlc.tickers&&STATE.ohlc.tickers[t]; if(!o) return null;
+    var d=o.d||o.dates||null; if(!d||!d.length) return null;
+    return String(d[d.length-1]).slice(0,10);
+  }catch(e){ return null; }
+}
+function staleChip(t){
+  var s=(STATE.status&&String(STATE.status.session||'').slice(0,10))||'';
+  var d=lastSessionOf(t);
+  if(!s||!d||d===s) return '';
+  return '<span class="staleTag" title="آخر شمعة محسوبة للسهم ده — مش جلسة الصفحة">آخر جلسة: '+d.slice(8,10)+'/'+d.slice(5,7)+'</span>';
+}
 function weakBadge(t){
   var w=weakOf(t); if(!w) return '';
   var ns=(w.sessions!=null?Number(w.sessions):null);
@@ -5405,6 +5423,7 @@ setInterval(autoTick,30000);
   .t10r .wdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#c3cad4;margin-inline-start:6px;vertical-align:middle}
 }
 
+.staleTag{display:inline-block;margin-inline-start:6px;padding:2px 7px;border-radius:999px;background:#fff4e5;border:1px solid #f0c98a;color:#8a5a00;font-size:11px;font-weight:700}
 </style>
 <script src="statusbar.js" defer></script>
 </body>
