@@ -4162,6 +4162,17 @@ function applyStatusStale(j){
     }
   }catch(e){}
 }
+/* status.json is the only source for which names are behind, and the page must have it even
+   when the status line itself is drawn by statusbar.js: this read is what fills the label. */
+try{
+  fetch('status.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
+    if(!j) return;
+    try{ noteSession(j); }catch(e){}
+    try{ applyStatusStale(j); }catch(e){}
+    try{ decorateStale(document.getElementById('fvCard')); }catch(e){}
+    try{ renderList(); }catch(e){}
+  }).catch(function(){});
+}catch(e){}
 function computeStale(j){
   try{
     var a=String((j&&j.asof)||'').slice(0,10); PANEL_ASOF=a; STALE_SET={};
