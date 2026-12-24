@@ -68,7 +68,7 @@ button.st.on .chev{color:#0051ac}
 
 /* stock icon */
 .nm{display:inline-flex;align-items:center;gap:.5em;font-size:13.5px;line-height:1.3;min-width:0}
-.lg{width:1.8em;height:1.8em;border-radius:.42em;background:#e7edf4;display:inline-flex;align-items:center;
+.lg{position:relative;width:1.8em;height:1.8em;border-radius:.42em;background:#e7edf4;display:inline-flex;align-items:center;
   justify-content:center;overflow:hidden;flex:0 0 auto;position:relative}
 .lg img{position:absolute;inset:.1em;width:calc(100% - .2em);height:calc(100% - .2em);object-fit:contain;display:block}
 .lgf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:inherit;color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em;line-height:1}
@@ -2843,11 +2843,12 @@ function renderMkLine(){
     .then(function(j){ STATE.moIdx=j.data||[]; paint(j.data||[]); })
     .catch(function(){ el.innerHTML='<span class="mkN">EGX 30</span><span class="mkV">—</span><a class="mkB" href="#/mo">التفاصيل \u2039</a>'; el.hidden=false; });
 }
-function renderUnderManagement(j){
+function renderUnderManagement(j, qualSet){
   var box=document.getElementById('umCard'); if(!box) return;
   if(!j||!j.candidates||!j.candidates.length){ box.hidden=true; return; }
   var need=2;   /* القاعدة المكتوبة في decision.json: صوتين على الأقل + إشارة في آخر ٥ جلسات */
-  var cs=j.candidates.slice().sort(function(a,b){ return (b.n||0)-(a.n||0); });
+  var cs=j.candidates.filter(function(c){ return !(qualSet&&qualSet[c.t]); })
+                   .sort(function(a,b){ return (b.n||0)-(a.n||0); });
   var asofTxt=esc(String(j.asof||'').slice(0,10));
   var ruleTxt=String(j.rule||'').replace(/[\u0660-\u0669]/g,function(d){ return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); });
 
@@ -2931,7 +2932,7 @@ function renderDecision(){
       h+='<div class="decEmpty"><b>مفيش قرار النهاردة</b> — مفيش سهم عدّى المرحلتين. مش بنعرض مرشح كأنه قرار.</div>'+
          '<div class="decChain">'+chain+'</div>';
       box.innerHTML=h; box.hidden=false;
-      try{ renderUnderManagement(j); }catch(e){}
+      try{ renderUnderManagement(j, {}); }catch(e){}
       return;
     }
     var px={};
@@ -2958,7 +2959,8 @@ function renderDecision(){
     h+='<div class="decChain">'+chain+'</div>';
     h+='<div class="decNote">القاعدة الحالية عليها ملاحظة قوية على 15 سنة — التحقق جاري بالسجل اليومي.</div>';
     box.innerHTML=h; box.hidden=false;
-    try{ renderUnderManagement(j); }catch(e){}
+    var qs={}; qual.forEach(function(t){ qs[t]=1; });
+    try{ renderUnderManagement(j, qs); }catch(e){}
   }).catch(function(){ box.hidden=true; });
 }
 function renderDecisionV2(v2){
@@ -4388,8 +4390,12 @@ function renderListNow(){
     rows.sort(cmpProb);
     poolN=rows.length;
     if(STATE.armed.length===0){                          // nothing armed: ranked watchlist
-      var pool=STATE.uni.filter(function(r){return STATE.s1.indexOf(r)>=0;});
-      if(!pool.length) pool=STATE.uni.slice();
+      var pool;
+      if(STATE.view==='all'){ pool=STATE.uni.slice(); }
+      else {
+        pool=STATE.uni.filter(function(r){return STATE.s1.indexOf(r)>=0;});
+        if(!pool.length) pool=STATE.uni.slice();
+      }
       rows=pool;
       if(STATE.universe!=='ALL') rows=rows.filter(inUniverse);
       rows.sort(cmpProb);
