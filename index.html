@@ -3695,7 +3695,7 @@ function rowChips(r){
   // one reading decides the row: the strength verdict, its count, and who agrees and who does not.
   if(!votesOn()) return '';
   var s=strengthOf(r);
-  if(!s) return '<span class="wc">مفيش سلسلة كافية</span>';
+  if(!s) return '<span class="wc wcweak">مفيش سلسلة كافية</span>';
   return '<span class="stl">مع: '+esc(s.ag.join('، ')||'مفيش')+' · ضد: '+esc(s.an.join('، ')||'مفيش')+'</span>'+
     (adxLine(r)?('<span class="stl adxl">'+esc(adxLine(r))+'</span>'):'');
 }
@@ -4025,7 +4025,7 @@ function renderTop(){
   rows.forEach(function(r,ix){
     var chgCls=(r.chg==null)?'fl':(r.chg>0?'up':(r.chg<0?'dn':'fl'));
     rowsHTML+='<div class="t10r'+(ix<3?' top':'')+'" data-open="'+esc(r.tick)+'" data-i="'+esc(r.sym)+'" data-t="'+esc(r.tick)+'" role="button" tabindex="0">'+
-      '<div class="l1"><span class="rk">'+(ix+1)+'</span>'+logoHTML({sector:r.sector,logo:r.logo,tick:r.tick})+'<span class="tkw"><span class="tk">'+esc(r.tick)+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span></span>'+
+      '<div class="l1"><span class="rk">'+(ix+1)+'</span>'+logoHTML({sector:r.sector,logo:r.logo,tick:r.tick})+'<span class="tkw"><span class="tk">'+esc(r.tick)+(strengthOf(r)?'':'<i class="wdot" title="مفيش سلسلة كافية"></i>')+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span></span>'+
       '<span class="px">'+num(r.close)+'</span>'+
       chgCell(r)+
       '<span class="sc">'+r.score+'</span></div>'+
@@ -4915,6 +4915,7 @@ setInterval(autoTick,30000);
   .t10r .l1 .chg.up{background:#e9f7ee;color:#0f6b2e}
   .t10r .l1 .chg.dn{background:#fbeceb;color:#a51b12}
 }
+.wdot{display:none}
 /* design pass 4 — «تحديث السوق» row: 64px, price and change in two aligned columns, chips on their own line */
 @media (max-width:640px){
   .t10rows .t10r{display:grid;grid-template-columns:14px 26px minmax(0,1fr) 62px 58px;
@@ -4938,6 +4939,8 @@ setInterval(autoTick,30000);
   .t10r .sc{grid-column:4/6;grid-row:2;text-align:end;font-size:10.5px;color:#98a1ae;line-height:1.2}
   .t10r .wy{grid-column:1/-1;grid-row:3;display:flex;flex-wrap:wrap;gap:4px;margin-top:1px;line-height:1.2}
   .t10r .wy:empty{display:none}
+  .t10r .wy .wcweak{display:none}
+  .t10r .wdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#c3cad4;margin-inline-start:6px;vertical-align:middle}
 }
 
 </style>
