@@ -2072,16 +2072,39 @@ function patWhyNA(r){
   if(Number(n)<300) return 'ظهر '+Number(n).toLocaleString('en-US')+' مرة في ١٩ سنة — مش كفاية';
   return 'الدلالة ضعيفة (t = '+patNum(r.t5,false)+') — مش كفاية';
 }
+var PAT_ORDER=['ممتاز','جيد جدًا','جيد','مقبول','مرفوض','مش مقاس'];
+var PAT_VCLS={'ممتاز':'v-best','جيد جدًا':'v-best','جيد':'v-good','مقبول':'v-ok','مرفوض':'v-bad','مش مقاس':'v-na'};
+function patVerdict(r){
+  var v=r.verdict;
+  if(!v||PAT_ORDER.indexOf(v)<0) return {label:'مش مقاس', cls:'v-na'};
+  return {label:v, cls:PAT_VCLS[v]};
+}
+function patNum(x,plus){
+  if(x==null||isNaN(Number(x))) return '—';
+  var n=Number(x), t=(n>0&&plus?'+':'')+n.toFixed(2);
+  return '\u2066'+t.replace('-','\u2212')+'\u2069';
+}
+function patWhyNA(r){
+  var n=r.n;
+  if(n==null||Number(n)===0) return 'مفيش حالات كافية في ١٩ سنة — مش كفاية';
+  if(Number(n)<300) return 'ظهر '+Number(n).toLocaleString('en-US')+' مرة في ١٩ سنة — مش كفاية';
+  if(r.t5==null) return 'مفيش دلالة محسوبة — مش كفاية';
+  if(Math.abs(Number(r.t5))<2) return 'الدلالة ضعيفة (t = '+patNum(r.t5,false)+') — مش كفاية';
+  return 'الدلالة مش كفاية للحكم (t = '+patNum(r.t5,false)+')';
+}
+function patEn(r){ var i=String(r.label).indexOf(' — '); return i>0?String(r.label).slice(0,i):String(r.label); }
 function patCardHTML(r){
   var v=patVerdict(r);
-  var ar=PATTERN_NAMES_AR[r.label]||null;
+  var ar=r.name_ar||PATTERN_NAMES_AR[r.label]||null;
   var side=r.side||'';
+  var fam=r.family||'';
   var h='<article class="pcard">'+
-    '<div class="ph"><b>'+esc(ar||r.label)+'</b>'+
-      (ar?'<i>'+esc(r.label)+'</i>':'<i>'+esc(r.label)+'</i>')+
+    '<div class="ph"><b>'+esc(ar||patEn(r))+'</b>'+
+      '<i>'+esc(patEn(r))+'</i>'+
       '<span class="pside '+(side==='شراء'?'buy':(side==='بيع'?'sell':'neu'))+'">'+esc(side||'حيرة')+'</span></div>'+
     '<div class="pchips"><span class="vchip '+v.cls+'">'+v.label+'</span>'+
-      '<span class="dchip '+(r.conf==='حاسم'?'dc-hard':'dc-soft')+'">'+(r.conf||'—')+'</span></div>';
+      '<span class="dchip '+(r.conf==='حاسم'?'dc-hard':'dc-soft')+'">'+(r.conf||'—')+'</span>'+
+      (fam?'<span class="fchip">'+esc(fam)+'</span>':'')+'</div>';
   h+='<div class="pnums">'+
      '<div><span>ex5</span><b>'+patNum(r.ex5,true)+'</b></div>'+
      '<div><span>t5</span><b>'+patNum(r.t5,false)+'</b></div>'+
@@ -2101,21 +2124,24 @@ function renderPatterns(){
   fetch(sessUrl('patterns.json'),{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(d){
       var rows=(d&&d.rows)||[];
-      var by={};
-      rows.forEach(function(r){ (by[r.label]=by[r.label]||[]).push(r); });
-      var html='<div class="pwrap"><h2 class="phead">النماذج</h2>'+
-        '<div class="psub">كل نمط اتقاس على ١٩ سنة — اللي عدّى واللي ما عدّاش. الترتيب داخل كل مجموعة بالـt من الأقوى للأضعف. الأرقام من patterns.json زي ما القياس طلّعها.</div>';
-      var counts={};
-      PATTERN_GROUPS.forEach(function(g){
-        var list=[];
-        g.labels.forEach(function(l){ (by[l]||[]).forEach(function(r){ list.push(r); }); });
-        if(!list.length) return;
-        list.sort(function(a,b){ var x=(a.t5==null?-1e9:a.t5), y=(b.t5==null?-1e9:b.t5); return y-x; });
-        html+='<h3 class="pgroup'+(g.sub?' psub':'')+'">'+esc(g.title)+' <span>'+list.length+'</span></h3>';
-        list.forEach(function(r){ var v=patVerdict(r); counts[v.label]=(counts[v.label]||0)+1; html+=patCardHTML(r); });
+      rows=rows.slice().sort(function(a,b){
+        var ra=PAT_ORDER.indexOf(patVerdict(a).label), rb=PAT_ORDER.indexOf(patVerdict(b).label);
+        if(ra!==rb) return ra-rb;
+        var x=(a.t5==null?-1e9:Number(a.t5)), y=(b.t5==null?-1e9:Number(b.t5));
+        return y-x;
       });
-      html+='<div class="pfoot">'+(d.rows||[]).length+' صف في الملف · '+
-        Object.keys(counts).map(function(k){ return k+' '+counts[k]; }).join(' · ')+'</div></div>';
+      var html='<div class="pwrap"><h2 class="phead">النماذج</h2>'+
+        '<div class="psub">'+rows.length+' نمط اتقاس على ١٩ سنة — مرتّبين بالحكم: ممتاز ← جيد جدًا ← جيد ← مقبول ← مرفوض ← مش مقاس، وجوه كل حكم بالـt من الأعلى للأقل. الأرقام من patterns.json زي ما القياس طلّعها.</div>';
+      var cur=null, counts={};
+      rows.forEach(function(r){
+        var v=patVerdict(r);
+        if(v.label!==cur){ cur=v.label; var n=rows.filter(function(x){return patVerdict(x).label===cur;}).length;
+          html+='<h3 class="vsec '+v.cls+'">'+v.label+' <span>'+n+'</span></h3>'; }
+        counts[v.label]=(counts[v.label]||0)+1;
+        html+=patCardHTML(r);
+      });
+      html+='<div class="pfoot">'+rows.length+' صف في الملف · '+
+        PAT_ORDER.filter(function(k){return counts[k];}).map(function(k){ return k+' '+counts[k]; }).join(' · ')+'</div></div>';
       box.innerHTML=html; box.setAttribute('data-ready','1');
     })
     .catch(function(){ box.innerHTML='<div class="pwrap"><div class="pempty">مش قادر أقرا patterns.json — حاول تاني</div></div>'; });
@@ -5646,6 +5672,10 @@ setInterval(autoTick,30000);
 .pchips{margin-top:6px;display:flex;gap:6px;align-items:center}
 .pside.neu{background:#eef1f6;color:#41506b;border-color:#cfd6e2}
 .pnote{margin-top:4px;font-size:12px;color:#6b7280}
+.fchip{margin-inline-start:auto;font-size:11px;padding:2px 8px;border-radius:99px;background:#f3f4f6;color:#4b5563;border:1px solid #e5e7eb}
+.vsec{margin:22px 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+.vsec span{font-size:12px;font-weight:400;color:#6b7280;background:#f3f4f6;border-radius:99px;padding:1px 8px}
+.vsec.v-best{color:#15803d}.vsec.v-good{color:#0f766e}.vsec.v-ok{color:#b45309}.vsec.v-bad{color:#b91c1c}.vsec.v-na{color:#4b5563}
 .dchip{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px}
 .dc-hard{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}
 .dc-soft{background:#f5f3ff;border:1px solid #ddd6fe;color:#6d28d9}
