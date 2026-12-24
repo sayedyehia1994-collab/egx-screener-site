@@ -70,7 +70,7 @@ def main(argv=None):
         'rule': 'قناة 55 + جفاف فوليوم + جوه 5% من قمة 52 أسبوع + 3 أصوات أو أكتر',
         'rule_en': 'channel-55 breakout with volume dry-up, close within 5% of the 52-week high, and >=3 of the five confirmation filters',
         'decision': decision,
-        'decision_note': ('مفيش سهم عدّى الشرطين النهاردة — القرار صفر، وده مقبول' if not decision
+        'decision_note': ('مفيش سهم عدّى الشرطين في الجلسة — القرار صفر، وده مقبول' if not decision
                           else 'القرار: %d سهم عدّوا الشرطين' % len(decision)),
         'evidence': 'ملاحظة قوية على 15 سنة بناء (2007 ← 2022-06-29): المجموعة المفلترة n=742 · كسب 5 جلسات 56.2% · وسيط العائد الزائد +1.07 · 20 جلسة +1.33. مش قاعدة مقفولة — التحقق الحقيقي بالسجل اليومي.',
         'candidates': names,
