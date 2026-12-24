@@ -2505,7 +2505,7 @@ function loadOHLC(){
   (function next(i){
     if(i>=paths.length) return;
     fetch(sessUrl(paths[i])).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(j){ STATE.ohlc=j; renderList(); renderTop();
+      .then(function(j){ STATE.ohlc=j; computeStale(j); renderList(); renderTop();
         if(STATE.view==='fib'){ try{ applyView('fib'); }catch(e){} }
         try{ viewRefresh(); }catch(e){} })
       .catch(function(){ next(i+1); });
@@ -4145,7 +4145,21 @@ function weakWhy(w){ var k=String(w||'').trim(); return WEAK_AR[k]||k; }
    fact per name, read from ohlc.json's own date list, so the row can never look current
    while its series stops a session earlier. Display only: nothing here changes a price,
    a filter or which names appear. */
+var STALE_SET={}, PANEL_ASOF='';
+function computeStale(j){
+  try{
+    var a=String((j&&j.asof)||'').slice(0,10); PANEL_ASOF=a; STALE_SET={};
+    var t=(j&&j.tickers)||{};
+    for(var k in t){
+      if(!Object.prototype.hasOwnProperty.call(t,k)) continue;
+      var d=t[k]&&t[k].d; if(!d||!d.length) continue;
+      var last=String(d[d.length-1]).slice(0,10);
+      if(a && last!==a) STALE_SET[k]=last;
+    }
+  }catch(e){}
+}
 function lastSessionOf(t){
+  if(STALE_SET[t]) return STALE_SET[t];
   try{
     var o=STATE.ohlc&&STATE.ohlc.tickers&&STATE.ohlc.tickers[t]; if(!o) return null;
     var d=o.d||o.dates||null; if(!d||!d.length) return null;
@@ -4153,8 +4167,7 @@ function lastSessionOf(t){
   }catch(e){ return null; }
 }
 function staleChip(t){
-  var s=(STATE.status&&String(STATE.status.session||'').slice(0,10))||'';
-  if(!s && STATE.ohlc && STATE.ohlc.asof) s=String(STATE.ohlc.asof).slice(0,10);
+  var s=(STATE.status&&String(STATE.status.session||'').slice(0,10))||PANEL_ASOF;
   var d=lastSessionOf(t);
   if(!s||!d||d===s) return '';
   return '<span class="staleTag" title="آخر شمعة محسوبة للسهم ده — مش جلسة الصفحة">آخر جلسة: '+d.slice(8,10)+'/'+d.slice(5,7)+'</span>';
