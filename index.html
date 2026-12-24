@@ -1001,6 +1001,7 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
 
 <div id="asofBar" hidden></div>
 <div class="view on" id="v-list">
+  <div class="decBanner" id="decBanner" hidden></div>
   <section class="decCard" id="decCard" hidden></section>
   <section class="umCard" id="umCard" hidden></section>
   <a class="allBtn" id="allBtn" href="#/all" hidden>كل الأسهم ‹</a>
@@ -1120,6 +1121,9 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
 .decEmpty{background:#fff4e5;border:1px solid #f0c48a;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.9;color:#6b3f00;margin:6px 0 0}
 .decEmpty b{color:#4a2b00}
 .decChain{font-size:11px;color:#7b8794;line-height:1.85;margin:8px 0 0}
+.decBanner{margin:12px 0 0;background:#fff4e5;border:1px solid #f0c48a;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.9;color:#6b3f00}
+.decBanner b{color:#4a2b00}
+.decNote{margin:8px 0 0;font-size:11px;color:#7b8794;line-height:1.8}
 .allBtn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin:12px 0 0;background:#0b6b3a;color:#fff;border-radius:12px;font-weight:800;font-size:14px;text-decoration:none}
 #v-top > section,#v-top > div.top10,#v-top > div.hot,#v-top > div.stages{margin:12px 0 0}
 #v-top #stateCard,#v-top .hot,#v-top #top10{background:var(--panel);border:1px solid var(--cardline);border-radius:14px;padding:12px 13px}
@@ -2882,8 +2886,19 @@ function renderUnderManagement(j){
 function renderDecision(){
   var box=document.getElementById('decCard'); if(!box) return;
   function jget(u){ return fetch(u,{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); }
-  Promise.all([jget('decision.json'), jget('filters-shortlist.json')]).then(function(a){
-    var j=a[0], fsj=a[1];
+  Promise.all([jget('decision.json'), jget('filters-shortlist.json'), jget('decision-v2.json')]).then(function(a){
+    var j=a[0], fsj=a[1], v2=a[2];
+    var v2On=!!(v2&&v2.asof&&String(v2.asof).slice(0,10)>='2026-12-25');
+    var bn=document.getElementById('decBanner');
+    if(bn){
+      if(v2On){ bn.hidden=true; }
+      else{
+        var dd=(j&&j.asof)?(String(j.asof).slice(8,10)+'/'+String(j.asof).slice(5,7)):'24/12';
+        bn.innerHTML='<b>القاعدة اتحدّثت</b> — من جلسة 25/12 القرار بيشترط 3 أصوات وموقع جوه 5٪ من قمة 52 أسبوع. قرار النهاردة ('+dd+') متسجل بالقاعدة القديمة وهيتقاس زي ما هو.';
+        bn.hidden=false;
+      }
+    }
+    if(v2On){ renderDecisionV2(v2); return; }
     if(!j){ box.hidden=true; return; }
     var asof=esc(String(j.asof||'').slice(0,10));
     /* المرحلة 1 — التركيبة الكاملة: قناة 55 + جفاف فوليوم + جوه 5% من أعلى 52 أسبوع */
@@ -2930,6 +2945,64 @@ function renderDecision(){
     box.innerHTML=h; box.hidden=false;
     try{ renderUnderManagement(j); }catch(e){}
   }).catch(function(){ box.hidden=true; });
+}
+function renderDecisionV2(v2){
+  var box=document.getElementById('decCard'); if(!box) return;
+  var asof=esc(String(v2.asof||'').slice(0,10));
+  var cs=(v2.candidates||[]).slice();
+  var nBrk=cs.length;
+  var nNear=cs.filter(function(c){ return c.near_high_5pct; }).length;
+  var nV3=cs.filter(function(c){ return c.votes_3plus; }).length;
+  var dec=(v2.decision||[]).slice();
+  var chain='عدّوا الاختراق: '+nBrk+' سهم · جوه 5٪ من القمة: '+nNear+' · 3 أصوات أو أكتر: '+nV3+' · عدّوا الشرطين: '+dec.length;
+  var h='<div class="decH"><b>قرار اليوم</b><span class="decAsof">جلسة '+asof+'</span></div>';
+  if(!dec.length){
+    h+='<div class="decEmpty"><b>مفيش قرار النهاردة</b> — مفيش سهم عدّى الشروط. ودي نتيجة طبيعية مش عطل: القاعدة بتستنى اختراق بجفاف فوليوم، والسهم يبقى جوه 5٪ من قمة 52 أسبوع، ومعاه 3 أصوات على الأقل.</div>'+
+       '<div class="decChain">'+chain+'</div>';
+  }else{
+    var byT={}; cs.forEach(function(c){ byT[c.ticker]=c; });
+    h+=dec.map(function(t){
+      var c=byT[t]||{}, plan=(PLANS&&PLANS[t])||null, p=plan||{};
+      var nmTxt=''; try{ nmTxt=(nameOf(t)||{}).ar||''; }catch(e){}
+      var dist=(c.dist_from_52w_high_pct!=null)?(' ('+Number(c.dist_from_52w_high_pct).toFixed(1)+'٪)'):'';
+      return '<div class="decOne">'+
+        '<div class="decT"><span class="decSym">'+esc(t)+'</span><span class="decNm">'+esc(nmTxt)+'</span></div>'+
+        '<div class="decMarks"><span class="mk">الاختراق ✓</span><span class="mk">جوه 5٪ ✓'+dist+'</span><span class="mk">الأصوات ✓ ('+(c.votes!=null?c.votes:'—')+'/5)</span></div>'+
+        '<div class="decG">'+
+          '<div class="decC"><span>الدخول</span><b>'+num(p.entry)+'</b></div>'+
+          '<div class="decC"><span>الوقف</span><b class="dn">'+num(p.stop)+'</b></div>'+
+          '<div class="decC"><span>الهدف</span><b class="up">'+num(p.target)+'</b></div>'+
+        '</div>'+
+        '<div class="decM">RR <b>'+num(p.rr,1)+'</b> · وقف <b>'+num(p.stop_pct,1)+'٪</b> · هدف <b>'+num(p.target_pct,1)+'٪</b> · ATR <b>'+num(p.atr)+'</b></div>'+
+      '</div>';
+    }).join('')+'<div class="decChain">'+chain+'</div>';
+  }
+  h+='<div class="decNote">القاعدة الحالية عليها ملاحظة قوية على 15 سنة — التحقق جاري بالسجل اليومي.</div>';
+  box.innerHTML=h; box.hidden=false;
+  try{ renderUnderManagementV2(v2); }catch(e){}
+}
+function renderUnderManagementV2(v2){
+  var box=document.getElementById('umCard'); if(!box) return;
+  var cs=(v2.candidates||[]).filter(function(c){ return !c.strong; });
+  if(!cs.length){ box.hidden=true; return; }
+  cs=cs.slice().sort(function(a,b){ return (b.votes||0)-(a.votes||0)||(b.turnover||0)-(a.turnover||0); });
+  function miss(c){
+    if(!c.near_high_5pct) return 'ناقصه قرب من قمة 52 أسبوع';
+    var v=c.votes||0;
+    if(v<3){ var k=3-v; return 'ناقصه '+(k===1?'صوت':k+' أصوات'); }
+    return 'مستني تأكيد';
+  }
+  function row(c){
+    var v=c.votes||0, out=!c.near_high_5pct;
+    return '<div class="umR'+(out?' out':'')+'"><b class="umT">'+esc(c.ticker)+'</b>'+
+      '<span class="umV'+(v<3?' z':'')+'">'+v+'/'+(5)+'</span>'+
+      '<span class="umM">'+esc(miss(c))+'</span></div>';
+  }
+  var h='<div class="umH"><b>تحت الإدارة</b><span class="umA">جلسة '+esc(String(v2.asof||'').slice(0,10))+'</span></div>'+
+    '<div class="umS">'+cs.length+' سهم عدّوا الاختراق بجفاف الفوليوم، ومش قرار لسه — القرار محتاج جوه 5٪ من قمة 52 أسبوع و3 أصوات على الأقل.</div>'+
+    cs.map(row).join('')+
+    '<div class="blkSrc">تحت الإدارة — مش قرار</div>';
+  box.innerHTML=h; box.hidden=false;
 }
 function loadPlans(){
   fetch('plans.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
