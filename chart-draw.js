@@ -335,7 +335,8 @@ function drawCmp(){
  var p0=B[st].c, c0=null;
  for(k=st;k<cnt;k++){ var v=cmp.by[B[k].d]; if(v!=null){ c0=v; break; } }
  if(!c0) return;
- ox.save(); ox.strokeStyle=CMPCOL; ox.lineWidth=1.7; ox.beginPath();
+ ox.save(); ox.beginPath(); ox.rect(m.x0,m.y0,Math.max(0,m.x1-m.x0),Math.max(0,m.y1-m.y0)); ox.clip();
+ ox.strokeStyle=CMPCOL; ox.lineWidth=1.7; ox.beginPath();
  var started=false, lastY=null, lastK=null;
  for(k=st;k<cnt;k++){
   var c=cmp.by[B[k].d]; if(c==null) continue;
@@ -344,6 +345,7 @@ function drawCmp(){
   lastY=y; lastK=k;
  }
  ox.stroke();
+ ox.restore();
  if(lastK!=null&&lastY!=null&&lastY>=m.y0&&lastY<=m.y1){
   var lastC=cmp.by[B[lastK].d], pct=(lastC/c0-1)*100;
   var txt=cmp.tk+' '+(pct>=0?'+':'')+pct.toFixed(2)+'%';
