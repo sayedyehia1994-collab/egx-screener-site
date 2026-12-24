@@ -2049,7 +2049,7 @@ var PATTERN_GROUPS=[
  {id:'contn', title:'استمرارية — محايدة / ثنائية الاتجاه', sub:true, labels:['Symmetrical Triangle','Diamond Top','Diamond Bottom']},
  {id:'candb', title:'شموع يابانية — انعكاسية صعودية', sub:true, labels:['Hammer','Inverted Hammer','Bullish Engulfing','Morning Star','Piercing Line','Three White Soldiers','Dragonfly Doji']},
  {id:'cands', title:'شموع يابانية — انعكاسية هبوطية', sub:true, labels:['Hanging Man','Shooting Star','Bearish Engulfing','Evening Star','Dark Cloud Cover','Three Black Crows','Gravestone Doji']},
- {id:'candn', title:'شموع يابانية — حيرة وتردد', sub:true, labels:['Spinning Top']},
+ {id:'candn', title:'شموع يابانية — حيرة وتردد', sub:true, labels:['Doji','Spinning Top']},
  {id:'harm',  title:'هارمونيك', labels:['Gartley','Butterfly','Bat','Crab','Shark','Cypher','AB=CD']}
 ];
 function patVerdict(r){
@@ -2079,7 +2079,7 @@ function patCardHTML(r){
   var h='<article class="pcard">'+
     '<div class="ph"><b>'+esc(ar||r.label)+'</b>'+
       (ar?'<i>'+esc(r.label)+'</i>':'<i>'+esc(r.label)+'</i>')+
-      '<span class="pside '+(side==='شراء'?'buy':'sell')+'">'+esc(side)+'</span></div>'+
+      '<span class="pside '+(side==='شراء'?'buy':(side==='بيع'?'sell':'neu'))+'">'+esc(side||'حيرة')+'</span></div>'+
     '<div class="pchips"><span class="vchip '+v.cls+'">'+v.label+'</span>'+
       '<span class="dchip '+(r.conf==='حاسم'?'dc-hard':'dc-soft')+'">'+(r.conf||'—')+'</span></div>';
   h+='<div class="pnums">'+
@@ -2089,9 +2089,9 @@ function patCardHTML(r){
      '<div><span>إصابة</span><b>'+(r.hit==null?'—':('\u2066'+(Number(r.hit)*100).toFixed(1)+'%\u2069'))+'</b></div>'+
      '<div><span>حالات</span><b>'+(r.n==null?'—':Number(r.n).toLocaleString('en-US'))+'</b></div>'+
      '</div>';
-  if(v.label==='مش مقاس'){
-    h+='<div class="pna">'+esc(patWhyNA(r))+'</div>';
-  }
+  if(r.why){ h+='<div class="pna">'+esc(r.why)+'</div>'; }
+  else if(v.label==='مش مقاس'){ h+='<div class="pna">'+esc(patWhyNA(r))+'</div>'; }
+  if(r.note){ h+='<div class="pnote">'+esc(r.note)+'</div>'; }
   return h+'</article>';
 }
 function renderPatterns(){
@@ -5644,6 +5644,8 @@ setInterval(autoTick,30000);
 .pside.buy{background:#e8f5ec;color:#146c2e}
 .pside.sell{background:#fdeceb;color:#a51b12}
 .pchips{margin-top:6px;display:flex;gap:6px;align-items:center}
+.pside.neu{background:#eef1f6;color:#41506b;border-color:#cfd6e2}
+.pnote{margin-top:4px;font-size:12px;color:#6b7280}
 .dchip{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px}
 .dc-hard{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}
 .dc-soft{background:#f5f3ff;border:1px solid #ddd6fe;color:#6d28d9}
