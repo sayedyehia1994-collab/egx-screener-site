@@ -552,7 +552,7 @@ FP.mountOverview=function(el,opts){
                  jget('names_ar.json'),jget('logos_local.json')])
       .then(function(a){
         var SL=a[0];
-        if(!SL){ el.innerHTML='<div class="fp"><div class="fp-err">قايمة الفلاتر (filters-shortlist.json) مش موجودة دلوقتي.</div></div>'; return; }
+        if(!SL){ el.innerHTML='<div class="fp"><div class="fp-err">قايمة الفلاتر (filters-shortlist.json) مش موجودة.</div></div>'; return; }
         var S=a[1], F=(S&&S.fields)||[], rows=(S&&S.rows)||[], enrich={}, logoids={};
         rows.forEach(function(rr){
           var o={}; for(var i=0;i<F.length;i++) o[F[i]]=rr[i];

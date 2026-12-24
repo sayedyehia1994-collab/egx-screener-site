@@ -525,33 +525,33 @@ def main():
     cards=[
       {'id':'va','name':'الاختراق مع منطقة القيمة','link':'https://www.tradingview.com/script/kIY0znXs-Volume-Profile-Fixed-Range/','builtin':False,
        'line1':'%+0.2f نقطة مئوية بعد 5 جلسات و%+0.2f بعد 20 جلسة، على عشرين سنة'%(f2(va_f['ex5']),f2(va_f['ex20'])),
-       'line2':'%s إشارة في الاختبار · النهاردة %d سهم'%(va_f['events'],len(picks(lambda v:v['va'],''))),
+       'line2':'%s إشارة في الاختبار · في الجلسة %d سهم'%(va_f['events'],len(picks(lambda v:v['va'],''))),
        'stats':{'ex5':f2(va_f['ex5']),'ex20':f2(va_f['ex20']),'events':int(va_f['events'])},
        'picks':picks(lambda v:v['va'],'الإغلاق فوق قمة 20 جلسة وفوق قمة منطقة القيمة')},
       {'id':'shockwave','name':'Shockwave [TradeIQ]','link':'https://www.tradingview.com/script/CyxUdqnp-Shockwave-TradeIQ/','builtin':False,
        'line1':'%+0.2f نقطة مئوية بعد 5 جلسات و%+0.2f بعد 20 جلسة، على عشرين سنة'%(f2(sw_f['ex5']),f2(sw_f['ex20'])),
-       'line2':'مصدر السكربت مش منشور، فالرقم فوق لتطبيقنا لقواعده المنشورة، والخط المتكيّف مقرّب بـ KAMA(10). %s إشارة على العشرين سنة · النهاردة %d سهم.'%(
+       'line2':'مصدر السكربت مش منشور، فالرقم فوق لتطبيقنا لقواعده المنشورة، والخط المتكيّف مقرّب بـ KAMA(10). %s إشارة على العشرين سنة · في الجلسة %d سهم.'%(
            sw_f['events'],len(picks(lambda v:v.get('sw'),''))),
        'stats':{'ex5':f2(sw_f['ex5']),'ex20':f2(sw_f['ex20']),'events':int(sw_f['events'])},
        'picks':picks(lambda v:v.get('sw'),'شوكة صاعدة بفوليوم، والإغلاق فوق خط الشوكة وفوق متوسط 200')},
       {'id':'ichimoku','name':'Ichimoku TK cross فوق السحابة','link':None,'builtin':True,
        'line1':'%+0.2f نقطة مئوية بعد 5 جلسات و%+0.2f بعد 20 جلسة، على عشرين سنة'%(f2(ik_f['ex5']),f2(ik_f['ex20'])),
-       'line2':'%s إشارة على العشرين سنة · النهاردة %d سهم'%(ik_f['events'],len(picks(lambda v:v.get('ik',{}).get('s')=='up' and v.get('ik',{}).get('x')=='up',''))),
+       'line2':'%s إشارة على العشرين سنة · في الجلسة %d سهم'%(ik_f['events'],len(picks(lambda v:v.get('ik',{}).get('s')=='up' and v.get('ik',{}).get('x')=='up',''))),
        'stats':{'ex5':f2(ik_f['ex5']),'ex20':f2(ik_f['ex20']),'events':int(ik_f['events'])},
        'picks':picks(lambda v:v.get('ik',{}).get('s')=='up' and v.get('ik',{}).get('x')=='up','تقاطع تينكان صاعد جديد والإغلاق فوق السحابة')},
       {'id':'div','name':'الدايفرجنس الهابط','link':'https://www.tradingview.com/script/n8AGnIZd-Divergence-for-Many-Indicators-v4/','builtin':False,
        'line1':'%+0.2f نقطة مئوية بعد 5 جلسات و%+0.2f بعد 20 جلسة، على عشرين سنة'%(f2(dv_f['ex5']),f2(dv_f['ex20'])),
-       'line2':'الفترتين سالبين · للتحذير والخروج بس، مش للشراء · النهاردة %d سهم'%len(picks(lambda v:v['div'],'')),
+       'line2':'الفترتين سالبين · للتحذير والخروج بس، مش للشراء · في الجلسة %d سهم'%len(picks(lambda v:v['div'],'')),
        'stats':{'ex5':f2(dv_f['ex5']),'ex20':f2(dv_f['ex20']),'events':int(dv_f['events'])},
        'picks':picks(lambda v:v['div'],'دايفرجنس هبوطي مؤكد على 3 مؤشرات أو أكتر')},
       {'id':'psar','name':'Parabolic SAR انقلاب لصعود','link':None,'builtin':True,
        'line1':'%+0.2f نقطة مئوية بعد 5 جلسات و%+0.2f بعد 20 جلسة، على عشرين سنة'%(f2(ps_f['ex5']),f2(ps_f['ex20'])),
-       'line2':'%s إشارة على العشرين سنة · النهاردة %d سهم'%(ps_f['events'],len(picks(lambda v:v.get('psarX'),''))),
+       'line2':'%s إشارة على العشرين سنة · في الجلسة %d سهم'%(ps_f['events'],len(picks(lambda v:v.get('psarX'),''))),
        'stats':{'ex5':f2(ps_f['ex5']),'ex20':f2(ps_f['ex20']),'events':int(ps_f['events'])},
        'picks':picks(lambda v:v.get('psarX'),'انقلاب SAR لصعود: الإغلاق فوق SAR')},
     ]
     # the three added 2026-12-22: CCI, Choppiness (market state), SuperTrend
-    cci_picks=picks(lambda v:v.get('cciX'),'CCI(20) عدّى 100 النهاردة')
+    cci_picks=picks(lambda v:v.get('cciX'),'CCI(20) عدّى 100 في الجلسة')
     st_picks=picks(lambda v:v.get('stX'),'')
     for q in st_picks:
         stv=(sig.get(q['t']) or {}).get('st') or {}
@@ -560,19 +560,19 @@ def main():
     cards+=[
       {'id':'cci','name':'زخم CCI(20) فوق 100 [دخول]','link':None,'builtin':True,
        'line1':'%+0.2f نقطة مئوية بعد 5 جلسات و%+0.2f بعد 20 جلسة، على عشرين سنة'%(f2(cc_f['ex5']),f2(cc_f['ex20'])),
-       'line2':'{:,} إشارة في الاختبار · الفترتين موجبين · t 11.6 · النهاردة {} سهم فوق 100، منهم {} عدّوه النهاردة'.format(
+       'line2':'{:,} إشارة في الاختبار · الفترتين موجبين · t 11.6 · في الجلسة {} سهم فوق 100، منهم {} عدّوه في الجلسة'.format(
            int(cc_f['events']),sum(1 for t in sig if (sig[t].get('cci') or 0)>100),len(cci_picks)),
        'stats':{'ex5':f2(cc_f['ex5']),'ex20':f2(cc_f['ex20']),'events':int(cc_f['events'])},
        'picks':cci_picks},
       {'id':'chop','name':'تشوبي بيلو 38 مع إغلاق فوق متوسط 50 [حالة سوق]','link':None,'builtin':True,
        'line1':'%+0.2f نقطة مئوية بعد 5 جلسات و%+0.2f بعد 20 جلسة، على عشرين سنة'%(f2(ch_f['ex5']),f2(ch_f['ex20'])),
-       'line2':('مش إشارة دخول لسهم، دي قراءة لحالة السوق كلها · الفترتين موجبين (%+.2f و%+.2f) · النهاردة %s'%(
+       'line2':('مش إشارة دخول لسهم، دي قراءة لحالة السوق كلها · الفترتين موجبين (%+.2f و%+.2f) · في الجلسة %s'%(
            f2(ch_f['h1_5']),f2(ch_f['h2_5']),
            ('%d من %d سهم في الحالة'%(mkt['in_state'],mkt['names'])) if mkt else 'مفيش قراءة')),
        'stats':{'ex5':f2(ch_f['ex5']),'ex20':f2(ch_f['ex20']),'events':int(ch_f['events'])},'picks':chop_picks},
       {'id':'supertrend','name':'SuperTrend(10,4) انقلاب لصعود [دخول + ستوب متحرك]','link':None,'builtin':True,
        'line1':'%+0.2f نقطة مئوية بعد 5 جلسات و%+0.2f بعد 20 جلسة، على عشرين سنة'%(f2(st_f['ex5']),f2(st_f['ex20'])),
-       'line2':'{:,} إشارة · الفترتين موجبين في الأفقين (5 و20) · المضاعف 4 مش 3، على 3 النص التاني أضعف وعلى 2 بيبقى صفر · النهاردة {} انقلاب، و{} سهم في اتجاه صاعد والستوب بتاع كل واحد على كارت السهم'.format(
+       'line2':'{:,} إشارة · الفترتين موجبين في الأفقين (5 و20) · المضاعف 4 مش 3، على 3 النص التاني أضعف وعلى 2 بيبقى صفر · في الجلسة {} انقلاب، و{} سهم في اتجاه صاعد والستوب بتاع كل واحد على كارت السهم'.format(
            int(st_f['events']),len(st_picks),sum(1 for t in sig if (sig.get(t,{}).get('st') or {}).get('d')==1)),
        'stats':{'ex5':f2(st_f['ex5']),'ex20':f2(st_f['ex20']),'events':int(st_f['events'])},'picks':st_picks},
     ]
@@ -626,7 +626,7 @@ def main():
             _h1=_HIT[cat]
             line1+=' · نسبة النجاح %.1f%% (t %.1f)%s'%(
                 _h1['hit']*100.0,_h1['t'],' · غير مؤكد' if abs(_h1['t'])<2 else '')
-        line2=('{:,} إشارة في الاختبار · الوسيط {:+.2f} نقطة · {:.0f}% من الإشارات موجبة · النهاردة {} سهم').format(
+        line2=('{:,} إشارة في الاختبار · الوسيط {:+.2f} نقطة · {:.0f}% من الإشارات موجبة · في الجلسة {} سهم').format(
             int(ev), med or 0.0, (hit or 0)*100, len(pk))
         _h=_HIT.get(cat) if (cat and not hit_line1) else None
         if _h:
