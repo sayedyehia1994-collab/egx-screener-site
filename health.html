@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حالة البيانات — فلتر البورصة المصرية</title>
+<style>
+  :root{--line:#dbe4ee;--dim:#7b8794;--ink:#1f3350;--ok:#0f6b2e;--bad:#a51b12}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f4f6f9;color:var(--ink);font:14px/1.7 system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:18px 14px 60px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--dim);font-size:12.5px;margin-bottom:14px}
+  .sum{border-radius:12px;padding:12px 14px;font-weight:800;margin:0 0 14px;color:#fff;background:var(--dim)}
+  .sum.ok{background:var(--ok)} .sum.bad{background:var(--bad)}
+  .sum small{display:block;font-weight:600;font-size:12px;opacity:.92;margin-top:3px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:9px 11px;text-align:start;border-bottom:1px solid #eef1f5;font-size:13px}
+  th{background:#f7f9fc;font-size:12px;color:#5b6472;font-weight:700}
+  tr:last-child td{border-bottom:0}
+  td.file{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#425671;direction:ltr;text-align:start}
+  td.tab{font-weight:700}
+  .st{font-weight:800;white-space:nowrap}
+  .st.ok{color:var(--ok)} .st.bad{color:var(--bad)} .st.na{color:var(--dim)}
+  .note{color:var(--dim);font-size:11.5px}
+  .foot{color:var(--dim);font-size:11.5px;margin-top:14px;line-height:1.9}
+  .spin{color:var(--dim);font-size:13px;padding:10px 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>حالة البيانات</h1>
+  <div class="sub">كل ملف بيقراه تاب على المنصة، والجلسة اللي هو عليها فعلاً. الصفحة دي بتقرا الملفات — مش بتكتب حاجة.</div>
+  <div class="sum" id="sum">بنقرا الملفات…</div>
+  <table>
+    <thead><tr><th>التاب</th><th>الملف</th><th>الجلسة</th><th>الحالة</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="4" class="spin">لحظة…</td></tr></tbody>
+  </table>
+  <div class="foot">
+    المقارنة بالجلسة اللي في <code>status.json</code>. أي ملف تاريخه أقدم = واقف. الملف اللي مالوش حقل تاريخ خالص بيتكتب «مفيش حقل تاريخ» وما بيتحسبش أخضر.
+  </div>
+</div>
+<script>
+(function(){
+  var DATE_KEYS = ['asof','session','session_date','last_bar','grades_asof','data_session','expected_session'];
+  var FILES = [
+    {tab:'الخطط',            file:'plans.json',            dateKeys:DATE_KEYS},
+    {tab:'القرار',           file:'decision-v2.json',      dateKeys:DATE_KEYS},
+    {tab:'الشارت — الفهرس',  file:'chart-data-index.json', dateKeys:DATE_KEYS},
+    {tab:'الشارت — شموع الأسهم', file:'chart-data/AALR.json', seriesOf:'chart-data-index.json'},
+    {tab:'الشارت — إضافي',   file:'chart-data-extra.json', dateKeys:DATE_KEYS},
+    {tab:'الفلاتر',          file:'filters-shortlist.json', dateKeys:DATE_KEYS},
+    {tab:'الفلاتر — كامل',   file:'filters.json',          dateKeys:DATE_KEYS},
+    {tab:'المستويات',        file:'levels.json',           dateKeys:DATE_KEYS},
+    {tab:'التوقع',           file:'probability.json',      dateKeys:DATE_KEYS},
+    {tab:'المؤشرات',         file:'mcdx.json',             dateKeys:DATE_KEYS},
+    {tab:'ملخص السوق',       file:'market_summary.json',   dateKeys:DATE_KEYS},
+    {tab:'خط المؤشر',        file:'index_series.json',     dateKeys:DATE_KEYS},
+    {tab:'الأساسيات',        file:'fundamentals.json',     dateKeys:DATE_KEYS},
+    {tab:'شموع مركّبة',      file:'charts.json',           dateKeys:DATE_KEYS},
+    {tab:'حارس الشارت',      file:'chart_guard.json',      dateKeys:DATE_KEYS},
+    {tab:'أسهم بلا تاريخ',   file:'no-history.json',       dateKeys:DATE_KEYS},
+    {tab:'داتا ضعيفة',       file:'weak-data.json',        dateKeys:DATE_KEYS},
+    {tab:'الأرشيف',          file:'archive_index.json',    dateKeys:DATE_KEYS},
+    {tab:'بيكس v2',          file:'data/picks-v2.json',    dateKeys:DATE_KEYS},
+    {tab:'الحالة',           file:'status.json',           dateKeys:DATE_KEYS},
+    {tab:'الأسماء',          file:'names_ar.json'},
+    {tab:'اللوجوهات',        file:'logos_local.json'}
+  ];
+
+  function day(x){
+    var s = String(x || '');
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+    return s ? s : null;
+  }
+  function getJSON(u){
+    return fetch(u + '?cb=' + Date.now(), {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : {__missing:r.status}; })
+      .catch(function(){ return {__missing:'net'}; });
+  }
+  function pick(doc, keys){
+    if (!doc || typeof doc !== 'object') return null;
+    for (var i = 0; i < (keys||[]).length; i++){
+      var k = keys[i];
+      if (doc[k] !== undefined && doc[k] !== null && String(doc[k]) !== '') return {key:k, val:day(doc[k])};
+    }
+    return null;
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+  getJSON('status.json').then(function(st){
+    var session = st && st.session ? day(st.session) : null;
+    var d2 = session ? (session.slice(8,10) + '/' + session.slice(5,7)) : null;
+    return Promise.all(FILES.map(function(f){
+      return getJSON(f.file).then(function(doc){
+        var row = {tab:f.tab, file:f.file, session:null, key:null, state:'na'};
+        if (doc && doc.__missing){
+          row.state = 'na';
+          row.note = doc.__missing === 'net' ? 'فشل التحميل' : ('مش موجود (' + doc.__missing + ')');
+          return row;
+        }
+        if (f.seriesOf){
+          return getJSON(f.seriesOf).then(function(ix){
+            var i = (doc && doc.i) || [];
+            var dates = (ix && ix.dates) || [];
+            var last = i.length ? dates[i[i.length-1]] : null;
+            row.session = day(last);
+            row.key = 'آخر شمعة (من ' + f.seriesOf + ')';
+            row.note = i.length + ' شمعة';
+            row.state = (session && row.session === session) ? 'ok' : 'bad';
+            return row;
+          });
+        }
+        var p = pick(doc, f.dateKeys);
+        if (!p){ row.state = 'na'; row.note = 'مفيش حقل تاريخ'; return row; }
+        row.session = p.val; row.key = p.key;
+        row.state = (session && row.session === session) ? 'ok' : 'bad';
+        return row;
+      });
+    })).then(function(rows){
+      var bad = rows.filter(function(r){ return r.state === 'bad'; });
+      var na  = rows.filter(function(r){ return r.state === 'na'; });
+      var sum = document.getElementById('sum');
+      if (!session){
+        sum.className = 'sum'; sum.innerHTML = 'جلسة الصفحة مش معروفة — status.json مش مقروء';
+      } else if (!bad.length && !na.length){
+        sum.className = 'sum ok';
+        sum.innerHTML = 'كل التابات على جلسة ' + d2 + '<small>' + rows.length + ' ملف · مفيش حاجة واقفة</small>';
+      } else {
+        sum.className = 'sum bad';
+        var names = bad.map(function(r){ return r.tab + ' (' + (r.session ? r.session.slice(8,10)+'/'+r.session.slice(5,7) : 'مفيش') + ')'; });
+        sum.innerHTML = (bad.length ? 'تابات واقفة: ' + names.join(' · ') : 'فيه ملفات مالها تاريخ')
+          + '<small>جلسة الصفحة ' + d2 + ' · ' + bad.length + ' واقف · ' + na.length + ' من غير تاريخ</small>';
+      }
+      document.getElementById('rows').innerHTML = rows.map(function(r){
+        var sday = r.session ? (r.session.slice(8,10) + '/' + r.session.slice(5,7) + '/' + r.session.slice(0,4)) : '—';
+        var st = r.state === 'ok' ? '<span class="st ok">✔ متسق</span>'
+               : r.state === 'bad' ? '<span class="st bad">✘ واقف</span>'
+               : '<span class="st na">— ' + esc(r.note || '') + '</span>';
+        return '<tr><td class="tab">' + esc(r.tab) + '</td>'
+             + '<td class="file">' + esc(r.file) + '</td>'
+             + '<td>' + esc(sday) + (r.key ? '<div class="note">' + esc(r.key) + (r.note ? ' · ' + esc(r.note) : '') + '</div>' : '') + '</td>'
+             + '<td>' + st + '</td></tr>';
+      }).join('');
+    });
+  }).catch(function(e){
+    document.getElementById('sum').className = 'sum bad';
+    document.getElementById('sum').textContent = 'مش قادر أقرا status.json: ' + e.message;
+  });
+})();
+</script>
+</body>
+</html>
