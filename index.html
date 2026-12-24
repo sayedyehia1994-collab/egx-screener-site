@@ -1056,7 +1056,7 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
 <div id="asofBar" hidden></div>
 <div class="view on" id="v-list">
   <section class="decCard" id="decCard" hidden></section>
-<section class="mo" id="mo" aria-live="polite"></section>
+<div class="mkLine" id="mkLine" hidden></div>
 
 <section class="stateCard" id="stateCard">
   <div class="hero"><div class="heroMain" id="heroMain">بنحسب…</div><div class="heroSub" id="heroSub"></div></div>
@@ -2749,6 +2749,33 @@ function cmpProb(a,b){
 /* ---------- plans.json: entry / stop / target for every ticker, measured from its own bars ---------- */
 var PLANS=null;
 /* ---------- قرار اليوم: the one name that cleared the two-vote rule ---------- */
+/* ---------- the one-line market strip that replaced the whole «نظرة على السوق» block ---------- */
+function renderMkLine(){
+  var el=document.getElementById('mkLine'); if(!el) return;
+  function paint(idx){
+    var v=(idx&&idx[0])?idx[0]:null;
+    var cl=v?v.d[1]:null, ch=v?v.d[2]:null;
+    var sess=null;
+    try{ sess=(STATE.rows&&STATE.rows.length)?(STATE.lastSession||null):null; }catch(e){}
+    el.innerHTML='<span class="mkN">EGX 30</span>'+
+      '<span class="mkV">'+(cl!=null?moNum(cl):'—')+'</span>'+
+      '<span class="mkC '+(ch>0?'up':(ch<0?'dn':'neu'))+'">'+(ch==null?'—':moPct(ch))+'</span>'+
+      (sess?('<span class="mkS">جلسة '+esc(String(sess).slice(0,10))+'</span>'):'')+
+      '<a class="mkB" href="#/mo">التفاصيل \u2039</a>';
+    el.hidden=false;
+  }
+  if(STATE.moIdx&&STATE.moIdx.length&&STATE.lastSession){ paint(STATE.moIdx); return; }
+  if(STATE.moIdx&&STATE.moIdx.length){
+    paint(STATE.moIdx);
+    var tries=0, t=setInterval(function(){ tries++; if(STATE.lastSession||tries>12){ clearInterval(t); paint(STATE.moIdx); } },1000);
+    return;
+  }
+  var body={filter:[],options:{lang:'en'},markets:['egypt'],symbols:{query:{types:[]},tickers:['EGX:EGX30']},columns:['name','close','change'],range:[0,1]};
+  fetch(SCAN,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(j){ STATE.moIdx=j.data||[]; paint(j.data||[]); })
+    .catch(function(){ el.innerHTML='<span class="mkN">EGX 30</span><span class="mkV">—</span><a class="mkB" href="#/mo">التفاصيل \u2039</a>'; el.hidden=false; });
+}
 function renderDecision(){
   var box=document.getElementById('decCard'); if(!box) return;
   fetch('decision.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
@@ -3034,6 +3061,7 @@ function renderMO(){
 renderMO();
 try{ loadPlans(); }catch(e){}
 try{ renderDecision(); }catch(e){}
+try{ renderMkLine(); }catch(e){}
 try{ setTimeout(renderSessLine, 2500); setTimeout(renderSessLine, 6000); }catch(e){}
   /* The logo file is a 300 KB map of data URIs for every ticker. Rows draw a sector icon
      until it lands and the logo replaces it, so the list is not held back by it. */
@@ -4980,6 +5008,13 @@ setInterval(autoTick,30000);
   .t10r .l1 .chg.dn{background:#fbeceb;color:#a51b12}
 }
 .wdot{display:none}
+#mkLine{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:9px 12px;background:#fff;border:1px solid #e4e7ec;border-radius:12px;font-size:12px}
+#mkLine .mkN{font-weight:800;color:#243040}
+#mkLine .mkV{font-weight:800;font-variant-numeric:tabular-nums}
+#mkLine .mkC{font-weight:700;font-variant-numeric:tabular-nums}
+#mkLine .mkC.up{color:#0f6b2e}#mkLine .mkC.dn{color:#a51b12}#mkLine .mkC.neu{color:#6b7280}
+#mkLine .mkS{color:#8b95a3;font-size:11px;margin-inline-start:2px}
+#mkLine .mkB{margin-inline-start:auto;color:#12507e;font-weight:700;text-decoration:none}
 #decCard{background:#fff;border:1px solid #dbe4ee;border-radius:14px;padding:12px 13px;margin:12px 0 0}
 #decCard .decH{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 #decCard .decH b{font-size:14px;font-weight:800}
