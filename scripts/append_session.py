@@ -92,14 +92,17 @@ def main():
 
     rows = load_panel(a.panel)
     last = {}
+    have_session = set()
     for r in rows:
         t = r['ticker']
-        if t not in last or r['date'] > last[t]['date']:
+        if r['date'] == session:
+            have_session.add(t)
+        # Keep the prior close for names still needing this session. Existing session rows
+        # must not become the reference bar for a missing ticker's append.
+        if r['date'] < session and (t not in last or r['date'] > last[t]['date']):
             last[t] = r
-    panel_max = max((r['date'] for r in rows), default='')
-    if session <= panel_max:
-        print('append-session: panel already reaches %s, nothing to append for %s' % (panel_max, session))
-        return
+    if have_session:
+        print('append-session: %d name(s) already carry %s; checking the rest' % (len(have_session), session))
 
     # per-name distribution of daily moves, for the guard on a scan-supplied bar
     hist = {}
@@ -131,6 +134,8 @@ def main():
     added, skipped, from_scan = 0, 0, 0
     no_history = []
     for tick, series in (doc.get('tickers') or {}).items():
+        if tick in have_session:
+            continue
         dates = series.get('d') or []
         if session not in dates:
             continue
@@ -153,10 +158,11 @@ def main():
         o = float(prev['close']) if prev.get('close') not in (None, '') else c
         rows.append({'ticker': tick, 'date': session, 'open': o, 'high': h, 'low': l, 'close': c, 'volume': v, 'src': 'bulletin'})
         added += 1
+        have_session.add(tick)
 
     if a.scan and os.path.exists(a.scan):
         scan = json.load(open(a.scan, encoding='utf-8')).get('names') or {}
-        covered = set(r['ticker'] for r in rows if r['date'] == session)
+        covered = set(have_session)
         for tick, bar in scan.items():
             if tick in covered:
                 continue
@@ -189,18 +195,20 @@ def main():
                          'close': c, 'volume': v, 'src': 'scan'})
             added += 1
             from_scan += 1
+            covered.add(tick)
+            have_session.add(tick)
 
-    if added < MIN_NAMES:
+    if len(have_session) < MIN_NAMES:
         die('only %d names carry a usable %s bar (minimum %d): refusing to rewrite the panel'
-            % (added, session, MIN_NAMES))
+            % (len(have_session), session, MIN_NAMES))
 
     rows.sort(key=lambda r: (r['ticker'], r['date']))
     write_panel(a.panel, rows)
     if no_history:
         print('append-session: %d name(s) left out because the panel has no history for them: %s'
               % (len(no_history), ', '.join(sorted(no_history))))
-    print('append-session: %s appended for %d names (%d from the scanner, %d skipped for an unusable or implausible bar); panel now ends %s'
-          % (session, added, from_scan, skipped, session))
+    print('append-session: %s filled %d missing names (%d from the scanner, %d skipped for an unusable or implausible bar); %d names now carry the session'
+          % (session, added, from_scan, skipped, len(have_session)))
 
 
 if __name__ == '__main__':
