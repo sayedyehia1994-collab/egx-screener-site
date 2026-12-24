@@ -1,0 +1,76 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/ MPL-2.0
+//@version=6
+indicator("Freedom SMA's", shorttitle = "Freedom SMA's", overlay = true)
+
+// --- Inputs ---
+maTypeInput = input.string("SMA", "Average type", options = ["SMA", "EMA", "WMA", "RMA", "VWMA"], tooltip = "Select the calculation used for all four daily moving averages.")
+ma25ColorInput = input.color(#4400ff, "25-day color", group = "Style", tooltip = "Line color for the 25-day moving average.")
+ma50ColorInput = input.color(#d9bb26, "50-day color", group = "Style", tooltip = "Line color for the 50-day moving average.")
+ma100ColorInput = input.color(#00bdb0, "100-day color", group = "Style", tooltip = "Line color for the 100-day moving average.")
+ma200ColorInput = input.color(#ffffff, "200-day color", group = "Style", tooltip = "Line color for the 200-day moving average.")
+
+// --- User-defined functions ---
+f_ma(float source, int length) =>
+    switch maTypeInput
+        "SMA" => ta.sma(source, length)
+        "WMA" => ta.wma(source, length)
+        "RMA" => ta.rma(source, length)
+        "VWMA" => ta.vwma(source, length)
+        => ta.ema(source, length)
+
+f_dailyData() =>
+    float average25 = f_ma(close, 25)
+    float average50 = f_ma(close, 50)
+    float average100 = f_ma(close, 100)
+    float average200 = f_ma(close, 200)
+    float prior52WeekHigh = ta.highest(high[1], 252)
+    float prior52WeekLow = ta.lowest(low[1], 252)
+    bool new52WeekHigh = not na(prior52WeekHigh) and high > prior52WeekHigh
+    bool new52WeekLow = not na(prior52WeekLow) and low < prior52WeekLow
+    [average25, average50, average100, average200, close, new52WeekHigh, new52WeekLow]
+
+f_weeklyStochastic() =>
+    float stochasticRaw = ta.stoch(close, high, low, 19)
+    float stochasticK = ta.sma(stochasticRaw, 4)
+    float stochasticD = ta.sma(stochasticK, 4)
+    bool stochasticRising = stochasticK > 32 and stochasticK > stochasticK[1] and stochasticD > stochasticD[1]
+    bool stochasticFalling = stochasticK < 80 and stochasticK < stochasticK[1] and stochasticD < stochasticD[1]
+    [stochasticRising, stochasticFalling]
+
+// --- Daily and weekly calculations ---
+[ma25, ma50, ma100, ma200, dailyClose, new52WeekHigh, new52WeekLow] = request.security(syminfo.tickerid, "D", f_dailyData(), gaps = barmerge.gaps_off, lookahead = barmerge.lookahead_off)
+[stochasticRising, stochasticFalling] = request.security(syminfo.tickerid, "W", f_weeklyStochastic(), gaps = barmerge.gaps_off, lookahead = barmerge.lookahead_off)
+bool upTrend = dailyClose > ma25 and dailyClose > ma50 and dailyClose > ma100 and dailyClose > ma200 and stochasticRising
+bool downTrend = dailyClose < ma25 and dailyClose < ma50 and dailyClose < ma100 and dailyClose < ma200 and stochasticFalling
+bool powerStock = upTrend and new52WeekHigh
+bool dogStock = downTrend and new52WeekLow
+
+varip bool powerSignalActive = false
+varip bool dogSignalActive = false
+if not upTrend
+    powerSignalActive := false
+else if new52WeekHigh
+    powerSignalActive := true
+if not downTrend
+    dogSignalActive := false
+else if new52WeekLow
+    dogSignalActive := true
+
+// --- Visuals ---
+plot(ma25, title = "25-Day MA", color = ma25ColorInput, linewidth = 1)
+plot(ma50, title = "50-Day MA", color = ma50ColorInput, linewidth = 2)
+plot(ma100, title = "100-Day MA", color = ma100ColorInput, linewidth = 3)
+plot(ma200, title = "200-Day MA", color = ma200ColorInput, linewidth = 4)
+
+var table statusTable = table.new(position.top_center, 1, 1)
+if barstate.islast
+    if powerSignalActive
+        table.cell(statusTable, 0, 0, "Power Stock", text_color = color.white, bgcolor = #268800, text_size = size.large)
+    else if dogSignalActive
+        table.cell(statusTable, 0, 0, "Dog Stock", text_color = color.white, bgcolor = #f23645, text_size = size.large)
+    else
+        table.cell(statusTable, 0, 0, "", text_color = color.new(color.white, 100), bgcolor = color.new(color.white, 100))
+
+// --- Alerts ---
+alertcondition(powerStock, title = "Power Stock: New 52-Week High", message = "{{ticker}} is above all four daily moving averages, made a new 52-week high, and stochastic is rising.")
+alertcondition(dogStock, title = "Dog Stock: New 52-Week Low", message = "{{ticker}} is below all four daily moving averages, made a new 52-week low, and stochastic is falling.")

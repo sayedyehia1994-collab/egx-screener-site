@@ -1,0 +1,39 @@
+//@version=6
+indicator("Power Bar Finder", overlay=true)
+
+// ── Inputs ────────────────────────────────────────────────
+candleMode = input.string("Regular", "Candle mode", options=["Regular", "Heikin Ashi"], tooltip="Regular: power bars are measured on the candles exactly as the chart shows them. Heikin Ashi: power bars are measured on Heikin Ashi candles, whatever chart type is on screen, so the triangles can sit on regular candles while the signal comes from Heikin Ashi.")
+grpBar = "📡 Power Bar"
+bodyLen  = input.int(50, "Average body length", minval=1, group=grpBar, tooltip="Number of bars used to calculate the average candle body (absolute distance between open and close). The trigger candle's body is compared against this average. No triangles can appear until this many bars of history exist.")
+bodyMult = input.float(3.0, "Min body vs average (x)", minval=0.0, step=0.1, group=grpBar, tooltip="Minimum size of the trigger candle's body as a multiple of the average body. 5.0 means the body must be at least 5 times the average. Higher values give fewer, stronger power bars. Set to 0 to remove the size filter.")
+
+grpTri = "🔺 Triangles"
+showTri = input.bool(true, "Show triangles", group=grpTri, tooltip="Shows or hides the triangles. A green triangle sits below a bullish power bar and a red triangle sits above a bearish power bar.")
+buyCol  = input.color(#4CAF50, "Bullish triangle color", group=grpTri, tooltip="Color of the triangle below a bullish power bar. A bullish power bar is a green candle whose body passes the body size filter.")
+sellCol = input.color(#F23645, "Bearish triangle color", group=grpTri, tooltip="Color of the triangle above a bearish power bar. A bearish power bar is a red candle whose body passes the body size filter.")
+triSize = input.string("Small", "Triangle size", options=["Tiny", "Small", "Normal", "Large", "Huge"], group=grpTri, tooltip="Size of the triangles on the chart.")
+
+// ── Power bar logic ───────────────────────────────────────
+[haO, haC] = request.security(ticker.heikinashi(syminfo.tickerid), timeframe.period, [open, close])
+o = candleMode == "Heikin Ashi" ? haO : open
+c = candleMode == "Heikin Ashi" ? haC : close
+
+body    = math.abs(c - o)
+avgBody = ta.sma(body, bodyLen)
+sizeOk  = body >= avgBody * bodyMult
+
+// Triangles are drawn on closed bars only, so they never appear and then vanish while a bar is forming
+bullBar = barstate.isconfirmed and c > o and sizeOk
+bearBar = barstate.isconfirmed and c < o and sizeOk
+
+// ── Plots ─────────────────────────────────────────────────
+plotshape(showTri and triSize == "Tiny" and bullBar,  "Bull (Tiny)",  shape.triangleup,   location.belowbar, buyCol,  size=size.tiny)
+plotshape(showTri and triSize == "Tiny" and bearBar,  "Bear (Tiny)",  shape.triangledown, location.abovebar, sellCol, size=size.tiny)
+plotshape(showTri and triSize == "Small" and bullBar, "Bull (Small)", shape.triangleup,   location.belowbar, buyCol,  size=size.small)
+plotshape(showTri and triSize == "Small" and bearBar, "Bear (Small)", shape.triangledown, location.abovebar, sellCol, size=size.small)
+plotshape(showTri and triSize == "Normal" and bullBar, "Bull (Normal)", shape.triangleup,   location.belowbar, buyCol,  size=size.normal)
+plotshape(showTri and triSize == "Normal" and bearBar, "Bear (Normal)", shape.triangledown, location.abovebar, sellCol, size=size.normal)
+plotshape(showTri and triSize == "Large" and bullBar, "Bull (Large)", shape.triangleup,   location.belowbar, buyCol,  size=size.large)
+plotshape(showTri and triSize == "Large" and bearBar, "Bear (Large)", shape.triangledown, location.abovebar, sellCol, size=size.large)
+plotshape(showTri and triSize == "Huge" and bullBar,  "Bull (Huge)",  shape.triangleup,   location.belowbar, buyCol,  size=size.huge)
+plotshape(showTri and triSize == "Huge" and bearBar,  "Bear (Huge)",  shape.triangledown, location.abovebar, sellCol, size=size.huge)
