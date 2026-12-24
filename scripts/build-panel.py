@@ -549,7 +549,7 @@ def main(argv=None):
             for rows_by_day in exchange.values():
                 closed_days.update(rows_by_day.keys())
             date_to = max(closed_days) if closed_days else None
-            filled, empty, refused_bars, filled_rec = [], [], 0, {}
+            filled, empty, refused_bars, filled_rec, spiked = [], [], 0, {}, []
             for err in noseries:
                 ticker = err.split(':', 1)[1].strip().split(' ')[0]
                 if ticker in data:
@@ -573,6 +573,25 @@ def main(argv=None):
                 if len(rows) < 60:
                     empty.append(ticker)
                     continue
+                # A single bar that jumps and is reversed by the next one is a data fault, not a
+                # market move: refresh-signals.py rejects the whole panel over one of them, so
+                # such a name is not filled at all (NCGC, SNFI, WATP carried one on 2026-01-05).
+                spike = None
+                if len(rows) >= 201:
+                    win = rows[-201:]
+                    for i in range(1, len(win) - 1):
+                        a, b, c2 = win[i - 1][4], win[i][4], win[i + 1][4]
+                        if a <= 0 or b <= 0:
+                            continue
+                        r1 = b / a - 1.0
+                        r2 = c2 / b - 1.0
+                        if abs(r1) >= 0.90 and r2 * r1 < 0 and abs(r2) >= 0.90:
+                            spike = (time.strftime('%Y-%m-%d', time.gmtime(win[i][0])),
+                                     round(r1 * 100, 1), round(r2 * 100, 1))
+                            break
+                if spike:
+                    spiked.append((ticker, spike))
+                    continue
                 data[ticker] = rows
                 filled.append(ticker)
                 filled_rec[ticker] = {
@@ -593,12 +612,17 @@ def main(argv=None):
             if empty:
                 print('mubasher fallback still empty: ' + ', '.join(sorted(empty)[:12])
                       + (' ...' if len(empty) > 12 else ''))
+            if spiked:
+                print('mubasher fallback refused a spiked series: '
+                      + ', '.join('%s@%s' % (t, sp[0]) for t, sp in spiked[:6]))
             try:
                 with open(args.mubasher_out, 'w', encoding='utf-8') as fh:
                     json.dump({'schema': 'mubasher-fallback-v1',
                                'generated_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
                                'closed_session': date_to,
                                'filled': filled_rec,
+                               'refused_spike': {t: {'date': sp[0], 'move_pct': sp[1], 'reverse_pct': sp[2]}
+                                                 for t, sp in spiked},
                                'still_empty': sorted(empty)}, fh, indent=1, ensure_ascii=False)
             except Exception as exc:
                 print('mubasher fallback: ledger not written (%s)' % exc)
