@@ -4169,6 +4169,13 @@ try{
     if(!j) return;
     try{ noteSession(j); }catch(e){}
     try{ applyStatusStale(j); }catch(e){}
+    try{
+      var pf=j.panel_freshness||{}, m={};
+      var ns=pf.stale_names||[];
+      for(var i=0;i<ns.length;i++){ if(ns[i]&&ns[i].t) m[String(ns[i].t)]=String(ns[i].d||'').slice(0,10); }
+      window.__staleMap=m;
+      window.__panelAsof=String(pf.expected_session||j.session||'').slice(0,10);
+    }catch(e){}
     try{ decorateStale(document.getElementById('fvCard')); }catch(e){}
     try{ renderList(); }catch(e){}
   }).catch(function(){});
@@ -4194,8 +4201,8 @@ function lastSessionOf(t){
   }catch(e){ return null; }
 }
 function staleLineFor(t){
-  var s=(STATE.status&&String(STATE.status.session||'').slice(0,10))||PANEL_ASOF;
-  var d=lastSessionOf(t);
+  var s=(STATE.status&&String(STATE.status.session||'').slice(0,10))||PANEL_ASOF||window.__panelAsof||'';
+  var d=lastSessionOf(t)||(window.__staleMap&&window.__staleMap[t])||null;
   if(!s||!d||d===s) return '';
   return 'آخر جلسة: '+d.slice(8,10)+'/'+d.slice(5,7);
 }
@@ -4220,8 +4227,8 @@ function decorateStale(root){
   }
 }
 function staleChip(t){
-  var s=(STATE.status&&String(STATE.status.session||'').slice(0,10))||PANEL_ASOF;
-  var d=lastSessionOf(t);
+  var s=(STATE.status&&String(STATE.status.session||'').slice(0,10))||PANEL_ASOF||window.__panelAsof||'';
+  var d=lastSessionOf(t)||(window.__staleMap&&window.__staleMap[t])||null;
   if(!s||!d||d===s) return '';
   return '<span class="staleTag" title="آخر شمعة محسوبة للسهم ده — مش جلسة الصفحة">آخر جلسة: '+d.slice(8,10)+'/'+d.slice(5,7)+'</span>';
 }
