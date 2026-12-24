@@ -92,8 +92,13 @@ def main():
         except Exception:
             indicators = None
         session = str(signal.get('asof') or '')[:10]
-        scan_session = str(screener.get('session_date') or '')[:10]
+        # the session the tape covers is its own field; asof is only when the scan ran and
+        # can land on the next calendar day (a 05:30 Cairo run stamped after midnight), so it
+        # is a fallback for old tapes and never the primary source
+        scan_session = str(screener.get('session') or screener.get('session_date') or '')[:10]
         asof = str(screener.get('asof') or '')
+        if not scan_session and len(asof) >= 10 and asof[4:5] == '-' and asof[7:8] == '-':
+            scan_session = asof[:10]
         result.update({'session': session or None, 'expected_session': session or scan_session or None,
                        'screener_asof': asof or None, 'scan_session': scan_session or None})
         idx = json.loads((root / 'archive_index.json').read_text(encoding='utf-8'))
@@ -122,8 +127,6 @@ def main():
             raise ValueError('signals or screener scan has no session date')
         if session != scan_session:
             raise ValueError('screener scan session %s does not match signals session %s' % (scan_session, session))
-        if asof[:10] != session:
-            raise ValueError('screener asof date %s does not match session %s' % (asof[:10], session))
         if session == now.date().isoformat() and now.hour * 60 + now.minute < 14 * 60 + 30:
             raise ValueError('Cairo market has not closed; refusing a partial-session archive')
 
