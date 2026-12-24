@@ -2952,6 +2952,7 @@ function renderDecision(){
       }
     }
     if(v2On){ renderDecisionV2(v2); return; }
+    function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
     /* decision.json has no producer in this repo: the card is driven by decision-v2.json,
        which every run writes. Until the new standard goes live on 25/12 the card states what
        that standard produced for this session, with its date, instead of showing an older
