@@ -691,7 +691,7 @@ function drawChart(){
     var lb=B[vi], pv=B[vi-1]||lb, lch=lb.c-pv.c, lchp=pv.c?lch/pv.c*100:0;
     el('legOHLC').innerHTML='O '+f2(lb.o)+' &nbsp;H '+f2(lb.h)+' &nbsp;L '+f2(lb.l)+' &nbsp;C <span style="color:'+(lb.c>=lb.o?'#26a69a':'#ef5350')+'">'+f2(lb.c)+'</span>'+
       ' &nbsp;<span style="color:'+(lch>=0?'#26a69a':'#ef5350')+'">'+(lch>=0?'+':'')+f2(lch)+' ('+(lchp>=0?'+':'')+lchp.toFixed(2)+'%)</span>'+
-      ' &nbsp;<span class="dt" style="color:#787b86">'+dAr(lb.d)+'</span>';
+      ' &nbsp;<span class="dt" dir="rtl" style="color:#787b86">'+dAr(lb.d)+'</span>';
   }
   var li=el('legInd2');
   if(li){
