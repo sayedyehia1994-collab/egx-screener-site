@@ -20,6 +20,11 @@ st.textContent=
 '.dstat{padding:3px 9px 5px;font-size:11px;color:#787b86;border-bottom:1px solid var(--tv-line);background:#181c25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;min-height:18px}'+
 '.dstat b{color:#d1d4dc;font-weight:700}'+
 '#dov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;touch-action:none}'+
+'.dfib{display:flex;gap:6px;align-items:center;padding:5px 9px;background:#1b1f29;border-bottom:1px solid var(--tv-line);overflow-x:auto;font-size:11px;color:#b2b5be;scrollbar-width:none}'+
+'.dfib[hidden]{display:none}'+
+'.dfib::-webkit-scrollbar{display:none}'+
+'.dfib .dlab{flex:0 0 auto;color:#787b86}'+
+'.dfib input{flex:0 0 auto;font-family:inherit;font-size:11px;background:#131722;color:#d1d4dc;border:1px solid #2a2e39;border-radius:5px;padding:3px 6px;width:180px;direction:ltr;text-align:left}'+
 '.cwrap .leg{z-index:2}';
 document.head.appendChild(st);
 
@@ -32,7 +37,8 @@ var TOOLS=[
  {k:'vl',ar:'رأسي',ic:'M8 2.5v11'},
  {k:'ray',ar:'شعاع',ic:'M3 12.5 13 4M9.5 3.5 13.5 3.5 13.5 7.5'},
  {k:'ext',ar:'ممتد',ic:'M2 13 14 3M2 3l1.5 1.5M2 3l1.5-1.5M14 13l-1.5-1.5M14 13l-1.5 1.5'},
- {k:'ch',ar:'قناة',ic:'M2.5 6.5 13.5 3.5M2.5 12 13.5 9'}
+ {k:'ch',ar:'قناة',ic:'M2.5 6.5 13.5 3.5M2.5 12 13.5 9'},
+ {k:'fib',ar:'فيب',ic:'M2.5 13 13.5 3.5M2.5 8h11M2.5 10.6h11M2.5 6h11'}
 ];
 var bar=document.createElement('div');
 bar.className='dbar'; bar.id='dbar';
@@ -53,8 +59,13 @@ bar.innerHTML=TOOLS.map(function(t){return btn(t.k,t.ar,t.ic);}).join('')+
  btn('redo','إعادة','M10 4l3.5 3.5L10 11M13.5 7.5h-7A3.5 3.5 0 0 0 3 11v1.5');
 var tvbar=document.querySelector('.tvbar');
 var stat=document.createElement('div'); stat.className='dstat'; stat.id='dHint'; stat.textContent='مفيش أداة';
-if(tvbar&&tvbar.parentNode){ tvbar.parentNode.insertBefore(stat,tvbar.nextSibling); tvbar.parentNode.insertBefore(bar,tvbar.nextSibling); }
-else { wrap.parentNode.insertBefore(stat,wrap); wrap.parentNode.insertBefore(bar,wrap); }
+var fibBox=document.createElement('div'); fibBox.className='dfib'; fibBox.id='dfib'; fibBox.hidden=true;
+fibBox.innerHTML='<span class="dlab">ارتداد</span><input id="dfibR" inputmode="decimal" value="0, 23.6, 38.2, 50, 61.8, 78.6, 100" aria-label="مستويات الارتداد">'+
+ '<span class="dlab">امتداد</span><input id="dfibE" inputmode="decimal" value="127.2, 161.8" aria-label="مستويات الامتداد">'+
+ '<button class="db" id="dfibOk" type="button">تم</button>'+
+ '<button class="db" id="dfibReset" type="button">أرقام صفحة الفيب</button>';
+if(tvbar&&tvbar.parentNode){ tvbar.parentNode.insertBefore(fibBox,tvbar.nextSibling); tvbar.parentNode.insertBefore(stat,tvbar.nextSibling); tvbar.parentNode.insertBefore(bar,tvbar.nextSibling); }
+else { wrap.parentNode.insertBefore(fibBox,wrap); wrap.parentNode.insertBefore(stat,wrap); wrap.parentNode.insertBefore(bar,wrap); }
 
 /* ---------- overlay canvas ---------- */
 var oc=document.createElement('canvas'); oc.id='dov'; oc.setAttribute('aria-hidden','true');
@@ -149,6 +160,11 @@ function chanPts(d){
  return {base:e1, par:e2, A:A, B:B, C:C};
 }
 
+/* ---------- fibonacci (نفس أرقام صفحة الفيب) ---------- */
+var FIB_R=[0,23.6,38.2,50,61.8,78.6,100], FIB_E=[127.2,161.8];
+function fibVal(p0,p1,pc){ return (pc<=100)?(p0+(p1-p0)*(pc/100)):(p0+(p0-p1)*((pc-100)/100)); }
+function fibLv(d){ return {r:(d&&d.lv&&d.lv.r&&d.lv.r.length)?d.lv.r:FIB_R, e:(d&&d.lv&&d.lv.e)?d.lv.e:FIB_E}; }
+
 /* ---------- paint ---------- */
 function fit(){
  var dpr=cv.width/Math.max(1,cv.clientWidth);
@@ -176,10 +192,10 @@ function drawOne(d,color){
  if(!m||!p||!p.length) return;
  color=color||d.c||COL;
  if(d.type==='hl'){
-  var y=yOf(p[0].p); seg({x:m.x0,y:y},{x:m.x1,y:y},color); tag(m.x1+2,y-7,fmtP(p[0].p),color); return;
+  var y=yOf(p[0].p); seg({x:m.x0,y:y},{x:m.x1,y:y},color); if(y>=m.y0&&y<=m.y1) tag(m.x1+2,y-7,fmtP(p[0].p),color); return;
  }
  if(d.type==='hr'){
-  A=pxOf(p[0]); seg({x:A.x,y:A.y},{x:m.x1,y:A.y},color); tag(m.x1+2,A.y-7,fmtP(p[0].p),color); return;
+  A=pxOf(p[0]); seg({x:A.x,y:A.y},{x:m.x1,y:A.y},color); if(A.y>=m.y0&&A.y<=m.y1) tag(m.x1+2,A.y-7,fmtP(p[0].p),color); return;
  }
  if(d.type==='vl'){
   var x=xOf(idxOfDate(p[0].t)); seg({x:x,y:m.y0},{x:x,y:m.vy1},color); return;
@@ -189,6 +205,27 @@ function drawOne(d,color){
  if(d.type==='tl'){ seg(A,B,color); return; }
  if(d.type==='ray'){ e=lineToEdge(A,B,true); seg({x:e[0],y:e[1]},{x:e[2],y:e[3]},color); return; }
  if(d.type==='ext'){ e=lineToEdge(A,B,false); seg({x:e[0],y:e[1]},{x:e[2],y:e[3]},color); return; }
+ if(d.type==='fib'){
+  var lv=fibLv(d), xa=Math.min(A.x,B.x), xb=Math.max(A.x,B.x), p0=p[0].p, p1=p[1].p, rows=[], li, r0, v0, y0p;
+  for(li=0;li<lv.r.length;li++) rows.push({pc:lv.r[li],ext:false});
+  for(li=0;li<lv.e.length;li++) rows.push({pc:lv.e[li],ext:true});
+  ox.save(); ox.beginPath(); ox.rect(m.x0,m.y0,Math.max(0,m.x1-m.x0),Math.max(0,m.y1-m.y0)); ox.clip();
+  seg(A,B,'#787b86',1,[3,3]);
+  for(li=0;li<rows.length;li++){ r0=rows[li]; v0=fibVal(p0,p1,r0.pc); y0p=yOf(v0);
+   seg({x:xa,y:y0p},{x:xb,y:y0p},color,(r0.pc===0||r0.pc===100)?1.6:1,r0.ext?[5,3]:[]); }
+  ox.restore();
+  ox.save(); ox.font='10px system-ui,sans-serif'; ox.textAlign='left';
+  for(li=0;li<rows.length;li++){ r0=rows[li]; v0=fibVal(p0,p1,r0.pc); y0p=yOf(v0);
+   if(y0p<m.y0+9||y0p>m.y1-5) continue;
+   var txt=r0.pc+'%  '+fmtP(v0), tw=ox.measureText(txt).width+6;
+   var tx=(xb+tw+4<m.x1)?(xb+4):(xa-tw-4);
+   if(tx<m.x0) tx=m.x0+2;
+   ox.fillStyle=color; ox.globalAlpha=.92; ox.fillRect(tx-2,y0p-7.5,tw,14); ox.globalAlpha=1;
+   ox.fillStyle='#fff'; ox.fillText(txt,tx+1,y0p+3);
+  }
+  ox.restore();
+  return;
+ }
  if(d.type==='ch'){
   if(!p[2]){ seg(A,B,color); return; }
   var c=chanPts(d);
@@ -203,9 +240,39 @@ function handles(d){
  for(i=0;i<d.pts.length;i++){ q=pxOf(d.pts[i]); out.push(q); }
  return out;
 }
+function curFib(){
+ var i; if(!sel) return null;
+ for(i=0;i<list.length;i++) if(list[i].id===sel&&list[i].type==='fib') return list[i];
+ return null;
+}
+function parseLv(t){
+ var out=(t||'').split(/[^0-9.\-]+/).map(function(x){return parseFloat(x);}).filter(function(x){return isFinite(x);});
+ out.sort(function(a,b){return a-b;});
+ return out.slice(0,12);
+}
+function syncFib(){
+ var d=curFib();
+ if(!d){ fibBox.hidden=true; return; }
+ if(!fibBox.hidden) return;
+ var lv=fibLv(d);
+ document.getElementById('dfibR').value=lv.r.join(', ');
+ document.getElementById('dfibE').value=lv.e.join(', ');
+ fibBox.hidden=false;
+}
+document.getElementById('dfibOk').addEventListener('click',function(){
+ var d=curFib(); if(!d) return;
+ var r=parseLv(document.getElementById('dfibR').value), e=parseLv(document.getElementById('dfibE').value);
+ if(!r.length){ hint('اكتب مستوى واحد على الأقل في الارتداد'); return; }
+ snap(); d.lv={r:r,e:e}; saveList(); paint(); hint('المستويات اتعدلت');
+});
+document.getElementById('dfibReset').addEventListener('click',function(){
+ var d=curFib(); if(!d) return;
+ snap(); d.lv={r:FIB_R.slice(),e:FIB_E.slice()}; saveList(); paint(); hint('رجعت أرقام صفحة الفيب');
+});
 function paint(){
  if(!oc||!ox) return;
  fit();
+ syncFib();
  ox.clearRect(0,0,cv.clientWidth,cv.clientHeight||0);
  var m=M();
  if(!S.bars||!m) return;
@@ -253,6 +320,13 @@ function hit(px,py){
    else if(d.type==='ext'){ e=lineToEdge(A,B,false); dd=dist2seg(px,py,e[0],e[1],e[2],e[3]); }
    else dd=dist2seg(px,py,A.x,A.y,B.x,B.y);
    if(dd<R&&dd<bd){ bd=dd; best={id:d.id,mode:'body'}; }
+   if(d.type==='fib'&&d.pts.length>1){
+    var lv2=fibLv(d), xa2=Math.min(A.x,B.x), xb2=Math.max(A.x,B.x), all=lv2.r.concat(lv2.e), k2;
+    for(k2=0;k2<all.length;k2++){
+     dd=Math.abs(py-yOf(fibVal(d.pts[0].p,d.pts[1].p,all[k2])));
+     if(dd<R&&px>=xa2-4&&px<=xb2+4&&dd<bd){ bd=dd; best={id:d.id,mode:'body'}; }
+    }
+   }
    if(d.type==='ch'&&d.pts.length>2){
     var c=chanPts(d);
     dd=dist2seg(px,py,c.par[0],c.par[1],c.par[2],c.par[3]);
