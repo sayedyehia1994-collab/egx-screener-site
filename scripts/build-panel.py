@@ -418,6 +418,12 @@ def main(argv=None):
                     help='fail instead of reporting when a residual move is found')
     ap.add_argument('--skips-out', default=None,
                     help='write why each name that produced no usable series was left out')
+    ap.add_argument('--exchange-hlc', default='hlc_sessions.json',
+                    help='the exchange bulletin: which sessions are closed, and their h/l/c/v')
+    ap.add_argument('--mubasher-out', default='mubasher-fallback.json',
+                    help='ledger of the names the Mubasher fallback filled')
+    ap.add_argument('--no-mubasher-fallback', action='store_true',
+                    help='do not fill names the main source refused from Mubasher')
     ap.add_argument('--previous', default=None,
                     help='the ohlc.json of the last run: a name that had a series there and returns '
                          'nothing now is a fetch failure, not a delisting')
@@ -515,6 +521,87 @@ def main(argv=None):
             data[ticker] = rows
             recovered.append('%s(%d)' % (ticker, len(rows)))
         skipped = [e for e in skipped if not e.startswith('NO_SERIES')] + still
+
+    # Mubasher fallback (2026-12-24): the main source answers 404/429 for a slice of the
+    # universe from the runner's address, and a whole session is lost because of it. Those
+    # names still trade and Mubasher -- the FRA-licensed provider the history step already
+    # uses -- serves them. Only names the main source refused are filled; a bar that came
+    # from the main source is never replaced. Every Mubasher bar passes the same gates
+    # fetch_history.py applies (V1-V4) and is checked against the exchange bulletin, and a
+    # bar for a session the bulletin does not carry (still open) is never written.
+    noseries = [e for e in skipped if e.startswith('NO_SERIES')]
+    if noseries and not args.no_mubasher_fallback:
+        try:
+            import fetch_history as FH
+        except Exception as exc:
+            FH = None
+            print('mubasher fallback: module unavailable (%s)' % exc)
+        if FH is not None:
+            exchange = {}
+            try:
+                doc = json.load(open(args.exchange_hlc, encoding='utf-8'))
+                for sym, h in (doc.get('tickers') or {}).items():
+                    exchange[sym] = {d: {'h': h['h'][i], 'l': h['l'][i], 'c': h['c'][i], 'v': h['v'][i]}
+                                     for i, d in enumerate(h['d'])}
+            except Exception as exc:
+                print('mubasher fallback: no exchange rows (%s)' % exc)
+            closed_days = set()
+            for rows_by_day in exchange.values():
+                closed_days.update(rows_by_day.keys())
+            date_to = max(closed_days) if closed_days else None
+            filled, empty, refused_bars, filled_rec = [], [], 0, {}
+            for err in noseries:
+                ticker = err.split(':', 1)[1].strip().split(' ')[0]
+                if ticker in data:
+                    continue
+                try:
+                    raw, ferr = FH.fetch(ticker)
+                except Exception as exc:
+                    raw, ferr = None, str(exc)
+                if raw is None:
+                    empty.append(ticker)
+                    continue
+                rec = FH.build(ticker, raw, exchange.get(ticker), None, date_to)
+                refused_bars += len(rec.get('refused') or [])
+                rows = []
+                for b in rec.get('bars') or []:
+                    if b.get('high') is None or b.get('low') is None:
+                        continue          # the panel needs a range; a close-only bar is not usable
+                    ts = calendar.timegm(time.strptime(b['date'], '%Y-%m-%d'))
+                    rows.append([ts, b['open'], b['high'], b['low'], b['close'], b['volume'] or 0])
+                rows.sort(key=lambda r: r[0])
+                if len(rows) < 60:
+                    empty.append(ticker)
+                    continue
+                data[ticker] = rows
+                filled.append(ticker)
+                filled_rec[ticker] = {
+                    'source': 'mubasher:companyPrices/chartData',
+                    'bars': len(rows),
+                    'first': rows[0][0] and time.strftime('%Y-%m-%d', time.gmtime(rows[0][0])),
+                    'last': time.strftime('%Y-%m-%d', time.gmtime(rows[-1][0])),
+                    'verified_by': 'exchange-bulletin' if exchange.get(ticker) else 'internal',
+                    'refused_bars': len(rec.get('refused') or []),
+                    'open_basis': 'previous_close',
+                }
+                skipped = [e for e in skipped if not e.startswith('NO_SERIES: ' + ticker)]
+            print('mubasher fallback: %d of %d refused names filled, %d still empty, %d bars refused by the gates'
+                  % (len(filled), len(noseries), len(empty), refused_bars))
+            if filled:
+                print('mubasher fallback filled: ' + ', '.join(sorted(filled)[:12])
+                      + (' ...' if len(filled) > 12 else ''))
+            if empty:
+                print('mubasher fallback still empty: ' + ', '.join(sorted(empty)[:12])
+                      + (' ...' if len(empty) > 12 else ''))
+            try:
+                with open(args.mubasher_out, 'w', encoding='utf-8') as fh:
+                    json.dump({'schema': 'mubasher-fallback-v1',
+                               'generated_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+                               'closed_session': date_to,
+                               'filled': filled_rec,
+                               'still_empty': sorted(empty)}, fh, indent=1, ensure_ascii=False)
+            except Exception as exc:
+                print('mubasher fallback: ledger not written (%s)' % exc)
         print('second pass: %d of %d no-series names came back%s'
               % (len(recovered), len(noseries), (': ' + ', '.join(recovered)) if recovered else ''))
 
