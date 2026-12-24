@@ -4,11 +4,11 @@
  "note": "every name in the universe, whether we can compute from it, and why not when we cannot; a name that traded and has no history is a gap we own, a name that did not trade is correctly absent",
  "counts": {
   "universe": 290,
-  "computable": 249,
+  "computable": 251,
   "thin": 0,
-  "no_bars": 41,
+  "no_bars": 39,
   "no_bars_traded": 7,
-  "no_bars_suspended": 34
+  "no_bars_suspended": 32
  },
  "names": {
   "ACFR": {
@@ -23,7 +23,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 51718028,
+   "volume": 11704556,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -55,7 +55,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 9836155,
+   "volume": 7001121,
    "reason": "the source series is shorter than 60 bars",
    "source_code": "SHORT_SERIES"
   },
@@ -131,19 +131,11 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
-  "GTWL": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 514704,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
   "HALN": {
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 618937,
+   "volume": 496771,
    "reason": "the source series is shorter than 60 bars",
    "source_code": "SHORT_SERIES"
   },
@@ -199,7 +191,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 3772713,
+   "volume": 4363419,
    "reason": "the source series is shorter than 60 bars",
    "source_code": "SHORT_SERIES"
   },
@@ -286,8 +278,8 @@
   "SAIB": {
    "state": "no_bars",
    "bars": 0,
-   "traded": false,
-   "volume": 0,
+   "traded": true,
+   "volume": 368341,
    "reason": "the source series is shorter than 60 bars",
    "source_code": "SHORT_SERIES"
   },
@@ -316,14 +308,6 @@
    "source_code": "SHORT_SERIES"
   },
   "SPRK": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": false,
-   "volume": 0,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "TOUR": {
    "state": "no_bars",
    "bars": 0,
    "traded": false,

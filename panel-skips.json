@@ -294,11 +294,11 @@
  "skipped": {
   "BQDC": {
    "code": "SHORT_SERIES",
-   "detail": "BQDC has only 38 bars"
+   "detail": "BQDC has only 39 bars"
   },
   "HALN": {
    "code": "SHORT_SERIES",
-   "detail": "HALN has only 47 bars"
+   "detail": "HALN has only 48 bars"
   },
   "ICLE": {
    "code": "SHORT_SERIES",
@@ -310,7 +310,7 @@
   },
   "MLIC": {
    "code": "SHORT_SERIES",
-   "detail": "MLIC has only 15 bars"
+   "detail": "MLIC has only 16 bars"
   },
   "NDRL": {
    "code": "SHORT_SERIES",
@@ -318,7 +318,7 @@
   },
   "SAIB": {
    "code": "SHORT_SERIES",
-   "detail": "SAIB has only 24 bars"
+   "detail": "SAIB has only 25 bars"
   },
   "SPHT": {
    "code": "SHORT_SERIES",
@@ -379,10 +379,6 @@
   "GROV": {
    "code": "NO_SERIES",
    "detail": "GROV has no Yahoo series (404 on 2 attempts)"
-  },
-  "GTWL": {
-   "code": "NO_SERIES",
-   "detail": "GTWL has no Yahoo series (404 on 2 attempts)"
   },
   "HDST": {
    "code": "NO_SERIES",
@@ -447,10 +443,6 @@
   "SPRK": {
    "code": "NO_SERIES",
    "detail": "SPRK has no Yahoo series (404 on 2 attempts)"
-  },
-  "TOUR": {
-   "code": "NO_SERIES",
-   "detail": "TOUR has no Yahoo series (404 on 2 attempts)"
   },
   "YAYT": {
    "code": "NO_SERIES",

@@ -1,23 +1,36 @@
 {
- "last_attempt_at": "2026-12-24T12:10:36+00:00",
- "last_attempt_status": "success",
+ "last_attempt_at": "2026-12-24T12:30:23+00:00",
+ "last_attempt_status": "failed",
  "last_success_at": "2026-12-24T12:10:57Z",
  "session": "2026-12-23",
- "expected_session": "2026-12-23",
+ "expected_session": "2026-12-24",
  "panel_freshness": {
-  "state": "error",
-  "expected_session": null,
-  "panel_tickers": null,
-  "stale_tickers": null,
-  "stale_percent": null,
-  "future_tickers": null,
+  "state": "fail",
+  "expected_session": "2026-12-23",
+  "panel_tickers": 251,
+  "stale_tickers": 5,
+  "stale_percent": 1.99,
+  "future_tickers": 5,
   "threshold_percent": 10.0,
-  "checked_at": "2026-12-24T12:10:36+00:00",
-  "error": "panel file is missing; OHLC refresh is blocked"
+  "stale_sample": [
+   "BIDI",
+   "EPPK",
+   "GPPL",
+   "IRAX",
+   "TOUR"
+  ],
+  "future_sample": [
+   "ELNA",
+   "GTWL",
+   "NAHO",
+   "ORAS",
+   "TRTO"
+  ],
+  "checked_at": "2026-12-24T12:30:23+00:00"
  },
  "session_closed": true,
  "signals_asof": "2026-12-23",
- "workflow_run": "51581132749",
+ "workflow_run": "51584604304",
  "archive": {
   "state": "not_attempted",
   "reason": "archive step did not produce a result"
@@ -30,14 +43,12 @@
  },
  "freshness": {
   "expected": "2026-12-23",
+  "calendar_expected": "2026-12-23",
+  "red_after": "2026-12-24T14:30:00Z",
+  "state": "ok",
   "checked_at": "2026-12-24T12:10:57Z",
   "ok": true,
-  "state": "ok",
-  "calendar_expected": "2026-12-23",
-  "data_session": "2026-12-23",
-  "red_after": "2026-12-24T14:30:00Z",
   "stale": [],
-  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-23",
@@ -87,12 +98,12 @@
  },
  "screener": {
   "asof": "2026-12-24T12:34:18+02:00",
-  "age_minutes": 96,
+  "age_minutes": 116,
   "names": 299,
   "state": "stale",
   "limit_minutes": 45
  },
  "warnings": [
-  "screener tape is 96 minutes old (limit 45)"
+  "screener tape is 116 minutes old (limit 45)"
  ]
 }

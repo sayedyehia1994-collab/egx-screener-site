@@ -1,0 +1,454 @@
+{
+ "schema": "mubasher-fallback-v1",
+ "generated_at": "2026-12-24T12:29:42Z",
+ "closed_session": "2026-12-23",
+ "filled": {
+  "ACAP": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 867,
+   "first": "2023-05-28",
+   "last": "2026-12-22",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 1,
+   "open_basis": "previous_close"
+  },
+  "ACTF": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 587,
+   "first": "2024-07-31",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "ADRI": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1907,
+   "first": "2019-01-02",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "AIDC": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 338,
+   "first": "2025-08-11",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "ALEX": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 604,
+   "first": "2019-01-16",
+   "last": "2026-12-23",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "AMII": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1860,
+   "first": "2019-01-02",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "APPC": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 587,
+   "first": "2020-12-21",
+   "last": "2026-12-23",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "BONY": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 351,
+   "first": "2025-07-22",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "CPME": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 170,
+   "first": "2025-07-23",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "CRST": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1932,
+   "first": "2019-01-02",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "DCRC": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1012,
+   "first": "2019-01-02",
+   "last": "2026-12-23",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "DGTZ": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 750,
+   "first": "2023-10-22",
+   "last": "2026-12-10",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 1,
+   "open_basis": "previous_close"
+  },
+  "EITP": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 490,
+   "first": "2019-01-02",
+   "last": "2026-12-23",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "GGRN": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 445,
+   "first": "2025-02-09",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "GOUR": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 212,
+   "first": "2026-02-10",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "GPIM": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1913,
+   "first": "2019-01-02",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "GTEX": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 597,
+   "first": "2024-03-24",
+   "last": "2026-12-22",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "GTHE": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 737,
+   "first": "2019-01-02",
+   "last": "2026-12-23",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "HBCO": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 477,
+   "first": "2024-12-26",
+   "last": "2026-12-23",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "IRAX": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1035,
+   "first": "2019-01-02",
+   "last": "2026-12-21",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "KORA": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 135,
+   "first": "2026-06-11",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "KRDI": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1190,
+   "first": "2022-01-25",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "NAPR": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 328,
+   "first": "2025-08-05",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "NARE": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1225,
+   "first": "2019-04-30",
+   "last": "2026-12-22",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 1,
+   "open_basis": "previous_close"
+  },
+  "NBKE": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 726,
+   "first": "2019-01-10",
+   "last": "2026-12-23",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "NCGC": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 280,
+   "first": "2022-05-23",
+   "last": "2026-12-23",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "PACH": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1285,
+   "first": "2019-01-31",
+   "last": "2026-12-23",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "PHGC": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 652,
+   "first": "2024-03-12",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "QNBE": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1604,
+   "first": "2019-01-02",
+   "last": "2026-12-22",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 1,
+   "open_basis": "previous_close"
+  },
+  "SMPP": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 337,
+   "first": "2019-01-03",
+   "last": "2026-12-23",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "SNFI": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 642,
+   "first": "2019-01-02",
+   "last": "2026-12-23",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "SUCE": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 972,
+   "first": "2019-01-02",
+   "last": "2026-12-23",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "TANM": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1180,
+   "first": "2021-06-17",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "TAQA": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 842,
+   "first": "2023-07-10",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "TORA": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1018,
+   "first": "2019-01-02",
+   "last": "2026-12-23",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "TOUR": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1175,
+   "first": "2007-08-02",
+   "last": "2017-03-29",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "TWSA": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 272,
+   "first": "2025-11-13",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "TYCN": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 870,
+   "first": "2019-01-06",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "UBEE": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 484,
+   "first": "2024-12-10",
+   "last": "2026-12-22",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 1,
+   "open_basis": "previous_close"
+  },
+  "UPMS": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 902,
+   "first": "2019-01-03",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "UTOP": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 581,
+   "first": "2019-03-25",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "VALU": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 369,
+   "first": "2025-06-23",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "VERT": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 743,
+   "first": "2019-02-11",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "VLMR": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1937,
+   "first": "2019-01-02",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "VLMRA": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 1269,
+   "first": "2021-09-19",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
+  "WATP": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 521,
+   "first": "2019-01-02",
+   "last": "2026-12-23",
+   "verified_by": "internal",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  }
+ },
+ "still_empty": [
+  "ACFR",
+  "AIH",
+  "ALXD",
+  "ANCC",
+  "APPF",
+  "CID",
+  "EEP",
+  "EFAC",
+  "EGOTH",
+  "EGWA",
+  "ELAB",
+  "ENPI",
+  "GEOS",
+  "GROV",
+  "HDST",
+  "KNGC",
+  "LKGP",
+  "MITR",
+  "MMHC",
+  "NAMI",
+  "NBCC",
+  "NFCI",
+  "NMIN",
+  "OCAP",
+  "PMSC",
+  "POCO",
+  "RMTV",
+  "SIEG",
+  "SINA",
+  "SPRK",
+  "YAYT"
+ ]
+}
