@@ -839,7 +839,7 @@ function renderHead(){
   px.textContent=f2(last.c); px.className='p '+cls;
   cg.textContent=(chg>=0?'+':'')+f2(chg)+' ('+(chgp>=0?'+':'')+chgp.toFixed(2)+'%)'; cg.className='c '+cls;
   el('symTxt').textContent=S.ticker+' · EGX';
-  el('legSym').textContent=S.ticker+' · '+(S.tf==='W'?'1W':(S.tf==='4H'?'4H':'1D'))+' · EGX';
+  el('legSym').textContent=S.ticker+' · '+(({W:'1W','4H':'4H',M:'1M','1H':'1H','10M':'10M','5M':'5M'})[S.tf]||'1D')+' · EGX';
   el('legOHLC').innerHTML='O '+f2(last.o)+' &nbsp;H '+f2(last.h)+' &nbsp;L '+f2(last.l)+' &nbsp;C <span style="color:'+(last.c>=last.o?'#26a69a':'#ef5350')+'">'+f2(last.c)+'</span>'+
     ' &nbsp;<span style="color:'+(chg>=0?'#26a69a':'#ef5350')+'">'+(chg>=0?'+':'')+f2(chg)+' ('+(chgp>=0?'+':'')+chgp.toFixed(2)+'%)</span>';
   el('legInd').innerHTML=S.turtle?('<span class="k" style="background:#2962ff"></span><span dir="rtl">قنوات السلاحف 20/10</span><span class="l2" dir="ltr">'+f2(S.up20[S.up20.length-1])+' · '+f2(S.lo10[S.lo10.length-1])+'</span>'):'';
