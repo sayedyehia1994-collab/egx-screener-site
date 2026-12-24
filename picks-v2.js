@@ -29,6 +29,8 @@ var CSS=
 '#pv2 .pv-t tr:last-child td{border-bottom:0}'+
 '#pv2 .pv-sub{font-size:11.5px;color:#5b6472;margin:10px 0 4px;font-weight:700}'+
 '#pv2 .pv-w{font-size:11.5px;color:#405671;line-height:1.9}'+
+'#pv2 .pv-liq{margin-top:10px;font-size:11.5px;line-height:1.8;color:#3d2d00;background:#fbf7ea;border:1px solid #f0e7cd;border-radius:10px;padding:8px 10px}'+
+'#pv2 .pv-liq b{color:#5a4300}'+
 '#pv2 .pv-note{font-size:11px;color:#6b7280;margin-top:9px;line-height:1.7;border-top:1px dashed #e4e7ec;padding-top:7px}'+
 '#pv2div{display:flex;align-items:center;gap:9px;margin:16px 0 6px;color:#5b6472;font-size:11.5px;font-weight:700}'+
 '#pv2div::before,#pv2div::after{content:"";flex:1;height:1px;background:#e4e7ec}'+
@@ -49,10 +51,11 @@ function gateChips(g){
 function closestTable(rows){
  if(!rows||!rows.length) return '';
  var h='<div class="pv-sub">أقرب السهم للنجاح</div><table class="pv-t"><thead><tr>'+
-  '<th>السهم</th><th>القفل</th><th>مستوى الاختراق</th><th>الفرق عن الاختراق</th><th>الحجم النسبي</th></tr></thead><tbody>';
+  '<th>السهم</th><th>القفل</th><th>مستوى الاختراق</th><th>الفرق عن الاختراق</th><th>الحجم النسبي</th><th>سيولة (مئين)</th></tr></thead><tbody>';
  rows.forEach(function(r){
   h+='<tr><td class="tk">'+esc(r.ticker)+'</td><td>'+num(r.close)+'</td><td>'+num(r.breakout_level)+'</td>'+
-     '<td>'+pc(r.gap_to_breakout_pct)+'</td><td>'+num(r.rel_volume)+'×</td></tr>';
+     '<td>'+pc(r.gap_to_breakout_pct)+'</td><td>'+num(r.rel_volume)+'×</td>'+
+     '<td>'+(r.liquidity_pctile==null?'—':iso(String(Math.round(Number(r.liquidity_pctile))))+'٪')+'</td></tr>';
  });
  return h+'</tbody></table>';
 }
@@ -85,6 +88,10 @@ function block(d){
   h+=gateChips(d.gate_diagnostics);
   h+=closestTable(d.closest_to_passing);
   h+=widening(d.widening_effect);
+ }
+ if(d.liquidity_rule||d.execution_warning){
+  h+='<div class="pv-liq"><b>سيولة:</b> '+esc(d.liquidity_rule||'')+
+     (d.liquidity_rule&&d.execution_warning?' · ':'')+esc(d.execution_warning||'')+'</div>';
  }
  if(d.data_note) h+='<div class="pv-note">'+esc(d.data_note)+'</div>';
  return h+'</div>';
