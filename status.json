@@ -1,8 +1,8 @@
 {
- "last_attempt_at": "2026-12-24T20:14:04+00:00",
+ "last_attempt_at": "2026-12-24T20:59:38+00:00",
  "last_attempt_status": "success",
  "last_failure": null,
- "last_success_at": "2026-12-24T20:14:04+00:00",
+ "last_success_at": "2026-12-24T20:59:38+00:00",
  "session": "2026-12-24",
  "expected_session": "2026-12-24",
  "panel_freshness": {
@@ -36,15 +36,101 @@
    "TOUR"
   ],
   "future_sample": [],
-  "checked_at": "2026-12-24T20:07:15+00:00"
+  "stale_names": [
+   {
+    "t": "ALEX",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "APPC",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "BIDI",
+    "d": "2026-07-20"
+   },
+   {
+    "t": "DCCC",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "DCRC",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "DEIN",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "EITP",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "EPPK",
+    "d": "2026-09-09"
+   },
+   {
+    "t": "GPPL",
+    "d": "2026-12-20"
+   },
+   {
+    "t": "GTHE",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "IRAX",
+    "d": "2026-12-21"
+   },
+   {
+    "t": "MEGM",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "NBKE",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "NCGC",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "PACH",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "SMPP",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "SNFI",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "SUCE",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "TORA",
+    "d": "2026-12-23"
+   },
+   {
+    "t": "TOUR",
+    "d": "2017-03-29"
+   },
+   {
+    "t": "WATP",
+    "d": "2026-12-23"
+   }
+  ],
+  "checked_at": "2026-12-24T20:54:25+00:00"
  },
  "session_closed": true,
  "signals_asof": "2026-12-24",
- "workflow_run": "51657780193",
+ "workflow_run": "51664701010",
  "archive": {
   "state": "already_archived",
   "written_by_workflow": true,
-  "workflow_run": "51657780193",
+  "workflow_run": "51664701010",
   "session": "2026-12-24",
   "expected_session": "2026-12-24",
   "screener_asof": "2026-12-24T22:11:31+02:00",
@@ -64,14 +150,12 @@
  },
  "freshness": {
   "expected": "2026-12-24",
-  "checked_at": "2026-12-24T20:37:57Z",
-  "ok": true,
-  "state": "ok",
   "calendar_expected": "2026-12-24",
-  "data_session": "2026-12-24",
   "red_after": "2026-12-27T14:30:00Z",
+  "state": "ok",
+  "checked_at": "2026-12-24T20:57:43Z",
+  "ok": true,
   "stale": [],
-  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-24",
@@ -121,7 +205,7 @@
  },
  "screener": {
   "asof": "2026-12-24T22:11:31+02:00",
-  "age_minutes": 2,
+  "age_minutes": 48,
   "names": 299,
   "state": "fresh",
   "limit_minutes": 720
