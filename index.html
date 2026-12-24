@@ -2942,6 +2942,7 @@ function renderDecision(){
       '</div>';
     }).join('');
     h+='<div class="decChain">'+chain+'</div>';
+    h+='<div class="decNote">القاعدة الحالية عليها ملاحظة قوية على 15 سنة — التحقق جاري بالسجل اليومي.</div>';
     box.innerHTML=h; box.hidden=false;
     try{ renderUnderManagement(j); }catch(e){}
   }).catch(function(){ box.hidden=true; });
@@ -3292,6 +3293,8 @@ try{ setTimeout(renderSessLine, 2500); setTimeout(renderSessLine, 6000); }catch(
   }
   function noteAsof(k,v){
     if(!v) return;
+    /* a full timestamp is a fetch time, not a session: only a plain date counts here */
+    if(String(v).length>10 && String(v).indexOf('T')>0) return;
     var d=String(v).slice(0,10);
     if(window.__egxAsof[k]===d) return;
     window.__egxAsof[k]=d;

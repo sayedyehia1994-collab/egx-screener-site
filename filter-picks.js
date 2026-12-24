@@ -156,8 +156,6 @@ function compute(D){
           maxCnt:(out[0]?out[0].cnt:0), names:D.names, logos:D.logos, logoids:logoids,
           sigAsof:(D.signals&&D.signals.asof)||null,
           indAsof:(D.indicators&&D.indicators.asof)||null,
-          critAsof:(D.criteria&&D.criteria.asof)||null,
-          gradesAsof:(D.criteria&&D.criteria.grades_asof)||null,
           indTotal:indRows.length};
 }
 
@@ -356,12 +354,6 @@ function kv(k,v){ return '<div><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>'; 
 
 function footHTML(C,opts){
   var h='<div class="fp-foot">';
-  if(C.gradesAsof){
-    var gA=String(C.gradesAsof).slice(0,10), cA=String(C.critAsof||'').slice(0,10);
-    h+='<br><b>درجات المعايير محسوبة على جلسة:</b> '+esc(gA)+' '+
-       (cA&&cA!==gA?('<span style="color:#b45309">— أقدم من جلسة الملف ('+esc(cA)+')، يعني مش أرقام النهاردة</span>')
-                  :'<span style="color:#6b7280">— نفس جلسة الملف</span>');
-  }
   h+='<b>الأرقام من فين:</b> screener.json (سحب آخر جلسة) لشروط الفلاتر · criteria.json لتقييم المعايير · signals.json لقراية القوة · indicators.json للمؤشرات المتقاسة · bar-check.json للاستبعاد. مفيش رقم مكتوب في الصفحة من عندنا.';
   h+='<br><b>المستبعد:</b> السهم اللي عليه بلاغ في فحص البيانات، أو اللي تداوله صفر، أو الكود اللي مش رمز سهم — بيتشال قبل الترتيب، زي تاب الفلترة.';
   h+='<br><b>مش توصية:</b> الترتيب إجماع فلاتر على قراية صعود، مش ضمان إن السهم هيصعد.';
@@ -437,7 +429,10 @@ FP.compute=compute;
 /* tell the page which session each file it just read carries, so the page can say when one lags */
 FP.announceAsof=function(D){
   try{
-    var d={ 'screener.json':(D.screener||{}).asof, 'signals.json':(D.signals||{}).asof,
+    /* the screener tape's asof is when the scan ran, not the session it covers: use the
+       session fields, and only fall back to asof when the file carries nothing better */
+    var SC=D.screener||{};
+    var d={ 'screener.json':(SC.session||SC.session_date||''), 'signals.json':(D.signals||{}).asof,
             'indicators.json':(D.indicators||{}).asof, 'criteria.json':(D.criteria||{}).asof };
     if(window.noteAsof){ for(var k in d) window.noteAsof(k,d[k]); }
     else { window.dispatchEvent(new CustomEvent('egx-asof',{detail:d})); }
