@@ -503,7 +503,7 @@ function drawChart(){
       cx.fillStyle='rgba(19,23,34,0.85)'; var w1b=cx.measureText(l1b).width; cx.fillRect(x0+1,py0+1,w1b+6,11);
       cx.fillStyle='#e6e8ec'; cx.fillText(l1b,x0+3,py0+9);
     }
-    if(PN.k==='loken' && S.lok){
+    else if(PN.k==='loken' && S.lok){
       var LK=S.lok, L0=0, L1=20, q;
       function LY(v){ return py1-(Math.max(0,Math.min(20,v))/20)*(py1-py0); }
       function ll(arr,color,wdt){
@@ -564,7 +564,7 @@ function drawChart(){
       cx.fillStyle='#787b86'; cx.textAlign='left'; cx.font='9.5px system-ui,sans-serif';
       cx.fillText('LOKEN 𓃓  bank '+f2(LK.bank[n-1]||0)+' · hot '+f2(LK.hot[n-1]||0)+' · hbma '+f2(LK.hbma[n-1]||0),x0+2,py0+9);
     }
-    if(PN.k==='macd'){
+    else if(PN.k==='macd'){
       var mx=0, q;
       for(q=start;q<start+count;q++){ if(S.iMacd[q]!=null) mx=Math.max(mx,Math.abs(S.iMacd[q])); if(S.iSig[q]!=null) mx=Math.max(mx,Math.abs(S.iSig[q])); if(S.iHist[q]!=null) mx=Math.max(mx,Math.abs(S.iHist[q])); }
       if(!mx) mx=1;
@@ -586,7 +586,7 @@ function drawChart(){
       }
       mline(S.iMacd,'#29b6f6'); mline(S.iSig,'#ffb74d');
       cx.fillStyle='#787b86'; cx.fillText('MACD 12/26/9',x0+2,py0+9);
-    } else {
+    } else if(PN.k==='rsi'){
       var yyA=py1-(70/100)*(py1-py0), yyB=py1-(30/100)*(py1-py0);
       cx.setLineDash([3,3]); cx.strokeStyle='#2a2e39';
       cx.beginPath(); cx.moveTo(x0,yyA); cx.lineTo(x1,yyA); cx.stroke();
@@ -599,6 +599,8 @@ function drawChart(){
       }
       cx.stroke();
       cx.fillStyle='#787b86'; cx.fillText('RSI 14',x0+2,py0+9);
+    } else {
+      cx.fillStyle='#787b86'; cx.fillText('بيتحسب…',x0+2,py0+9);
     }
     pyy=py1;
   }
@@ -1441,7 +1443,10 @@ function toggleInd(k){
   if(!(k in S.ind)) return;
   S.ind[k]=!S.ind[k];
   saveInd(); renderInd();
-  if(S.bars){ S.drawings=visibleInstances(); renderRead(); renderPanel(); drawChart(); }
+  if(S.bars){
+    if(S.ind[k] && ((k==='loken'&&!S.lok)||(k==='mcdx'&&!S.mcdx))) computeInd();
+    S.drawings=visibleInstances(); renderRead(); renderPanel(); drawChart();
+  }
 }
 if(el('indBtn')) el('indBtn').addEventListener('click',function(e){ e.preventDefault(); var w=el('indSheet'); if(!w) return; if(w.hidden) openInd(); else closeInd(); });
 if(el('fsInd')) el('fsInd').addEventListener('click',function(e){ e.preventDefault(); openInd(); });
