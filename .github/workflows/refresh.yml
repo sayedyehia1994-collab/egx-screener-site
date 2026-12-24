@@ -373,7 +373,7 @@ jobs:
         run: python3 scripts/fetch-screener.py --out screener.json --names names_ar.json || echo "screener fetch failed; keeping the previous file"
 
       - name: Build session filters from this run's panel and screener
-        run: python3 scripts/build-filters.py --panel /tmp/panel.csv.gz --screener screener.json
+        run: python3 scripts/build-filters.py --panel /tmp/panel.csv.gz --screener screener.json --panel-commit "$(git rev-parse HEAD)"
 
       # criteria.json is the catalogue of the TradingView screener's 261 fields and how
       # each grades as a screen on the EGX. Nothing in this repo can measure those
