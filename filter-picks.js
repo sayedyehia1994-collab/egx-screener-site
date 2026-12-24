@@ -109,7 +109,10 @@ function compute(D){
   var S=D.screener;
   if(!S||!S.fields||!S.rows) return {error:'ملف الفلاتر مش موجود',asof:null,list:[],cut:CFG.cutStart};
   var F=S.fields, rows=S.rows.map(function(a){ var o={}; for(var i=0;i<F.length;i++) o[F[i]]=a[i]; return o; });
-  var CR={}; ((D.criteria&&D.criteria.fields)||[]).forEach(function(f){ CR[f.id]=f; });
+  var CR={}, LN={}; ((D.criteria&&D.criteria.fields)||[]).forEach(function(f){ CR[f.id]=f; if(f&&f.line) LN[f.id]=String(f.line); });
+  /* the filters file may carry one line per field too: fields[i] -> lines[i] or fields[i].line */
+  try{ (S.lines||[]).forEach(function(x,i){ var k=S.fields[i]; if(k&&x&&!LN[k]) LN[k]=String(x); }); }catch(e){}
+  try{ (S.fields||[]).forEach(function(k,i){ var f2=(S.field_meta||[])[i]; if(f2&&f2.line&&!LN[k]) LN[k]=String(f2.line); }); }catch(e){}
   var W={}, TW=0;
   CONDS.forEach(function(c){ var x=weightsFor(c.crit?CR[c.crit]:null); W[c.id]=x.w; TW+=x.w; });
   var bad={}, BC=D.barcheck||{};
@@ -168,6 +171,7 @@ var CSS=[
 '.fp .fp-cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;margin-top:6px}',
 '@media (max-width:760px){.fp .fp-cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}',
 '@media (max-width:430px){.fp .fp-cgrid{grid-template-columns:1fr}}',
+'.fp .fp-cgline{display:block;flex-basis:100%;font-size:10.5px;color:#787b86;line-height:1.75;margin:1px 0 4px}',
 '.fp .fp-cg{font-size:10.5px;color:#4b5563;line-height:1.6;display:flex;gap:5px;align-items:baseline}',
 '.fp .fp-cg i{font-style:normal;color:#9aa4b2;font-variant-numeric:tabular-nums;flex:0 0 auto}',
 '.fp .fp-rows{margin-top:11px;display:flex;flex-direction:column;gap:5px}',
@@ -274,7 +278,9 @@ function headHTML(C,opts){
      '<div class="fp-cgrid">';
   CONDS.forEach(function(c,i){
     var w=C.weights[c.id];
-    h+='<div class="fp-cg"><i>'+(i+1)+'.</i><span>'+esc(c.ar)+'</span>'+(w!==1?('<span class="fp-wt">وزن '+n(w,2)+'</span>'):'')+'</div>';
+    var ln=(c.crit&&LN[c.crit])?LN[c.crit]:(LN[c.id]||'');
+    h+='<div class="fp-cg"><i>'+(i+1)+'.</i><span>'+esc(c.ar)+'</span>'+(w!==1?('<span class="fp-wt">وزن '+n(w,2)+'</span>'):'')+
+      (ln?('<span class="fp-cgline">'+esc(ln)+'</span>'):'')+'</div>';
   });
   h+='</div>';
   if(opts.mode!=='indicators') h+='<div style="margin-top:7px"><a class="fp-link" href="./index.html#/ind">نفس الأسماء دي في تاب المؤشرات، والمؤشرات بتقول رأيها فيهم</a></div>';

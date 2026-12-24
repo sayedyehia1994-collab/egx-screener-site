@@ -104,6 +104,7 @@ table.cat{min-width:720px}
 table.cat td{vertical-align:top}
 table.cat .cid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:#8a93a0;direction:ltr;unicode-bidi:isolate;display:block}
 table.cat .len{display:block;font-size:10.5px;color:var(--dim);direction:ltr;unicode-bidi:isolate}
+.len.cline{color:#8a5a00;background:#fdf8ee;border-radius:5px;padding:2px 6px;margin-top:3px;display:block;line-height:1.75;white-space:normal;word-break:break-word;max-width:100%}
 .grade{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px dashed #d7dce4;color:#8a93a0;white-space:nowrap}
 .grade.g4{background:#e7f6ec;border:1px solid #b7e4c7;color:#0f6b2e}
 .grade.g3{background:#eef7e9;border:1px solid #cfe6c8;color:#2f6b1f}
@@ -733,7 +734,8 @@ function renderCriteria(){
       sep='<tr><td colspan="5" style="background:#fdf6f6;border-top:2px solid #f3c2bd;font-size:11.5px;color:#8c1a12;line-height:1.9">'
         +'<b>معايير موجودة على TradingView ومفيش وراها بيانات للسوق المصري</b> — بتفضل معروضة هنا لأنها موجودة هناك، ومش بتظهر كفلتر بيرجع صفر سهم لأن ده كان هيبقى شكله عطل. عددها '+(CRIT.summary&&CRIT.summary.empty_for_all_egx||0)+'.</td></tr>';
     }
-    return sep+'<tr><td><b>'+esc(f.ar||f.en)+'</b><span class="len">'+esc(f.en||'')+'</span><span class="cid">'+esc(f.id)+'</span>'+why+'</td>'
+    var lineCell=(f.line?('<span class="len cline" dir="auto">'+esc(f.line)+'</span>'):'');
+    return sep+'<tr><td><b>'+esc(f.ar||f.en)+'</b><span class="len">'+esc(f.en||'')+'</span><span class="cid">'+esc(f.id)+'</span>'+why+lineCell+'</td>'
       +'<td>'+esc(f.gar||'—')+'</td>'
       +'<td>'+esc(TYPELAB[f.type]||f.type||'—')+'</td>'
       +'<td>'+covCell+'</td>'
@@ -760,22 +762,8 @@ document.getElementById('segFilters').addEventListener('click',function(){ showS
 var GCLS={'ممتاز':'g4','جيد جدا':'g3','جيد':'g2','مقبول':'g1','ضعيف':'g0','ضعيف جدا':'gn'};
 function gcls2(g){ return GCLS[String(g||'').replace('ً','ا').replace('جدًا','جدا')] || 'gu'; }
 function loadFilters(){
-  Promise.all([
-    fetch('filters.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }),
-    fetch('screener.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }),
-    fetch('signals.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; })
-  ]).then(function(a){
-    var d=a[0], screen=a[1], signals=a[2];
-    var filterSession=String((d&&d.asof)||'').slice(0,10);
-    var screenSession=String((screen&&screen.asof)||'').slice(0,10);
-    var signalSession=String((signals&&signals.asof)||'').slice(0,10);
-    if(!d||!d.catalogue||!filterSession||!screenSession||!signalSession||filterSession!==screenSession||filterSession!==signalSession){
-      var counts=document.getElementById('fCounts'); if(counts) counts.innerHTML='';
-      var body=document.getElementById('fbody');
-      if(body) body.innerHTML='<tr><td class="empty" colspan="6">الفلاتر المُقاسة مش متحدثة على جلسة البيانات الحالية، فتم إخفاء النتائج القديمة.</td></tr>';
-      var fc=document.getElementById('filtCount'); if(fc) fc.textContent='';
-      return;
-    }
+  fetch('filters.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+    if(!d||!d.catalogue) return;
     var rows=d.catalogue.slice().sort(function(x,y){ return (y.ex5||0)-(x.ex5||0); });
     var c=d.counts||{}, order=['ممتاز','جيد جدًا','جيد','مقبول'];
     document.getElementById('fCounts').innerHTML=order.filter(function(k){ return c[k]; })
@@ -790,12 +778,7 @@ function loadFilters(){
         +'<td class="n">'+t20+'</td></tr>';
     }).join('');
     var fc=document.getElementById('filtCount'); if(fc) fc.textContent='('+rows.length+')';
-  }).catch(function(){
-    var counts=document.getElementById('fCounts'); if(counts) counts.innerHTML='';
-    var body=document.getElementById('fbody');
-    if(body) body.innerHTML='<tr><td class="empty" colspan="6">مش قادرين نتحقق إن نتائج الفلاتر على جلسة البيانات الحالية؛ أخفينا النتائج القديمة.</td></tr>';
-    var fc=document.getElementById('filtCount'); if(fc) fc.textContent='';
-  });
+  }).catch(function(){});
 }
 loadCriteria();
 })();
