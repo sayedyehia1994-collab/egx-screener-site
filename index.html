@@ -288,6 +288,7 @@ header .meta,.wrap>.meta{font-size:var(--fs-s);color:var(--dim);margin:10px 0 0}
 .gmeta{display:flex;flex-direction:column;line-height:1.2;text-align:start}
 .gmeta i{font-style:normal;font-size:9px;color:var(--dim)}
 .gmeta em{font-style:normal;font-size:9px;color:var(--dim)}
+.gprob{font-size:9px;color:var(--dim);line-height:1.3;max-width:132px;white-space:normal;margin-top:2px}
 .g100{font-style:normal;font-size:.52em;font-weight:600;opacity:.7;margin-inline-start:1px}
 .scoreLeg{font-size:11px;line-height:1.85;color:#425671;background:#f2f4f8;border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin:10px 0 0}
 .scoreLeg b{color:#235897;font-weight:700}
@@ -1063,7 +1064,7 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
   قوة السهم مقابل السوق <span class="n">٣٥٪</span>، قربه من قمة ٥٢ أسبوع <span class="n">٢٥٪</span>،
   الفوليوم النسبي مقابل السوق <span class="n">٢٠٪</span>، السيولة <span class="n">١٠٪</span>،
   واستقرار التذبذب <span class="n">١٠٪</span>. القايمة مرتبة بالأعلى سكور الأول.<br>
-  الكلمة اللي جنب الحلقة هي حكم الصف: <b>قوي</b> 75 وأكتر · <b>متوسط</b> 50–74 · <b>ضعيف</b> أقل من 50.
+  الكلمة اللي جنب الحلقة هي قوة السهم النسبية: <b>قوة نسبية</b> 75 وأكتر · <b>متوسط</b> 50–74 · <b>ضعيف</b> أقل من 50.
 </div>
 <div class="list" id="list"></div>
 
@@ -2207,7 +2208,7 @@ function checklist(r){
   var stock=[['الاتجاه',c2],['القوة',c3],['السيولة',c4]];
   var met=stock.filter(function(x){return x[1]===true;}).length;
   var held=stock.filter(function(x){return x[1]===null;}).length;
-  var vd=(met===3)?'<span class="vd buy">فرصة شراء</span>'
+  var vd=(met===3)?'<span class="vd buy">عدّى الشروط</span>'
     :('<span class="vd wait">'+met+' من 3'+(held?(' ('+held+' معلّقة)'):'')+'</span>');
   var chips=stock.map(function(x){
     var cls=x[1]===true?'ok':(x[1]===false?'no':'hold');
@@ -2234,8 +2235,16 @@ function structHTML(r){
   h+='</div>';
   return h;
 }
-function scoreWord(v){ return (v==null)?null:(v>=75?'قوي':(v>=50?'متوسط':'ضعيف')); }
-function gaugeHTML(v){
+function scoreWord(v){ return (v==null)?null:(v>=75?'قوة نسبية':(v>=50?'متوسط':'ضعيف')); }
+function gprobHTML(tick){
+  if(tick==null) return '';
+  var P=STATE.prob||{}, pr=probNum(tick);
+  var ttl='موديل '+String(P.version||'—')+' · جلسة '+String(P.asof||P.session||'—');
+  if(pr==null) return '<span class="gprob" title="'+esc2(ttl)+'">احتمال +٢٪ الجلسة الجاية: مش محسوب</span>';
+  var b=(P.base_rate_pct!=null)?((Math.round(P.base_rate_pct*10)/10)+'٪'):null;
+  return '<span class="gprob" title="'+esc2(ttl)+'">احتمال +٢٪ الجلسة الجاية: '+(Math.round(pr*10)/10)+'٪'+(b?(' · الأساس '+b):'')+'</span>';
+}
+function gaugeHTML(v,tick){
   if(v==null) return '<span class="scoreWrap"><span class="gauge b-none"><b>—</b></span><span class="gmeta"><em>السكور</em></span></span>';
   var band=v>=75?'high':(v>=50?'mid':'low');
   var C=2*Math.PI*15.5;
@@ -2246,7 +2255,7 @@ function gaugeHTML(v){
       '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="15.5"/>'+
       '<circle class="fg" cx="18" cy="18" r="15.5" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'"/></svg>'+
       '<b>'+v+'<i class="g100">/100</i></b></span>'+
-    '<span class="gmeta"><em class="gword w-'+band+'">'+w+'</em></span></span>';
+    '<span class="gmeta"><em class="gword w-'+band+'">'+w+'</em>'+gprobHTML(tick)+'</span></span>';
 }
 
 /* ---------- analysis view (added 2026-12-21) ---------- */
@@ -2896,7 +2905,7 @@ function renderUnderManagement(j, qualSet){
     }
     var ready=cs.filter(function(c){ return (c.n||0)>=need; });
     var rest=cs.filter(function(c){ return (c.n||0)<need; });
-    var h='<div class="umH"><b>تحت الإدارة</b><span class="umA">جلسة '+asofTxt+'</span></div>'+
+    var h='<div class="umH"><b>تحت الإدارة — متابعة مش قرار</b><span class="umA">جلسة '+asofTxt+'</span></div>'+
       '<div class="umS">'+cs.length+' سهم متابعة، مش قرار. القرار بيتاخد من مخرج الفلاتر بس'+
       (filN?(' ('+filN+' سهم في الجلسة)'):'')+' — والترتيب: الفلاتر الأول، وبعدها المؤشرات.</div>';
     h+=ready.map(row).join('');
@@ -3042,7 +3051,7 @@ function renderUnderManagementV2(v2){
       '<span class="umV'+(v<3?' z':'')+'">'+v+'/'+(5)+'</span>'+
       '<span class="umM">'+esc(miss(c))+'</span></div>';
   }
-  var h='<div class="umH"><b>تحت الإدارة</b><span class="umA">جلسة '+esc(String(v2.asof||'').slice(0,10))+'</span></div>'+
+  var h='<div class="umH"><b>تحت الإدارة — متابعة مش قرار</b><span class="umA">جلسة '+esc(String(v2.asof||'').slice(0,10))+'</span></div>'+
     '<div class="umS">'+cs.length+' سهم عدّوا الاختراق بجفاف الفوليوم، ومش قرار لسه — القرار محتاج جوه 5٪ من قمة 52 أسبوع و3 أصوات على الأقل.</div>'+
     cs.map(row).join('')+
     '<div class="blkSrc">تحت الإدارة — مش قرار</div>';
@@ -3770,7 +3779,7 @@ function rowHTML(r){
       sparkSVG(r)+'</div>'+
     checklist(r)+
     (function(){ var c=weakBadge(r.tick)+fvgChip(r)+idxChip(r.tick)+bigMoveChip(r)+probChip(r); return c?('<div class="fchips">'+c+'</div>'):''; })()+
-    '<div class="rowfoot">'+gaugeHTML(r.score)+
+    '<div class="rowfoot">'+gaugeHTML(r.score,r.tick)+
       '<a class="tvLogo" href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.sym)+'" target="_blank" rel="noopener" title="افتح شارت '+esc(r.tick)+' على TradingView" aria-label="TradingView">'+
         '<img alt="TradingView" src="data:image/png;base64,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" width="26" height="26" loading="lazy">'+
       '</a></div>'+
@@ -3806,7 +3815,7 @@ function detHTML(r){
       '<div class="blk"><h3>MCDX Plus r12</h3><div class="b">'+mcdxCardLine(r)+'</div></div>'+
       '<div class="blk"><h3>LOKEN MCDX</h3><div class="b">'+lokenCardLine(r)+'</div></div>'+
       '<div class="blk"><h3>الهيكل والقوة النسبية</h3><div class="b">'+structHTML(r)+'</div></div>'+
-      '<div class="stop'+(armed?' ok':'')+'">'+(armed?'مؤهل: عدّى كل المراحل':
+      '<div class="stop'+(armed?' ok':'')+'">'+(armed?'عدّى شروط الفلتر':
         (st.held?'مستني التفعيل — الجلسة لسه بدري':
           ('وقف عند: '+st.label+(failDetail(r)?(' — '+failDetail(r)):''))))+'</div>'+
       '<div class="blk"><h3>أرقام السهم</h3><div class="b">'+cardHTML(r)+'</div></div>'+
@@ -3834,7 +3843,7 @@ function renderStageBar(){
   else if(i===3) hint='اللي عدّى السيولة ووقع في الترند. السبب اللي أسقطه مكتوب على صفه.';
   else if(i===4) hint='اللي عدّى الترند ووقع في التجهيز. السبب مكتوب على صفه.';
   else if(i===5) hint=held?'المرحلة معلّقة لحد نص الجلسة، فمفيش قايمة خروج لسه — الاختبار نفسه مش ممكن قبل كده.':'اللي عدّى التجهيز ووقع في التفعيل. السبب مكتوب على صفه.';
-  else if(i===6) hint='اللي عدّى كل المراحل.';
+  else if(i===6) hint='اللي عدّى شروط الفلتر.';
   el.className='stageBar show';
   el.innerHTML=head+(hint?('<div class="hint">'+hint+'</div>'):'');
 }
