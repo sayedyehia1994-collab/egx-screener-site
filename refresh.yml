@@ -799,19 +799,14 @@ jobs:
         run: |
           git config user.name "egx-screener-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Add every file that exists. A missing artifact is a reason to fix the step that
-          # should have written it, not a reason to publish nothing: git add on an absent
-          # path exits 128 and took the whole commit down with it (run 23).
-          DATA_FILES="signals.json indicators.json criteria.json criteria-measure.json criteria-grades.csv plans.json decision.json decision-v2.json signal-history.json ohlc.json status.json freshness.json archive_index.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json final-verdict.json panel-skips.json history-prints-dropped.json fundamentals.json fundamentals-history.jsonl probability.json screener.json filters.json filters-shortlist.json mcdx.json market_summary.json index_series.json chart-data-index.json chart_guard.json history.json history-range-missing.json mubasher-fallback.json hlc_sessions.json market-summary-error.txt data/picks-v2.json"
+          # Stage the working tree, not a list of names. Three files that every run rebuilt
+          # correctly never reached the page because their name was missing from that list:
+          # plans.json, final-verdict.json, and chart_guard.json - which sat three sessions
+          # behind while charts.json moved on, so the card kept drawing a series the guard had
+          # stopped. A hand-written list cannot keep up with the chain: any file a new step
+          # writes has to publish itself. .gitignore owns what stays out.
           stage_data() {
-            for f in $DATA_FILES; do
-              if [ -f "$f" ]; then git add "$f"; else echo "not present this run: $f"; fi
-            done
-            for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
-              if [ -f "$f" ]; then git add "$f"; fi
-            done
-            # the per-ticker chart series live one level down
-            if [ -d chart-data ]; then git add chart-data; fi
+            git add -A .
           }
           stage_data
           if git diff --cached --quiet; then
@@ -864,6 +859,23 @@ jobs:
           if [ "$pushed" != "1" ]; then
             echo "PUSH FAILED after $attempts attempts: this run computed session ${SESSION:-unknown} and published none of it." >&2
             echo "These files were computed and stayed in the runner, so the page will not see them:" >&2
-            git diff --name-only origin/main -- $DATA_FILES 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json | sed 's/^/  LOST: /' >&2
+            git diff --name-only origin/main -- . | sed 's/^/  LOST: /' >&2
             exit 1
+          fi
+
+          # The commit is not proof the page moved. chart_guard.json was rebuilt correctly on
+          # every run for three sessions and never reached the repo, because a name list in
+          # this step did not include it: the guard's own check passed on the runner's copy,
+          # the commit looked green, and the published file stayed behind. So after a push,
+          # read the file back from origin and fail the run if what landed is not this session.
+          PUBLISHED_CHECK="chart_guard.json"
+          if [ -f "$PUBLISHED_CHECK" ]; then
+            git fetch origin main -q || true
+            GOT=$(git show "origin/main:$PUBLISHED_CHECK" 2>/dev/null | python3 -c "import json,sys;print(json.load(sys.stdin).get('charts_asof') or '')" 2>/dev/null || echo "")
+            WANT=$(python3 -c "import json;print(json.load(open('charts.json',encoding='utf-8')).get('asof') or '')")
+            if [ "$GOT" != "$WANT" ]; then
+              echo "published check: $PUBLISHED_CHECK on origin/main is on '$GOT' but this run built '$WANT'" >&2
+              exit 1
+            fi
+            echo "published check: $PUBLISHED_CHECK on origin/main is on $GOT"
           fi
