@@ -2939,8 +2939,8 @@ function renderUnderManagement(j, qualSet){
 function renderDecision(){
   var box=document.getElementById('decCard'); if(!box) return;
   function jget(u){ return fetch(u,{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); }
-  Promise.all([jget('decision.json'), jget('filters-shortlist.json'), jget('decision-v2.json')]).then(function(a){
-    var j=a[0], fsj=a[1], v2=a[2];
+  Promise.all([jget('decision.json'), jget('filters-shortlist.json'), jget('decision-v2.json'), jget('status.json')]).then(function(a){
+    var j=a[0], fsj=a[1], v2=a[2], stj=a[3];
     var v2On=!!(v2&&v2.asof&&String(v2.asof).slice(0,10)>='2026-12-25');
     var bn=document.getElementById('decBanner');
     if(bn){
@@ -2968,7 +2968,7 @@ function renderDecision(){
     /* A decision recorded on an older session is an archive line, not today's decision.
        Showing it as today's made the same name read as a decision here and as "not a
        decision" in the block under it, on one screen. */
-    var pageSess=(STATE.status&&STATE.status.session)?String(STATE.status.session).slice(0,10):null;
+    var pageSess=((stj&&stj.session)||(STATE.status&&STATE.status.session))?String((stj&&stj.session)||STATE.status.session).slice(0,10):null;
     if(pageSess&&asof&&asof<pageSess){
       var anames=qual.slice();
       if(!anames.length&&j.decision&&j.decision.t) anames=[j.decision.t];
