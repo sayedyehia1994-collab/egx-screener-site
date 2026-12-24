@@ -214,6 +214,9 @@ def main():
     ap.add_argument('--tickers-file', help='one ticker per line')
     ap.add_argument('--coverage', help='coverage.json: take every name with state no_bars')
     ap.add_argument('--dead', help='comma separated extra tickers (the dead-series names)')
+    ap.add_argument('--also-in', dest='also_in', default=None,
+                    help='a previous history.json: every name it already carries bars for '
+                         'is asked again, so a series that grew keeps its source')
     ap.add_argument('--from', dest='date_from', default=None)
     ap.add_argument('--to', dest='date_to', default=None)
     ap.add_argument('--exchange-hlc', default=None,
@@ -231,6 +234,17 @@ def main():
         symbols += [k for k, v in cov['names'].items() if v.get('state') == 'no_bars']
     if a.dead:
         symbols += [s.strip().upper() for s in a.dead.split(',') if s.strip()]
+    if a.also_in:
+        # A name the source already serves keeps being asked for: without this, a name that
+        # Mubasher filled yesterday counts as computable today, is never asked again, and the
+        # panel falls back to the short primary series. The file only shrinks that way.
+        try:
+            prev = json.load(open(a.also_in))
+        except (OSError, ValueError):
+            prev = {}
+        for k, v in (prev.get('names') or {}).items():
+            if isinstance(v, dict) and v.get('bars'):
+                symbols.append(str(k).strip().upper())
     symbols = list(dict.fromkeys(symbols))
     if not symbols:
         sys.exit('no tickers given')
