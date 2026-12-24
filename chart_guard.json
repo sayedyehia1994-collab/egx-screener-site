@@ -1,7 +1,7 @@
 {
  "schema": "chart-guard-v1",
  "built_from": "charts.json",
- "charts_asof": "2026-12-23",
+ "charts_asof": "2026-12-24",
  "rule": "A single session moving 30% or more is either a recorded corporate action or a bad splice. Where the EGX corporate-action record gives a factor, the series is back-adjusted by it and drawn; where it does not, the chart is not drawn and the reason is printed.",
  "names": {
   "BIOC": {

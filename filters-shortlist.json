@@ -3,7 +3,7 @@
  "panel": {
   "file": "panel.csv.gz",
   "sha256": "bad8366615ab527898bc02c00b2f8bca3967efcd39eeb68a1fd5ddf6b6e15556",
-  "commit": "c86ec42a180c736243b31b6b9093f1554acb6b86",
+  "commit": "47f3418b1692c2fc07afe611e104b244a01e9675",
   "last_session": "2026-12-24"
  },
  "note": "liquid names only (56 of 251 on this session)",
