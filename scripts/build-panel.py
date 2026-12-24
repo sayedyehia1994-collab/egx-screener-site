@@ -163,6 +163,7 @@ def fetch_raw(ticker, cache_dir, retries=4, timeout=25):
     last = None
     notfound = 0
     for attempt in range(retries):
+        retry_after = None
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/json'})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -189,9 +190,20 @@ def fetch_raw(ticker, cache_dir, retries=4, timeout=25):
                 raise PanelBuildError('NO_SERIES: %s has no Yahoo series (404 on %d attempts)'
                                       % (ticker, notfound))
             last = 'HTTP %s' % exc.code
+            if exc.code == 429 and exc.headers:
+                retry_after = exc.headers.get('Retry-After')
         except Exception as exc:                      # noqa: BLE001 - retried below
             last = repr(exc)[:120]
-        time.sleep(1.5 + attempt * 1.5 + random.random())
+        if attempt + 1 < retries:
+            try:
+                delay = min(30.0, max(0.0, float(retry_after))) if retry_after else min(30.0, 2.0 ** (attempt + 1))
+            except (TypeError, ValueError):
+                delay = min(30.0, 2.0 ** (attempt + 1))
+            delay += random.random()
+            if last == 'HTTP 429':
+                print('panel: Yahoo rate-limited %s; retry %d/%d in %.1fs' %
+                      (ticker, attempt + 1, retries - 1, delay), file=sys.stderr)
+            time.sleep(delay)
     raise PanelBuildError('FETCH_FAILED: %s after %d attempts (%s)' % (ticker, retries, last))
 
 
