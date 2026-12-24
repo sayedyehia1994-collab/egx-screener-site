@@ -3163,8 +3163,12 @@ function renderSessLine(){
   var k=(STATE.lastSession&&STATE.lastSession.key)?String(STATE.lastSession.key).slice(0,10):null;
   var a=(SIG&&SIG.asof)?String(SIG.asof).slice(0,10):null;
   if(!k){ el.textContent=''; return; }
-  var h='الصفوف على جلسة \u2066'+fdd(k)+'\u2069';
-  if(a) h+=' \u00b7 القراءات محفوظة على جلسة \u2066'+fdd(a)+'\u2069'+(a===k?'':' \u2014 مش نفس الجلسة، فالقراءات مخفية');
+  /* the line says what the screen is actually doing: live prices are today's session, the
+     card and the readings sit on the last closed session — nothing is hidden, and the text
+     must never claim otherwise */
+  var h;
+  if(!a || a===k){ h='الصفوف والقراءات على جلسة \u2066'+fdd(k)+'\u2069'; }
+  else { h='الأسعار لايف لجلسة \u2066'+fdd(k)+'\u2069 \u00b7 القرار والقراءات على آخر جلسة مقفولة (\u2066'+fdd(a)+'\u2069)'; }
   el.innerHTML=h;
 }
 function statusLineFor(j,k,now){
@@ -3187,6 +3191,11 @@ function statusLineFor(j,k,now){
   }
   if(rec && k && rec===k){
     return {msg:'تم تحديث جلسة \u2066'+dTag(rec)+'\u2069 \u00b7 دي البيانات اللي هنشتغل عليها بكرة \u00b7 آخر تحديث \u2066'+(t||'\u2014')+'\u2069', cls:'statusline'};
+  }
+  if(rec && k && rec<k){
+    /* a newer live session is open and the last closed one is fully refreshed: that is the
+       normal state during the trading day, not a warning */
+    return {msg:'آخر جلسة مقفولة \u2066'+dTag(rec)+'\u2069 \u00b7 آخر تحديث ناجح \u2066'+(stDate(j.last_success_at)||'\u2014')+'\u2069 \u2066'+(s||'')+'\u2069', cls:'statusline'};
   }
   return {msg:'البيانات مش محدّثة \u00b7 آخر تحديث ناجح \u2066'+(stDate(j.last_success_at)||'\u2014')+'\u2069 \u2066'+(s||'')+'\u2069', cls:'statusline warn'};
 }
