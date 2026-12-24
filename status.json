@@ -1,7 +1,7 @@
 {
  "last_attempt_at": "2026-12-24T10:54:31+00:00",
- "last_attempt_status": "failed",
- "last_success_at": "2026-12-24T00:58:02Z",
+ "last_attempt_status": "success",
+ "last_success_at": "2026-12-24T10:54:53Z",
  "session": "2026-12-23",
  "expected_session": "2026-12-23",
  "panel_freshness": {
@@ -30,12 +30,14 @@
  },
  "freshness": {
   "expected": "2026-12-23",
-  "calendar_expected": "2026-12-23",
-  "red_after": "2026-12-24T14:30:00Z",
-  "state": "ok",
-  "checked_at": "2026-12-24T00:58:02Z",
+  "checked_at": "2026-12-24T10:54:53Z",
   "ok": true,
+  "state": "ok",
+  "calendar_expected": "2026-12-23",
+  "data_session": "2026-12-23",
+  "red_after": "2026-12-24T14:30:00Z",
   "stale": [],
+  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-23",
