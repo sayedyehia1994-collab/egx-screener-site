@@ -1130,6 +1130,8 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
 #failBar.calm{background:#fff7ea;border-color:#efd2a2;color:#6b4a12}
 #failBar.calm b{color:#6b4a12}
 .umCard{background:#fff;border:1px solid #dbe4ee;border-radius:14px;padding:12px 13px;margin:12px 0 0}
+.decArch{background:#f6f7f9;border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin:12px 0 0;font-size:12.5px;color:#425671}
+.decArch b{color:#1f3350}
 .umCard .umH{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 4px}
 .umCard .umH b{font-size:14px;font-weight:800}
 .umCard .umA{font-size:11px;color:#8b95a3}
@@ -2963,6 +2965,21 @@ function renderDecision(){
     var qual=Object.keys(votes).filter(function(t){ return s1[t]&&votes[t]>=2; });
     qual.sort(function(x,y){ return votes[y]-votes[x]; });
     var chain='المرحلة 1 التركيبة الكاملة: '+n1+' سهم · المرحلة 2 المؤشرات: '+n2+' سهم · عدّوا الاتنين: '+qual.length;
+    /* A decision recorded on an older session is an archive line, not today's decision.
+       Showing it as today's made the same name read as a decision here and as "not a
+       decision" in the block under it, on one screen. */
+    var pageSess=(STATE.status&&STATE.status.session)?String(STATE.status.session).slice(0,10):null;
+    if(pageSess&&asof&&asof<pageSess){
+      var anames=qual.slice();
+      if(!anames.length&&j.decision&&j.decision.t) anames=[j.decision.t];
+      var dlab='قرار '+(asof.slice(8,10)+'/'+asof.slice(5,7));
+      var body=anames.length?('<b>'+anames.map(function(t){return esc(t);}).join(' · ')+'</b> — بالقاعدة القديمة'):
+                             'مفيش قرار مسجل للجلسة دي — بالقاعدة القديمة';
+      box.innerHTML='<div class="decArch">'+esc(dlab)+': '+body+'</div>';
+      box.hidden=false;
+      try{ renderUnderManagement(j, {}); }catch(e){}
+      return;
+    }
     var h='<div class="decH"><b>قرار اليوم</b><span class="decAsof">جلسة '+asof+'</span></div>';
     if(!qual.length){
       h+='<div class="decEmpty"><b>مفيش قرار للجلسة</b> — مفيش سهم عدّى المرحلتين. مش بنعرض مرشح كأنه قرار.</div>'+
