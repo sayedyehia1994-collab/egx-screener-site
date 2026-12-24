@@ -4945,12 +4945,13 @@ function render(){
   $('univ').style.display='';
   $('stages').style.display='';
   if(!render._cl){ render._cl=1; document.addEventListener('click',function(e){
+    var mk=e.target.closest?e.target.closest('#mixbar .mixkey'):null;
+    if(mk){ e.preventDefault(); mixShow(mk.getAttribute('data-mix')); return; }
     var tab=e.target.closest&&e.target.closest('.sectab');
     if(tab){
       var dv=tab.getAttribute('data-view');
       if(dv){ e.preventDefault(); goView(dv); return; }
-      var mk=e.target.closest&&e.target.closest('#mixbar .mixkey');
-      if(mk){ e.preventDefault(); mixShow(mk.getAttribute('data-mix')); return; }
+
     }
     var bk=e.target.closest&&e.target.closest('.backBtn');
     if(bk){ e.preventDefault(); goView('list'); return; }
