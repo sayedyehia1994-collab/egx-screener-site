@@ -533,7 +533,7 @@ function cell(r,c){
   if(c.k==='ticker'){
     var name=r.name_ar||r.name||'';
     var sym=encodeURIComponent('EGX:'+r.ticker);
-    return '<td class="namecell"><a class="sym" href="https://www.tradingview.com/chart/?symbol='+sym+'" target="_blank" rel="noopener">'
+    return '<td class="namecell"><a class="sym" href="./chart.html?ticker='+encodeURIComponent(r.ticker)+'">'
       +'<span class="tk">'+esc(r.ticker)+'</span></a><span class="nm2">'+esc(name)+'</span></td>';
   }
   if(c.tech){
@@ -574,7 +574,7 @@ function renderPreset(){
     var ch=r.change, cls=ch>0?'up':(ch<0?'dn':'');
     var sym=encodeURIComponent('EGX:'+r.ticker);
     return '<div class="pitem">'
-      +'<a class="sym" href="https://www.tradingview.com/chart/?symbol='+sym+'" target="_blank" rel="noopener"><span class="t">'+esc(r.ticker)+'</span></a>'
+      +'<a class="sym" href="./chart.html?ticker='+encodeURIComponent(r.ticker)+'"><span class="t">'+esc(r.ticker)+'</span></a>'
       +'<span class="nm3">'+esc(r.name_ar||r.name||'')+'</span>'
       +'<span class="v">'+fmtNum(r.price,2)+' <span class="'+(cls==='up'?'up':'dn')+'" style="font-size:11px">'+(ch==null?'':pct(ch,2))+'</span></span>'
       +'<span class="v">من القمة <b>'+fmtNum(r.dist_52w,1)+'%</b> · RSI <b>'+fmtNum(r.rsi,1)+'</b></span>'

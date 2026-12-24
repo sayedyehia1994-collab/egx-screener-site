@@ -155,7 +155,6 @@ input[type=search]:focus{border-color:#f1f4f9}
 .grid div span{display:block;min-width:0;font-size:10.5px;white-space:normal;overflow-wrap:anywhere;line-height:1.55}
 .grid div b{display:block;margin-top:1px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .grid b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
-.tvIco{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;margin-inline-start:6px;border:1px solid var(--line);border-radius:6px;font-size:10px;color:#787b86;text-decoration:none;vertical-align:middle}
 .tkw[data-tick]{cursor:pointer}
 .tvl{display:inline-block;margin-top:9px;font-size:12px;color:#0054b4;text-decoration:none;
   border:1px solid #f1f4f9;padding:6px 10px;border-radius:8px;background:#f1f4f9}
@@ -926,7 +925,7 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
     var sym=encodeURIComponent('EGX:'+st.ticker);
     var badge=st.strong_combo?('<em class="fs-b">'+(BADGE||'تركيبة قوية')+'</em>'):'';
     var lg=(typeof window.__logoHTML==='function')?window.__logoHTML({tick:st.ticker}):'';
-    return '<div class="fs-r">'+lg+'<a class="fs-tk" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol='+sym+'">'
+    return '<div class="fs-r">'+lg+'<a class="fs-tk" href="./chart.html?ticker='+encodeURIComponent(st.ticker)+'">'
       +esc(st.ticker)+'</a>'+badge+'<div class="fs-why">'+why+'</div>'+also+'</div>';
   }
   function sec(s,cap){
@@ -1011,7 +1010,7 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
   <a class="chip" id="arch" href="archive.html">أرشيف الجلسات</a>
   <a class="chip" id="tom" href="tomorrow.html">أسهم بكرة</a>
 </div>
-<div class="hint">دوس على أي سهم يفتح شارته على TradingView · زرار «البطاقة» يفتح تفاصيل المراحل</div>
+<div class="hint">دوس على أي سهم يفتح شارته على المنصة · زرار «البطاقة» يفتح تفاصيل المراحل</div>
 
 <div id="stale"></div>
 <div id="err"></div>
@@ -3286,7 +3285,7 @@ function rowHTML(r){
   var tags='';
   if(r.shares&&r.vol&&r.vol/r.shares>=0.05) tags+='<span class="tag">دوران عالي</span>';
   return '<div class="row'+(armed?' armed':'')+'" data-i="'+r.sym+'">'+
-    '<div class="r1">'+logoHTML(r)+'<span class="tkw" data-tick="'+esc(r.tick)+'" title="افتح الشارت بتاعنا"><span class="tkr">'+r.tick+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span><a class="tvIco" href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.sym)+'" target="_blank" rel="noopener" title="TradingView" aria-label="TradingView">TV</a></span>'+
+    '<div class="r1">'+logoHTML(r)+'<span class="tkw" data-tick="'+esc(r.tick)+'" title="افتح الشارت بتاعنا"><span class="tkr">'+r.tick+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span></span>'+
       '<span class="px">'+num(r.close)+'</span>'+
       chgCell(r)+
       sparkSVG(r)+gaugeHTML(r.score)+'</div>'+
@@ -3328,7 +3327,7 @@ function detHTML(r){
         (st.held?'مستني التفعيل — الجلسة لسه بدري':
           ('وقف عند: '+st.label+(failDetail(r)?(' — '+failDetail(r)):''))))+'</div>'+
       '<div class="blk"><h3>أرقام السهم</h3><div class="b">'+cardHTML(r)+'</div></div>'+
-      '<a class="tvl" href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.sym)+'" target="_blank" rel="noopener">افتح الشارت على TradingView</a>'
+      '<a class="tvl" href="./chart.html?ticker='+encodeURIComponent(r.tick)+'">افتح الشارت على المنصة</a>'
 }
 function fillDet(rowEl,r){
   if(!rowEl||!r) return;
@@ -4281,7 +4280,7 @@ document.addEventListener('click',function(e){
     if(r0) openCard(String(r0.getAttribute('data-i')||'').replace(/^EGX:/,''));
     return; }
   var tkc=e.target.closest?e.target.closest('.tkw'):null;
-  if(tkc && !(e.target.closest&&e.target.closest('.tvIco'))){
+  if(tkc){
     var tkv=tkc.getAttribute('data-tick');
     if(tkv){ e.preventDefault(); e.stopPropagation(); location.href='chart.html?ticker='+encodeURIComponent(tkv); return; }
   }
@@ -4290,11 +4289,6 @@ document.addEventListener('click',function(e){
     e.preventDefault();
     openCard(String(rw.getAttribute('data-i')||'').replace(/^EGX:/,''));
     return;
-  }
-  var head=e.target.closest?e.target.closest('.head'):null;
-  if(head){
-    var sym=head.parentNode.getAttribute('data-i');
-    if(sym) window.open('https://www.tradingview.com/chart/?symbol='+encodeURIComponent(sym),'_blank','noopener');
   }
 });
 document.querySelectorAll('.univ .chip').forEach(function(b){
