@@ -901,6 +901,12 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
 #v-mo .mcell span{font-size:10.5px;color:#5b6472}
 #v-mo .mnote{font-size:10.5px;color:#787b86;line-height:1.85;margin:7px 0 0}
 #v-mo .mload{font-size:12px;color:#787b86;padding:8px 2px}
+#v-mo .mo{padding:0}
+#v-mo .mo .moh{margin-top:0}
+#v-mo .mcard{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:2px 12px 10px;margin:0 0 10px}
+.listcap{font-size:11.5px;color:#5b6472;text-align:center;line-height:1.9;padding:10px 8px 14px}
+.listcap b{color:#111;font-variant-numeric:tabular-nums}
+.capbtn{font:inherit;font-weight:800;color:#0b6b3a;background:#eef7f0;border:1px solid #cfe6d6;border-radius:9px;padding:8px 12px;min-height:40px;margin:0 4px;cursor:pointer}
 
 </style>
 <div class="fs-h"><b>الفلاتر اختارت</b><span id="fsAsOf"></span></div>
@@ -3484,11 +3490,25 @@ window.addEventListener('egx-logos-ready',function(){
 var SECT_AR={'Commercial Services':'الخدمات التجارية','Industrial Manufacturing':'التصنيع الإنتاجي','Finance':'المالية','Health Technology':'تكنولوجيا الصحة','Health Services':'الخدمات الصحية','Electronic Technology':'التكنولوجيا الإلكترونية','Communications':'الاتصالات','Utilities':'المرافق','Retail Trade':'تجارة التجزئة','Industrial Services':'الخدمات الصناعية','Consumer Durables':'سلع معمرة','Consumer Non-Durables':'سلع استهلاكية','Process Industries':'صناعات تحويلية','Distribution Services':'خدمات التوزيع','Transportation':'النقل','Energy Minerals':'طاقة','Non-Energy Minerals':'تعدين','Technology Services':'خدمات التكنولوجيا','Producer Manufacturing':'التصنيع','Consumer Services':'خدمات استهلاكية','Miscellaneous':'متنوع','Commercial Services ':'الخدمات التجارية'};
 function moPct(v){ return (v>0?'+':'')+(Math.round(v*100)/100).toFixed(2)+'%'; }
 function moNum(v){ if(v==null||isNaN(v)) return '—'; return Number(v).toLocaleString('en-US',{maximumFractionDigits:2}); }
-function renderMO(){
+function renderMOTab(){
   var el=$('v-mo'); if(!el) return;
   var rows=(STATE.rows||[]).filter(function(r){ return r&&r.traded!==false&&r.close!=null; });
   var h='';
   h+='<div class="mocard"><h3>المؤشرات</h3><div id="moIdx"><div class="mload">بنجيب المؤشرات…</div></div></div>';
+  /* تقرير البورصة الرسمي: نفس اللي في الكارت بتاع القايمة، بس هنا كامل */
+  try{ if(!MO_FULL && typeof renderMO==='function') renderMO(); }catch(e){}
+  var sum=(typeof MO_FULL==='string')?MO_FULL:'';
+  if(sum){
+    var parts=sum.split('<div class="moh2"');
+    var top=parts[0]||'';
+    var inv='';
+    for(var pi=1;pi<parts.length;pi++){ if(parts[pi].indexOf('نشاط المستثمرين')>=0){ inv='<div class="moh2"'+parts[pi]; break; } }
+    h+='<div class="mocard"><div class="mo">'+top+'</div></div>';
+    if(inv) h+='<div class="mocard"><div class="mo">'+inv+'</div></div>';
+  } else {
+    h+='<div class="mocard"><h3>تقرير البورصة</h3><div class="mload">بنجيب تقرير البورصة…</div></div>';
+    setTimeout(function(){ var v=$('v-mo'); if((typeof MO_FULL==='string')&&MO_FULL&&v&&v.classList.contains('on')) renderMOTab(); },1600);
+  }
   if(rows.length){
     var up=0,dn=0,fl=0;
     rows.forEach(function(r){ var c=r.chg; if(c==null) return; if(c>0) up++; else if(c<0) dn++; else fl++; });
@@ -3502,12 +3522,11 @@ function renderMO(){
     rows.forEach(function(r){ var t=r.turnover; if(t==null) return; turn+=t; vals.push(t); });
     vals.sort(function(a,b){ return a-b; });
     var med=vals.length?vals[Math.floor(vals.length/2)]:0;
-    var ratio=(med>0)?(turn/med):0;
     h+='<div class="mocard"><h3>قيمة التداول</h3>'+
       '<div class="mrow"><span>إجمالي الجلسة</span><span class="mv">'+moNum(turn)+' جنيه</span></div>'+
       '<div class="mrow"><span>وسيط السهم الواحد</span><span class="mv">'+moNum(med)+' جنيه</span></div>'+
-      '<div class="mrow"><span>الإجمالي ÷ الوسيط</span><span class="mv">'+(ratio?ratio.toFixed(1)+'×':'—')+'</span></div>'+
-      '<div class="mnote">الإجمالي مجموع قيمة تداول الأسهم المتداولة، والوسيط سعر السهم الوسطي في الجلسة نفسها.</div></div>';
+      '<div class="mrow"><span>متوسط قيمة السهم</span><span class="mv">'+(rows.length?moNum(Math.round(turn/rows.length))+' جنيه':'—')+'</span></div>'+
+      '<div class="mnote">الإجمالي مجموع قيمة تداول الأسهم المتداولة، والوسيط قيمة السهم اللي في نص الترتيب، والمتوسط الإجمالي ÷ عدد الأسهم المتداولة.</div></div>';
 
     var bySec={};
     rows.forEach(function(r){
@@ -3958,12 +3977,13 @@ function renderListNow(){
   if(!STATE.uni||!STATE.s1) return;   /* nothing to draw until the session record is in */
   renderStageBar();
   if(STATE.stageView!=null){ renderStageView(); return; }
-  var rows;
-  if(STATE.onlyPass) rows=STATE.armed.slice();
+  var rows, poolN;
+  if(STATE.onlyPass) { rows=STATE.armed.slice(); poolN=STATE.armed.length; }
   else {
     rows=STATE.uni.slice();
     if(STATE.universe!=='ALL') rows=rows.filter(inUniverse);
     rows.sort(cmpProb);
+    poolN=rows.length;
     if(STATE.armed.length===0){                          // nothing armed: ranked watchlist
       var pool=STATE.uni.filter(function(r){return STATE.s1.indexOf(r)>=0;});
       if(!pool.length) pool=STATE.uni.slice();
@@ -3971,7 +3991,7 @@ function renderListNow(){
       if(STATE.universe!=='ALL') rows=rows.filter(inUniverse);
       rows.sort(cmpProb);
       rows=rows.slice(0,25);
-    } else rows=rows.slice(0,80);
+    } else rows=rows.slice(0,STATE.showAllList?400:80);
   }
   if(STATE.forceTick){
     var fr=null;
@@ -4008,8 +4028,17 @@ function renderListNow(){
   var h='';
   rows.forEach(function(r){ r.armedNow=STATE.armed.indexOf(r)>=0; h+=rowHTML(r); });
   if(!h) h='<div class="err">مفيش أسهم مطابقة.</div>';
+  /* كم سهم القايمة بترسمه فعلاً من كام */
+  var filtered=!!(q||aids.length||facts.length);
+  if(rows.length<poolN && (STATE.onlyPass||STATE.armed.length>0||filtered)){
+    h+='<div class="listcap" id="listCap">'+(filtered?'مطابق ':'بترسم ')+
+      '<b>'+rows.length+'</b> من <b>'+poolN+'</b> سهم'+
+      (filtered?'':' — '+(STATE.showAllList?'شيل الفلاتر ترجع تاني':'<button type="button" id="capAll" class="capbtn">اعرض الكل</button>'))+'</div>';
+  }
   try{ var nhg=noHistGroup(q); if(nhg) h=h+nhg; }catch(e){}
   $('list').innerHTML=h;
+  var ca=document.getElementById('capAll');
+  if(ca) ca.addEventListener('click',function(){ STATE.showAllList=true; renderList(); });
   try{ renderAlerts(); }catch(e){} try{ renderUnscored(); }catch(e){} try{ renderQRes(); }catch(e){} try{ renderMine(); }catch(e){} try{ renderFields(); }catch(e){}
   STATE.shownRows=rows;
   openSyms.forEach(function(sym){
@@ -4051,6 +4080,7 @@ var VIEW_EL={list:'v-list',mo:'v-mo',ind:'v-ind',va:'v-va',fib:'v-fib'};
 var VIEW_SCROLL={list:0,ind:0,va:0,fib:0};
 function viewFromHash(){
   var h=String(location.hash||'').replace(/^#\/?/,'').replace(/\/+$/,'').toLowerCase();
+  if(h==='mo'||h==='market') return 'mo';
   if(h==='ind'||h==='indicators') return 'ind';
   if(h==='va'||h==='breakout') return 'va';
   if(h==='fib'||h==='fibonacci') return 'fib';
@@ -4080,10 +4110,10 @@ function applyView(name){
   if(fsb) fsb.style.display=(name==='list'||name==='va')?'':'none';
   try{
     if(name==='mo'){
-      renderMO();
+      renderMOTab();
       if(!(STATE.rows&&STATE.rows.length)){
         var mtries=0;
-        var mt=setInterval(function(){ mtries++; renderMO(); if((STATE.rows&&STATE.rows.length)||mtries>25) clearInterval(mt); },1000);
+        var mt=setInterval(function(){ mtries++; renderMOTab(); if((STATE.rows&&STATE.rows.length)||mtries>25) clearInterval(mt); },1000);
       }
     }
     else if(name==='ind'){ STATE.indOpen=true; renderInd(); }
