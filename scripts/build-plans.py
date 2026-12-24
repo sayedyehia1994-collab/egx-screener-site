@@ -188,7 +188,20 @@ def main():
                     continue
                 keep = {k: pl.get(k) for k in ('entry', 'entry_label', 'stop', 'stop_pct',
                                                'target', 'target_pct', 'rr', 'atr') if pl.get(k) is not None}
-                keep['target_label'] = 'أول قمة متقاسة' if (pl.get('rr') or 0) < 1.99 else 'هدف 2R'
+                # a plan that pays less than 1R loses by construction: the target is the 2R
+                # measured move, exactly like plan() above, whatever the overlay carried
+                _e, _s = keep.get('entry'), keep.get('stop')
+                if _e is not None and _s is not None and _e > _s:
+                    _risk = _e - _s
+                    if (keep.get('rr') or 0) < 1 or (keep.get('target') or 0) <= _e + _risk:
+                        keep['target'] = round(_e + 2 * _risk, 2)
+                        keep['target_pct'] = round((keep['target'] - _e) / _e * 100, 1)
+                        keep['rr'] = 2.0
+                        keep['target_label'] = 'هدف 2R'
+                    else:
+                        keep['target_label'] = 'أول قمة متقاسة' if (keep.get('rr') or 0) < 1.99 else 'هدف 2R'
+                else:
+                    keep['target_label'] = 'أول قمة متقاسة' if (pl.get('rr') or 0) < 1.99 else 'هدف 2R'
                 keep['source'] = 'panel'
                 prev = out.get(t) or {}
                 if 'close' in prev and prev['close']:
