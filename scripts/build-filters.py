@@ -685,9 +685,12 @@ HIDDEN = "weak (10) / very weak (5) / not enough evidence (58) are not shown as 
 
 
 def session_date_from_screener(doc):
-    raw = doc.get('asof') or doc.get('session_date')
+    # session_date is the trading session the screener was built for. asof is when the scan ran,
+    # which is a later timestamp (a scan at 02:02 on the 24th still describes the 23rd's close),
+    # so it is only a fallback for old files that do not carry session_date.
+    raw = doc.get('session_date') or doc.get('asof')
     if not raw:
-        raise SystemExit('SCREENER_NO_DATE: screener.json carries neither asof nor session_date')
+        raise SystemExit('SCREENER_NO_DATE: screener.json carries neither session_date nor asof')
     if isinstance(raw, str) and len(raw) >= 10:
         return raw[:10]
     raise SystemExit('SCREENER_BAD_DATE: cannot read a session date from %r' % (raw,))
