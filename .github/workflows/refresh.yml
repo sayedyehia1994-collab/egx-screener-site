@@ -48,7 +48,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install --quiet numpy
+        run: pip install --quiet numpy pandas
 
       - name: Universe from the newest session file
         run: |
@@ -95,16 +95,15 @@ jobs:
         run: |
           # --previous: a name that carried a series last run and comes back empty now is
           # a fetch failure, not a delisting (GTWL left the panel exactly this way).
-          # Yahoo answers 404 intermittently for names it does serve, and such a name trips
-          # LOST_SERIES and kills the run: that is how run 31 died on a session where nothing
-          # in the chain had changed. One retry, 20s later, absorbs that noise; the guard is
-          # still fatal after the retry, so a real delisting stops the chain. The retry reuses
-          # /tmp/raw, so only the names that failed are fetched again.
+          # Yahoo can answer 404 or 429 transiently; fetch_raw retries each failed request
+          # with exponential backoff and honors Retry-After when present. This outer retry
+          # reuses /tmp/raw, so successful histories are not downloaded again. The lost-series
+          # guard still stops a broad source failure instead of silently dropping the universe.
           build_panel() {
             python3 scripts/build-panel.py --tickers-file /tmp/tickers.txt --out /tmp/panel.csv.gz \
               --cache-dir /tmp/raw --previous ohlc.json --skips-out panel-skips.json
           }
-          build_panel || { echo "panel build failed; retrying once in 20s (transient source 404s)" >&2; sleep 20; build_panel; }
+          build_panel || { echo "panel build failed; retrying cached transient fetch misses in 20s" >&2; sleep 20; build_panel; }
 
       - name: Fetch the session tape from the scanner
         run: python3 scripts/fetch_scan.py --out /tmp/scan.json
@@ -264,10 +263,10 @@ jobs:
       # 40% in a day. It was written by hand and had been three sessions behind, so a name whose
       # jump appeared after that stamp had its chart drawn anyway (ORAS, +900% on the 23rd).
       # Append-only, like extend-charts.py: an entry already in the file is never rewritten.
-      # The page draws the EGX30 line from index_series.json, and until now the file had no
-      # producer: whoever built it by hand left it on 22 December while every other layer moved
-      # on, and the chart fell a day behind without saying so. Append-only: a session already in
-      # the file is never rewritten, so a second run on the same session writes nothing.
+      # The page draws the EGX30 line from index_series.json. Its historical Yahoo hourly rows
+      # stay unchanged; this step appends only newly closed sessions from Mubasher daily OHLC.
+      # A provider refusal leaves the file untouched and is carried into status.json, where
+      # freshness can name the stale layer and the source reason.
       - name: Extend the index series to this session (append-only)
         run: |
           SESSION=$(python3 -c "import json;print(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')")
@@ -359,6 +358,9 @@ jobs:
       - name: Screener tape for the filter tab
         run: python3 scripts/fetch-screener.py --out screener.json --names names_ar.json || echo "screener fetch failed; keeping the previous file"
 
+      - name: Build session filters from this run's panel and screener
+        run: python3 scripts/build-filters.py --panel /tmp/panel.csv.gz --screener screener.json
+
       - name: Archive this session from the same-run screener tape
         run: python3 scripts/build-session-archive.py --root . --run-id "$GITHUB_RUN_ID" --result /tmp/archive-result.json
 
@@ -388,6 +390,11 @@ jobs:
               fresh = json.load(open('freshness.json', encoding='utf-8'))
           except Exception:
               fresh = {}
+          try:
+              index_source = json.load(open('/tmp/index-series-source.json', encoding='utf-8'))
+          except Exception:
+              index_source = {'provider': 'Mubasher', 'symbol': 'EGX30',
+                              'state': 'not_reported', 'reason': 'index_source_status_missing'}
           stale = fresh.get('stale') or []
           agree = ok and bool(fresh) and fresh.get('ok') is True
           try:
@@ -430,6 +437,7 @@ jobs:
               'signals_asof': asof,
               'workflow_run': os.environ.get('GITHUB_RUN_ID'),
               'archive': archive,
+              'index_series_source': index_source,
               'freshness': {
                   'expected': fresh.get('expected'),
                   'calendar_expected': fresh.get('calendar_expected'),
@@ -474,6 +482,8 @@ jobs:
               warnings.append('screener tape is %s minutes old (limit %d)' % (age, limit))
           elif tape_state == 'absent':
               warnings.append('screener tape carries no asof')
+          if index_source.get('state') not in ('updated', 'already_current') and 'index_series.json' in stale:
+              warnings.append('Mubasher index source: %s' % index_source.get('reason', index_source.get('state')))
           st['warnings'] = warnings
           json.dump(st, open('status.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
           print(st)
@@ -489,7 +499,7 @@ jobs:
           # Add every file that exists. A missing artifact is a reason to fix the step that
           # should have written it, not a reason to publish nothing: git add on an absent
           # path exits 128 and took the whole commit down with it (run 23).
-          DATA_FILES="signals.json indicators.json ohlc.json status.json freshness.json archive_index.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json mcdx.json market_summary.json index_series.json history.json history-range-missing.json market-summary-error.txt"
+          DATA_FILES="signals.json indicators.json ohlc.json status.json freshness.json archive_index.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json fundamentals.json fundamentals-history.jsonl probability.json screener.json filters.json filters-shortlist.json mcdx.json market_summary.json index_series.json history.json history-range-missing.json market-summary-error.txt"
           stage_data() {
             for f in $DATA_FILES; do
               if [ -f "$f" ]; then git add "$f"; else echo "not present this run: $f"; fi
