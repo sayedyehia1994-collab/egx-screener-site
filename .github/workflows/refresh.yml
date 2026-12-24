@@ -375,6 +375,28 @@ jobs:
       - name: Build session filters from this run's panel and screener
         run: python3 scripts/build-filters.py --panel /tmp/panel.csv.gz --screener screener.json
 
+      # criteria.json is the catalogue of the TradingView screener's 261 fields and how
+      # each grades as a screen on the EGX. Nothing in this repo can measure those
+      # fields (the screener tape shares no field with the catalogue), so the coverage
+      # and the grades come from a measurement dump. The builder refuses to write when
+      # there is no newer dump: a refresh run must never re-stamp yesterday's numbers
+      # with today's date. When it does write, grades_asof records the session the
+      # grades belong to, and the page shows that date instead of implying today.
+      - name: Measure the screener criteria on this session's panel
+        run: |
+          python3 scripts/measure-criteria.py --panel /tmp/panel.csv.gz --prev criteria.json \
+            --cache /tmp/criteria-grids.npz --budget 600 \
+            --out-dump criteria-measure.json --out-grades criteria-grades.csv
+
+      - name: Rebuild criteria.json from this session's measurement
+        run: |
+          if [ -f criteria-measure.json ]; then
+            python3 scripts/build-criteria.py --root . --measure criteria-measure.json \
+              --grades criteria-grades.csv
+          else
+            echo "no measurement dump this run; criteria.json left as it is"
+          fi
+
       - name: Archive this session from the same-run screener tape
         run: python3 scripts/build-session-archive.py --root . --run-id "$GITHUB_RUN_ID" --result /tmp/archive-result.json
 
@@ -513,7 +535,7 @@ jobs:
           # Add every file that exists. A missing artifact is a reason to fix the step that
           # should have written it, not a reason to publish nothing: git add on an absent
           # path exits 128 and took the whole commit down with it (run 23).
-          DATA_FILES="signals.json indicators.json ohlc.json status.json freshness.json archive_index.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json history-prints-dropped.json fundamentals.json fundamentals-history.jsonl probability.json screener.json filters.json filters-shortlist.json mcdx.json market_summary.json index_series.json history.json history-range-missing.json market-summary-error.txt"
+          DATA_FILES="signals.json indicators.json criteria.json criteria-measure.json criteria-grades.csv ohlc.json status.json freshness.json archive_index.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json history-prints-dropped.json fundamentals.json fundamentals-history.jsonl probability.json screener.json filters.json filters-shortlist.json mcdx.json market_summary.json index_series.json history.json history-range-missing.json market-summary-error.txt"
           stage_data() {
             for f in $DATA_FILES; do
               if [ -f "$f" ]; then git add "$f"; else echo "not present this run: $f"; fi
