@@ -1028,6 +1028,7 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
 
 <div id="asofBar" hidden></div>
 <div class="view on" id="v-list">
+  <section class="fvCard" id="fvCard" hidden></section>
   <div class="decBanner" id="decBanner" hidden></div>
   <section class="decCard" id="decCard" hidden></section>
   <section class="umCard" id="umCard" hidden></section>
@@ -1768,7 +1769,7 @@ function renderRegime(){
       '<b>'+(g.idxAbove?'فوق':'تحت')+'</b> متوسطه (<span dir="ltr" style="unicode-bidi:isolate">'+
       (dist>0?'+':'')+dist.toFixed(1)+'%</span>)';
   } else {
-    idxLine='EGX30: مش قادرين نقراه من الفيد دلوقتي ('+(STATE.idxErr||'خطأ')+')';
+    idxLine='EGX30: مش قادرين نقراه من الفيد ('+(STATE.idxErr||'خطأ')+')';
   }
   var brLine=(g.breadth200==null)?'مفيش أسهم كفاية عندها متوسط 200 يوم.'
     :('<b>'+g.breadth200+'%</b> من الأسهم فوق متوسطها 200 يوم ('+g.above200+' من '+g.n200+')'+
@@ -1777,7 +1778,7 @@ function renderRegime(){
     '<div class="lbl">'+idxLine+'</div>'+
     '<div class="expl">'+brLine+'</div>'+
     '<div class="expl">القاعدة: يوم شراء لما EGX30 فوق متوسط 200 يوم <b>و</b> 55% أو أكتر من الأسهم فوق متوسطها 200 يوم؛ غير كده يوم قعود. '+
-      (g.why?('<b>النهاردة:</b> '+g.why):'')+'</div>';
+      (g.why?('<b>القراءة:</b> '+g.why):'')+'</div>';
 }
 
 function renderStages(){
@@ -1812,7 +1813,7 @@ function renderStages(){
     $('count').textContent='مؤهل للدخول: مش قابل للحكم لسه — المرحلة 5 معلّقة لحد نص الجلسة (عدّى '+
       Math.round(STATE.prog.f*100)+'% من الجلسة)';
   } else {
-    $('count').textContent='مؤهل للدخول النهاردة: '+STATE.armed.length+' سهم';
+    $('count').textContent='مؤهل للدخول: '+STATE.armed.length+' سهم';
   }
   var ss=STATE.lastSession?STATE.lastSession.label:'—';
   var f=STATE.fetched?cairoParts(STATE.fetched):null;
@@ -1826,7 +1827,7 @@ function renderStages(){
     (f?('الساعة '+f.hour+':'+f.minute):'—')+' بتوقيت القاهرة<br>'+
     'وسيط قيمة التداول: <b>'+(STATE.medTurn?num(Math.round(STATE.medTurn),0):'—')+'</b> جنيه · وسيط فوليوم السوق (مقارنة بيوم كامل): <b>'+
     (STATE.medRvol?num(STATE.medRvol,2):'—')+'×</b>'+
-    (STATE.held?('<br>المرحلة 5 معلّقة: شرط التفعيل بيقارن حجم النهاردة بمتوسط يوم كامل، فقبل نص الجلسة الرقم مش معناه إن مفيش سهم مؤهل — معناه إن الاختبار لسه مش ممكن.'):'');
+    (STATE.held?('<br>المرحلة 5 معلّقة: شرط التفعيل بيقارن حجم الجلسة بمتوسط يوم كامل، فقبل نص الجلسة الرقم مش معناه إن مفيش سهم مؤهل — معناه إن الاختبار لسه مش ممكن.'):'');
 }
 
 function inUniverse(r){
@@ -1899,7 +1900,7 @@ function planHTML(r){
         '<span class="d">'+pctFrom(p3)+'</span></div>'+
     '</div>';
   if(held){
-    return '<div class="refNote"><b>مستويات مرجعية — مش خطة دخول.</b> المرحلة 5 معلّقة، فالصفحة مش بتقول إن السهم ده فرصة النهاردة. '+
+    return '<div class="refNote"><b>مستويات مرجعية — مش خطة دخول.</b> المرحلة 5 معلّقة، فالصفحة مش بتقول إن السهم ده فرصة في الجلسة دي. '+
       'الأرقام دي مستويات محسوبة من السعر والـATR للمتابعة، ومفيش حجم مركز ولا دخول لحد ما التفعيل يفتح.</div>'+
       '<div class="plan">'+
         cell('buy','سعر مرجعي (الإغلاق)',r.close,null,'سعر الإغلاق')+
@@ -1919,7 +1920,7 @@ function planHTML(r){
     '</div>'+
     tiles2+
     '<div class="planNote">'+nl('خطة على بيانات السعر، مش توصية. الهدف = سعر الإغلاق + 2× متوسط المدى اليومي (ATR). '+
-    '<b>وقف الخروج</b> = الأقرب للسعر من أقرب دعم حقيقي أو 2×ATR — النهاردة: <b>'+sp.why+'</b>. ده اللي بيخرجك من الصفقة لو السعر عكّس، وهو اللي بتتصرف عليه. '+
+    '<b>وقف الخروج</b> = الأقرب للسعر من أقرب دعم حقيقي أو 2×ATR — في الجلسة دي: <b>'+sp.why+'</b>. ده اللي بيخرجك من الصفقة لو السعر عكّس، وهو اللي بتتصرف عليه. '+
     'إبطال الفكرة حاجة تانية: مستوى أوسع في صفحة «أسهم بكرة» معناه إن التحليل نفسه غلط، ومش أمر خروج. '+
     'R = المسافة بين الشراء والوقف، و2R و3R سعرين على نفس المسافة ×2 و×3.'+
     (rr==null?'':' العائد/المخاطرة عند الهدف: <span dir="ltr" style="unicode-bidi:isolate">'+rr.toFixed(1)+' : 1</span>'+
@@ -1972,7 +1973,7 @@ function cardHTML(r){
     bars+
     '<div class="grid">'+
       '<div><span>قيمة التداول</span><b>'+(r.turnover?Math.round(r.turnover).toLocaleString('en-US'):'—')+'</b></div>'+
-      '<div><span>فوليوم النهاردة / متوسطه 10 أيام</span><b>'+(r.rvol==null?'—':r.rvol.toFixed(2)+'×')+'</b></div>'+
+      '<div><span>فوليوم الجلسة / متوسطه 10 أيام</span><b>'+(r.rvol==null?'—':r.rvol.toFixed(2)+'×')+'</b></div>'+
       '<div><span>فوليوم مقابل السوق</span><b>'+(r.relRvol==null?'—':r.relRvol.toFixed(2)+'×')+'</b></div>'+
       '<div><span>تدوير معدّل بالوقت</span><b>'+(r.turnPace==null?'—':r.turnPace.toFixed(2)+'×')+'</b></div>'+
       '<div><span>متوسط 10 أيام</span><b>'+(r.av10?Math.round(r.av10).toLocaleString('en-US'):'—')+'</b></div>'+
@@ -2057,10 +2058,10 @@ function failDetail(r){
   if(!(r.fromHigh>=-10)) return 'أبعد من 10% عن قمة 52 أسبوع';
   if(!(r.rsi>=45&&r.rsi<=70)) return 'RSI بره 45–70';
   if(!(r.posInMonth>=0.70)) return 'مكانه في مدى الشهر تحت 0.70';
-  if(!(r.relRvol!=null&&r.relRvol>=2)) return 'فوليوم مقابل السوق تحت <span class="n">2×</span>'+(r.relRvol==null?'':' (النهاردة <span class="n">'+r.relRvol.toFixed(2)+'×</span>)');
-  if(!(r.chg>=1&&r.chg<9)) return 'التغير بره النطاق <span class="n">+1%</span> لـ <span class="n">+9%</span>'+(r.chg==null?'':' (النهاردة <span class="n">'+(r.chg>0?'+':'')+r.chg.toFixed(2)+'%</span>)');
+  if(!(r.relRvol!=null&&r.relRvol>=2)) return 'فوليوم مقابل السوق تحت <span class="n">2×</span>'+(r.relRvol==null?'':' (الجلسة <span class="n">'+r.relRvol.toFixed(2)+'×</span>)');
+  if(!(r.chg>=1&&r.chg<9)) return 'التغير بره النطاق <span class="n">+1%</span> لـ <span class="n">+9%</span>'+(r.chg==null?'':' (الجلسة <span class="n">'+(r.chg>0?'+':'')+r.chg.toFixed(2)+'%</span>)');
   if(STATE.held) return 'مستني التفعيل — الجلسة لسه بدري';
-  if(!(r.turnPace!=null&&r.turnPace>=1.5)) return 'التدوير المعدّل بالوقت تحت <span class="n">1.5×</span>'+(r.turnPace==null?'':' (النهاردة <span class="n">'+r.turnPace.toFixed(2)+'×</span>)');
+  if(!(r.turnPace!=null&&r.turnPace>=1.5)) return 'التدوير المعدّل بالوقت تحت <span class="n">1.5×</span>'+(r.turnPace==null?'':' (الجلسة <span class="n">'+r.turnPace.toFixed(2)+'×</span>)');
   return '';
 }
 function rsTxt(v){ return (v>0?'+':'')+v.toFixed(1); }
@@ -2114,7 +2115,7 @@ function lokenChip(r){
   var tip='LOKEN BULLISH MCDX v2.2 (آخر شمعة '+m.asof+'): hbma '+l.hbma+' · major '+l.major+
     ' · rsi_Banker '+l.banker+' · rsi_HotMoney '+l.hotmoney+
     ' · bankma '+l.bankma+' / signal '+l.banksignal+' · hotma '+l.hotma+' / signal '+l.hotsignal+
-    (l.signals.length?(' · إشارات النهاردة: '+l.signals.join(', ')):' · مفيش إشارة عبور النهاردة');
+    (l.signals.length?(' · إشارات الجلسة: '+l.signals.join(', ')):' · مفيش إشارة عبور في الجلسة');
   return '<span class="stc lkn '+(up?'up':'dn')+'" title="'+tip+'">LOKEN <span class="n">'+l.hbma.toFixed(1)+'</span> '+(up?'▲':'▼')+'</span>';
 }
 function mcdxCardLine(r){
@@ -2319,10 +2320,10 @@ function volHTML(r){
   var v10=(r.rvol!=null?r.rvol:null), vm=(r.relRvol!=null?r.relRvol:null);
   var tr=(r.turnover!=null&&STATE.medTurn)?(r.turnover/STATE.medTurn):null;
   return '<div class="an">'+
-    aRow('فوليوم النهاردة / متوسط 10 أيام',v10==null?'—':v10.toFixed(2)+'×',v10==null?null:(v10>=1?'up':'dn'))+
+    aRow('فوليوم الجلسة / متوسط 10 أيام',v10==null?'—':v10.toFixed(2)+'×',v10==null?null:(v10>=1?'up':'dn'))+
     aRow('فوليوم السهم مقابل وسيط السوق',vm==null?'—':vm.toFixed(2)+'×',vm==null?null:(vm>=1?'up':'dn'))+
     aRow('متوسط الفوليوم 10 أيام',(r.av10!=null?Math.round(r.av10).toLocaleString('en-US'):'—'),null)+
-    aRow('قيمة التداول النهاردة',(r.turnover!=null?Math.round(r.turnover).toLocaleString('en-US'):'—'),null)+
+    aRow('قيمة التداول في الجلسة',(r.turnover!=null?Math.round(r.turnover).toLocaleString('en-US'):'—'),null)+
     aRow('قيمة التداول / وسيط السوق',(tr==null?'—':tr.toFixed(2)+'×'),tr==null?null:(tr>=1?'up':'dn'))+
     aRow('وسيط السوق',(STATE.medTurn?Math.round(STATE.medTurn).toLocaleString('en-US'):'—'),null)+
     '</div>';
@@ -2603,7 +2604,7 @@ function bigMoveLine(r){
   var b=bigMoveOf(r);
   if(!b) return '';
   if(b.n==null) return 'مفيش طلعة ١٠٪ في آخر <span class="n">'+b.bars+'</span> جلسة محفوظة.';
-  if(b.n===0) return 'النهاردة نفسه يوم طلعة <span class="n">+'+b.pct.toFixed(1)+'%</span>.';
+  if(b.n===0) return 'الجلسة نفسها يوم طلعة <span class="n">+'+b.pct.toFixed(1)+'%</span>.';
   return 'آخر طلعة ١٠٪ كانت قبل <span class="n">'+b.n+'</span> جلسة'+(b.date?(' — <b>'+esc(b.date)+'</b>'):'')+'.';
 }
 function hotOf(r){
@@ -2620,10 +2621,10 @@ function renderHot(){
   var el=$('hot'); if(!el) return;
   var rows=(STATE.rows||[]).filter(function(r){ return hotOf(r); });
   rows.sort(function(a,b){ return (b.score||0)-(a.score||0); });
-  var h='<div class="t10h"><b>الساخن</b><span>'+rows.length+' سهم على الشرط النهاردة</span></div>';
+  var h='<div class="t10h"><b>الساخن</b><span>'+rows.length+' سهم على الشرط في الجلسة</span></div>';
   h+='<div class="ar">الشرط: فوليوم أكبر من 2× متوسط السهم نفسه في 10 أيام · الإغلاق أعلى من متوسط 50 يوم بأكتر من 5% · مكسب 3 شهور أكبر من 20% · ويوم طلعة 10% في آخر 20 جلسة.</div>';
   h+='<div class="ar">الرقم اللي بيتبني عليه: الاحتمال التاريخي إن السهم يعمل 10% في الجلسة اللي بعدها <b>8.1%</b> مقابل <b>0.7%</b> للسوق كله — يعني 11 ضعف. وفي نفس الوقت القايمة دي <b>بتغلط 92% من المرات</b>: من كل 100 سهم عليها، 8 بس بيعملوا الحركة. دي قايمة متابعة، مش توصية.</div>';
-  if(!rows.length){ el.className='hot show'; el.innerHTML=h+'<div class="ar">مفيش سهم عدّى الشرط النهاردة.</div>'; return; }
+  if(!rows.length){ el.className='hot show'; el.innerHTML=h+'<div class="ar">مفيش سهم عدّى الشرط في الجلسة.</div>'; return; }
   h+='<div class="hotrows">';
   rows.forEach(function(r){
     var k=hotOf(r);
@@ -2895,7 +2896,7 @@ function renderUnderManagement(j, qualSet){
     var rest=cs.filter(function(c){ return (c.n||0)<need; });
     var h='<div class="umH"><b>تحت الإدارة</b><span class="umA">جلسة '+asofTxt+'</span></div>'+
       '<div class="umS">'+cs.length+' سهم متابعة، مش قرار. القرار بيتاخد من مخرج الفلاتر بس'+
-      (filN?(' ('+filN+' سهم النهاردة)'):'')+' — والترتيب: الفلاتر الأول، وبعدها المؤشرات.</div>';
+      (filN?(' ('+filN+' سهم في الجلسة)'):'')+' — والترتيب: الفلاتر الأول، وبعدها المؤشرات.</div>';
     h+=ready.map(row).join('');
     if(rest.length){
       h+='<div id="umRest" hidden>'+rest.map(row).join('')+'</div>'+
@@ -2933,7 +2934,7 @@ function renderDecision(){
       if(v2On){ bn.hidden=true; }
       else{
         var dd=(j&&j.asof)?(String(j.asof).slice(8,10)+'/'+String(j.asof).slice(5,7)):'24/12';
-        bn.innerHTML='<b>القاعدة اتحدّثت</b> — من جلسة 25/12 القرار بيشترط 3 أصوات وموقع جوه 5٪ من قمة 52 أسبوع. قرار النهاردة ('+dd+') متسجل بالقاعدة القديمة وهيتقاس زي ما هو.';
+        bn.innerHTML='<b>القاعدة اتحدّثت</b> — من جلسة 25/12 القرار بيشترط 3 أصوات وموقع جوه 5٪ من قمة 52 أسبوع. قرار جلسة ('+dd+') متسجل بالقاعدة القديمة وهيتقاس زي ما هو.';
         bn.hidden=false;
       }
     }
@@ -2953,7 +2954,7 @@ function renderDecision(){
     var chain='المرحلة 1 التركيبة الكاملة: '+n1+' سهم · المرحلة 2 المؤشرات: '+n2+' سهم · عدّوا الاتنين: '+qual.length;
     var h='<div class="decH"><b>قرار اليوم</b><span class="decAsof">جلسة '+asof+'</span></div>';
     if(!qual.length){
-      h+='<div class="decEmpty"><b>مفيش قرار النهاردة</b> — مفيش سهم عدّى المرحلتين. مش بنعرض مرشح كأنه قرار.</div>'+
+      h+='<div class="decEmpty"><b>مفيش قرار للجلسة</b> — مفيش سهم عدّى المرحلتين. مش بنعرض مرشح كأنه قرار.</div>'+
          '<div class="decChain">'+chain+'</div>';
       box.innerHTML=h; box.hidden=false;
       try{ renderUnderManagement(j, {}); }catch(e){}
@@ -2998,7 +2999,7 @@ function renderDecisionV2(v2){
   var chain='عدّوا الاختراق: '+nBrk+' سهم · جوه 5٪ من القمة: '+nNear+' · 3 أصوات أو أكتر: '+nV3+' · عدّوا الشرطين: '+dec.length;
   var h='<div class="decH"><b>قرار اليوم</b><span class="decAsof">جلسة '+asof+'</span></div>';
   if(!dec.length){
-    h+='<div class="decEmpty"><b>مفيش قرار النهاردة</b> — مفيش سهم عدّى الشروط. ودي نتيجة طبيعية مش عطل: القاعدة بتستنى اختراق بجفاف فوليوم، والسهم يبقى جوه 5٪ من قمة 52 أسبوع، ومعاه 3 أصوات على الأقل.</div>'+
+    h+='<div class="decEmpty"><b>مفيش قرار للجلسة</b> — مفيش سهم عدّى الشروط. ودي نتيجة طبيعية مش عطل: القاعدة بتستنى اختراق بجفاف فوليوم، والسهم يبقى جوه 5٪ من قمة 52 أسبوع، ومعاه 3 أصوات على الأقل.</div>'+
        '<div class="decChain">'+chain+'</div>';
   }else{
     var byT={}; cs.forEach(function(c){ byT[c.ticker]=c; });
@@ -3080,7 +3081,7 @@ function probChip(r){
 function probHTML(r){
   var P=STATE.prob; if(!P) return '<div class="anNote">ملف الاحتمال لسه مش محمّل.</div>';
   var x=probOf(r.tick);
-  var sess='<div class="anNote">موديل <b>'+esc(P.version||'—')+'</b> · الجلسة: <b>'+esc(P.session)+'</b>'+(probLag()?' — الفيد بيسيب جلسة، فالرقم ده بتاع الجلسة دي مش النهاردة.':' · نفس الجلسة اللي على الصفحة.')+' · الهدف: +2% في الجلسة اللي بعدها.</div>';
+  var sess='<div class="anNote">موديل <b>'+esc(P.version||'—')+'</b> · الجلسة: <b>'+esc(P.session)+'</b>'+(probLag()?' — الفيد بيسيب جلسة، فالرقم ده بتاع الجلسة دي، مش الجلسة المعروضة.':' · نفس الجلسة اللي على الصفحة.')+' · الهدف: +2% في الجلسة اللي بعدها.</div>';
   var hi=P.lookup[P.lookup.length-1].observed_pct, lo=P.lookup[0].observed_pct;
   if(!x) return '<div class="anNote"><b>مش مقيس</b> — السهم مش في ملف الاحتمال.</div>'+sess;
   if(!x.ok){
@@ -3214,7 +3215,7 @@ function statusLineFor(j,k,now){
     return {msg:'الجلسة شغالة \u00b7 آخر تحديث \u2066'+(t||'\u2014')+'\u2069', cls:'statusline'};
   }
   if(rec && k && rec===k){
-    return {msg:'تم تحديث جلسة \u2066'+dTag(rec)+'\u2069 \u00b7 دي البيانات اللي هنشتغل عليها بكرة \u00b7 آخر تحديث \u2066'+(t||'\u2014')+'\u2069', cls:'statusline'};
+    return {msg:'تم تحديث جلسة \u2066'+dTag(rec)+'\u2069 \u00b7 دي البيانات اللي عليها الدور \u00b7 آخر تحديث \u2066'+(t||'\u2014')+'\u2069', cls:'statusline'};
   }
   if(rec && k && rec<k){
     /* a newer live session is open and the last closed one is fully refreshed: that is the
@@ -3232,7 +3233,7 @@ window.renderFailBar=function(st){
   if(!bad){ el.hidden=true; return; }
   function fd(x){ x=String(x||''); return x.length>=10?(x.slice(8,10)+'/'+x.slice(5,7)):x; }
   var sess=st.session?String(st.session).slice(0,10):null;
-  var h='<b>التحديث النهاردة فشل</b> — البيانات المعروضة جلسة '+(sess?fd(sess):'قديمة')+', مش جلسة النهاردة.';
+  var h='<b>التحديث فشل</b> — البيانات المعروضة جلسة '+(sess?fd(sess):'قديمة')+'، وأحدث محاولة تحديث فشلت.';
   if(pfBad){
     var pct=(pf.stale_percent!=null)?Number(pf.stale_percent):null;
     h+='<br>السبب: بانل الشموع ناقص — ';
@@ -3243,7 +3244,7 @@ window.renderFailBar=function(st){
     h+='.';
     if(pf.state==='error'&&pf.error) h+='<br>'+esc(String(pf.error));
   }
-  h+='<br>الأرقام اللي تحت من آخر جلسة ناجحة، مش النهاردة.';
+  h+='<br>الأرقام اللي تحت من آخر جلسة ناجحة.';
   el.innerHTML=h; el.hidden=false;
 }
 function renderStatus(){
@@ -3324,6 +3325,22 @@ function renderMO(){
     }).catch(function(){ el.style.display='none'; });
 }
 renderMO();
+/* الرأي النهائي — the first thing the page answers. The fragment is written by
+   scripts/build-verdict-page.py --fragment from final-verdict.json, so the screen keeps
+   its own styles and the page keeps only this loader. */
+(function loadFinalVerdict(){
+  var box=document.getElementById('fvCard'); if(!box) return;
+  fetch('final-verdict-fragment.html',{cache:'no-store'})
+    .then(function(r){ return r.ok?r.text():''; })
+    .then(function(h){ if(!h){ box.hidden=true; return; } box.innerHTML=h; box.hidden=false; })
+    .catch(function(){ box.hidden=true; });
+  document.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('#fvCard .more'):null; if(!b) return;
+    var d=b.parentNode.querySelector('.det'); if(!d) return;
+    var open=d.classList.toggle('open');
+    b.textContent=open?'إخفاء التفاصيل':'التفاصيل';
+  });
+})();
 try{ loadPlans(); }catch(e){}
 try{ renderDecision(); }catch(e){}
 try{ renderMkLine(); }catch(e){}
@@ -4000,7 +4017,7 @@ function renderMOTab(){
       '<div class="mrow"><span>القراءة</span><span class="mv '+(pct>=55?'up':(pct<35?'dn':'neu'))+'">'+(pct>=55?'يوم شراء':(pct<35?'ضعيف':'محايد'))+'</span></div>'+
       '<div class="mnote">نفس قاعدة الأرشيف: يوم شراء لما 55% أو أكتر من الأسهم المتداولة فوق متوسطها 50 يوم.</div></div>';
   } else {
-    h+='<div class="mocard"><div class="mload">مفيش داتا جلسة محمّلة لحد دلوقتي.</div></div>';
+    h+='<div class="mocard"><div class="mload">مفيش داتا جلسة محمّلة.</div></div>';
   }
   el.innerHTML=h;
   moIndices();
@@ -4014,7 +4031,7 @@ function moIndices(){
   fetch(SCAN,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(body)})
     .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
     .then(function(j){ STATE.moIdx=j.data||[]; paintMoIdx(host,j.data||[]); })
-    .catch(function(){ host.innerHTML='<div class="mload">مش قادر أجيب المؤشرات دلوقتي.</div>'; });
+    .catch(function(){ host.innerHTML='<div class="mload">مش قادر أجيب المؤشرات.</div>'; });
 }
 function paintMoIdx(host,data){
   if(!data||!data.length){ host.innerHTML='<div class="mload">مفيش قراءة للمؤشرات.</div>'; return; }
@@ -4081,10 +4098,10 @@ function renderChop(){
   if(!s){ el.style.display='none'; el.innerHTML=''; return; }
   var v=(s.state==='trend')?'ترند':(s.state==='mixed'?'بين الاتنين':'عرضي');
   var tools=(s.state==='trend')
-    ? 'أدوات الترند تستاهل النهاردة: إيشيموكو، سوبر ترند، والاختراقات.'
+    ? 'أدوات الترند تستاهل في الجلسة دي: إيشيموكو، سوبر ترند، والاختراقات.'
     :(s.state==='mixed'
-      ? 'أدوات الترند بتشتغل نص شغل النهاردة، خد الإشارة بس لو السهم نفسه قوي.'
-      : 'أدوات الترند مش في مكانها النهاردة، السوق بيتحرك في مكانه.');
+      ? 'أدوات الترند بتشتغل نص شغل في الجلسة دي، خد الإشارة بس لو السهم نفسه قوي.'
+      : 'أدوات الترند مش في مكانها في الجلسة دي، السوق بيتحرك في مكانه.');
   el.style.display='';
   el.innerHTML='<b>حالة السوق ('+v+'):</b> <b>'+s.in_state+'</b> من <b>'+s.names+'</b> سهم في حالة ترند صاعد '+
     '(تشوبي تحت 38 والإغلاق فوق متوسط 50) · <b>'+Number(s.share).toFixed(1)+'%</b> من الأسهم السايلة · '+
@@ -4641,7 +4658,7 @@ function renderHero(f){
   var A=STATE.archiveMode;
   if(A){ main.textContent='آخر جلسة مقفولة: '+(A.label||A.date||'')+' — مؤهل '+STATE.armed.length+' سهم'; }
   else if(STATE.held){ main.textContent='مؤهل للدخول: لسه مش قابل للحكم (عدّى '+Math.round((STATE.prog?STATE.prog.f:0)*100)+'% من الجلسة)'; }
-  else { main.textContent='مؤهل للدخول النهاردة: '+STATE.armed.length+' سهم'; }
+  else { main.textContent='مؤهل للدخول: '+STATE.armed.length+' سهم'; }
   var g=STATE.regime||{}, idx=STATE.idx, parts=[];
   if(g.verdict) parts.push('<b>'+g.verdict+'</b>');
   if(idx&&idx.close!=null&&idx.sma200!=null){
@@ -4660,7 +4677,7 @@ function renderStale(){
   if(!A){ el.className='stale'; el.innerHTML=''; return; }
   var m=A.rec.market_medians||{};
   el.className='stale show';
-  el.innerHTML='<b>دي مش بيانات لايف.</b> الصفحة مش قادرة توصل لبيانات TradingView دلوقتي، فبتعرض '+
+  el.innerHTML='<b>دي مش بيانات لايف.</b> الصفحة مش قادرة توصل لبيانات TradingView، فبتعرض '+
     '<b>آخر جلسة مقفولة محفوظة: '+esc(A.label||A.date||'')+'</b> (الملف: <span class="n">'+esc(A.file||'')+'</span>). '+
     'كل الأرقام والمراحل تحت محسوبة من الجلسة دي، ومفيش أي رقم لايف مخلوط بيها.<br>'+
     'الناقص في الوضع ده: <b>سلسلة EGX30</b> مش محفوظة في ملف الجلسة، فحكم السوق فوق مبني على اتساع السوق بس، '+
@@ -4828,7 +4845,7 @@ function load(manual){
       build(archiveToScan(a.rec)); render();
       $('err').innerHTML='';
     }).catch(function(e2){
-      $('err').innerHTML='<div class="err">مش قادر أجيب بيانات TradingView دلوقتي ('+
+      $('err').innerHTML='<div class="err">مش قادر أجيب بيانات TradingView ('+
         (err&&err.message?err.message:'خطأ في الشبكة')+')، ومقدرتش أقرأ آخر جلسة محفوظة كمان ('+
         (e2&&e2.message?e2.message:'خطأ')+').</div>';
     });

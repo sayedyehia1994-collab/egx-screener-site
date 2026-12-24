@@ -1,0 +1,141 @@
+<style>.fvRoot{
+  --bg:#f6f7f9; --panel:#ffffff; --panel2:#eef1f5; --line:#e4e7ec;
+  --ink:#111418; --dim:#55606e; --green:#146c2e; --red:#a51b12;
+  --amber:#8a5a00; --blue:#1d4ed8; --grey:#4b5563;
+}
+.fvRoot *{box-sizing:border-box}
+.fvRoot html, .fvRoot body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;-webkit-text-size-adjust:100%}
+.fvRoot body{padding-bottom:34px}
+.fvRoot .wrap{max-width:880px;margin:0 auto;padding:0 12px}
+.fvRoot header{padding:16px 0 2px}
+.fvRoot h1{font-size:24px;margin:0;font-weight:700;letter-spacing:0}
+.fvRoot .sub{font-size:12.5px;color:var(--dim);line-height:1.85;margin-top:7px}
+.fvRoot .sub b{color:var(--ink);font-weight:600}
+.fvRoot /* hero: the one number */
+.hero{margin:14px 0 4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:16px 16px 13px}
+.fvRoot .hero .n{font-size:46px;font-weight:800;line-height:1;direction:ltr;text-align:right;unicode-bidi:isolate}
+.fvRoot .hero .n.zero{color:var(--red)}
+.fvRoot .hero .lbl{font-size:15px;font-weight:600;margin-top:8px}
+.fvRoot .hero .asof{font-size:11.5px;color:var(--dim);margin-top:5px}
+.fvRoot .hero .chain{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.fvRoot .hero .chip{font-size:11px;color:var(--dim);background:var(--panel2);border:1px solid var(--line);
+  border-radius:8px;padding:3px 8px}
+.fvRoot .hero .chip b{color:var(--ink);font-weight:700}
+.fvRoot .hero .whyzero{font-size:12.5px;color:var(--amber);line-height:1.9;margin-top:10px;
+  background:#fbf7ee;border:1px solid #f0e6cf;border-radius:10px;padding:8px 10px}
+.fvRoot /* cards */
+.cards{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.fvRoot .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 13px}
+.fvRoot .card .top{display:flex;align-items:center;gap:8px}
+.fvRoot .nm{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.fvRoot .lg{position:relative;width:30px;height:30px;border-radius:8px;background:#e7edf4;flex:0 0 auto;overflow:hidden;
+  display:flex;align-items:center;justify-content:center}
+.fvRoot .lg img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain}
+.fvRoot .lgf{font-size:11px;font-weight:800;color:#4b5563}
+.fvRoot .tkw{display:flex;flex-direction:column;min-width:0}
+.fvRoot .tk{font-size:15px;font-weight:700;line-height:1.2;direction:ltr;text-align:right}
+.fvRoot .nmx{font-size:11.5px;color:var(--dim);line-height:1.5;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;max-width:100%}
+.fvRoot .badge{font-size:12.5px;font-weight:700;border-radius:9px;padding:5px 10px;white-space:nowrap;flex:0 0 auto}
+.fvRoot .badge.enter{color:#0f5c26;background:#e9f5ec;border:1px solid #cfe9d6}
+.fvRoot .badge.wait{color:#7a4f00;background:#fbf3e2;border:1px solid #efe0bf}
+.fvRoot .badge.no{color:#8d160f;background:#fbebea;border:1px solid #f0d3d1}
+.fvRoot .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px}
+.fvRoot .lv{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+.fvRoot .lv .k{font-size:10.5px;color:var(--dim)}
+.fvRoot .lv .v{font-size:16px;font-weight:700;direction:ltr;text-align:right;margin-top:2px;line-height:1.25}
+.fvRoot .lv .p{font-size:10.5px;color:var(--grey);direction:ltr;text-align:right}
+.fvRoot .lv.entry .v{color:var(--blue)}
+.fvRoot .lv.stop .v{color:var(--red)}
+.fvRoot .lv.target .v{color:var(--green)}
+.fvRoot .hit{font-size:11.5px;color:var(--dim);margin-top:9px}
+.fvRoot .hit b{color:var(--ink);font-weight:700}
+.fvRoot .why{font-size:12.5px;line-height:1.8;margin-top:7px;color:#2b3238}
+.fvRoot .why b{font-weight:600}
+.fvRoot .more{margin-top:9px;background:none;border:1px solid var(--line);border-radius:9px;color:#0051ac;
+  font-family:inherit;font-size:11px;padding:5px 10px;cursor:pointer}
+.fvRoot .det{display:none;margin-top:9px;border-top:1px dashed var(--line);padding-top:8px;
+  font-size:11.5px;color:var(--dim);line-height:1.9}
+.fvRoot .det.open{display:block}
+.fvRoot .det .row{display:flex;gap:6px}
+.fvRoot .det .row span:first-child{color:var(--grey);flex:0 0 auto}
+.fvRoot .det ul{margin:4px 0 0;padding-inline-start:16px}
+.fvRoot .det li{line-height:1.75}
+.fvRoot footer{margin-top:14px;font-size:11px;color:var(--grey);line-height:1.9}
+.fvRoot .excl{margin:11px 2px 0;font-size:11px;color:var(--grey)}
+.fvRoot .none{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;
+  font-size:12.5px;color:var(--dim);line-height:1.9;margin-top:12px}</style>
+<div class="fvRoot">
+<section class="hero">
+    <div class="n">2</div>
+    <div class="lbl">سهم عدّى كل الشروط</div>
+    <div class="asof">جلسة الأربعاء 23 ديسمبر 2026</div>
+    <div class="chain"><span class="chip"><b>255</b> اتداولوا</span><span class="chip"><b>10</b> اختراق جديد</span><span class="chip"><b>7</b> عدّوا السيولة</span><span class="chip"><b>4</b> معاهم مؤشر مؤكد</span><span class="chip"><b>2</b> وقفهم معقول</span></div>
+    
+  </section>
+  <div class="cards">
+<article class="card">
+  <div class="top">
+    <div class="nm"><span class="lg"><img src="data:image/webp;base64,UklGRn4CAABXRUJQVlA4IHICAAAQDwCdASo4ADgAPmEsk0YkIqGhJhqrsIAMCWgAlQP4BrK3XPxV5fraqGAibnAfiDeAeYDdAP+B6J/qAegB+gHqif9r2Pf8L/n/SZuatdLjs3ADWki2udT8j/xfsAbqeaS42TfqTrYPCsXF206lAOZLiuwvkZa/Wmb2YBBmamIzygAA/vSIh+hJ8EnwScIr+fmbph6JTX/u9KtEtZ8j5G5T6FLywco24Lp7VLtjhCCChp2R31dPyvU08atF1j4npwgTbLPLNaz/Fqi8zMJt8JpQ0YZDq/gV/+B3/3eVRLHP+F7Ysjd25WJ0s9tc454lOY+FVacp61r5RekP0wvW0XYOq/kQbaPSIN66uYyklWOnmxib1erDlt1TG8/3lP/SlesXWe7kp5u6THjl38fw+4nfnVnhmarO7wbQCXffiQ2mh6D/wr/1P83aQSLiVZ9nV9Khz//kqw5v4gWlL6hU73ldSmjlmH7m4+/O7BhkUbCuZ3sVi5QhKgBXM/1JBCy965lzHvkIiTqNPeTw9g0PCdQJJaxjflTqZCWQclSXgfBBFhWWVCZSGfQzLK1VomElqd8X9tmOn3b9R98j7/9FvQSaVntFtwHuQJkeZMrFHGt2j9p4y4ZBv3117zVJccZ24aZgSeXRaJ/iFz6pW85Wzq196v8ixu65c/RBhVzXwopXbW2203/V37TqSU7YNjPW0xPLZRC5xhGCVPoZY/9gyjexKf9mKP/RDHz7nMN78/7aFzvHs8A/gOxTqHR6Cu4KmoPhrE2vt5/YrxRJ6pVnQ+P+tg8JnieVZFg4JrHG8NaAMuldbreTOeoKCDRCk031AAAAAA==" alt=""></span><div class="tkw"><span class="tk">COMI</span><span class="nmx">Commercial International Bank - Egypt (CIB) S.A.E.</span></div></div>
+    <span class="badge enter">ادخل</span>
+  </div>
+  <div class="levels">
+    <div class="lv entry"><div class="k">الدخول</div><div class="v">128.51</div><div class="p">قمة 20 جلسة</div></div>
+    <div class="lv stop"><div class="k">الوقف</div><div class="v">124.23</div><div class="p">−3.3%</div></div>
+    <div class="lv target"><div class="k">الهدف</div><div class="v">137.08</div><div class="p">+6.7%</div></div>
+  </div>
+  <div class="hit">نسبة نجاح القاعدة <b>38%</b> · اختراق أعلى 20 جلسة</div>
+  <div class="why">اختراق جديد في 2026-12-23 · 7 مؤشر مؤكد · سيولة 285.6 مليون</div>
+  <button class="more">التفاصيل</button>
+  <div class="det"><div class="row"><span>الاختراق</span><span>قمة 20 جلسة اتكسرت في 2026-12-23 (منذ 0 جلسة)</span></div><div class="row"><span>السيولة</span><span>285.6 مليون جنيه في الجلسة</span></div><div class="row"><span>المؤشرات</span><span>7 مؤكد من الـ20</span></div><ul><li>Adaptive Breakout Pattern Filter</li><li>MOMENTUM BREAKOUT PRO [Kelly carter]</li><li>Regression Channel [Signal Pilot]</li><li>Rolling Volume Profile</li><li>Nadaraya-Watson Envelope [Signal Pilot]</li><li>Expected Range Map</li><li>Channel Ratchet Desk [AlgoNexta]</li></ul><div class="row"><span>المخاطرة/الربح</span><span>2.0</span></div></div>
+</article>
+<article class="card">
+  <div class="top">
+    <div class="nm"><span class="lg"><img src="data:image/webp;base64,UklGRtACAABXRUJQVlA4IMQCAAAwDgCdASo4ADgAPmEukUakIqGhKBgKAIAMCWYA0L/izAFgNstuAPOA6hr0APLO/bf4MP3L9HRogzSu6EZA/xdsCmHeMf6g9gX9Vf+B2B/Rr/W4t4OShLa5M9hkWgvm9QstiypVv9SmreaBa7JbwHHgnBKqJaOTcuE0QAD+/KlAzVnPYWdnXeLVDlmoznfZWITbjd/Jp4fiwuwIV8oxS/JvlcqrQgBOj2pjws/EKhwSOf63tB90/KdPYjfa5BP3ydSZk80hj1KfV6bsX4GJtDqjjHq0481ZGJxbP0luF1Tizf25XNlVk46NRTueNXSRwlbreKgUokijAje0k9q2WL+qWqBf1UwuH8wPibB5LQ23zyJLq4fL4ytFSPqIM4OSkmBPhXRN+/yCu3UtdoWNSwpNIS3QvNN9bN+/P/9emZ9l1iKrvzdHQRWeifZAFZeU959YJ9H8P8cTR3kccShvh+IfZWX3hj94okykmywi0WXz/3alvI8+gj9Mc07BTeAeVCU7flxMRtz81IlRxRpfJ5alIkIHYactdHdyJ2nMEkZJRxWwxrPvJh7Z6mUEYXZ1Y54oZuNYouUhdf2lGKtUW3fXkHrZE+E1neQu8efT3QfEngPsU2H9TSSXVMPw5R/KXGMOHLxIFbLCoBYukwZLhasfJ7e8R4V3dA9zJTHUX9XYqDfc1mQz1KmSb5FKClIphJP5Ioi6o85uHvXNgpJrUhEE7GM3je9N8GWiQIsN6GymtaP1eZv0Hi0R8WB+6Qv/6aM8zE4e7IQt/FLtMDdJf/hB1jZDk3Qe+RnnEudDdN2O47pkuC7JwXmVPjH+HwTmpNPNhPEmWYoNaCQqcfE/7yuN6EX2xnHqVy06G0PuRjVcOhMn0hqcYWsCPl4l3ReLE3TZ+Wc3urwoTMh2FKMWy9eYVfT7RSKT4tbCVfC1M3EPgAAAAAA=" alt=""></span><div class="tkw"><span class="tk">MMAT</span><span class="nmx">Marsa Marsa Alam for Tourism Development</span></div></div>
+    <span class="badge enter">ادخل</span>
+  </div>
+  <div class="levels">
+    <div class="lv entry"><div class="k">الدخول</div><div class="v">5.83</div><div class="p">قمة 20 جلسة</div></div>
+    <div class="lv stop"><div class="k">الوقف</div><div class="v">5.39</div><div class="p">−7.5%</div></div>
+    <div class="lv target"><div class="k">الهدف</div><div class="v">6.7</div><div class="p">+14.9%</div></div>
+  </div>
+  <div class="hit">نسبة نجاح القاعدة <b>38%</b> · اختراق أعلى 20 جلسة</div>
+  <div class="why">اختراق جديد في 2026-12-23 · 6 مؤشر مؤكد · سيولة 3.6 مليون</div>
+  <button class="more">التفاصيل</button>
+  <div class="det"><div class="row"><span>الاختراق</span><span>قمة 20 جلسة اتكسرت في 2026-12-23 (منذ 0 جلسة)</span></div><div class="row"><span>السيولة</span><span>3.6 مليون جنيه في الجلسة</span></div><div class="row"><span>المؤشرات</span><span>6 مؤكد من الـ20</span></div><ul><li>Freedom SMA&#x27;s</li><li>MOMENTUM BREAKOUT PRO [Kelly carter]</li><li>RVOL Breakout Candles</li><li>Stair Reversal Ladder Strategy [BullByte X PineIndicators]</li><li>Nadaraya-Watson Envelope [Signal Pilot]</li><li>Expected Range Map</li></ul><div class="row"><span>المخاطرة/الربح</span><span>2.0</span></div></div>
+</article>
+<article class="card">
+  <div class="top">
+    <div class="nm"><span class="lg"><img src="data:image/webp;base64,UklGRk4CAABXRUJQVlA4IEICAAAQDACdASo4ADgAPmEskUckIiGhKBQKAIAMCWYAx5wN/Hcd7y8Qp2BbcAbcB1gHoAeV97G/7ffqB7TLxQqubmx+l9/B6ABcyV8EXXnLx1kp/lwOW+MYeB4w+QlExWPsMI4HHmCX4Sn/6DYA/vlTLu50j/+xTlrPTb/9wnF/sJxf7ju7sfPVPxTpmey7t9Xrv8zCAVR8C/N2RSdaNNfI5TIjoikrTyxs+vFLlcDrMx+op6hUP8iRSF6ynugHd/2K6aNPqQs/l9h9/v4HK6WZTxio1DN/siVPxaBJJ2EzDCPqP+nr/4llEQY1P4SOuecSsJrt2oSI5Invqqv80dDh6tvok0i3uhqGEvWuWpqMSMP0sWNeWtbld0j1yWlE465cc6Y0Viy3q8Ydq05e6nnyAufIzvEbXOxbhbzuNt3P1amDo6VpK6JP3Y3100cPDNOvjLLh0MkeQptVdbhSiHXrGu4xqwbOBYTX8tWddXvp+TkbNQfxjhHhlTMPOXsuHXCK4aWFY1uqd1VzSl3S6jP2rXriKYC7SjnpgBSrtjen5yAjP8CLlJAIF8GyqdIFqBedKd54XDzdvQJClOTNQhNq1QTk/UyLoyONKzXy52V18B6o9HyniZYnwmEejEt8rDpAXyvaOBzcjIAxO+O/Lq17XS5gOaTu2s1y6Q/c6Vg5Zb3niya0h7O4ZtWkHee2XOCAvhUqJgG/vhbb2t+aIAOnwQTNA+MLjtTtxjKao+gQdimqnOJQwyzpQ1svPGh2/YDXPRAAAA==" alt=""></span><div class="tkw"><span class="tk">KABO</span><span class="nmx">El Nasr Clothing &amp; Textiles Co.</span></div></div>
+    <span class="badge wait">استنى</span>
+  </div>
+  <div class="levels">
+    <div class="lv entry"><div class="k">الدخول</div><div class="v">8.22</div><div class="p">قمة 20 جلسة</div></div>
+    <div class="lv stop"><div class="k">الوقف</div><div class="v">7.53</div><div class="p">−8.4%</div></div>
+    <div class="lv target"><div class="k">الهدف</div><div class="v">9.55</div><div class="p">+16.2%</div></div>
+  </div>
+  <div class="hit">نسبة نجاح القاعدة <b>38%</b> · اختراق أعلى 20 جلسة</div>
+  <div class="why">اختراق جديد في 2026-12-23 · 8 مؤشر مؤكد · سيولة 46.6 مليون · الوقف بعيد 8.4%</div>
+  <button class="more">التفاصيل</button>
+  <div class="det"><div class="row"><span>الاختراق</span><span>قمة 20 جلسة اتكسرت في 2026-12-23 (منذ 0 جلسة)</span></div><div class="row"><span>السيولة</span><span>46.6 مليون جنيه في الجلسة</span></div><div class="row"><span>المؤشرات</span><span>8 مؤكد من الـ20</span></div><ul><li>MOMENTUM BREAKOUT PRO [Kelly carter]</li><li>Regression Channel [Signal Pilot]</li><li>Stair Reversal Ladder Strategy [BullByte X PineIndicators]</li><li>Rolling Volume Profile</li><li>Nadaraya-Watson Envelope [Signal Pilot]</li><li>ALBERT Market Structure Intelligence V6</li><li>Expected Range Map</li><li>Channel Ratchet Desk [AlgoNexta]</li></ul><div class="row"><span>المخاطرة/الربح</span><span>1.9</span></div></div>
+</article>
+<article class="card">
+  <div class="top">
+    <div class="nm"><span class="lg"><img src="data:image/webp;base64,UklGRpgCAABXRUJQVlA4IIwCAABQDgCdASo4ADgAPmEskUWkIqGUBgBABgSzAGesBvYB0LvFZlykAbgDbVesA9ADpN/IgimZh1ZWmdqgho3j0fT/sAcUTNK0dugPOLps1T2jMG1Mpd8wPLoIDjgqCNKOm87bfTlebysTe2ZoWGVDo9VogbfsXVVJ4YYnh8AA/vypQGP4o81WUm4BHa7gJNXnLdmfF3oPfyGgBW6VS6zDhnRQus1pZ3BwNsYwRjo6lqCC6Un9KRsopnPt6dfViPWevNrMNpI9iGFCcffx0vdia6oX+VU9ND5whERibYjFjOQQLQHV6AjHhtg80b4bPwDqUt2jtkH6Q7f//pio347/0SPhwZgI5U/sGxecawRweqdCDmQ0Z+QtkSsndUYIbxHkiJEVE76UfgUpkLF3NiISKZf80axHVUx3QnlENpd2+pLm1N+bfNrTtv9oYdKSNfIyb+IC4X3h4HIPqm6kW/kGl8iLQZszYVPKFPeGD1pR3nT57BnMYREk10avlMdXMF32AdBabvr2Ul1+fnD7jQXCfFOJdfK/VX3fSTJeAbi+3ys1D1Ob/Dn5sVbA3RXM1dXc3gPKS4YYwChPd+EhAiX0UdozRyUjkWCG5SMvCDlNTwjV9EG+Tf+ZH8Kvw9/W1l+1oYvq7MHwFgg0rYu/3tV35qA1iFK+9RYqh+cRTW8LxPsZNViA1NMzl+CmO9pGLwC5vc5vSiLQso6pGL6rlF11Kq8N/dhBjS1Tw4Eh3nn9YYPrvRmhgpUTnAirZ38r8pi59e5l3yI9NwCCOxwsQ5UVqUabXtcG2Yw1krIyarXxK5LpVi3wQRxWGeOnEzJif5tdX+uRNpIcC/6DL5phIrwpVC364q6B2Ab6CB+lAAAA" alt=""></span><div class="tkw"><span class="tk">SUGR</span><span class="nmx">Delta Sugar</span></div></div>
+    <span class="badge wait">استنى</span>
+  </div>
+  <div class="levels">
+    <div class="lv entry"><div class="k">الدخول</div><div class="v">58.0</div><div class="p">أمر شراء · يتنفّذ لو عدّى</div></div>
+    <div class="lv stop"><div class="k">الوقف</div><div class="v">52.76</div><div class="p">−9.0%</div></div>
+    <div class="lv target"><div class="k">الهدف</div><div class="v">68.47</div><div class="p">+18.1%</div></div>
+  </div>
+  <div class="hit">نسبة نجاح القاعدة <b>38%</b> · اختراق أعلى 20 جلسة</div>
+  <div class="why">اختراق جديد في 2026-12-22 · 1 مؤشر مؤكد · سيولة 22.1 مليون · الوقف بعيد 9.0%</div>
+  <button class="more">التفاصيل</button>
+  <div class="det"><div class="row"><span>الاختراق</span><span>قمة 20 جلسة اتكسرت في 2026-12-22 (منذ 1 جلسة)</span></div><div class="row"><span>السيولة</span><span>22.1 مليون جنيه في الجلسة</span></div><div class="row"><span>المؤشرات</span><span>1 مؤكد من الـ20</span></div><ul><li>Trend Strength Mesh</li></ul><div class="row"><span>المخاطرة/الربح</span><span>2.0</span></div></div>
+</article></div>
+  <p class="excl">44 سهم مستبعدين لعدم كفاية البيانات</p>
+  <footer>القاعدة الرسمية: إغلاق فوق أعلى high في الـ20 جلسة السابقة · الاختراق لازم يكون في آخر 3 جلسات · سيولة الجلسة ≥ مليون جنيه · مؤشر مؤكد واحد على الأقل من الـ20 (نسبة نجاح ≥ 34%% و|t| ≥ 2) · الوقف ≤ 8%% من الدخول. نسبة نجاح القاعدة 38%% مقاسة على 24,096 إشارة. ده تقييم فني، مش توصية شراء أو بيع.</footer>
+</div>
