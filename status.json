@@ -1,16 +1,16 @@
 {
- "last_attempt_at": "2026-12-24T00:02:18+00:00",
- "last_attempt_status": "stale_layers",
- "last_success_at": "2026-12-23T16:52:25Z",
+ "last_attempt_at": "2026-12-24T00:57:39+00:00",
+ "last_attempt_status": "success",
+ "last_success_at": "2026-12-24T00:57:39+00:00",
  "session": "2026-12-23",
  "expected_session": "2026-12-23",
  "session_closed": true,
  "signals_asof": "2026-12-23",
- "workflow_run": "51466718501",
+ "workflow_run": "51475718390",
  "archive": {
   "state": "already_archived",
   "written_by_workflow": false,
-  "workflow_run": "51466718501",
+  "workflow_run": "51475718390",
   "session": "2026-12-23",
   "expected_session": "2026-12-23",
   "screener_asof": "2026-12-24T02:02:17+02:00",
@@ -19,18 +19,23 @@
   "original_workflow_run": null,
   "reason": "session already exists; immutable archive record left unchanged"
  },
+ "index_series_source": {
+  "provider": "Mubasher",
+  "symbol": "EGX30",
+  "state": "updated",
+  "session_requested": "2026-12-23",
+  "provider_session": "2026-12-23",
+  "added": 1,
+  "attempts": 1
+ },
  "freshness": {
   "expected": "2026-12-23",
-  "checked_at": "2026-12-24T00:02:39Z",
-  "ok": false,
-  "state": "stale_layers",
   "calendar_expected": "2026-12-23",
-  "data_session": "2026-12-23",
   "red_after": "2026-12-24T14:30:00Z",
-  "stale": [
-   "index_series.json"
-  ],
-  "missing": [],
+  "state": "ok",
+  "checked_at": "2026-12-24T00:57:35Z",
+  "ok": true,
+  "stale": [],
   "files": {
    "signals.json": {
     "session": "2026-12-23",
@@ -69,8 +74,8 @@
     "state": "fresh"
    },
    "index_series.json": {
-    "session": "2026-12-22",
-    "state": "behind"
+    "session": "2026-12-23",
+    "state": "fresh"
    },
    "hlc_sessions.json": {
     "session": "2026-12-23",
@@ -80,7 +85,7 @@
  },
  "screener": {
   "asof": "2026-12-24T02:02:17+02:00",
-  "age_minutes": 0,
+  "age_minutes": 55,
   "names": 299,
   "state": "fresh",
   "limit_minutes": 720

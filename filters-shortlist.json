@@ -1,168 +1,51 @@
 {
- "asof": "2026-12-22",
- "note": "liquid names only (55 of 209 on this session)",
+ "asof": "2026-12-23",
+ "note": "liquid names only (10 of 249 on this session)",
  "section1": {
   "title": "اختراق مؤكد",
-  "rule": "any of: 55-session channel break, 20-session break, break with 1.4x volume; and no warning",
-  "stocks": [
-   {
-    "ticker": "MMAT",
-    "why": [
-     "اختراق قناة 55 جلسة",
-     "اختراق أعلى 20 جلسة",
-     "اختراق بفوليوم 1.4×"
-    ],
-    "also": [
-     "داخل 5% من أعلى 52 أسبوع",
-     "فوق البولنجر العلوي",
-     "ثلاث شموع بيضاء",
-     "جلستين +2%",
-     "+3% بفوليوم 1.5×"
-    ],
-    "strong_combo": true
-   },
-   {
-    "ticker": "EASB",
-    "why": [
-     "اختراق أعلى 20 جلسة",
-     "اختراق بفوليوم 1.4×"
-    ],
-    "also": [
-     "فوق البولنجر العلوي",
-     "ثلاث شموع بيضاء",
-     "جلستين +2%",
-     "+3% بفوليوم 1.5×"
-    ],
-    "strong_combo": false
-   },
-   {
-    "ticker": "SUGR",
-    "why": [
-     "اختراق أعلى 20 جلسة",
-     "اختراق بفوليوم 1.4×"
-    ],
-    "also": [
-     "ثلاث شموع بيضاء",
-     "+3% بفوليوم 1.5×",
-     "انقلاب Parabolic SAR"
-    ],
-    "strong_combo": false
-   }
-  ]
+  "rule": "معيار أونيل: إغلاق فوق أعلى 20 جلسة + فوليوم ≥ 1.5× متوسط 50 جلسة + الإغلاق في أعلى 25% من مدى الشمعة؛ ومن غير أي تحذير",
+  "note": "القسم كامل (بعد التحذيرات الـ13): +1.37 نقطة في 5 جلسات (t 10.71 · 5,501 إشارة) · نصف أول +1.73 · نصف تاني +1.00",
+  "stocks": []
  },
  "section2": {
   "title": "مرشحين",
   "rule": "at least one selective filter (<=10% of names) and no warning",
+  "evidence": "مقبول: +0.22 نقطة في 5 جلسات · t 9.89 على تعريف السيولة الحالي",
   "stocks": [
    {
-    "ticker": "KZPC",
-    "why": [
-     "ثلاث شموع بيضاء",
-     "انقلاب Parabolic SAR"
-    ],
-    "strong_combo": false
-   },
-   {
-    "ticker": "EGTS",
-    "why": [
-     "ثلاث شموع بيضاء",
-     "+3% بفوليوم 1.5×"
-    ],
-    "strong_combo": false
-   },
-   {
-    "ticker": "ENGC",
-    "why": [
-     "ثلاث شموع بيضاء",
-     "جلستين +2%"
-    ],
-    "strong_combo": false
-   },
-   {
-    "ticker": "COMI",
-    "why": [
-     "فوق البولنجر العلوي"
-    ],
-    "strong_combo": false
-   },
-   {
-    "ticker": "ETRS",
-    "why": [
-     "داخل 5% من أعلى 52 أسبوع"
-    ],
-    "strong_combo": false
-   },
-   {
-    "ticker": "NCCW",
-    "why": [
-     "+3% بفوليوم 1.5×"
-    ],
-    "strong_combo": false
-   },
-   {
-    "ticker": "NIPH",
-    "why": [
-     "انقلاب Parabolic SAR"
-    ],
-    "strong_combo": false
-   },
-   {
-    "ticker": "ZEOT",
-    "why": [
-     "انقلاب Parabolic SAR"
-    ],
-    "strong_combo": false
-   },
-   {
-    "ticker": "ETEL",
+    "ticker": "TWSA",
     "why": [
      "ثلاث شموع بيضاء"
     ],
-    "strong_combo": false
-   },
-   {
-    "ticker": "ICFC",
-    "why": [
-     "ثلاث شموع بيضاء"
-    ],
-    "strong_combo": false
-   },
-   {
-    "ticker": "MPCI",
-    "why": [
-     "ثلاث شموع بيضاء"
-    ],
-    "strong_combo": false
-   },
-   {
-    "ticker": "PRDC",
-    "why": [
-     "ثلاث شموع بيضاء"
-    ],
-    "strong_combo": false
+    "strong_combo": false,
+    "inst_accum": false
    }
   ]
  },
  "excluded_by_warnings": [
   {
-   "ticker": "CNFN",
-   "why": "درو داون 20-35%"
-  },
-  {
-   "ticker": "KABO",
-   "why": "درو داون 20-35%"
-  },
-  {
-   "ticker": "MPRC",
+   "ticker": "BONY",
    "why": "درو داون 20-35%"
   }
  ],
+ "inst_accum": {
+  "rule": "فوليوم ≥ 2× متوسط 50 جلسة والإغلاق في أعلى 25% من مدى الشمعة",
+  "badge": "تجميع مؤسسي",
+  "note": "القاعدة لوحدها: +0.48 نقطة في 5 جلسات (t 6.9 · 13,657 إشارة)",
+  "tickers": []
+ },
  "strong_combo": {
   "rule": "قناة 55 + جفاف فوليوم ثم صعود + داخل 5% من أعلى 52 أسبوع",
   "badge": "تركيبة قوية",
-  "line_under_list": "التركيبة التلاتية: +2.75 نقطة في 5 جلسات · t 7.43 · احتمال حركة ≥2% = 46.5% · 1.3 سهم في الجلسة · محسوبة على نفس البيانات (in-sample)",
-  "tickers": [
-   "MMAT"
-  ]
+  "line_under_list": "التركيبة التلاتية: اختُبرت على نص السنين اللي مش دخل في اختيارها: +2.54 · t 6.38 · 920 إشارة",
+  "walk_forward": {
+   "selected_on": "2007-2016",
+   "tested_on": "2017-2026",
+   "ex5": 2.54,
+   "t": 6.38,
+   "n": 920,
+   "rank_in_test_half": "1 من 113"
+  },
+  "tickers": []
  }
 }
