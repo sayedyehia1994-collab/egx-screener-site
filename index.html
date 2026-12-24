@@ -2753,7 +2753,16 @@ function renderDecision(){
   var box=document.getElementById('decCard'); if(!box) return;
   fetch('decision.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
     if(!j||!j.decision) return;
-    var d=j.decision, pl=d.plan||{}, g=(pl.entry!=null&&pl.entry>0)?null:null;
+    var d=j.decision, pl=Object.assign({}, d.plan||{});
+    /* one source for one number: the levels on the card and on the row come from the
+       same plans.json entry, which carries the panel-measured plan where one exists */
+    try{
+      if(PLANS && PLANS[d.t] && PLANS[d.t].entry!=null){
+        var q=PLANS[d.t];
+        pl.entry=q.entry; pl.stop=q.stop; pl.target=q.target; pl.rr=q.rr;
+        pl.stop_pct=q.stop_pct; pl.target_pct=q.target_pct; pl.atr=q.atr;
+      }
+    }catch(e){}
     var px=null;
     try{ (STATE.rows||[]).forEach(function(r){ if(r.tick===d.t) px=r.close; }); }catch(e){}
     if(px==null){ var tries=0; var t=setInterval(function(){ tries++; var q=null; try{ (STATE.rows||[]).forEach(function(r){ if(r.tick===d.t) q=r.close; }); }catch(e){} if(q!=null||tries>12){ clearInterval(t); if(q!=null) renderDecision(); } },1000); }
