@@ -155,6 +155,7 @@ input[type=search]:focus{border-color:#f1f4f9}
 .grid div span{display:block;min-width:0;font-size:10.5px;white-space:normal;overflow-wrap:anywhere;line-height:1.55}
 .grid div b{display:block;margin-top:1px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .grid b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+.tvIco{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;margin-inline-start:6px;border:1px solid var(--line);border-radius:6px;font-size:10px;color:#787b86;text-decoration:none;vertical-align:middle}
 .tkw[data-tick]{cursor:pointer}
 .tvl{display:inline-block;margin-top:9px;font-size:12px;color:#0054b4;text-decoration:none;
   border:1px solid #f1f4f9;padding:6px 10px;border-radius:8px;background:#f1f4f9}
@@ -3285,7 +3286,7 @@ function rowHTML(r){
   var tags='';
   if(r.shares&&r.vol&&r.vol/r.shares>=0.05) tags+='<span class="tag">دوران عالي</span>';
   return '<div class="row'+(armed?' armed':'')+'" data-i="'+r.sym+'">'+
-    '<div class="r1">'+logoHTML(r)+'<span class="tkw" data-tick="'+esc(r.tick)+'" title="افتح الشارت بتاعنا"><span class="tkr">'+r.tick+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span></span>'+
+    '<div class="r1">'+logoHTML(r)+'<span class="tkw" data-tick="'+esc(r.tick)+'" title="افتح الشارت بتاعنا"><span class="tkr">'+r.tick+'</span><span class="tnm">'+esc((nameOf(r.tick)||{}).ar||r.desc||'')+'</span><a class="tvIco" href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.sym)+'" target="_blank" rel="noopener" title="TradingView" aria-label="TradingView">TV</a></span>'+
       '<span class="px">'+num(r.close)+'</span>'+
       chgCell(r)+
       sparkSVG(r)+gaugeHTML(r.score)+'</div>'+
@@ -4280,7 +4281,7 @@ document.addEventListener('click',function(e){
     if(r0) openCard(String(r0.getAttribute('data-i')||'').replace(/^EGX:/,''));
     return; }
   var tkc=e.target.closest?e.target.closest('.tkw'):null;
-  if(tkc){
+  if(tkc && !(e.target.closest&&e.target.closest('.tvIco'))){
     var tkv=tkc.getAttribute('data-tick');
     if(tkv){ e.preventDefault(); e.stopPropagation(); location.href='chart.html?ticker='+encodeURIComponent(tkv); return; }
   }
