@@ -53,6 +53,7 @@ nav.sectabs{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 10px;padding:8px 0
 .sym{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#d1d4dc;font-weight:700;direction:ltr}
 .sym i{width:7px;height:7px;border-radius:2px;background:var(--up);display:block}
 .tfs{display:flex;gap:3px;flex-wrap:wrap}
+.tfs .tf{white-space:nowrap;flex:0 0 auto}
 .tf{font-family:inherit;font-size:11.5px;font-weight:600;color:var(--tv-text);padding:4px 8px;border-radius:6px;
  line-height:1;white-space:nowrap;border:1px solid transparent;background:none}
 .tf.on{background:#2a2e39;color:#fff;font-weight:700}
@@ -154,8 +155,12 @@ body.fs-open{overflow:hidden}
  .sectab{font-size:10.5px;padding:5px 8px;gap:4px}
  .sectab svg{width:11px;height:11px}
  .prc .p{font-size:15.5px}
- .leg{font-size:10px;top:5px;left:7px}
+ .leg{font-size:10px;top:5px;left:7px;max-width:calc(100% - 78px)}
  .leg .l1{font-size:10.5px}
+ .leg .l2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .leg .dt{display:none}
+ .tfs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:100%}
+ .tfs::-webkit-scrollbar{display:none}
  .rrow,.pat .m{font-size:11px}
 }
 .zoombox{display:flex;align-items:center;gap:3px;margin-inline-start:auto}
@@ -189,7 +194,7 @@ body.fs-open{overflow:hidden}
   <div class="tools2">
     <button class="chip q on" id="tTurtle" aria-pressed="true">قنوات السلاحف 20/10</button>
     <button class="chip q pat" id="tPats" type="button" aria-haspopup="listbox" aria-expanded="false" title="قايمة النماذج المتقاسة">النماذج ▾</button>
-    <button class="chip q an" id="anBtn" type="button" title="اسمع تحليل الشارت بالصوت">تحليل 🔊</button>
+    <button class="chip q an" id="anBtn" type="button" title="اسمع تحليل الشارت بالصوت" aria-label="اسمع تحليل الشارت بالصوت">تحليل <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" style="width:11px;height:11px;vertical-align:-1px;fill:currentColor"><path d="M8 2.2 4.6 5H2.2v6h2.4L8 13.8V2.2Zm2.6 2.2a4.6 4.6 0 0 1 0 7.2l-.9-1.1a3.2 3.2 0 0 0 0-5l.9-1.1Z"/></svg></button>
     <button class="chip q" id="indBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="مؤشرات على الشارت">مؤشرات ▾</button>
     <button class="chip q" id="anCopy" type="button" title="انسخ سطر التحليل (الكود + الفريم)">انسخ ⧉</button>
   </div>
@@ -216,7 +221,7 @@ body.fs-open{overflow:hidden}
     <div class="fschips" id="fsChips" hidden>
       <button class="chip q on" id="fsTurtle" type="button">قنوات السلاحف 20/10</button>
       <button class="chip q" id="fsPats" type="button" aria-haspopup="listbox">النماذج ▾</button>
-      <button class="chip q an" id="fsAn" type="button" title="اسمع تحليل الشارت بالصوت">تحليل 🔊</button>
+      <button class="chip q an" id="fsAn" type="button" title="اسمع تحليل الشارت بالصوت" aria-label="اسمع تحليل الشارت بالصوت">تحليل <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" style="width:11px;height:11px;vertical-align:-1px;fill:currentColor"><path d="M8 2.2 4.6 5H2.2v6h2.4L8 13.8V2.2Zm2.6 2.2a4.6 4.6 0 0 1 0 7.2l-.9-1.1a3.2 3.2 0 0 0 0-5l.9-1.1Z"/></svg></button>
       <button class="chip q" id="fsInd" type="button" aria-haspopup="dialog" title="مؤشرات على الشارت">مؤشرات ▾</button>
       <button class="chip q" id="fsAnCopy" type="button" title="انسخ سطر التحليل">انسخ ⧉</button>
     </div>
@@ -269,6 +274,6 @@ body.fs-open{overflow:hidden}
 </div>
 <div class="toast" id="toast" hidden><span id="toastTxt" dir="rtl"></span><b id="toastSt"></b><button id="toastCp" type="button">انسخ</button></div>
 <script>window.__BUILD="20261223-2342";</script>
-<script src="chart.js?v=20261224-1745"></script>
+<script src="chart.js?v=20261224-1800"></script>
 </body>
 </html>
