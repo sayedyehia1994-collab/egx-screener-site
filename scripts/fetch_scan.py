@@ -12,6 +12,28 @@ URL = 'https://scanner.tradingview.com/egypt/scan'
 COLS = ['name', 'close', 'high', 'low', 'volume', 'change', 'time']
 
 
+def session_date_for_times(times):
+    from datetime import datetime, timezone, timedelta
+    values = []
+    for value in times:
+        if isinstance(value, bool):
+            continue
+        try:
+            stamp = float(value)
+        except (TypeError, ValueError):
+            continue
+        if stamp > 0:
+            values.append(stamp)
+    if not values:
+        return None
+    try:
+        from zoneinfo import ZoneInfo
+        zone = ZoneInfo('Africa/Cairo')
+    except Exception:
+        zone = timezone(timedelta(hours=2))
+    return datetime.fromtimestamp(max(values), zone).date().isoformat()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default='/tmp/scan.json')
@@ -30,11 +52,22 @@ def main():
         tick = d[0]
         if not tick:
             continue
-        out[tick] = {'close': d[1], 'high': d[2], 'low': d[3], 'volume': d[4], 'change': d[5], 'time': d[6]}
+        stamp = d[6]
+        out[tick] = {'close': d[1], 'high': d[2], 'low': d[3], 'volume': d[4],
+                     'change': d[5], 'time': stamp,
+                     'session_date': session_date_for_times([stamp])}
     if len(out) < 50:
         sys.exit('scanner returned only %d names' % len(out))
-    json.dump({'source': 'TradingView scanner (egypt)', 'names': out}, open(a.out, 'w'), ensure_ascii=False)
-    print('scan: %d names -> %s' % (len(out), a.out))
+    session_date = session_date_for_times([row.get('time') for row in out.values()])
+    from datetime import datetime
+    try:
+        from zoneinfo import ZoneInfo
+        fetched_at = datetime.now(ZoneInfo('Africa/Cairo')).isoformat(timespec='seconds')
+    except Exception:
+        fetched_at = datetime.now().astimezone().isoformat(timespec='seconds')
+    json.dump({'source': 'TradingView scanner (egypt)', 'session_date': session_date,
+               'fetched_at': fetched_at, 'names': out}, open(a.out, 'w'), ensure_ascii=False)
+    print('scan: %d names, session %s -> %s' % (len(out), session_date or 'unknown', a.out))
 
 
 if __name__ == '__main__':

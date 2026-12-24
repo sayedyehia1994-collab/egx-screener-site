@@ -33,6 +33,7 @@ session, the script refuses to write and exits with status 2.
 import argparse, csv, gzip, json, os, sys
 from collections import defaultdict
 import numpy as np
+from run_failure import record_failure
 
 def die(msg, code=2):
     print('refresh-signals: '+msg, file=sys.stderr); sys.exit(code)
@@ -476,6 +477,10 @@ def main():
     bad=spike_offenders(P)
     if bad:
         for t,d,r1,r2 in bad[:10]: print('spike: %s %s %+.1f%% then %+.1f%%'%(t,d,r1,r2), file=sys.stderr)
+        record_failure('Refresh the data files and correct the session record',
+                       'PANEL_SPIKE_REJECTED',
+                       'حارس جودة الشموع رفض البانل لوجود %d سهم عليه قفزة شمعة منفردة.' % len(bad),
+                       {'ticker_count': len(bad)})
         die('panel rejected: %d name(s) carry a single-bar spike inside the last 200 bars'%len(bad), 3)
     dates,sig,va_hits,div_hits,skipped,mkt=compute(P)
     asof=dates[-1]

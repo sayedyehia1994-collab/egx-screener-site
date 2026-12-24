@@ -292,12 +292,10 @@ def main():
             # 'success' is what index.html tests; the writer used to say 'ok', which made the
             # page's live-session branch unreachable on every good run
             st['last_attempt_status'] = 'success'
-        if ok:
-            # last_success_at is the last time the data was known good, which the freshness
-            # check is the authority on; only the attempt status belongs to the run.
-            prev = st.get('last_success_at')
-            if prev is None or _ts(prev) < _ts(result['checked_at']):
-                st['last_success_at'] = result['checked_at']
+        # The freshness watchdog reports whether existing layers agree. It must not rewrite
+        # last_success_at: only a completed refresh job can advance that timestamp. Its own
+        # check time is already recorded in freshness.checked_at.
+        # No last_success_at write here.
         elif st.get('last_attempt_status') in ('ok', 'success'):
             # the chain computed fine, but the page would still show a stale layer
             st['last_attempt_status'] = 'stale_layers'

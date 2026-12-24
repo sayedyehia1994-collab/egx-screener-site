@@ -419,7 +419,9 @@ def main(argv=None):
     ap.add_argument('--skips-out', default=None,
                     help='write why each name that produced no usable series was left out')
     ap.add_argument('--exchange-hlc', default='hlc_sessions.json',
-                    help='the exchange bulletin: which sessions are closed, and their h/l/c/v')
+                    help='historical exchange bulletin used to verify historical H/L/C/V')
+    ap.add_argument('--current-session', default=None,
+                    help='same-run session resolved from scanner timestamps; overrides HLC latest date for the current cutoff')
     ap.add_argument('--mubasher-out', default='mubasher-fallback.json',
                     help='ledger of the names the Mubasher fallback filled')
     ap.add_argument('--no-mubasher-fallback', action='store_true',
@@ -548,7 +550,13 @@ def main(argv=None):
             closed_days = set()
             for rows_by_day in exchange.values():
                 closed_days.update(rows_by_day.keys())
-            date_to = max(closed_days) if closed_days else None
+            # Historical HLC entries still verify prior bars. The current-run cutoff comes
+            # from the scanner session resolved before this build, never from the ledger's max date.
+            date_to = args.current_session or (max(closed_days) if closed_days else None)
+            if args.current_session:
+                print('mubasher fallback: current-session cutoff from same-run scan: %s' % date_to)
+            elif date_to:
+                print('mubasher fallback: historical cutoff from HLC ledger: %s' % date_to)
             filled, empty, refused_bars, filled_rec, spiked = [], [], 0, {}, []
             for err in noseries:
                 ticker = err.split(':', 1)[1].strip().split(' ')[0]
@@ -662,6 +670,12 @@ def main(argv=None):
             detail = '%d of the %d names that carried a series last run returned nothing (%.1f%%): %s' % (
                 len(lost), len(prev), share * 100, '; '.join(lost[:5]))
             if share > args.max_lost_share:
+                from run_failure import record_failure
+                record_failure('Build the panel', 'PANEL_SOURCE_GAP',
+                               'حارس التغطية أوقف البانل: غابت %d من %d سلسلة كانت موجودة في التشغيل السابق (%.1f%%).' %
+                               (len(lost), len(prev), share * 100),
+                               {'missing_series': len(lost), 'previous_series': len(prev),
+                                'missing_share_percent': round(share * 100, 1)})
                 raise PanelBuildError('LOST_SERIES: ' + detail +
                                       ' - above the %.0f%% limit, so the source is broken, not one name'
                                       % (args.max_lost_share * 100))
@@ -710,5 +724,12 @@ if __name__ == '__main__':
     try:
         sys.exit(main())
     except PanelBuildError as exc:
+        try:
+            from run_failure import record_failure, failure_path
+            if not os.path.exists(failure_path()):
+                record_failure('Build the panel', 'PANEL_BUILD_FAILED',
+                               'السبب مش مسجل في هذا التشغيل', {})
+        except Exception:
+            pass
         print('BUILD FAILED: %s' % exc, file=sys.stderr)
         sys.exit(1)
