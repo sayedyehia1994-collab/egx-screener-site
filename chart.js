@@ -392,6 +392,7 @@ function drawChart(){
   var st=(x1-x0)/count;
   function X(g){return x0+(g-start+0.5)*st}
   function Y(p){return y1-(p-lo)/(hi-lo)*(y1-y0)}
+  S.map={x0:x0,x1:x1,y0:y0,y1:y1,vy0:vy0,vy1:vy1,st:st,start:start,count:count,lo:lo,hi:hi,W:W,H:H,baseH:baseH};
   cx.fillStyle='#131722'; cx.fillRect(0,0,W,H);
   cx.font='10px system-ui,sans-serif';
   var lc=B[n-1].c, lcY=Y(lc);
@@ -719,6 +720,7 @@ function drawChart(){
     li.innerHTML=bits.join('');
   }
   var zb=el('zoomLbl'); if(zb) zb.textContent=count+' شمعة';
+  if(window.EGXDRAW&&window.EGXDRAW.afterDraw){ try{ window.EGXDRAW.afterDraw(); }catch(e){} }
 }
 /* ---------- page wiring ---------- */
 var IDX=null, NAMES=null, ASOF='', CUR='';
@@ -1861,5 +1863,6 @@ window.addEventListener('resize',function(){
 window.addEventListener('error',function(ev){
   if(!S.bars) showError('حصل خطأ والصفحة واقفة',(ev&&ev.message)||'script error');
 });
+window.EGXDRAW={S:S,cv:cv,redraw:drawChart};
 boot();
 })();
