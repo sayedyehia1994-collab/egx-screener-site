@@ -22,8 +22,8 @@
  ],
  "panel": {
   "file": "panel.csv.gz",
-  "sha256": "0ea606f144c5e95f87cce3d8dfb3785f8860d31edc192cfe7b91645e2b599784",
-  "commit": "c4a8fb6d38bbcc2dfe6f990fc148d9718b684903",
+  "sha256": "bad8366615ab527898bc02c00b2f8bca3967efcd39eeb68a1fd5ddf6b6e15556",
+  "commit": "c86ec42a180c736243b31b6b9093f1554acb6b86",
   "last_session": "2026-12-24"
  }
 }
