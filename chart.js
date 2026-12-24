@@ -1114,13 +1114,12 @@ function syncTfButtons(){
   var ids={tfM:'M',tfW:'W',tfD:'D',tf4H:'4H',tf1H:'1H',tf10M:'10M',tf5M:'5M'}, k, b;
   for(k in ids){ b=el(k); if(!b) continue; b.className='tf'+((S.tf===ids[k])?' on':''); if(S.tf===ids[k]) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); }
 }
-var BARS_URL='https://cdn.jsdelivr.net/gh/sayedyehia1994-collab/egx-screener-site@work/bars-store/data/bars/barstore.js';
 var BARS_STORE=null, BARS_IMPORT=null;
 var TF_AR={'M':'شهري','1H':'الساعة','10M':'١٠ دقايق','5M':'٥ دقايق'};
 var TF_STORE={'M':'M','1H':'60','10M':'10','5M':'5'};
 function loadBarstore(){
   if(BARS_IMPORT) return BARS_IMPORT;
-  BARS_IMPORT=import(BARS_URL).then(function(m){
+  BARS_IMPORT=import('./data/bars/barstore.js').then(function(m){
     BARS_STORE=(m&&typeof m.loadBars==='function')?m:null;
     if(BARS_STORE) enableIntraday();
     return BARS_STORE;
