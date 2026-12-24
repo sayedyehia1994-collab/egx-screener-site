@@ -1186,6 +1186,8 @@ function applyTF(tf){
 function buildSeries(tk,bars,more){
   var i;
   S.ticker=tk; S.bars=bars; S.more=!!more; S.loadingOld=false;
+  /* the legend names the timeframe actually drawn, whatever the switch was */
+  try{ var _ls=el('legSym'); if(_ls) _ls.textContent=S.ticker+' · '+(({W:'1W','4H':'4H',M:'1M','1H':'1H','10M':'10M','5M':'5M'})[S.tf]||'1D')+' · EGX'; }catch(e){}
   S.up20=new Array(bars.length); S.lo10=new Array(bars.length);
   for(i=0;i<bars.length;i++){
     if(i>=19){ var mx=-Infinity; for(var q=i-19;q<=i;q++) mx=Math.max(mx,bars[q].h); S.up20[i]=mx; }
