@@ -504,9 +504,12 @@ def main():
     # indicators: tested figures come from the results CSV, picks from this panel
     res=load_results(a.results)
     def fig(label):
+        # the LAST row wins: a re-measurement of the same label on the same window supersedes
+        # the earlier one instead of being shadowed by it.
+        hit=None
         for r in res:
-            if r.get('indicator')==label and r.get('window')=='20y': return r
-        return None
+            if r.get('indicator')==label and r.get('window')=='20y': hit=r
+        return hit
     nm=names_map(a.names)
     def picks(pred, why):
         out=[]
@@ -598,7 +601,18 @@ def main():
         return out
     def tvfig(label):
         return fig(label) or {}
-    def tvcard(cid, label, name, link, why, line2_extra='', picks_fn=None, min_bars=220):
+    # hit rate: the share of signals whose entry closed 2% or more above the signal's close
+    # five sessions later, measured on the same panel with sessions as clusters
+    # (scripts/indicator-hitrates.json, written 2026-12-24). It is a second measure of the
+    # same rule, not a replacement for the excess return: one says how often, the other how much.
+    _HIT={}
+    try:
+        _hp=os.path.join(os.path.dirname(os.path.abspath(__file__)),'indicator-hitrates.json')
+        for _r in json.load(open(_hp,encoding='utf-8')).get('rows',[]):
+            _HIT[_r['id']]=_r
+    except Exception:
+        _HIT={}
+    def tvcard(cid, label, name, link, why, line2_extra='', picks_fn=None, min_bars=220, cat=None, hit_line1=False):
         r=tvfig(label)
         ev=r.get('events') or 0
         ex5=f2(r.get('ex5')); ex20=f2(r.get('ex20')); med=f2(r.get('med5')); hit=f2(r.get('hit5'))
@@ -606,8 +620,18 @@ def main():
         for q in pk: q['why']=why
         line1='%+0.2f نقطة مئوية بعد 5 جلسات و%+0.2f بعد 20 جلسة، مقاسة على %s جلسة من %s'%(
             ex5 or 0.0, ex20 or 0.0, '{:,}'.format(int(r.get('sessions') or 0)), r.get('window_start') or '')
+        # the hit rate is the number the user asks for by name, so the batch-2026-12-24 cards
+        # carry it on the measured line itself, next to the excess return
+        if hit_line1 and cat and _HIT.get(cat):
+            _h1=_HIT[cat]
+            line1+=' · نسبة النجاح %.1f%% (t %.1f)%s'%(
+                _h1['hit']*100.0,_h1['t'],' · غير مؤكد' if abs(_h1['t'])<2 else '')
         line2=('{:,} إشارة في الاختبار · الوسيط {:+.2f} نقطة · {:.0f}% من الإشارات موجبة · النهاردة {} سهم').format(
             int(ev), med or 0.0, (hit or 0)*100, len(pk))
+        _h=_HIT.get(cat) if (cat and not hit_line1) else None
+        if _h:
+            line2+=' · نسبة نجاح +2%% في 5 جلسات %.1f%% (t %.1f)%s'%(
+                _h['hit']*100.0,_h['t'],' · غير مؤكد' if abs(_h['t'])<2 else '')
         if line2_extra: line2+=' · '+line2_extra
         return {'id':cid,'name':name,'link':link,'builtin':False,'line1':line1,'line2':line2,
                 'stats':{'ex5':ex5,'ex20':ex20,'events':int(ev)},'picks':pk}
@@ -639,6 +663,29 @@ def main():
       tvcard('tvlevels','Automated Major Price Levels','Automated Major Price Levels',
              'https://www.tradingview.com/script/QacHr3zD-Automated-Major-Price-Levels-support-resistance-and-tests/',
              'الإغلاق فوق قمة الأسبوع اللي فات'),
+      # ---- batch 2026-12-24: the four «ممتاز» rows of the catalogue, ported from their own
+      # open Pine source (scripts/pine/<catalogue id>.pine) and re-measured on today's panel.
+      # Their figures are ours, not the catalogue's: the catalogue carried an earlier, looser
+      # build for three of the four, and the card shows the re-measured number.
+      tvcard('freedom',"Freedom SMA's","Freedom SMA's",
+             'https://www.tradingview.com/script/7iE4jpFE-Freedom-SMA-s/',
+             'قمة 52 أسبوع فوق الأربع متوسطات والستوكاستيك الأسبوعي صاعد',
+             line2_extra='الستوكاستيك على آخر أسبوع مقفول · على 20 جلسة الرقم أصغر بكتير، فالقوة في الأفق القصير',
+             cat='7iE4jpFE', hit_line1=True),
+      tvcard('abpf','Adaptive Breakout Pattern Filter','Adaptive Breakout Pattern Filter',
+             'https://www.tradingview.com/script/rVl6bofO-Adaptive-Breakout-Pattern-Filter/',
+             'كسر نطاق 20 جلسة بـ0.10 ATR وعدّى فلتر تشابه الأنماط',
+             line2_extra='بفلتر ذاكرة الأنماط نفسه: أقل من نصف الكسور بيعدّيه',
+             cat='rVl6bofO', hit_line1=True),
+      tvcard('powerbar','Power Bar Finder','Power Bar Finder',
+             'https://www.tradingview.com/script/i4LESAAL-Power-Bar-Finder/',
+             'شمعة خضراء جسمها 3 أضعاف متوسط 50 جسم',
+             cat='i4LESAAL', hit_line1=True),
+      tvcard('smrm','Smart Money Reversal Matrix [Leo]','Smart Money Reversal Matrix [Leo]',
+             'https://www.tradingview.com/script/93PGIvsh-Smart-Money-Reversal-Matrix-Leo/',
+             'سحب سيولة تحت قاع سوينج أو CHOCH صاعد، بجسم 0.8 ATR وفوق EMA50',
+             line2_extra='كسور البوس العادية مش إشارة في السكربت، فالإشارات نص اللي في الكتالوج',
+             cat='93PGIvsh', hit_line1=True),
     ]
     # the two that are descriptive: a measured statistic, no entry signal, no strength score
     mc=tvfig('Movement Cost Reality'); sl=tvfig('Stop Loss & Take Profit Hit Rates')
@@ -684,7 +731,10 @@ def main():
     # Only indicators that actually ran on this session vote. A card that cannot run, or has
     # no signal, is not a voter; the count of voters is printed so a 3-of-4 is never read as
     # a 3-of-16. Long side only, which is what he trades.
-    _NOVOTE={'div','chop','tvcost','tvsltp','tvsteve','tveoc','tvrush','tvny'}
+    # the four batch-2026-12-24 cards show today's picks but do not vote yet: enrolling them
+    # would change which stocks the agreement block lists, and that change is the user's call.
+    _NOVOTE={'div','chop','tvcost','tvsltp','tvsteve','tveoc','tvrush','tvny',
+             'freedom','abpf','powerbar','smrm'}
     _voters=[c for c in cards if c['id'] not in _NOVOTE]
     _votes=defaultdict(list)
     for c in _voters:

@@ -10,6 +10,7 @@ a description leaves a number open we take its stated default and say so in the 
 text; where it cannot be reproduced faithfully the indicator is not given a score at
 all. Nothing here is tuned to make a number look good.
 """
+import os
 import numpy as np
 
 # ---------- shared helpers ----------
@@ -370,6 +371,21 @@ EVENTS = {
     'Smooth Move XL': smooth_event,
     'Automated Major Price Levels': levels_event,
 }
+# ---------- 13-16. the four «ممتاز» rows of batch 2026-12-24 ----------
+# Ported from the author's open Pine source, saved under scripts/pine/<catalogue id>.pine.
+# The rule lives in batch-2026-12-24-a.py so the measurement harness and the page run the
+# same function; this block only names it for the card layer.
+import importlib.util as _ilu
+_b = _ilu.spec_from_file_location(
+    'batch_2026_12_24_a', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'batch-2026-12-24-a.py'))
+_bm = _ilu.module_from_spec(_b); _b.loader.exec_module(_bm)
+EVENTS.update({
+    "Freedom SMA's": _bm.EVENTS['7iE4jpFE'],
+    'Adaptive Breakout Pattern Filter': _bm.EVENTS['rVl6bofO'],
+    'Power Bar Finder': _bm.EVENTS['i4LESAAL'],
+    'Smart Money Reversal Matrix [Leo]': _bm.EVENTS['93PGIvsh'],
+})
+
 DESCRIPTIVE = {'Movement Cost Reality', 'Stop Loss & Take Profit Hit Rates'}
 NEEDS_15M = {'Steve\'s Levels'}
 CANNOT_RUN = {
