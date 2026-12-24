@@ -1,106 +1,138 @@
 {
- "last_attempt_at": "2026-12-24T13:05:46+00:00",
- "last_attempt_status": "failed",
- "last_success_at": "2026-12-24T13:06:07Z",
- "session": "2026-12-23",
+ "last_attempt_at": "2026-12-24T17:46:23+00:00",
+ "last_attempt_status": "success",
+ "last_failure": null,
+ "last_success_at": "2026-12-24T17:46:23+00:00",
+ "session": "2026-12-24",
  "expected_session": "2026-12-24",
  "panel_freshness": {
   "state": "pass",
-  "expected_session": "2026-12-23",
-  "panel_tickers": 248,
-  "stale_tickers": 5,
-  "stale_percent": 2.02,
+  "expected_session": "2026-12-24",
+  "panel_tickers": 251,
+  "stale_tickers": 21,
+  "stale_percent": 8.37,
   "future_tickers": 0,
   "threshold_percent": 10.0,
   "stale_sample": [
+   "ALEX",
+   "APPC",
    "BIDI",
+   "DCCC",
+   "DCRC",
+   "DEIN",
+   "EITP",
    "EPPK",
    "GPPL",
+   "GTHE",
    "IRAX",
+   "MEGM",
+   "NBKE",
+   "NCGC",
+   "PACH",
+   "SMPP",
+   "SNFI",
+   "SUCE",
+   "TORA",
    "TOUR"
   ],
   "future_sample": [],
-  "checked_at": "2026-12-24T13:01:40+00:00"
+  "checked_at": "2026-12-24T17:41:54+00:00"
  },
  "session_closed": true,
- "signals_asof": "2026-12-23",
- "workflow_run": "51589606928",
+ "signals_asof": "2026-12-24",
+ "workflow_run": "51635924315",
  "archive": {
-  "state": "not_attempted",
-  "reason": "archive step did not produce a result"
+  "state": "written",
+  "written_by_workflow": true,
+  "workflow_run": "51635924315",
+  "session": "2026-12-24",
+  "expected_session": "2026-12-24",
+  "screener_asof": "2026-12-24T19:11:18+02:00",
+  "scan_session": "2026-12-24",
+  "file": "2026-12-24.json",
+  "rows": 299,
+  "ranked_count": 1,
+  "funnel": {
+   "universe": 243,
+   "liquidity": 96,
+   "regime": 96,
+   "trend": 7,
+   "setup": 4,
+   "trigger": 1,
+   "armed": 1
+  },
+  "reason": null
  },
  "index_series_source": {
   "provider": "Mubasher",
   "symbol": "EGX30",
-  "state": "already_current",
-  "session_requested": "2026-12-23",
+  "state": "updated",
+  "session_requested": "2026-12-24",
   "provider_session": "2026-12-24",
-  "added": 0,
+  "added": 1,
   "attempts": 1
  },
  "freshness": {
-  "expected": "2026-12-23",
-  "checked_at": "2026-12-24T13:06:07Z",
-  "ok": true,
+  "expected": "2026-12-24",
+  "calendar_expected": "2026-12-24",
+  "red_after": "2026-12-27T14:30:00Z",
   "state": "ok",
-  "calendar_expected": "2026-12-23",
-  "data_session": "2026-12-23",
-  "red_after": "2026-12-24T14:30:00Z",
+  "checked_at": "2026-12-24T17:44:44Z",
+  "ok": true,
   "stale": [],
-  "missing": [],
   "files": {
    "signals.json": {
-    "session": "2026-12-23",
+    "session": "2026-12-24",
     "state": "fresh"
    },
    "indicators.json": {
-    "session": "2026-12-23",
+    "session": "2026-12-24",
     "state": "fresh"
    },
    "ohlc.json": {
-    "session": "2026-12-23",
+    "session": "2026-12-24",
     "state": "fresh"
    },
    "probability.json": {
-    "session": "2026-12-23",
+    "session": "2026-12-24",
     "state": "fresh"
    },
    "charts.json": {
-    "session": "2026-12-23",
+    "session": "2026-12-24",
     "state": "fresh"
    },
    "levels.json": {
-    "session": "2026-12-23",
+    "session": "2026-12-24",
     "state": "fresh"
    },
    "mcdx.json": {
-    "session": "2026-12-23",
+    "session": "2026-12-24",
     "state": "fresh"
    },
    "market_summary.json": {
-    "session": "2026-12-23",
+    "session": "2026-12-24",
     "state": "fresh"
    },
    "chart_guard.json": {
-    "session": "2026-12-23",
+    "session": "2026-12-24",
     "state": "fresh"
    },
    "index_series.json": {
-    "session": "2026-12-23",
+    "session": "2026-12-24",
     "state": "fresh"
    },
    "hlc_sessions.json": {
     "session": "2026-12-23",
-    "state": "fresh"
+    "state": "behind"
    }
   }
  },
  "screener": {
-  "asof": "2026-12-24T15:05:45+02:00",
-  "age_minutes": 0,
+  "asof": "2026-12-24T19:11:18+02:00",
+  "age_minutes": 35,
   "names": 299,
   "state": "fresh",
-  "limit_minutes": 45
+  "limit_minutes": 720
  },
  "warnings": []
 }

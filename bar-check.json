@@ -1,6 +1,6 @@
 {
- "asof": "2026-12-23",
- "tickers": 248,
+ "asof": "2026-12-24",
+ "tickers": 251,
  "rules": {
   "low_above_high": "any",
   "close_outside_range_pct": 0.5,
@@ -73,18 +73,6 @@
   },
   {
    "t": "EGSA",
-   "d": "2026-12-17",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 8.92,
-   "h": 9.0,
-   "l": 9.0,
-   "c": 8.92,
-   "v": 200.0,
-   "prev_close": 8.92
-  },
-  {
-   "t": "EGSA",
    "d": "2026-12-20",
    "why": "close outside its own range",
    "fatal": false,
@@ -142,18 +130,6 @@
    "c": 1.61,
    "v": 271.0,
    "prev_close": 1.61
-  },
-  {
-   "t": "GMCI",
-   "d": "2026-12-17",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 1.49,
-   "h": 1.46,
-   "l": 1.43,
-   "c": 1.49,
-   "v": 43211.0,
-   "prev_close": 1.49
   },
   {
    "t": "GMCI",
@@ -217,18 +193,6 @@
   },
   {
    "t": "IBCT",
-   "d": "2026-12-17",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 10.18,
-   "h": 10.0,
-   "l": 9.72,
-   "c": 10.18,
-   "v": 8643.0,
-   "prev_close": 10.18
-  },
-  {
-   "t": "IBCT",
    "d": "2026-12-20",
    "why": "close outside its own range",
    "fatal": false,
@@ -252,30 +216,6 @@
    "prev_close": 10.25
   },
   {
-   "t": "MIPH",
-   "d": "2026-12-17",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 767.530029,
-   "h": 749.98999,
-   "l": 730.0,
-   "c": 767.530029,
-   "v": 258.0,
-   "prev_close": 767.530029
-  },
-  {
-   "t": "NAHO",
-   "d": "2026-12-17",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 0.121,
-   "h": 0.123,
-   "l": 0.122,
-   "c": 0.121,
-   "v": 22085.0,
-   "prev_close": 0.121
-  },
-  {
    "t": "NBKE",
    "d": "2026-12-21",
    "why": "open more than 10% outside its own range",
@@ -286,18 +226,6 @@
    "c": 34.0,
    "v": 852.0,
    "prev_close": 21.02
-  },
-  {
-   "t": "NEDA",
-   "d": "2026-12-17",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 2.46,
-   "h": 2.37,
-   "l": 2.34,
-   "c": 2.46,
-   "v": 5660.0,
-   "prev_close": 2.46
   },
   {
    "t": "NEDA",
@@ -349,18 +277,6 @@
   },
   {
    "t": "RAKT",
-   "d": "2026-12-17",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 22.35,
-   "h": 22.0,
-   "l": 21.24,
-   "c": 22.35,
-   "v": 1061.0,
-   "prev_close": 22.35
-  },
-  {
-   "t": "RAKT",
    "d": "2026-12-20",
    "why": "close outside its own range",
    "fatal": false,
@@ -409,18 +325,6 @@
   },
   {
    "t": "RTVC",
-   "d": "2026-12-17",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 3.11,
-   "h": 2.96,
-   "l": 2.96,
-   "c": 3.11,
-   "v": 38742.0,
-   "prev_close": 3.11
-  },
-  {
-   "t": "RTVC",
    "d": "2026-12-20",
    "why": "close outside its own range",
    "fatal": false,
@@ -442,6 +346,18 @@
    "c": 88.52,
    "v": 2.0,
    "prev_close": 100.0
+  },
+  {
+   "t": "SNFI",
+   "d": "2026-12-21",
+   "why": "open more than 10% outside its own range",
+   "fatal": false,
+   "o": 9.5,
+   "h": 8.63,
+   "l": 8.6,
+   "c": 8.63,
+   "v": 120.0,
+   "prev_close": 9.5
   },
   {
    "t": "TRTO",
@@ -466,12 +382,24 @@
    "c": 0.06,
    "v": 53312.0,
    "prev_close": 0.06
+  },
+  {
+   "t": "WATP",
+   "d": "2026-12-14",
+   "why": "open more than 10% outside its own range",
+   "fatal": false,
+   "o": 50.99,
+   "h": 45.0,
+   "l": 30.1,
+   "c": 40.0,
+   "v": 1165.0,
+   "prev_close": 50.99
   }
  ],
  "weak": {
   "CFGH": {
    "since": "2026-12-23",
-   "sessions": 3,
+   "sessions": 2,
    "why": "close outside its own range"
   },
   "DCCC": {
@@ -484,24 +412,14 @@
    "sessions": 4,
    "why": "carried forward: no trade, close repeated at zero volume"
   },
-  "EGBE": {
-   "since": "2026-12-20",
-   "sessions": 1,
-   "why": "close outside its own range"
-  },
   "EGSA": {
    "since": "2026-12-23",
-   "sessions": 4,
+   "sessions": 3,
    "why": "carried forward: no trade, close repeated at zero volume"
   },
   "EOSB": {
    "since": "2026-12-23",
    "sessions": 3,
-   "why": "close outside its own range"
-  },
-  "GMCI": {
-   "since": "2026-12-20",
-   "sessions": 1,
    "why": "close outside its own range"
   },
   "GTEX": {
@@ -511,7 +429,7 @@
   },
   "IBCT": {
    "since": "2026-12-23",
-   "sessions": 2,
+   "sessions": 1,
    "why": "close outside its own range"
   },
   "MEGM": {
@@ -521,29 +439,24 @@
   },
   "NEDA": {
    "since": "2026-12-22",
-   "sessions": 3,
+   "sessions": 2,
    "why": "close outside its own range"
   },
   "RAKT": {
    "since": "2026-12-23",
-   "sessions": 4,
-   "why": "close outside its own range"
-  },
-  "RTVC": {
-   "since": "2026-12-20",
-   "sessions": 1,
+   "sessions": 3,
    "why": "close outside its own range"
   },
   "TRTO": {
    "since": "2026-12-23",
-   "sessions": 2,
+   "sessions": 1,
    "why": "close outside its own range"
   }
  },
  "older_bars_counted_not_listed": {
-  "close outside its own range": 46976,
-  "open more than 10% outside its own range": 1456,
-  "single-session move over 40% with no recorded action": 284,
+  "close outside its own range": 46984,
+  "open more than 10% outside its own range": 1487,
+  "single-session move over 40% with no recorded action": 292,
   "low above high": 2
  },
  "recent_sessions_checked": 5

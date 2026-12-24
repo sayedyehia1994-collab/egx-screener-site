@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "market": "EGX",
- "session_date": "2026-12-23",
+ "session_date": "2026-12-24",
  "currency": "EGP",
  "source": {
   "publisher": "The Egyptian Exchange (EGX)",
@@ -10,43 +10,43 @@
   "report_page": "https://beta.egx.com.eg/en/periodicals",
   "pdf_id": 1022,
   "resolved_by": "the current daily report slot, confirmed by the trading date inside the PDF",
-  "issued_at": "23/12/2026 16:06:18",
-  "fetched_at": "2026-12-24T15:04:50+02:00",
+  "issued_at": "24/12/2026 16:06:25",
+  "fetched_at": "2026-12-24T19:44:08+02:00",
   "auth": "none (free, no login)",
-  "bytes": 1510462
+  "bytes": 1508902
  },
  "trades": {
-  "listed_stocks_incl_sme": 129003,
-  "unlisted_otc": 223,
-  "bonds_bills": 413,
-  "etf": 101,
-  "sme": 1278,
-  "total": 129740
+  "listed_stocks_incl_sme": 136203,
+  "unlisted_otc": 129,
+  "bonds_bills": 357,
+  "etf": 117,
+  "sme": 2796,
+  "total": 136806
  },
  "trading": {
   "listed_stocks_incl_sme": {
-   "egp_value": 4808619711,
-   "volume": 2250480596
+   "egp_value": 4237032698,
+   "volume": 1929999289
   },
   "unlisted_otc": {
-   "egp_value": 101577274,
-   "volume": 1300986
+   "egp_value": 80657435,
+   "volume": 7162981
   },
   "bonds_bills": {
-   "egp_value": 78243035629,
-   "volume": 3423401
+   "egp_value": 110737488405,
+   "volume": 5727451
   },
   "etf": {
-   "egp_value": 462549,
-   "volume": 7962
+   "egp_value": 738298,
+   "volume": 12672
   },
   "sme": {
-   "egp_value": 72286232,
-   "volume": 20174021
+   "egp_value": 56481524,
+   "volume": 91363242
   },
   "total": {
-   "egp_value": 83153695163,
-   "volume": 2255212945
+   "egp_value": 115055916835,
+   "volume": 1942902393
   }
  },
  "investor_activity": {
@@ -56,58 +56,58 @@
   "rows": {
    "Egyptians": {
     "institutions": {
-     "buy": 907.4,
-     "sell": 803.3,
-     "buy_plus_sell": 1710.7,
-     "net": 104.1
+     "buy": 737.5,
+     "sell": 695.2,
+     "buy_plus_sell": 1432.7,
+     "net": 42.2
     },
     "retail": {
-     "buy": 3251.3,
-     "sell": 3171.5,
-     "buy_plus_sell": 6422.9,
-     "net": 79.8
+     "buy": 3143.3,
+     "sell": 3112.7,
+     "buy_plus_sell": 6256.0,
+     "net": 30.6
     }
    },
    "Arabs": {
     "institutions": {
-     "buy": 10.8,
-     "sell": 48.8,
-     "buy_plus_sell": 59.5,
-     "net": -38.0
+     "buy": 40.2,
+     "sell": 123.3,
+     "buy_plus_sell": 163.6,
+     "net": -83.1
     },
     "retail": {
-     "buy": 131.2,
-     "sell": 115.2,
-     "buy_plus_sell": 246.4,
-     "net": 16.0
+     "buy": 109.4,
+     "sell": 121.3,
+     "buy_plus_sell": 230.7,
+     "net": -11.8
     }
    },
    "Foreigners": {
     "institutions": {
-     "buy": 452.5,
-     "sell": 662.8,
-     "buy_plus_sell": 1115.2,
-     "net": -210.3
+     "buy": 202.1,
+     "sell": 171.3,
+     "buy_plus_sell": 373.4,
+     "net": 30.8
     },
     "retail": {
-     "buy": 55.5,
-     "sell": 7.1,
-     "buy_plus_sell": 62.5,
-     "net": 48.4
+     "buy": 4.6,
+     "sell": 13.2,
+     "buy_plus_sell": 17.8,
+     "net": -8.7
     }
    },
    "Total": {
     "institutions": {
-     "buy": 1370.6,
-     "sell": 1514.8,
-     "buy_plus_sell": 2885.5,
-     "net": -144.2
+     "buy": 979.8,
+     "sell": 989.9,
+     "buy_plus_sell": 1969.6,
+     "net": -10.1
     },
     "retail": {
-     "buy": 3438.0,
-     "sell": 3293.8,
-     "buy_plus_sell": 6731.8,
-     "net": 144.2
+     "buy": 3257.3,
+     "sell": 3247.2,
+     "buy_plus_sell": 6504.4,
+     "net": 10.1
     }
    }
   }
@@ -118,32 +118,32 @@
    {
     "check": "total_egp_value",
     "ok": true,
-    "detail": "listed (incl. SME) + otc + bonds + etf = 83,153,695,163, report total 83,153,695,163"
+    "detail": "listed (incl. SME) + otc + bonds + etf = 115,055,916,836, report total 115,055,916,835"
    },
    {
     "check": "total_volume",
     "ok": true,
-    "detail": "listed (incl. SME) + otc + bonds + etf = 2,255,212,945, report total 2,255,212,945"
+    "detail": "listed (incl. SME) + otc + bonds + etf = 1,942,902,393, report total 1,942,902,393"
    },
    {
     "check": "total_trades",
     "ok": true,
-    "detail": "listed (incl. SME) + otc + bonds + etf = 129,740, report total 129,740"
+    "detail": "listed (incl. SME) + otc + bonds + etf = 136,806, report total 136,806"
    },
    {
     "check": "net_egyptians",
     "ok": true,
-    "detail": "institutions + retail net = 183.9 EGP million"
+    "detail": "institutions + retail net = 72.8 EGP million"
    },
    {
     "check": "net_arabs",
     "ok": true,
-    "detail": "institutions + retail net = -22.0 EGP million"
+    "detail": "institutions + retail net = -94.9 EGP million"
    },
    {
     "check": "net_foreigners",
     "ok": true,
-    "detail": "institutions + retail net = -161.9 EGP million"
+    "detail": "institutions + retail net = 22.1 EGP million"
    }
   ]
  }

@@ -294,11 +294,11 @@
  "skipped": {
   "BQDC": {
    "code": "SHORT_SERIES",
-   "detail": "BQDC has only 38 bars"
+   "detail": "BQDC has only 39 bars"
   },
   "HALN": {
    "code": "SHORT_SERIES",
-   "detail": "HALN has only 47 bars"
+   "detail": "HALN has only 48 bars"
   },
   "ICLE": {
    "code": "SHORT_SERIES",
@@ -310,7 +310,7 @@
   },
   "MLIC": {
    "code": "SHORT_SERIES",
-   "detail": "MLIC has only 15 bars"
+   "detail": "MLIC has only 16 bars"
   },
   "NDRL": {
    "code": "SHORT_SERIES",
@@ -318,7 +318,7 @@
   },
   "SAIB": {
    "code": "SHORT_SERIES",
-   "detail": "SAIB has only 24 bars"
+   "detail": "SAIB has only 25 bars"
   },
   "SPHT": {
    "code": "SHORT_SERIES",
@@ -408,10 +408,6 @@
    "code": "NO_SERIES",
    "detail": "NBCC has no Yahoo series (404 on 2 attempts)"
   },
-  "NCGC": {
-   "code": "NO_SERIES",
-   "detail": "NCGC has no Yahoo series (404 on 2 attempts)"
-  },
   "NFCI": {
    "code": "NO_SERIES",
    "detail": "NFCI has no Yahoo series (404 on 2 attempts)"
@@ -444,17 +440,9 @@
    "code": "NO_SERIES",
    "detail": "SINA has no Yahoo series (404 on 2 attempts)"
   },
-  "SNFI": {
-   "code": "NO_SERIES",
-   "detail": "SNFI has no Yahoo series (404 on 2 attempts)"
-  },
   "SPRK": {
    "code": "NO_SERIES",
    "detail": "SPRK has no Yahoo series (404 on 2 attempts)"
-  },
-  "WATP": {
-   "code": "NO_SERIES",
-   "detail": "WATP has no Yahoo series (404 on 2 attempts)"
   },
   "YAYT": {
    "code": "NO_SERIES",

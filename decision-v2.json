@@ -1,15 +1,29 @@
 {
- "asof": "2026-12-23",
+ "asof": "2026-12-24",
  "rule": "قناة 55 + جفاف فوليوم + جوه 5% من قمة 52 أسبوع + 3 أصوات أو أكتر",
  "rule_en": "channel-55 breakout with volume dry-up, close within 5% of the 52-week high, and >=3 of the five confirmation filters",
  "decision": [],
- "decision_note": "مفيش سهم عدّى الشرطين النهاردة — القرار صفر، وده مقبول",
+ "decision_note": "مفيش سهم عدّى الشرطين في الجلسة — القرار صفر، وده مقبول",
  "evidence": "ملاحظة قوية على 15 سنة بناء (2007 ← 2022-06-29): المجموعة المفلترة n=742 · كسب 5 جلسات 56.2% · وسيط العائد الزائد +1.07 · 20 جلسة +1.33. مش قاعدة مقفولة — التحقق الحقيقي بالسجل اليومي.",
- "candidates": [],
+ "candidates": [
+  {
+   "ticker": "EFID",
+   "close": 22.14,
+   "breakout_level": 22.03,
+   "relvol_prev": 0.19,
+   "change_pct": 2.07,
+   "dist_from_52w_high_pct": -5.72,
+   "turnover": 16670047,
+   "near_high_5pct": false,
+   "votes": 2,
+   "votes_3plus": false,
+   "strong": false
+  }
+ ],
  "panel": {
-  "file": "panel-fixed.csv-ffdf7589.gz",
-  "sha256": "8880cd95cac781e8405d0b142fe2c59ed7264d306f2d5f9677f2310d678f8157",
-  "commit": "8880cd95cac781e840d5b142fe2c59ed7264d306f2d5f9677f2310d678f8157",
-  "last_session": "2026-12-23"
+  "file": "panel.csv.gz",
+  "sha256": "bad8366615ab527898bc02c00b2f8bca3967efcd39eeb68a1fd5ddf6b6e15556",
+  "commit": "42bb2662964e7085b0b79c8a29c41713554e764d",
+  "last_session": "2026-12-24"
  }
 }

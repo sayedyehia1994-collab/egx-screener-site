@@ -1,77 +1,77 @@
 {
- "expected": "2026-12-23",
- "checked_at": "2026-12-24T13:06:07Z",
+ "expected": "2026-12-24",
+ "checked_at": "2026-12-24T17:44:44Z",
  "ok": true,
  "state": "ok",
- "calendar_expected": "2026-12-23",
- "data_session": "2026-12-23",
- "red_after": "2026-12-24T14:30:00Z",
+ "calendar_expected": "2026-12-24",
+ "data_session": "2026-12-24",
+ "red_after": "2026-12-27T14:30:00Z",
  "stale": [],
  "missing": [],
  "files": {
   "signals.json": {
-   "session": "2026-12-23",
+   "session": "2026-12-24",
    "state": "fresh",
    "required": true,
    "marker": "asof"
   },
   "indicators.json": {
-   "session": "2026-12-23",
+   "session": "2026-12-24",
    "state": "fresh",
    "required": true,
    "marker": "asof"
   },
   "ohlc.json": {
-   "session": "2026-12-23",
+   "session": "2026-12-24",
    "state": "fresh",
    "required": true,
    "marker": "asof"
   },
   "probability.json": {
-   "session": "2026-12-23",
+   "session": "2026-12-24",
    "state": "fresh",
    "required": true,
    "marker": "asof"
   },
   "charts.json": {
-   "session": "2026-12-23",
+   "session": "2026-12-24",
    "state": "fresh",
    "required": true,
    "marker": "asof"
   },
   "levels.json": {
-   "session": "2026-12-23",
+   "session": "2026-12-24",
    "state": "fresh",
    "required": true,
    "marker": "ticker_asof"
   },
   "mcdx.json": {
-   "session": "2026-12-23",
+   "session": "2026-12-24",
    "state": "fresh",
    "required": true,
    "marker": "last_bar"
   },
   "market_summary.json": {
-   "session": "2026-12-23",
+   "session": "2026-12-24",
    "state": "fresh",
    "required": true,
    "marker": "session_date"
   },
   "chart_guard.json": {
-   "session": "2026-12-23",
+   "session": "2026-12-24",
    "state": "fresh",
    "required": false,
    "marker": "charts_asof"
   },
   "index_series.json": {
-   "session": "2026-12-23",
+   "session": "2026-12-24",
    "state": "fresh",
    "required": true,
    "marker": "window_to"
   },
   "hlc_sessions.json": {
    "session": "2026-12-23",
-   "state": "fresh",
+   "state": "behind",
    "required": false,
    "marker": "last_session"
   }

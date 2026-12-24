@@ -1,42 +1,23 @@
 {
- "asof": "2026-12-23",
+ "asof": "2026-12-24",
  "panel": {
-  "file": "panel-fixed.csv-ffdf7589.gz",
-  "sha256": "8880cd95cac781e8405d0b142fe2c59ed7264d306f2d5f9677f2310d678f8157",
-  "commit": "8880cd95cac781e840d5b142fe2c59ed7264d306f2d5f9677f2310d678f8158 (production panel, 23 Dec)",
-  "last_session": "2026-12-23"
+  "file": "panel.csv.gz",
+  "sha256": "bad8366615ab527898bc02c00b2f8bca3967efcd39eeb68a1fd5ddf6b6e15556",
+  "commit": "42bb2662964e7085b0b79c8a29c41713554e764d",
+  "last_session": "2026-12-24"
  },
- "note": "liquid names only (60 of 250 on this session)",
+ "note": "liquid names only (56 of 251 on this session)",
  "section1": {
   "title": "اختراق مؤكد",
   "rule": "معيار أونيل: إغلاق فوق أعلى 20 جلسة + فوليوم ≥ 1.5× متوسط 50 جلسة + الإغلاق في أعلى 25% من مدى الشمعة؛ ومن غير أي تحذير",
   "note": "القسم كامل (بعد التحذيرات الـ13): +1.37 نقطة في 5 جلسات (t 10.71 · 5,501 إشارة) · نصف أول +1.73 · نصف تاني +1.00",
   "stocks": [
    {
-    "ticker": "KABO",
+    "ticker": "AMPI",
     "why": [
      "اختراق أونيل (فوليوم 1.5× وإغلاق في أعلى 25%)"
     ],
-    "also": [
-     "فوق البولنجر العلوي",
-     "ثلاث شموع بيضاء",
-     "جلستين +2% متتاليتين"
-    ],
-    "strong_combo": false,
-    "inst_accum": false
-   },
-   {
-    "ticker": "MMAT",
-    "why": [
-     "اختراق أونيل (فوليوم 1.5× وإغلاق في أعلى 25%)"
-    ],
-    "also": [
-     "داخل 5% من أعلى 52 أسبوع",
-     "فوق البولنجر العلوي",
-     "ثلاث شموع بيضاء",
-     "جلستين +2% متتاليتين",
-     "صعود +3% بفوليوم 1.5×"
-    ],
+    "also": [],
     "strong_combo": false,
     "inst_accum": true
    }
@@ -48,32 +29,79 @@
   "evidence": "مقبول: +0.22 نقطة في 5 جلسات · t 9.89 على تعريف السيولة الحالي",
   "stocks": [
    {
-    "ticker": "COMI",
+    "ticker": "MMAT",
     "why": [
+     "داخل 5% من أعلى 52 أسبوع",
      "فوق البولنجر العلوي",
-     "ثلاث شموع بيضاء"
-    ],
-    "strong_combo": false,
-    "inst_accum": false
-   },
-   {
-    "ticker": "ZEOT",
-    "why": [
-     "فوق البولنجر العلوي"
-    ],
-    "strong_combo": false,
-    "inst_accum": false
-   },
-   {
-    "ticker": "ISMA",
-    "why": [
+     "ثلاث شموع بيضاء",
      "جلستين +2% متتاليتين"
     ],
     "strong_combo": false,
     "inst_accum": false
    },
    {
-    "ticker": "GBCO",
+    "ticker": "SUGR",
+    "why": [
+     "فوق البولنجر العلوي",
+     "صعود +3% بفوليوم 1.5×"
+    ],
+    "strong_combo": false,
+    "inst_accum": false
+   },
+   {
+    "ticker": "KABO",
+    "why": [
+     "فوق البولنجر العلوي",
+     "ثلاث شموع بيضاء",
+     "جلستين +2% متتاليتين"
+    ],
+    "strong_combo": false,
+    "inst_accum": false
+   },
+   {
+    "ticker": "MOIN",
+    "why": [
+     "انقلاب Parabolic SAR",
+     "صعود +3% بفوليوم 1.5×"
+    ],
+    "strong_combo": false,
+    "inst_accum": false
+   },
+   {
+    "ticker": "AMER",
+    "why": [
+     "ثلاث شموع بيضاء",
+     "صعود +3% بفوليوم 1.5×"
+    ],
+    "strong_combo": false,
+    "inst_accum": true
+   },
+   {
+    "ticker": "ZMID",
+    "why": [
+     "صعود +3% بفوليوم 1.5×"
+    ],
+    "strong_combo": false,
+    "inst_accum": false
+   },
+   {
+    "ticker": "EGSA",
+    "why": [
+     "داخل 5% من أعلى 52 أسبوع"
+    ],
+    "strong_combo": false,
+    "inst_accum": false
+   },
+   {
+    "ticker": "ECAP",
+    "why": [
+     "انقلاب Parabolic SAR"
+    ],
+    "strong_combo": false,
+    "inst_accum": false
+   },
+   {
+    "ticker": "MENA",
     "why": [
      "ثلاث شموع بيضاء"
     ],
@@ -92,11 +120,15 @@
  },
  "excluded_by_warnings": [
   {
-   "ticker": "BONY",
+   "ticker": "CICH",
    "why": "درو داون 20-35%"
   },
   {
-   "ticker": "HDBK",
+   "ticker": "EFIC",
+   "why": "هامر"
+  },
+  {
+   "ticker": "HELI",
    "why": "درو داون 20-35%"
   },
   {
@@ -104,15 +136,7 @@
    "why": "درو داون 20-35%"
   },
   {
-   "ticker": "MENA",
-   "why": "درو داون 20-35%"
-  },
-  {
-   "ticker": "NEDA",
-   "why": "CCI تحت -100 · درو داون 20-35% · بائع بفوليوم 1.5×"
-  },
-  {
-   "ticker": "SPIN",
+   "ticker": "ISMQ",
    "why": "درو داون 20-35%"
   }
  ],
@@ -121,7 +145,8 @@
   "badge": "تجميع مؤسسي",
   "note": "القاعدة لوحدها: +0.48 نقطة في 5 جلسات (t 6.9 · 13,657 إشارة)",
   "tickers": [
-   "MMAT"
+   "AMPI",
+   "AMER"
   ]
  },
  "strong_combo": {

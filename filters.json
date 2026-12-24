@@ -1,10 +1,10 @@
 {
- "asof": "2026-12-23",
+ "asof": "2026-12-24",
  "panel": {
-  "file": "panel-fixed.csv-ffdf7589.gz",
-  "sha256": "8880cd95cac781e8405d0b142fe2c59ed7264d306f2d5f9677f2310d678f8157",
-  "commit": "8880cd95cac781e840d5b142fe2c59ed7264d306f2d5f9677f2310d678f8158 (production panel, 23 Dec)",
-  "last_session": "2026-12-23"
+  "file": "panel.csv.gz",
+  "sha256": "bad8366615ab527898bc02c00b2f8bca3967efcd39eeb68a1fd5ddf6b6e15556",
+  "commit": "42bb2662964e7085b0b79c8a29c41713554e764d",
+  "last_session": "2026-12-24"
  },
  "measured_rules": 112,
  "shown": 10,
@@ -429,7 +429,7 @@
   },
   {
    "id": "volchg_gt50",
-   "name_ar": "الفوليوم +50% عن أمس",
+   "name_ar": "الفوليوم +50% عن الجلسة السابقة",
    "grade": "ضعيف",
    "ex5_raw": 0.122,
    "ex5": 0.12,

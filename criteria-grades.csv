@@ -1,0 +1,39 @@
+criterion,grade,rule,ex5,t5,ex20,halves,hit5,n5
+AverageDailyRange,جيد,bottom quintile of the session cross-section,0.5,5.39,0.455,split,0.462,4079
+AverageDayRangePercent,مقبول,bottom quintile of the session cross-section,0.325,10.12,0.934,agree,0.484,28705
+AverageDirectionalIndex,ضعيف,ADX(14) > 25 (trending),0.07,4.03,0.17,agree,0.448,140859
+AverageTrueRange,جيد جدا,bottom quintile of the session cross-section,0.609,6.5,0.519,split,0.464,3005
+AverageTrueRangePercent,مقبول,bottom quintile of the session cross-section,0.31,12.51,0.888,agree,0.486,41341
+AwesomeOscillator,ضعيف,AO > 0,0.05,2.99,0.001,agree,0.438,157891
+BBPower,ضعيف,BBPower > 0,0.074,4.52,0.018,agree,0.437,163464
+Beta,مقبول,bottom quintile of the session cross-section,0.227,5.72,0.58,agree,0.468,24633
+ChaikinMoneyFlow,مقبول,CMF(20) > +0.10,0.219,7.46,0.169,agree,0.459,57021
+Change,مقبول,top quintile of the session cross-section,0.249,9.11,0.07,agree,0.448,67938
+ChangeAbs,ضعيف,top quintile of the session cross-section,0.166,7.09,0.048,agree,0.445,85010
+ChangeFromOpen,مقبول,top quintile of the session cross-section,0.303,10.96,0.114,agree,0.451,64662
+ChangeFromOpenAbs,مقبول,top quintile of the session cross-section,0.211,8.86,0.089,agree,0.448,80407
+DirectionalMovementIndex,دليل غير كاف,DMI < 0 (-DI above +DI),0.025,1.56,0.194,split,0.458,115756
+Ema,ضعيف,close above EMA(14),0.076,4.5,0.027,agree,0.437,156680
+Gap,ضعيف جدا,top quintile of the session cross-section,-0.39,-5.79,-0.53,agree,0.408,11426
+Ma,ضعيف,close above SMA(14),0.084,5.02,0.034,agree,0.438,156902
+Momentum,ضعيف جدا,bottom quintile of the session cross-section,-0.153,-7.2,-0.067,agree,0.438,74957
+MoneyFlow,ضعيف,MFI(14) > 80,0.199,5.71,0.237,agree,0.445,44165
+Open,ضعيف جدا,top quintile of the session cross-section,-0.181,-7.1,-0.347,agree,0.436,66293
+Performance,ضعيف جدا,top quintile of the session cross-section,-0.156,-5.7,-0.447,agree,0.44,70078
+Price,ضعيف جدا,top quintile of the session cross-section,-0.178,-6.97,-0.352,agree,0.437,66343
+Psar,ضعيف,close above PSAR,0.078,4.69,0.03,agree,0.441,151685
+RateOfChange,ضعيف,top quintile of the session cross-section,0.085,3.06,-0.291,agree,0.443,73483
+RatingMa,ضعيف,MA rating >= +8 of 12 (strong buy),0.104,4.73,0.088,agree,0.436,105075
+RatingOscillators,ضعيف,oscillator rating >= +5 of 8 (buy),0.135,6.29,0.094,agree,0.441,106463
+RelativeStrengthIndex,جيد,RSI(14) > 70 (overbought),0.442,10.25,0.406,agree,0.458,35987
+RelativeVolume,دليل غير كاف,top quintile of the session cross-section,0.041,1.57,-0.147,agree,0.444,74669
+TechnicalRating,ضعيف,overall technical rating >= +50 (buy),0.106,5.13,0.094,agree,0.438,115053
+UltimateOscillator,ضعيف جدا,UO(7/14/28) < 30,-0.262,-8.15,-0.158,agree,0.432,39747
+Volatility,مقبول,bottom quintile of the session cross-section,0.294,11.87,0.827,agree,0.49,38358
+Volume,دليل غير كاف,top quintile of the session cross-section,-0.018,-0.76,-0.217,split,0.45,63622
+VolumeChange,مقبول,top quintile of the session cross-section,0.249,9.02,0.336,agree,0.461,54592
+VolumeChangeAbs,ضعيف,top quintile of the session cross-section,0.135,6.13,0.16,split,0.456,82053
+VolumePrice,ضعيف جدا,top quintile of the session cross-section,-0.06,-3.32,-0.249,split,0.445,115493
+VolumeWeightedAveragePrice,ضعيف,close above 20-session VWAP,0.11,6.2,0.084,agree,0.442,142623
+VolumeWeightedMovingAverage,ضعيف,close above VWMA(20),0.11,6.24,0.089,agree,0.442,145959
+WilliamsPercentRange,مقبول,W%R(14) > -20 (overbought),0.221,7.23,0.186,agree,0.447,54069

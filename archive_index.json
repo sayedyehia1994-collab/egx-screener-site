@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "updated_at": "2026-12-23T23:30:27.412Z",
- "count": 4,
+ "updated_at": "2026-12-24T17:46:14.993Z",
+ "count": 5,
  "sessions": [
   {
    "date": "2026-12-20",
@@ -116,6 +116,38 @@
     "regime": 98,
     "trend": 6,
     "setup": 2,
+    "trigger": 1,
+    "armed": 1
+   },
+   "armed": 1
+  },
+  {
+   "date": "2026-12-24",
+   "label": "الخميس 24 ديسمبر 2026",
+   "market": "EGX",
+   "kind": "universe",
+   "instrument": null,
+   "file": "2026-12-24.json",
+   "regime": {
+    "verdict": "يوم قعود",
+    "verdict_rule": "Buy only when EGX30 is above SMA200 and at least 55% of traded names are above SMA200; otherwise sit.",
+    "idx_symbol": "EGX:EGX30",
+    "idx_close": 50760.8,
+    "idx_sma200": 51781.329,
+    "pct_above_sma200": 35,
+    "stocks_above_sma200": 85,
+    "n_with_sma200": 243,
+    "pct_above_sma50": 30,
+    "stocks_above_sma50": 72,
+    "universe": 243,
+    "state": "off"
+   },
+   "funnel": {
+    "universe": 243,
+    "liquidity": 96,
+    "regime": 96,
+    "trend": 7,
+    "setup": 4,
     "trigger": 1,
     "armed": 1
    },

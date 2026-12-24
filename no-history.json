@@ -1,6 +1,6 @@
 {
  "schema": "no-history-v1",
- "asof": "2026-12-23",
+ "asof": "2026-12-24",
  "note": "names the session file lists that have no bars in the panel, so there is nothing to compute from: they are shown with this state, not hidden",
  "names": {
   "ACFR": {
@@ -107,10 +107,6 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
-  "NCGC": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
   "NDRL": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
@@ -151,19 +147,11 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
-  "SNFI": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
   "SPHT": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
   "SPRK": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
-  "WATP": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
