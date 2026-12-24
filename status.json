@@ -21,14 +21,16 @@
  },
  "freshness": {
   "expected": "2026-12-23",
-  "calendar_expected": "2026-12-23",
-  "red_after": "2026-12-24T14:30:00Z",
-  "state": "stale_layers",
-  "checked_at": "2026-12-24T00:02:17Z",
+  "checked_at": "2026-12-24T00:02:39Z",
   "ok": false,
+  "state": "stale_layers",
+  "calendar_expected": "2026-12-23",
+  "data_session": "2026-12-23",
+  "red_after": "2026-12-24T14:30:00Z",
   "stale": [
    "index_series.json"
   ],
+  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-23",
