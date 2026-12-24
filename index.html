@@ -3258,7 +3258,15 @@ window.renderFailBar=function(st){
   }
   if(buildFailed){
     el.className='calm';
-    el.innerHTML='<b>آخر محاولة بناء فشلت</b>. '+esc(failReason)+'<br>البيانات المعروضة جلسة '+(dataSession?fd(dataSession):'\u2014')+' وهي الجلسة المطلوبة.';
+    /* never claim the shown session is the required one: say both when they differ, and
+       say nothing about sessions when they are the same. */
+    var h2='<b>آخر محاولة بناء فشلت</b>. '+esc(failReason);
+    if(dataSession&&expected&&expected!==dataSession){
+      h2+='<br>البيانات المعروضة جلسة '+fd(dataSession)+'، والمطلوبة جلسة '+fd(expected)+'.';
+    }else if(dataSession&&!expected){
+      h2+='<br>البيانات المعروضة جلسة '+fd(dataSession)+'.';
+    }
+    el.innerHTML=h2;
     el.hidden=false; return;
   }
   el.hidden=true; el.className='';
