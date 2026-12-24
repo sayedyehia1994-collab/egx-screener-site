@@ -76,6 +76,11 @@ canvas{display:block;width:100%;touch-action:pan-y}
 .leg .l2{font-variant-numeric:tabular-nums}
 .leg .l3{margin-top:3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .leg .k{width:8px;height:8px;border-radius:2px;display:inline-block;flex:0 0 auto}
+.leg .chipk{pointer-events:auto;cursor:pointer;background:none;border:0;padding:1px 3px;margin:0;border-radius:5px;
+ font:inherit;color:inherit;display:inline-flex;align-items:center;gap:4px;line-height:1.5}
+.leg .chipk:hover{background:rgba(255,255,255,.10)}
+.leg .chipk.off{opacity:.38;text-decoration:line-through}
+.leg .chipk.showall{color:#9ecbff;font-weight:700;border:1px solid rgba(158,203,255,.45)}
 .read{padding:9px 11px 4px}
 .rrow{font-size:11.5px;color:var(--dim);line-height:1.85;padding:5px 0;border-top:1px solid rgba(17,20,24,.06)}
 .rrow:first-child{border-top:0;padding-top:0}
@@ -274,6 +279,6 @@ body.fs-open{overflow:hidden}
 </div>
 <div class="toast" id="toast" hidden><span id="toastTxt" dir="rtl"></span><b id="toastSt"></b><button id="toastCp" type="button">انسخ</button></div>
 <script>window.__BUILD="20261223-2342";</script>
-<script src="chart.js?v=20261224-1845"></script>
+<script src="chart.js?v=20261224-1900"></script>
 </body>
 </html>

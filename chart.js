@@ -372,10 +372,10 @@ function drawChart(){
   if(W<200||!S.bars||!S.bars.length) return;
   var mob=W<520, dpr=2, i;
   var panes=[];
-  if(S.ind.mcdx) panes.push({k:'mcdx',h:mob?110:140});
-  if(S.ind.loken) panes.push({k:'loken',h:mob?96:126});
-  if(S.ind.macd) panes.push({k:'macd',h:mob?54:72});
-  if(S.ind.rsi) panes.push({k:'rsi',h:mob?48:62});
+  if(S.ind.mcdx&&vis('mcdx')) panes.push({k:'mcdx',h:mob?110:140});
+  if(S.ind.loken&&vis('loken')) panes.push({k:'loken',h:mob?96:126});
+  if(S.ind.macd&&vis('macd')) panes.push({k:'macd',h:mob?54:72});
+  if(S.ind.rsi&&vis('rsi')) panes.push({k:'rsi',h:mob?48:62});
   var panesH=0;
   for(i=0;i<panes.length;i++) panesH+=panes[i].h+5;
   var baseH=S.fs?Math.max(300,Math.min(620,Math.round(((window.innerHeight||720)-210)*0.72))):(mob?340:470);
@@ -630,7 +630,7 @@ function drawChart(){
     }
     cx.stroke();
   }
-  if(S.ind.bb&&S.iBbU){
+  if(S.ind.bb&&vis('bb')&&S.iBbU){
     var q0=Math.max(0,start-1), q1=Math.min(n,start+count), any=false, qq;
     cx.beginPath();
     for(qq=q0;qq<q1;qq++){ if(S.iBbU[qq]==null) continue; var yy1=Y(S.iBbU[qq]); if(!any){ cx.moveTo(X(qq),yy1); any=true; } else cx.lineTo(X(qq),yy1); }
@@ -638,11 +638,11 @@ function drawChart(){
     if(any){ cx.closePath(); cx.fillStyle='rgba(120,144,156,.12)'; cx.fill(); }
     oline(S.iBbU,'#78909c',1); oline(S.iBbL,'#78909c',1);
   }
-  if(S.ind.ma10) oline(S.iMa10,'#f06292',1.1);
-  if(S.ind.ma20) oline(S.iMa20,'#ffd54f',1.1);
-  if(S.ind.ma50) oline(S.iMa50,'#ba68c8',1.1);
-  if(S.ind.ma200) oline(S.iMa200,'#cfd8dc',1.1);
-  if(S.ind.ema50100){ oline(S.iEma50,'#ff0000',1); oline(S.iEma100,'#00ffff',1); }
+  if(S.ind.ma10&&vis('ma10')) oline(S.iMa10,'#f06292',1.1);
+  if(S.ind.ma20&&vis('ma20')) oline(S.iMa20,'#ffd54f',1.1);
+  if(S.ind.ma50&&vis('ma50')) oline(S.iMa50,'#ba68c8',1.1);
+  if(S.ind.ma200&&vis('ma200')) oline(S.iMa200,'#cfd8dc',1.1);
+  if(S.ind.ema50100&&vis('ema50100')){ oline(S.iEma50,'#ff0000',1); oline(S.iEma100,'#00ffff',1); }
   if(S.pats&&S.drawings.length){
     var newest=null,q2;
     for(q2=0;q2<S.drawings.length;q2++) if(newest===null||S.drawings[q2].inst.j>newest) newest=S.drawings[q2].inst.j;
@@ -693,20 +693,29 @@ function drawChart(){
       ' &nbsp;<span style="color:'+(lch>=0?'#26a69a':'#ef5350')+'">'+(lch>=0?'+':'')+f2(lch)+' ('+(lchp>=0?'+':'')+lchp.toFixed(2)+'%)</span>'+
       ' &nbsp;<span class="dt" dir="rtl" style="color:#787b86">'+dAr(lb.d)+'</span>';
   }
+  var li0=el('legInd');
+  if(li0){
+    var hidden=0; for(var hk in (S.hide||{})) if(S.hide[hk]) hidden++;
+    if(hidden) li0.innerHTML+='<button type="button" class="chipk showall" data-k="__all">إظهار الكل ('+hidden+')</button>';
+  }
   var li=el('legInd2');
   if(li){
     var idx=Math.min(n-1,v.start+count-1), bits=[];
-    function chip(color,label,val){ return '<span class="k" style="background:'+color+'"></span><span dir="rtl">'+label+'</span> <span class="l2" dir="ltr">'+val+'</span>'; }
-    if(S.ind.ma10&&S.iMa10[idx]!=null) bits.push(chip('#f06292','MA10',f2(S.iMa10[idx])));
-    if(S.ind.ma20&&S.iMa20[idx]!=null) bits.push(chip('#ffd54f','MA20',f2(S.iMa20[idx])));
-    if(S.ind.ma50&&S.iMa50[idx]!=null) bits.push(chip('#ba68c8','MA50',f2(S.iMa50[idx])));
-    if(S.ind.ma200&&S.iMa200[idx]!=null) bits.push(chip('#cfd8dc','MA200',f2(S.iMa200[idx])));
-    if(S.ind.bb&&S.iBbU[idx]!=null) bits.push(chip('#78909c','بولنجر 20/2',f2(S.iBbL[idx])+' – '+f2(S.iBbU[idx])));
-    if(S.ind.macd&&S.iMacd[idx]!=null) bits.push(chip('#29b6f6','MACD',f2(S.iMacd[idx])+' / '+f2(S.iSig[idx])));
-    if(S.ind.rsi&&S.iRsi[idx]!=null) bits.push(chip('#ab47bc','RSI14',f2(S.iRsi[idx])));
-    if(S.ind.ema50100&&S.iEma50[idx]!=null) bits.push(chip('#ff0000','EMA50',f2(S.iEma50[idx]))+chip('#00ffff','EMA100',f2(S.iEma100[idx])));
+    function chip(color,label,val,key){
+      var off=(key&&!vis(key))?' off':'';
+      return '<button type="button" class="chipk'+off+'" data-k="'+(key||'')+'" title="'+(key?'إظهار/إخفاء ':'')+label+'">'+
+        '<span class="k" style="background:'+color+'"></span><span dir="rtl">'+label+'</span> <span class="l2" dir="ltr">'+val+'</span></button>';
+    }
+    if(S.ind.ma10&&S.iMa10[idx]!=null) bits.push(chip('#f06292','MA10',f2(S.iMa10[idx]),'ma10'));
+    if(S.ind.ma20&&S.iMa20[idx]!=null) bits.push(chip('#ffd54f','MA20',f2(S.iMa20[idx]),'ma20'));
+    if(S.ind.ma50&&S.iMa50[idx]!=null) bits.push(chip('#ba68c8','MA50',f2(S.iMa50[idx]),'ma50'));
+    if(S.ind.ma200&&S.iMa200[idx]!=null) bits.push(chip('#cfd8dc','MA200',f2(S.iMa200[idx]),'ma200'));
+    if(S.ind.bb&&S.iBbU[idx]!=null) bits.push(chip('#78909c','بولنجر 20/2',f2(S.iBbL[idx])+' – '+f2(S.iBbU[idx]),'bb'));
+    if(S.ind.macd&&S.iMacd[idx]!=null) bits.push(chip('#29b6f6','MACD',f2(S.iMacd[idx])+' / '+f2(S.iSig[idx]),'macd'));
+    if(S.ind.rsi&&S.iRsi[idx]!=null) bits.push(chip('#ab47bc','RSI14',f2(S.iRsi[idx]),'rsi'));
+    if(S.ind.ema50100&&S.iEma50[idx]!=null) bits.push(chip('#ff0000','EMA50',f2(S.iEma50[idx]),'ema50100')+chip('#00ffff','EMA100',f2(S.iEma100[idx]),'ema50100'));
     if(S.ind.mcdx&&S.mcdx){ var MV=S.mcdx[S.ind.mcdxMode||'r12']||S.mcdx.r12; bits.push(chip('#EB4C42','PC',f2(MV.pc[idx]))+chip('#FFFF00','FC',f2(MV.fc[idx]))+chip('#39FF14','LC',f2(MV.lc[idx]))+chip('#FF9800',MV.title,(S.mcdx.r12.cls||''))); }
-    if(S.ind.loken&&S.lok&&S.lok.hbma[idx]!=null) bits.push(chip('#00862c','LOKEN bank',f2(S.lok.bank[idx]))+chip('#84afc9','hot',f2(S.lok.hot[idx]))+chip('#e5d75c','hbma',f2(S.lok.hbma[idx])));
+    if(S.ind.loken&&S.lok&&S.lok.hbma[idx]!=null) bits.push(chip('#00862c','LOKEN bank',f2(S.lok.bank[idx]),'loken')+chip('#84afc9','hot',f2(S.lok.hot[idx]),'loken')+chip('#e5d75c','hbma',f2(S.lok.hbma[idx]),'loken'));
     li.innerHTML=bits.join('');
   }
   var zb=el('zoomLbl'); if(zb) zb.textContent=count+' شمعة';
@@ -875,9 +884,14 @@ function renderHead(){
     '<b>المصدر:</b> شموع يومية من بانل المنصة (ياهو، معدّل لعمليات الشركات) وآخر جلسة من البورصة — نفس السلسلة اللي اتقاس عليها الكتالوج. آخر تحديث '+dAr(ASOF)+'.<br>'+'<b>الأسبوعي:</b> مجمّع من نفس الشموع اليومية (أول افتتاح، أعلى هاي، أدنى لو، آخر إغلاق، مجموع الفوليوم) — من ٢٠٠٦. النماذج المتقاسة على اليومي مش بترسم على الأسبوعي.';
 }
 var IND_KEY='egxInd_v1';
+var HIDE_KEY='egxHide_v1';
+function loadHide(){ if(!S.hide) S.hide={}; try{ var r=localStorage.getItem(HIDE_KEY); if(!r) return; var o=JSON.parse(r); for(var k in o){ if(o[k]) S.hide[k]=1; } }catch(e){} }
+function saveHide(){ try{ localStorage.setItem(HIDE_KEY,JSON.stringify(S.hide||{})); }catch(e){} }
+function vis(k){ return !(S.hide&&S.hide[k]); }
 var IND_DEF={ma10:false,ma20:false,ma50:false,ma200:false,bb:false,macd:false,rsi:false,ema50100:false,loken:false,mcdx:false,mcdxMode:'r12'};
 function loadInd(){
   try{ var raw=localStorage.getItem(IND_KEY); if(!raw) return; var o=JSON.parse(raw); for(var k in IND_DEF){ if(typeof o[k]==='boolean') S.ind[k]=o[k]; } }catch(e){}
+  loadHide();
 }
 function saveInd(){ try{ localStorage.setItem(IND_KEY,JSON.stringify(S.ind)); }catch(e){} }
 function smaArr(a,n){
@@ -1235,6 +1249,7 @@ function applyTF(tf){
 }
 function buildSeries(tk,bars,more){
   var i;
+  if(!S.hide) S.hide={};
   S.ticker=tk; S.bars=bars; S.more=!!more; S.loadingOld=false;
   var _dist={}, _vsum=0, _n=bars.length, _k;
   for(_k=0;_k<_n;_k++){ _dist[bars[_k].c]=1; _vsum+=bars[_k].v||0; }
@@ -1268,7 +1283,7 @@ function buildSeries(tk,bars,more){
   computeInd();
   S.view=defaultView();
   S.drawings=visibleInstances();
-  renderHead(); renderRead(); renderPanel(); drawChart();
+  renderHead(); renderRead(); renderPanel(); wireIndToggles(); drawChart();
 }
 function rowsToBars(rows){
   var out=[], i, d, o, h, l, c, v, ok;
@@ -1292,7 +1307,7 @@ function loadOlder(){
     applyTF(S.tf);
     S.view=clampView({start:add+(anchor-S.view.count),count:S.view.count});
     S.drawings=visibleInstances();
-    renderHead(); renderRead(); renderPanel(); drawChart();
+    renderHead(); renderRead(); renderPanel(); wireIndToggles(); drawChart();
   }).catch(function(){
     S.loadingOld=false; drawChart();
   });
@@ -1767,6 +1782,18 @@ function toggleSpeak(){ if(SPK.on) stopSpeak(); else speakAnalysis(); }
 function doCopy(){
   var t=analysisLine();
   copyText(t).then(function(ok){ showToast(t, ok?'اتنسخ ✓':'دوس «انسخ»'); });
+}
+function wireIndToggles(){
+  var lg=el('leg'); if(!lg||lg._tog) return; lg._tog=1;
+  lg.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest?ev.target.closest('[data-k]'):null;
+    if(!b) return;
+    var k=b.getAttribute('data-k');
+    if(k==='__all'){ S.hide={}; }
+    else if(k){ if(S.hide[k]) delete S.hide[k]; else S.hide[k]=1; }
+    saveHide(); renderHead(); drawChart();
+    ev.preventDefault(); ev.stopPropagation();
+  });
 }
 if(el('anBtn')) el('anBtn').addEventListener('click',toggleSpeak);
 if(el('fsAn')) el('fsAn').addEventListener('click',toggleSpeak);
