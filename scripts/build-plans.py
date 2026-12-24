@@ -116,35 +116,47 @@ def main():
     a = ap.parse_args()
     root = a.root
     if a.bars == 'auto':
-        # chart-data carries the session the page draws; ohlc covers names that have no
-        # per-ticker chart series. A series that stops before the session is refused by
-        # plan() itself, so a stale ohlc row shows as a reason, never as a level.
-        with open(os.path.join(root, 'chart-data-index.json'), encoding='utf-8') as f:
-            ix = json.load(f)
-        dates = ix['dates']
-        session = a.session or str(ix.get('asof') or '')[:10] or None
-        tickers = {}
-        cdir = os.path.join(root, 'chart-data')
-        if os.path.isdir(cdir):
-            for fn in sorted(os.listdir(cdir)):
-                if not fn.endswith('.json'):
-                    continue
-                tk = fn[:-5]
-                try:
-                    with open(os.path.join(cdir, fn), encoding='utf-8') as f:
-                        b = json.load(f)
-                except Exception:
-                    continue
-                idx = b.get('i') or []
-                tickers[tk] = {'d': [dates[i] if 0 <= i < len(dates) else '' for i in idx],
-                               'o': b.get('o') or [], 'h': b.get('h') or [],
-                               'l': b.get('l') or [], 'c': b.get('c') or [], 'v': b.get('v') or []}
+        # ohlc.json is written by every run. chart-data-index.json is not written by anything
+        # in this repo, so it stopped at 2026-12-23 and dragged plans.json's asof with it: the
+        # page showed a 23/12 plan under a 24/12 session. The session now comes from ohlc.json,
+        # and ohlc wins for every name it carries; chart-data only fills the names it does not.
+        # plan() still refuses any series that does not reach the session, so a stale chart
+        # series shows as a written reason, never as a level.
         try:
             with open(os.path.join(root, a.ohlc), encoding='utf-8') as f:
                 oh = json.load(f)
-            for tk, ser in (oh.get('tickers') or {}).items():
-                if tk not in tickers:
-                    tickers[tk] = ser
+        except Exception:
+            oh = {}
+        tickers = dict(oh.get('tickers') or {})
+        session = a.session or str(oh.get('asof') or '')[:10] or None
+        if not session:
+            best = ''
+            for ser in tickers.values():
+                d = ser.get('d') or []
+                if d and str(d[-1])[:10] > best:
+                    best = str(d[-1])[:10]
+            session = best or None
+        try:
+            with open(os.path.join(root, 'chart-data-index.json'), encoding='utf-8') as f:
+                ix = json.load(f)
+            dates = ix.get('dates') or []
+            cdir = os.path.join(root, 'chart-data')
+            if os.path.isdir(cdir):
+                for fn in sorted(os.listdir(cdir)):
+                    if not fn.endswith('.json'):
+                        continue
+                    tk = fn[:-5]
+                    if tk in tickers:
+                        continue
+                    try:
+                        with open(os.path.join(cdir, fn), encoding='utf-8') as f:
+                            b = json.load(f)
+                    except Exception:
+                        continue
+                    idx = b.get('i') or []
+                    tickers[tk] = {'d': [dates[i] if 0 <= i < len(dates) else '' for i in idx],
+                                   'o': b.get('o') or [], 'h': b.get('h') or [],
+                                   'l': b.get('l') or [], 'c': b.get('c') or [], 'v': b.get('v') or []}
         except Exception:
             pass
     elif a.bars == 'chart-data':
