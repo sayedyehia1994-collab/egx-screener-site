@@ -38,6 +38,8 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    env:
+      EGX_FAILURE_PATH: /tmp/egx-run-failure.json
     steps:
       - uses: actions/checkout@v4
         with:
@@ -78,11 +80,22 @@ jobs:
             echo "universe after universe-extra.txt: $(wc -l < /tmp/tickers.txt) names"
           fi
 
-      # The names the main source cannot serve at all (81 of the universe, 48 of them still
-      # trading) get their daily history from Mubasher, an FRA-licensed provider that answers
-      # one public JSON call per symbol with no login and no key. It runs before the panel so
-      # build-panel.py can carry those names from the file it writes, and it verifies every bar
-      # it can against hlc_sessions.json, the exchange's own record.
+      # Resolve the session only from scanner data fetched in this run. The HLC ledger remains
+      # historical verification; it never selects the current session.
+      - name: Fetch the session tape from the scanner
+        id: session_tape
+        run: python3 scripts/fetch_scan.py --out /tmp/scan.json
+
+      - name: Screener tape for the filter tab
+        id: screener_tape
+        run: python3 scripts/fetch-screener.py --out screener.json --names names_ar.json || echo "screener fetch failed; keeping the previous file"
+
+      - name: Resolve the session from this run's scanner
+        id: resolve_session
+        run: python3 scripts/resolve_session_sources.py --scan /tmp/scan.json --out /tmp/run-session.json --session-text /tmp/session.txt
+
+      # The names the main source cannot serve get their daily history from Mubasher. The
+      # cutoff comes from the same-run scan; HLC remains only the historical verification side.
       - name: History for the names the main source cannot serve
         id: history
         run: |
@@ -90,6 +103,7 @@ jobs:
             --coverage coverage.json \
             --dead ORAS,BIDI,DCCC,ELNA,EPPK,GPPL,ICLE,MEGM,MISR,NAHO,NDRL,SAIB,SPHT,TRTO \
             --from "$(date -u -d '2 years ago' +%F)" \
+            --to "$(cat /tmp/session.txt)" \
             --exchange-hlc hlc_sessions.json \
             --out history.json || echo "history: the source did not answer; the names it covers stay absent this run"
 
@@ -97,24 +111,18 @@ jobs:
         id: build_panel
         run: |
           # --previous: a name that carried a series last run and comes back empty now is
-          # a fetch failure, not a delisting (GTWL left the panel exactly this way).
-          # Yahoo can answer 404 or 429 transiently; fetch_raw retries each failed request
-          # with exponential backoff and honors Retry-After when present. This outer retry
-          # reuses /tmp/raw, so successful histories are not downloaded again. The lost-series
-          # guard still stops a broad source failure instead of silently dropping the universe.
+          # a fetch failure, not a delisting. Keep retries and the broad-loss guard unchanged.
           build_panel() {
             python3 scripts/build-panel.py --tickers-file /tmp/tickers.txt --out /tmp/panel.csv.gz \
-              --cache-dir /tmp/raw --previous ohlc.json --skips-out panel-skips.json
+              --cache-dir /tmp/raw --previous ohlc.json --skips-out panel-skips.json \
+              --current-session "$(cat /tmp/session.txt)"
           }
           build_panel || { echo "panel build failed; retrying cached transient fetch misses in 20s" >&2; sleep 20; build_panel; }
 
-      - name: Fetch the session tape from the scanner
-        id: session_tape
-        run: python3 scripts/fetch_scan.py --out /tmp/scan.json
-
-      - name: Put the closed session into the panel (bulletin first, scanner for the rest)
+      # append_session verifies panel_session == this run's scanner session before writing.
+      - name: Put the closed session into the panel (same-run scanner only)
         id: put_session
-        run: python3 scripts/append_session.py --panel /tmp/panel.csv.gz --hlc hlc_sessions.json --scan /tmp/scan.json
+        run: python3 scripts/append_session.py --panel /tmp/panel.csv.gz --session-file /tmp/run-session.json --scan /tmp/scan.json
 
       - name: Stage panel and raw cache for retention
         id: stage_panel
@@ -189,11 +197,10 @@ jobs:
           try:
               if not os.path.isfile(panel):
                   fail('panel file is missing; OHLC refresh is blocked')
-              doc = json.load(open('hlc_sessions.json', encoding='utf-8'))
-              sessions = [x for x in (doc.get('sessions') or []) if isinstance(x, str)]
-              if not sessions:
-                  fail('exchange bulletin has no session date; OHLC refresh is blocked')
-              session = max(sessions)
+              run_session = json.load(open('/tmp/run-session.json', encoding='utf-8'))
+              session = run_session.get('session')
+              if not isinstance(session, str) or len(session) != 10:
+                  fail('same-run session is missing; OHLC refresh is blocked')
               latest = {}
               with gzip.open(panel, 'rt', newline='') as fh:
                   reader = csv.DictReader(fh)
@@ -529,6 +536,11 @@ jobs:
           python3 scripts/build-verdict-page.py --verdict final-verdict.json \
             --out final-verdict-fragment.html --fragment
 
+      # Last data mutation: only write the ledger after every session-derived output completed.
+      - name: Write the HLC session ledger from this run
+        id: hlc_output
+        run: python3 scripts/write_hlc_snapshot.py --panel /tmp/panel.csv.gz --scan /tmp/scan.json --session-file /tmp/run-session.json --out hlc_sessions.json
+
       - name: Write the run status
         if: always()
         run: |
@@ -559,7 +571,7 @@ jobs:
               'History for the names the main source cannot serve': 'history',
               'Build the panel'     : 'build_panel',
               'Fetch the session tape from the scanner': 'session_tape',
-              'Put the closed session into the panel (bulletin first, scanner for the rest)': 'put_session',
+              'Put the closed session into the panel (same-run scanner only)': 'put_session',
               'Stage panel and raw cache for retention': 'stage_panel',
               'Retain the built panel and raw cache': 'retain_panel',
               'Refuse a panel with an impossible bar': 'bars_guard',
@@ -577,6 +589,8 @@ jobs:
               'MCDX block for the card (rebuilt from this panel)': 'mcdx',
               'Screener tape for the filter tab': 'screener_tape',
               'Build session filters from this runs panel and screener': 'session_filters',
+              'Write the HLC session ledger from this run': 'hlc_output',
+              'Resolve the session from this run\'s scanner': 'resolve_session',
               'Decision for this session (breakout + near high + 3 votes)': 'decision',
               'Measure the screener criteria on this sessions panel': 'criteria_measure',
               'Rebuild criteria.json from this sessions measurement': 'criteria',
@@ -588,6 +602,16 @@ jobs:
           failed_steps = [name for name, sid in OUTCOMES.items()
                           if os.environ.get('OUT_' + sid.upper()) in ('failure', 'cancelled')]
           ok = not failed_steps
+          failure = None
+          if not ok:
+              try:
+                  failure = json.load(open(os.environ.get('EGX_FAILURE_PATH', '/tmp/egx-run-failure.json'), encoding='utf-8'))
+              except Exception:
+                  failure = None
+              if not isinstance(failure, dict) or not failure.get('summary_ar'):
+                  failure = {'step': failed_steps[0] if failed_steps else 'Refresh workflow',
+                             'code': 'FAILURE_DETAILS_MISSING',
+                             'summary_ar': 'السبب مش مسجل في هذا التشغيل', 'details': {}}
           print('run status: failed steps: %s' % (', '.join(failed_steps) if failed_steps else 'none'))
           try:
               fresh = json.load(open('freshness.json', encoding='utf-8'))
@@ -640,6 +664,7 @@ jobs:
               'last_attempt_status': ('failed' if not ok or not archive_complete else
                                       ('session_missing' if fresh.get('state') == 'session_missing'
                                        else ('success' if agree else 'stale_layers'))),
+              'last_failure': failure,
               'last_success_at': now.isoformat(timespec='seconds') if agree and archive_complete else prev.get('last_success_at'),
               'session': session,
               'expected_session': expected_session,
@@ -704,6 +729,8 @@ jobs:
           OUT_HISTORY: ${{ steps.history.outcome }}
           OUT_BUILD_PANEL: ${{ steps.build_panel.outcome }}
           OUT_SESSION_TAPE: ${{ steps.session_tape.outcome }}
+          OUT_RESOLVE_SESSION: ${{ steps.resolve_session.outcome }}
+          OUT_HLC_OUTPUT: ${{ steps.hlc_output.outcome }}
           OUT_PUT_SESSION: ${{ steps.put_session.outcome }}
           OUT_STAGE_PANEL: ${{ steps.stage_panel.outcome }}
           OUT_RETAIN_PANEL: ${{ steps.retain_panel.outcome }}
@@ -738,7 +765,7 @@ jobs:
           # Add every file that exists. A missing artifact is a reason to fix the step that
           # should have written it, not a reason to publish nothing: git add on an absent
           # path exits 128 and took the whole commit down with it (run 23).
-          DATA_FILES="signals.json indicators.json criteria.json criteria-measure.json criteria-grades.csv plans.json decision.json decision-v2.json signal-history.json ohlc.json status.json freshness.json archive_index.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json history-prints-dropped.json fundamentals.json fundamentals-history.jsonl probability.json screener.json filters.json filters-shortlist.json mcdx.json market_summary.json index_series.json history.json history-range-missing.json mubasher-fallback.json market-summary-error.txt"
+          DATA_FILES="signals.json indicators.json criteria.json criteria-measure.json criteria-grades.csv plans.json decision.json decision-v2.json signal-history.json ohlc.json status.json freshness.json archive_index.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json history-prints-dropped.json fundamentals.json fundamentals-history.jsonl probability.json screener.json filters.json filters-shortlist.json mcdx.json market_summary.json index_series.json history.json history-range-missing.json mubasher-fallback.json hlc_sessions.json market-summary-error.txt"
           stage_data() {
             for f in $DATA_FILES; do
               if [ -f "$f" ]; then git add "$f"; else echo "not present this run: $f"; fi
