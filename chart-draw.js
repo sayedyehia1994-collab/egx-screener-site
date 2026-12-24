@@ -38,7 +38,8 @@ var TOOLS=[
  {k:'ray',ar:'شعاع',ic:'M3 12.5 13 4M9.5 3.5 13.5 3.5 13.5 7.5'},
  {k:'ext',ar:'ممتد',ic:'M2 13 14 3M2 3l1.5 1.5M2 3l1.5-1.5M14 13l-1.5-1.5M14 13l-1.5 1.5'},
  {k:'ch',ar:'قناة',ic:'M2.5 6.5 13.5 3.5M2.5 12 13.5 9'},
- {k:'fib',ar:'فيب',ic:'M2.5 13 13.5 3.5M2.5 8h11M2.5 10.6h11M2.5 6h11'}
+ {k:'fib',ar:'فيب',ic:'M2.5 13 13.5 3.5M2.5 8h11M2.5 10.6h11M2.5 6h11'},
+ {k:'meas',ar:'قياس',ic:'M2.5 9.5 9.5 2.5l4 4-7 7zM5.6 6.4l1.4 1.4M7.6 4.4l1.4 1.4M3.6 8.4l1.4 1.4'}
 ];
 var bar=document.createElement('div');
 bar.className='dbar'; bar.id='dbar';
@@ -74,7 +75,7 @@ var ox=oc.getContext('2d');
 
 /* ---------- state ---------- */
 var KEY='egxDraw_v1';
-var cur=null, list=[], armed='cursor', mag=false, lockAll=false, hidden=false, sel=null, pending=[], drag=null, seq=1;
+var cur=null, list=[], armed='cursor', mag=false, lockAll=false, hidden=false, sel=null, pending=[], drag=null, seq=1, meas=null;
 var undoS={}, redoS={};
 var COL='#2962ff', COL_S='#f0b90b';
 
@@ -269,6 +270,30 @@ document.getElementById('dfibReset').addEventListener('click',function(){
  var d=curFib(); if(!d) return;
  snap(); d.lv={r:FIB_R.slice(),e:FIB_E.slice()}; saveList(); paint(); hint('رجعت أرقام صفحة الفيب');
 });
+function drawMeas(){
+ if(!meas||meas.pts.length<2) return;
+ var m=M(); if(!m) return;
+ var A=pxOf(meas.pts[0]), B=pxOf(meas.pts[1]);
+ var i0=idxOfDate(meas.pts[0].t), i1=idxOfDate(meas.pts[1].t);
+ var p0=meas.pts[0].p, p1=meas.pts[1].p, up=p1>=p0, col=up?'#26a69a':'#ef5350';
+ var x=Math.min(A.x,B.x), y=Math.min(A.y,B.y), w=Math.abs(B.x-A.x), h=Math.abs(B.y-A.y);
+ ox.save();
+ ox.fillStyle=up?'rgba(38,166,154,.14)':'rgba(239,83,80,.14)'; ox.fillRect(x,y,w,h);
+ ox.strokeStyle=col; ox.lineWidth=1; ox.strokeRect(x+0.5,y+0.5,w,h);
+ var bars=Math.abs(i1-i0), pct=p0?((p1/p0-1)*100):0;
+ var dd=Math.round((new Date(meas.pts[1].t+'T00:00:00Z')-new Date(meas.pts[0].t+'T00:00:00Z'))/86400000);
+ var L='\u2066', P='\u2069';
+ var txt=L+(pct>=0?'+':'')+pct.toFixed(2)+'%'+P+'  ·  '+L+bars+P+' شمعة  ·  '+L+Math.abs(dd)+P+' يوم';
+ ox.font='11px system-ui,sans-serif';
+ var tw=ox.measureText(txt).width+12, tx=(x+w/2)-tw/2, ty=(y+h/2)-9;
+ if(tx<m.x0+2) tx=m.x0+2;
+ if(tx+tw>m.x1-2) tx=m.x1-tw-2;
+ if(ty<m.y0+2) ty=m.y0+2;
+ if(ty+20>m.y1) ty=m.y1-20;
+ ox.fillStyle=col; ox.fillRect(tx,ty,tw,20);
+ ox.fillStyle='#fff'; ox.textAlign='center'; ox.fillText(txt,tx+tw/2,ty+14);
+ ox.restore();
+}
 function paint(){
  if(!oc||!ox) return;
  fit();
@@ -287,6 +312,7 @@ function paint(){
   if(preview&&(armed==='tl'||armed==='ray'||armed==='ext'||armed==='ch')) pv.pts=pending.concat([preview]);
   drawOne(pv,'#2962ff');
  }
+ drawMeas();
  if(sel){
   for(i=0;i<list.length;i++) if(list[i].id===sel){
    var hs=handles(list[i]);
@@ -363,6 +389,7 @@ function setArmed(k){
  if(k==='cursor') hint('مؤشر — اسحب بيتحرك الشارت');
  else if(k==='hl'||k==='hr'||k==='vl') hint('اضغط على الشارت تحدد المكان');
  else if(k==='ch') hint('اضغط ٣ نقط: الضلع الأول وتاني نقطة وتالت نقطة');
+ else if(k==='meas') hint('اضغط نقطة البداية، وبعدها نقطة النهاية');
  else hint('اضغط نقطة البداية');
  paint();
 }
@@ -376,6 +403,11 @@ function place(q){
  var t=dateAt(i), p=priceAt(i,q.y);
  if(!t||!isFinite(p)) return;
  pending.push({t:t,p:p});
+ if(armed==='meas'){
+  if(pending.length>=2){ meas={pts:pending.slice()}; pending=[]; setArmed('cursor'); paint(); hint('القياس جاهز — اضغط في أي حتة تمسحه'); }
+  else { paint(); hint('اضغط نقطة النهاية'); }
+  return;
+ }
  if(pending.length>=need()){
   snap();
   var o={id:'d'+(Date.now()%1e7)+'_'+(seq++),type:armed,pts:pending.slice()};
@@ -418,6 +450,7 @@ cv.addEventListener('pointerdown',function(e){
   var h=hit(q.x,q.y);
   if(h&&h.id===sel){ e.stopPropagation(); e.preventDefault(); startDrag(h,q); return; }
  }
+ if(meas){ meas=null; paint(); }
  tapQ={x:q.x,y:q.y,moved:false};
 },true);
 cv.addEventListener('pointermove',function(e){
@@ -439,7 +472,7 @@ cv.addEventListener('pointerup',function(e){
 },true);
 cv.addEventListener('pointercancel',function(){ endDrag(); tapQ=null; },true);
 document.addEventListener('keydown',function(e){
- if(e.key==='Escape'){ setArmed('cursor'); sel=null; paint(); }
+ if(e.key==='Escape'){ setArmed('cursor'); sel=null; meas=null; paint(); }
  if((e.key==='Delete'||e.key==='Backspace')&&sel&&!lockAll){
   e.preventDefault(); snap();
   list=list.filter(function(d){return d.id!==sel;}); sel=null; saveList(); paint(); hint('اتمسحت');
