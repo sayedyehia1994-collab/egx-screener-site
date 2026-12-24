@@ -51,6 +51,7 @@ jobs:
         run: pip install --quiet numpy pandas
 
       - name: Universe from the newest session file
+        id: universe
         run: |
           python3 - <<'PY'
           import glob, json, re, sys
@@ -83,6 +84,7 @@ jobs:
       # build-panel.py can carry those names from the file it writes, and it verifies every bar
       # it can against hlc_sessions.json, the exchange's own record.
       - name: History for the names the main source cannot serve
+        id: history
         run: |
           python3 scripts/fetch_history.py \
             --coverage coverage.json \
@@ -92,6 +94,7 @@ jobs:
             --out history.json || echo "history: the source did not answer; the names it covers stay absent this run"
 
       - name: Build the panel
+        id: build_panel
         run: |
           # --previous: a name that carried a series last run and comes back empty now is
           # a fetch failure, not a delisting (GTWL left the panel exactly this way).
@@ -106,18 +109,22 @@ jobs:
           build_panel || { echo "panel build failed; retrying cached transient fetch misses in 20s" >&2; sleep 20; build_panel; }
 
       - name: Fetch the session tape from the scanner
+        id: session_tape
         run: python3 scripts/fetch_scan.py --out /tmp/scan.json
 
       - name: Put the closed session into the panel (bulletin first, scanner for the rest)
+        id: put_session
         run: python3 scripts/append_session.py --panel /tmp/panel.csv.gz --hlc hlc_sessions.json --scan /tmp/scan.json
 
       - name: Stage panel and raw cache for retention
+        id: stage_panel
         run: |
           mkdir -p /tmp/panel-artifact
           cp /tmp/panel.csv.gz /tmp/panel-artifact/panel.csv.gz
           if [ -d /tmp/raw ]; then cp -a /tmp/raw /tmp/panel-artifact/panel-raw; fi
 
       - name: Retain the built panel and raw cache
+        id: retain_panel
         uses: actions/upload-artifact@v4
         with:
           name: panel-${{ github.run_id }}
@@ -130,6 +137,7 @@ jobs:
       # could trade from. quarantine.json lists the names whose cause is recorded; every
       # other inconsistent bar is written to bar-check.json and reported, not published.
       - name: Refuse a panel with an impossible bar
+        id: bars_guard
         run: |
           python3 scripts/check-bars.py --panel /tmp/panel.csv.gz --actions charts.json \
             --quarantine quarantine.json --out bar-check.json --weak-out weak-data.json \
@@ -142,6 +150,7 @@ jobs:
       # from, and for everyone else the reason their fetch gave. A name that traded and has
       # no history is a gap we own; a name that did not trade is correctly absent.
       - name: Write the coverage ledger
+        id: coverage
         run: |
           python3 scripts/coverage.py \
             --panel /tmp/panel.csv.gz \
@@ -151,6 +160,7 @@ jobs:
             --out coverage.json
 
       - name: Guard panel ticker dates before writing OHLC
+        id: panel_guard
         if: always()
         run: |
           python3 - <<'PY'
@@ -220,6 +230,7 @@ jobs:
           PY
 
       - name: Refresh the data files and correct the session record
+        id: refresh_data
         run: python3 scripts/refresh-signals.py --panel /tmp/panel.csv.gz --names scripts/ticker-names.csv --out . --archive-dir .
 
       # The fundamentals block is fetched from the source into its own file. refresh-signals.py
@@ -233,6 +244,7 @@ jobs:
       # the date inside that report is not this run's session, and a report that is simply not
       # out yet is a skip (exit 3) rather than a failed run.
       - name: Market summary from the exchange's daily report
+        id: market_summary
         run: |
           SESSION=$(python3 -c "import json;print(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')")
           if [ -z "$SESSION" ]; then
@@ -263,6 +275,7 @@ jobs:
           fi
 
       - name: Fundamentals block (own file, never part of the technical score)
+        id: fundamentals
         run: |
           # The session is the one the data is on, not the newest session file at the root: the
           # 22nd's bars came from the bulletin, so no 2026-12-22.json exists and the fetcher
@@ -293,6 +306,7 @@ jobs:
       # predicts anything would have nothing to look back at. This keeps one compact
       # point-in-time line per session; a second run on the same session adds nothing.
       - name: Archive the fundamentals snapshot (point-in-time history)
+        id: fundamentals_archive
         run: |
           # no --date: the archive dates the line from fundamentals.json's own asof, which is now
           # the session the data is on. Passing /tmp/session.txt here filed the 22nd's snapshot
@@ -306,6 +320,7 @@ jobs:
       # file whose last bar is not this run's session, and the check below repeats that so a
       # mismatched file can never be published quietly.
       - name: Build the support/resistance levels from this panel
+        id: levels
         run: |
           python3 scripts/build-levels.py --panel /tmp/panel.csv.gz --out levels.json --signals signals.json
           python3 - <<'PY'
@@ -324,6 +339,7 @@ jobs:
       # close can simply be appended. extend-charts.py refuses to write if any old value
       # moves. The asof check below fails the run rather than let the series sit behind.
       - name: Extend the chart series to this session (append-only)
+        id: charts
         run: |
           python3 extend-charts.py --root .
           python3 - <<'PY'
@@ -351,11 +367,13 @@ jobs:
       # A provider refusal leaves the file untouched and is carried into status.json, where
       # freshness can name the stale layer and the source reason.
       - name: Extend the index series to this session (append-only)
+        id: index_series
         run: |
           SESSION=$(python3 -c "import json;print(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')")
           python3 scripts/build-index-series.py --root . --session "$SESSION"
 
       - name: Guard the charts against an unexplained 30% session
+        id: chart_guard
         run: |
           python3 scripts/build-chart-guard.py --root .
           python3 - <<'PY'
@@ -382,6 +400,7 @@ jobs:
       # checked against the run session: a file from an older session is never published, the
       # run fails instead. The recipe is in the file it writes (scripts/build-probability.py).
       - name: Rebuild the probability model for this session
+        id: probability
         run: |
           python3 scripts/build-probability.py --panel /tmp/panel.csv.gz --ohlc ohlc.json \
             --out probability.json --step 5 --iters 300 --horizon 1
@@ -400,6 +419,7 @@ jobs:
           PY
 
       - name: MCDX block for the card (rebuilt from this panel)
+        id: mcdx
         run: |
           # mcdx.json used to arrive by hand, five sessions at a time, and the card showed
           # whatever session it happened to carry. The port is scripts/mcdx.mjs (MCDX Plus
@@ -439,9 +459,11 @@ jobs:
       # here as well costs one request and makes a missed cron harmless. It runs before
       # the status write so status.json can report how old the tape is.
       - name: Screener tape for the filter tab
+        id: screener_tape
         run: python3 scripts/fetch-screener.py --out screener.json --names names_ar.json || echo "screener fetch failed; keeping the previous file"
 
       - name: Build session filters from this run's panel and screener
+        id: session_filters
         run: python3 scripts/build-filters.py --panel /tmp/panel.csv.gz --screener screener.json --panel-commit "$(git rev-parse HEAD)"
 
       # The decision line from 25 Dec: channel-55 breakout with volume dry-up, close
@@ -449,6 +471,7 @@ jobs:
       # An empty decision is a valid outcome and is written as one; the page reads this
       # file only from its own session date, so yesterday's card is never re-labelled.
       - name: Decision for this session (breakout + near high + 3 votes)
+        id: decision
         run: python3 scripts/build-decision.py --panel /tmp/panel.csv.gz --session "$(cat /tmp/session.txt)" --out decision-v2.json --panel-commit "$(git rev-parse HEAD)"
 
       # criteria.json is the catalogue of the TradingView screener's 261 fields and how
@@ -459,12 +482,14 @@ jobs:
       # with today's date. When it does write, grades_asof records the session the
       # grades belong to, and the page shows that date instead of implying today.
       - name: Measure the screener criteria on this session's panel
+        id: criteria_measure
         run: |
           python3 scripts/measure-criteria.py --panel /tmp/panel.csv.gz --prev criteria.json \
             --cache /tmp/criteria-grids.npz --budget 600 \
             --out-dump criteria-measure.json --out-grades criteria-grades.csv
 
       - name: Rebuild criteria.json from this session's measurement
+        id: criteria
         run: |
           if [ -f criteria-measure.json ]; then
             python3 scripts/build-criteria.py --root . --measure criteria-measure.json \
@@ -480,12 +505,15 @@ jobs:
       # to know whether a name was flagged inside the last five sessions, so each run
       # appends what it saw; an entry already recorded is never rewritten.
       - name: Append this session's signals to the history
+        id: signals_history
         run: python3 scripts/signal-history.py --root .
 
       - name: Entry, stop and target for every ticker
+        id: plan_levels
         run: python3 scripts/build-plans.py --root . --bars auto --out plans.json
 
       - name: Archive this session from the same-run screener tape
+        id: session_archive
         run: python3 scripts/build-session-archive.py --root . --run-id "$GITHUB_RUN_ID" --result /tmp/archive-result.json
 
       # الرأي النهائي — the five-gate screen that sits above «قرار اليوم». The panel is the
@@ -493,6 +521,7 @@ jobs:
       # It runs after the archive step because that step is what writes <session>.json,
       # which carries the names and logos the screen prints.
       - name: Final verdict for this session
+        id: verdict
         run: |
           python3 scripts/final-verdict.py --panel /tmp/panel.csv.gz \
             --session "$(cat /tmp/session.txt)" --names-json "$(cat /tmp/session.txt).json" \
@@ -521,7 +550,45 @@ jobs:
                   prev = json.load(open('status.json', encoding='utf-8'))
               except Exception:
                   prev = {}
-          ok = os.environ.get('REFRESH_OK') == '1'
+          # A step that failed is this run's result, whatever job.status says here. This step
+          # runs under "if: always()", so the job is still marked success even after an earlier
+          # step has failed: that is how run 51569007240 committed last_attempt_status "success"
+          # over a session it had failed to refresh. The outcomes below are the record.
+          OUTCOMES = {
+              'Universe from the newest session file': 'universe',
+              'History for the names the main source cannot serve': 'history',
+              'Build the panel'     : 'build_panel',
+              'Fetch the session tape from the scanner': 'session_tape',
+              'Put the closed session into the panel (bulletin first, scanner for the rest)': 'put_session',
+              'Stage panel and raw cache for retention': 'stage_panel',
+              'Retain the built panel and raw cache': 'retain_panel',
+              'Refuse a panel with an impossible bar': 'bars_guard',
+              'Write the coverage ledger': 'coverage',
+              'Guard panel ticker dates before writing OHLC': 'panel_guard',
+              'Refresh the data files and correct the session record': 'refresh_data',
+              'Market summary from the exchanges daily report': 'market_summary',
+              'Fundamentals block (own file, never part of the technical score)': 'fundamentals',
+              'Archive the fundamentals snapshot (point-in-time history)': 'fundamentals_archive',
+              'Build the support/resistance levels from this panel': 'levels',
+              'Extend the chart series to this session (append-only)': 'charts',
+              'Extend the index series to this session (append-only)': 'index_series',
+              'Guard the charts against an unexplained 30% session': 'chart_guard',
+              'Rebuild the probability model for this session': 'probability',
+              'MCDX block for the card (rebuilt from this panel)': 'mcdx',
+              'Screener tape for the filter tab': 'screener_tape',
+              'Build session filters from this runs panel and screener': 'session_filters',
+              'Decision for this session (breakout + near high + 3 votes)': 'decision',
+              'Measure the screener criteria on this sessions panel': 'criteria_measure',
+              'Rebuild criteria.json from this sessions measurement': 'criteria',
+              'Append this sessions signals to the history': 'signals_history',
+              'Entry, stop and target for every ticker': 'plan_levels',
+              'Archive this session from the same-run screener tape': 'session_archive',
+              'Final verdict for this session': 'verdict',
+          }
+          failed_steps = [name for name, sid in OUTCOMES.items()
+                          if os.environ.get('OUT_' + sid.upper()) in ('failure', 'cancelled')]
+          ok = not failed_steps
+          print('run status: failed steps: %s' % (', '.join(failed_steps) if failed_steps else 'none'))
           try:
               fresh = json.load(open('freshness.json', encoding='utf-8'))
           except Exception:
@@ -633,7 +700,35 @@ jobs:
           print(st)
           PY
         env:
-          REFRESH_OK: ${{ job.status == 'success' && '1' || '0' }}
+          OUT_UNIVERSE: ${{ steps.universe.outcome }}
+          OUT_HISTORY: ${{ steps.history.outcome }}
+          OUT_BUILD_PANEL: ${{ steps.build_panel.outcome }}
+          OUT_SESSION_TAPE: ${{ steps.session_tape.outcome }}
+          OUT_PUT_SESSION: ${{ steps.put_session.outcome }}
+          OUT_STAGE_PANEL: ${{ steps.stage_panel.outcome }}
+          OUT_RETAIN_PANEL: ${{ steps.retain_panel.outcome }}
+          OUT_BARS_GUARD: ${{ steps.bars_guard.outcome }}
+          OUT_COVERAGE: ${{ steps.coverage.outcome }}
+          OUT_PANEL_GUARD: ${{ steps.panel_guard.outcome }}
+          OUT_REFRESH_DATA: ${{ steps.refresh_data.outcome }}
+          OUT_MARKET_SUMMARY: ${{ steps.market_summary.outcome }}
+          OUT_FUNDAMENTALS: ${{ steps.fundamentals.outcome }}
+          OUT_FUNDAMENTALS_ARCHIVE: ${{ steps.fundamentals_archive.outcome }}
+          OUT_LEVELS: ${{ steps.levels.outcome }}
+          OUT_CHARTS: ${{ steps.charts.outcome }}
+          OUT_INDEX_SERIES: ${{ steps.index_series.outcome }}
+          OUT_CHART_GUARD: ${{ steps.chart_guard.outcome }}
+          OUT_PROBABILITY: ${{ steps.probability.outcome }}
+          OUT_MCDX: ${{ steps.mcdx.outcome }}
+          OUT_SCREENER_TAPE: ${{ steps.screener_tape.outcome }}
+          OUT_SESSION_FILTERS: ${{ steps.session_filters.outcome }}
+          OUT_DECISION: ${{ steps.decision.outcome }}
+          OUT_CRITERIA_MEASURE: ${{ steps.criteria_measure.outcome }}
+          OUT_CRITERIA: ${{ steps.criteria.outcome }}
+          OUT_SIGNALS_HISTORY: ${{ steps.signals_history.outcome }}
+          OUT_PLAN_LEVELS: ${{ steps.plan_levels.outcome }}
+          OUT_SESSION_ARCHIVE: ${{ steps.session_archive.outcome }}
+          OUT_VERDICT: ${{ steps.verdict.outcome }}
 
       - name: Commit
         if: always()
