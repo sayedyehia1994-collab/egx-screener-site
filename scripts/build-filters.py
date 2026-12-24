@@ -698,6 +698,78 @@ CATALOGUE = [
         "kind": "filter",
         "ex20": -0.025,
         "t20": -0.92
+    },
+    {
+        "id": "ema_stack",
+        "name_ar": "EMA12 فوق EMA26 والسعر فوقهما",
+        "grade": "ضعيف",
+        "ex5_raw": 0.017,
+        "ex5": 0.02,
+        "t5": 0.88,
+        "n5": 126526,
+        "kind": "filter",
+        "ex20": -0.13,
+        "t20": -4.38
+    },
+    {
+        "id": "ichimoku_above",
+        "name_ar": "السعر فوق سحابة Ichimoku",
+        "grade": "ضعيف",
+        "ex5_raw": 0.023,
+        "ex5": 0.02,
+        "t5": 1.14,
+        "n5": 125469,
+        "kind": "filter",
+        "ex20": -0.115,
+        "t20": -3.81
+    },
+    {
+        "id": "ichimoku_entered",
+        "name_ar": "دخول سحابة Ichimoku",
+        "grade": "مقبول",
+        "ex5_raw": 0.254,
+        "ex5": 0.25,
+        "t5": 3.3,
+        "n5": 8400,
+        "kind": "filter",
+        "ex20": 0.514,
+        "t20": 4.57
+    },
+    {
+        "id": "macd_gt_sig",
+        "name_ar": "MACD فوق إشارته",
+        "grade": "ضعيف",
+        "ex5_raw": 0.063,
+        "ex5": 0.06,
+        "t5": 3.87,
+        "n5": 165102,
+        "kind": "filter",
+        "ex20": 0.015,
+        "t20": 0.6
+    },
+    {
+        "id": "stoch_gt80",
+        "name_ar": "ستوكاستيك فوق 80",
+        "grade": "ضعيف جدًا",
+        "ex5_raw": -0.015,
+        "ex5": -0.01,
+        "t5": -0.57,
+        "n5": 68176,
+        "kind": "filter",
+        "ex20": -0.354,
+        "t20": -8.79
+    },
+    {
+        "id": "ult_gt70",
+        "name_ar": "Ultimate Oscillator فوق 70",
+        "grade": "ضعيف جدًا",
+        "ex5_raw": -0.012,
+        "ex5": -0.01,
+        "t5": -0.53,
+        "n5": 91328,
+        "kind": "filter",
+        "ex20": -0.294,
+        "t20": -8.51
     }
 ]
 
