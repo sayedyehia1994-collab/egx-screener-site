@@ -106,6 +106,7 @@ def rows_from_history(bars):
     previous close, which is what the exchange publishes; nothing here invents an auction open.
     """
     rows, no_range = [], []
+    print_dropped = []
     for b in bars:
         d = b.get('date')
         c = b.get('close')
@@ -126,7 +127,26 @@ def rows_from_history(bars):
             o = c
         rows.append([ts, float(o), float(h), float(l), float(c), int(b.get('volume') or 0)])
     rows.sort(key=lambda r: r[0])
-    return rows, no_range
+    # A print that jumps away from the session before it and comes straight back is a bad tick,
+    # not a session: the main source's splice rules cannot touch this series (they would treat a
+    # real corporate step as a fake split), so the only correction allowed here is to undo the
+    # print itself. A move that holds - a genuine re-rating or a capital event - has one side
+    # only, so it is left exactly as the source prints it.
+    for i in range(1, len(rows) - 1):
+        prev, cur, nxt = rows[i - 1][4], rows[i][4], rows[i + 1][4]
+        if prev <= 0 or cur <= 0 or nxt <= 0:
+            continue
+        up = cur / prev
+        back = nxt / cur
+        # a fall can only be -100%, so the test is on the ratio, not the percentage: a print that
+        # moves more than SPIKE either way and comes straight back is a bad tick
+        far_up = max(up, 1.0 / up) if up > 0 else 1e9
+        far_back = max(back, 1.0 / back) if back > 0 else 1e9
+        if far_up > SPIKE and far_back > SPIKE and (up - 1) * (back - 1) < 0:
+            rows[i][1] = rows[i][2] = rows[i][3] = rows[i][4] = prev
+            rows[i][5] = 0
+            print_dropped.append(time.strftime('%Y-%m-%d', time.gmtime(rows[i][0])))
+    return rows, no_range, print_dropped
 
 
 def load_history(path):
@@ -146,6 +166,10 @@ def load_history(path):
         if isinstance(rec, dict) and rec.get('bars'):
             keep[t] = rec['bars']
     return keep
+
+
+# a print that moves more than this many times either way and comes straight back is a bad tick
+SPIKE = 3.0
 
 
 def fetch_raw(ticker, cache_dir, retries=4, timeout=25):
@@ -403,6 +427,8 @@ def main(argv=None):
                     help='Mubasher history for the names the main source cannot serve')
     ap.add_argument('--range-missing-out', default='history-range-missing.json',
                     help='sessions carried with a close but no high/low, per name')
+    ap.add_argument('--prints-dropped-out', default='history-prints-dropped.json',
+                    help='sessions whose print was flattened to the previous close, per name')
     ap.add_argument('--max-lost-share', type=float, default=0.05,
                     help='stop the run when more than this share of the names that carried a series '
                          'last run come back empty (default 0.05 = five percent)')
@@ -412,6 +438,7 @@ def main(argv=None):
     data, failures, skipped, log = {}, [], [], []
     history = load_history(args.history)
     range_missing = {}
+    prints_dropped = {}
     from_history = []
 
     def work(ticker):
@@ -419,9 +446,11 @@ def main(argv=None):
             if ticker in history:
                 # carried exactly as the source prints it: its series is not adjusted the way
                 # the main source's is, so the split rules must not rewrite it
-                rows, no_range = rows_from_history(history[ticker])
+                rows, no_range, dropped = rows_from_history(history[ticker])
                 if no_range:
                     range_missing[ticker] = no_range
+                if dropped:
+                    prints_dropped[ticker] = dropped
                 from_history.append(ticker)
                 splits = []
             else:
@@ -457,6 +486,11 @@ def main(argv=None):
                        for t, d in sorted(range_missing.items())}, fh, indent=1)
         print('panel: %d names carry sessions with a close but no range -> %s'
               % (len(range_missing), args.range_missing_out))
+    if prints_dropped:
+        with open(args.prints_dropped_out, 'w', encoding='utf-8') as fh:
+            json.dump(prints_dropped, fh, indent=1)
+        print('panel: %d names had a bad print flattened to the previous close -> %s'
+              % (len(prints_dropped), args.prints_dropped_out))
 
     # A name the source serves can still come back 404 inside a full build. Yahoo answers 404
     # intermittently while six requests are in flight: GTWL returned 404 twice in a row inside a
