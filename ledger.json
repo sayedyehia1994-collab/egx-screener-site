@@ -494,7 +494,7 @@
   },
   {
    "session": "2026-12-24",
-   "baseline_session": null,
+   "baseline_session": "2026-12-23",
    "frozen_at": null,
    "freeze_dir": "cap-2026-12-24T0850",
    "frozen_source": "لقطة مجمّدة قبل الافتتاح من مجلد cap-2026-12-24T0850",
@@ -1230,7 +1230,7 @@
    "ZEOT"
   ]
  },
- "updated_at": "2026-12-24T19:18:56+02:00",
+ "updated_at": "2026-12-24T19:22:24+02:00",
  "carry_log": [
   {
    "session": "2026-12-24",
