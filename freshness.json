@@ -1,6 +1,6 @@
 {
  "expected": "2026-12-24",
- "checked_at": "2026-12-24T18:26:01Z",
+ "checked_at": "2026-12-24T18:54:33Z",
  "ok": true,
  "state": "ok",
  "calendar_expected": "2026-12-24",
@@ -58,8 +58,8 @@
    "marker": "session_date"
   },
   "chart_guard.json": {
-   "session": "2026-12-23",
-   "state": "behind",
+   "session": "2026-12-24",
+   "state": "fresh",
    "required": false,
    "marker": "charts_asof"
   },
