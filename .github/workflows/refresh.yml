@@ -224,6 +224,10 @@ jobs:
                         'stale_tickers': len(stale), 'stale_percent': stale_pct,
                         'future_tickers': len(future), 'threshold_percent': threshold_pct,
                         'stale_sample': sorted(stale)[:20], 'future_sample': sorted(future)[:20],
+                        # the whole list with each name's last bar, so a page can label the
+                        # row itself instead of only counting: a sample of 20 cannot say
+                        # which 21st name is behind.
+                        'stale_names': [{'t': t, 'd': latest[t]} for t in sorted(stale)],
                         'checked_at': datetime.now(timezone.utc).isoformat(timespec='seconds')}
               save(report)
               print('panel freshness: ' + json.dumps(report, ensure_ascii=False))
