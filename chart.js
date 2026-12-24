@@ -745,20 +745,20 @@ function showNoData(tk,why){
   if(rt&&!rt._wired){ rt._wired=1; rt.addEventListener('click',function(){ var q=el('q'); if(q){ q.focus(); try{q.select();}catch(e){} q.scrollIntoView({block:'center'}); } }); }
 }
 var MIN_DRAW_BARS=20;
-function showThinData(tk,n){
+function showThinData(tk,reason){
   var b=el('noData'); if(!b) return;
   var t=el('ndTitle'), w=el('ndWhy');
   if(t) t.textContent='بيانات '+tk+' مش كفاية للرسم';
-  if(w) w.textContent='السهم ده عنده '+(n||0)+' شمعة بس (أقل من '+MIN_DRAW_BARS+'). الشارت والمؤشرات مابيتحسبوش على بيانات أقل من كده.';
+  if(w) w.textContent=reason||'بيانات السهم مش كفاية للرسم.';
   b.hidden=false;
   var lg=el('leg'); if(lg) lg.style.visibility='hidden';
   var px=el('px'), cg=el('chg');
   if(px){ px.textContent='—'; px.className='p'; }
   if(cg){ cg.textContent='مش كفاية بيانات'; cg.className='c'; }
   try{ cx.clearRect(0,0,cv.width,cv.height); }catch(e){}
-  var rd=el('read'); if(rd) rd.innerHTML='<div class="rrow"><b>مش كفاية بيانات</b> · مفيش أرقام تتحسب على '+(n||0)+' شمعة.</div>';
+  var rd=el('read'); if(rd) rd.innerHTML='<div class="rrow"><b>مش كفاية بيانات</b> · مفيش أرقام تتكتب على البيانات دي.</div>';
   var pl=el('patList'); if(pl) pl.innerHTML='';
-  var pi=el('patInfo'); if(pi) pi.innerHTML='<b>مفيش نماذج</b> · الداتا أقل من '+MIN_DRAW_BARS+' شمعة.';
+  var pi=el('patInfo'); if(pi) pi.innerHTML='<b>مفيش نماذج</b> · مفيش بيانات تكفي.';
   var rt=el('ndRetry');
   if(rt&&!rt._wired){ rt._wired=1; rt.addEventListener('click',function(){ var q=el('q'); if(q){ q.focus(); try{q.select();}catch(e){} q.scrollIntoView({block:'center'}); } }); }
 }
@@ -1236,7 +1236,14 @@ function applyTF(tf){
 function buildSeries(tk,bars,more){
   var i;
   S.ticker=tk; S.bars=bars; S.more=!!more; S.loadingOld=false;
-  if(bars.length<MIN_DRAW_BARS){ showThinData(tk,bars.length); syncTfButtons(); return; }
+  var _dist={}, _vsum=0, _n=bars.length, _k;
+  for(_k=0;_k<_n;_k++){ _dist[bars[_k].c]=1; _vsum+=bars[_k].v||0; }
+  if(_n<MIN_DRAW_BARS){
+    showThinData(tk,'السهم ده عنده '+_n+' شمعة بس (أقل من '+MIN_DRAW_BARS+'). الشارت والمؤشرات مابيتحسبوش على بيانات أقل من كده.'); syncTfButtons(); return;
+  }
+  if(Object.keys(_dist).length<2 || _vsum<=0){
+    showThinData(tk,'السهم ده مافيهوش حركة سعر في البيانات: كل الإقفالات '+Object.keys(_dist)[0]+' على '+_n+' جلسة'+( _vsum<=0?' ومفيش فوليوم':'')+'. مفيش حاجة تترسم ولا أرقام تتحسب.'); syncTfButtons(); return;
+  }
   hideNoData();
   /* the legend names the timeframe actually drawn, whatever the switch was */
   try{ var _ls=el('legSym'); if(_ls) _ls.textContent=S.ticker+' · '+(({W:'1W','4H':'4H',M:'1M','1H':'1H','10M':'10M','5M':'5M'})[S.tf]||'1D')+' · EGX'; }catch(e){}
