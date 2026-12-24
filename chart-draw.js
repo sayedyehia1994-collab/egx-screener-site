@@ -63,7 +63,8 @@ bar.innerHTML=TOOLS.map(function(t){return btn(t.k,t.ar,t.ic);}).join('')+
  '<span class="dsep"></span>'+
  btn('undo','تراجع','M6 4 2.5 7.5 6 11M2.5 7.5h7A3.5 3.5 0 0 1 13 11v1.5')+
  btn('redo','إعادة','M10 4l3.5 3.5L10 11M13.5 7.5h-7A3.5 3.5 0 0 0 3 11v1.5')+
- btn('dw','بيانات','M2.5 3.5h11v9h-11zM2.5 6.5h11M6 6.5v6');
+ btn('dw','بيانات','M2.5 3.5h11v9h-11zM2.5 6.5h11M6 6.5v6')+
+ btn('sc','سكيل','M2.5 13.5 6 6.5l3.2 4 2.4-6 2.4 9');
 var tvbar=document.querySelector('.tvbar');
 var stat=document.createElement('div'); stat.className='dstat'; stat.id='dHint'; stat.textContent='مفيش أداة';
 var fibBox=document.createElement('div'); fibBox.className='dfib'; fibBox.id='dfib'; fibBox.hidden=true;
@@ -118,9 +119,11 @@ function redo(){
 /* ---------- geometry ---------- */
 function M(){ return S.map; }
 function xOf(i){ var m=M(); return m.x0+(i-m.start+0.5)*m.st; }
-function yOf(p){ var m=M(); return m.y1-(p-m.lo)/(m.hi-m.lo)*(m.y1-m.y0); }
+function nrm(p){ var m=M(); if(m.scale==='log') return Math.log(p); if(m.scale==='pct') return (p/m.base-1)*100; return p; }
+function unrm(v){ var m=M(); if(m.scale==='log') return Math.exp(v); if(m.scale==='pct') return m.base*(1+v/100); return v; }
+function yOf(p){ var m=M(); return m.y1-(nrm(p)-m.ylo)/((m.yhi-m.ylo)||1e-9)*(m.y1-m.y0); }
 function iAt(x){ var m=M(); return m.start+(x-m.x0)/m.st-0.5; }
-function pAt(y){ var m=M(); return m.lo+(m.y1-y)/(m.y1-m.y0)*(m.hi-m.lo); }
+function pAt(y){ var m=M(); return unrm(m.ylo+(m.y1-y)/(m.y1-m.y0)*(m.yhi-m.ylo)); }
 function idxOfDate(t){
  var B=S.bars||[], n=B.length, i, best=-1;
  if(!n) return 0;
@@ -403,6 +406,9 @@ function hint(t){
  hintEl.innerHTML=(t||'')+tail;
 }
 function syncBar(){
+ var scb=document.getElementById('db_sc');
+ if(scb){ var cm=(S.scale||'auto'); scb.querySelector('span').textContent=(cm==='auto'?'سكيل: تلقائي':(cm==='log'?'سكيل: لوغ':'سكيل: %'));
+  scb.className='db'+((cm!=='auto')?' on':''); }
  var bs=bar.querySelectorAll('.db'), i, b;
  for(i=0;i<bs.length;i++){
   b=bs[i]; var k=b.getAttribute('data-k');
@@ -530,6 +536,13 @@ bar.addEventListener('click',function(e){
   if(!list.length){ hint('مفيش رسومات على السهم ده'); return; }
   if(lockAll){ hint('الرسومات مقفولة'); return; }
   snap(); list=[]; sel=null; saveList(); paint(); hint('اتمسح كله — تقدر ترجع بـ«تراجع»'); return;
+ }
+ if(k==='sc'){
+  var order=['auto','log','pct'], cur2=(S.scale||'auto'), nx=order[(order.indexOf(cur2)+1)%3];
+  if(EG.setScale) EG.setScale(nx);
+  syncBar(); paint();
+  hint(nx==='auto'?'السكيل: تلقائي (سعري)':(nx==='log'?'السكيل: لوغاريتمي — بيوزن النسب مش الجنيهات':'السكيل: نسبة % — كل حاجة بتبدأ من أول شمعة ظاهرة'));
+  return;
  }
  if(k==='dw'){ dwOn=!dwOn; try{ localStorage.setItem('egxDw',dwOn?'1':'0'); }catch(e){} if(!dwOn) dwEl.hidden=true; syncBar(); hint(dwOn?'خانة البيانات شغالة — حرّك الماوس على الشموع':'خانة البيانات مقفولة'); return; }
  if(k==='undo'){ undo(); return; }

@@ -266,7 +266,7 @@ var PATS=[
 var cv=document.getElementById('cv'), cx=cv.getContext('2d');
 var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 var S={bars:null,up20:null,lo10:null,turtle:true,pats:true,insts:{},drawings:[],ctx:null,ticker:null,
-       view:null,more:false,loadingOld:false,asof:'',reqSeq:0,tf:'D',barsDaily:null,barsW:null,sel:null,fs:false,ind:{ma10:false,ma20:false,ma50:false,ma200:false,bb:false,macd:false,rsi:false,ema50100:false,loken:false,mcdx:false,mcdxMode:'r12'}};
+       view:null,more:false,loadingOld:false,asof:'',reqSeq:0,tf:'D',barsDaily:null,barsW:null,sel:null,fs:false,scale:'auto',ind:{ma10:false,ma20:false,ma50:false,ma200:false,bb:false,macd:false,rsi:false,ema50100:false,loken:false,mcdx:false,mcdxMode:'r12'}};
 function f1(v){ return (v==null||isNaN(v))?'—':Number(v).toFixed(1); }
 function f2(x){return (Math.round(x*100)/100).toFixed(2)}
 function defaultView(){
@@ -390,17 +390,24 @@ function drawChart(){
   for(i=start;i<start+count;i++){ if(B[i].h>hi) hi=B[i].h; if(B[i].l<lo) lo=B[i].l; }
   var pad=(hi-lo)*0.05; hi+=pad; lo-=pad;
   var st=(x1-x0)/count;
+  var sc=S.scale||'auto', base=(B[start]&&B[start].c>0)?B[start].c:1;
+  if(sc==='pct'&&!(base>0)) sc='auto';
+  if(sc==='log'&&!(lo>0)) sc='auto';
+  function nrm(p){ if(sc==='log') return Math.log(p); if(sc==='pct') return (p/base-1)*100; return p; }
+  function unrm(v){ if(sc==='log') return Math.exp(v); if(sc==='pct') return base*(1+v/100); return v; }
+  var ylo=nrm(lo), yhi=nrm(hi);
   function X(g){return x0+(g-start+0.5)*st}
-  function Y(p){return y1-(p-lo)/(hi-lo)*(y1-y0)}
-  S.map={x0:x0,x1:x1,y0:y0,y1:y1,vy0:vy0,vy1:vy1,st:st,start:start,count:count,lo:lo,hi:hi,W:W,H:H,baseH:baseH};
+  function Y(p){return y1-(nrm(p)-ylo)/((yhi-ylo)||1e-9)*(y1-y0)}
+  S.map={x0:x0,x1:x1,y0:y0,y1:y1,vy0:vy0,vy1:vy1,st:st,start:start,count:count,lo:lo,hi:hi,W:W,H:H,baseH:baseH,scale:sc,base:base,ylo:ylo,yhi:yhi};
   cx.fillStyle='#131722'; cx.fillRect(0,0,W,H);
   cx.font='10px system-ui,sans-serif';
   var lc=B[n-1].c, lcY=Y(lc);
   for(var k=0;k<=5;k++){
-    var p=lo+(hi-lo)*k/5, y=Math.round(Y(p))+0.5;
+    var tv=ylo+(yhi-ylo)*k/5, p=unrm(tv), y=Math.round(Y(p))+0.5;
     cx.strokeStyle='#1e222d'; cx.lineWidth=1;
     cx.beginPath(); cx.moveTo(x0,y); cx.lineTo(x1,y); cx.stroke();
-    if(Math.abs(y-lcY)>10){ cx.fillStyle='#787b86'; cx.textAlign='left'; cx.fillText(f2(p),x1+6,y+3.5); }
+    if(Math.abs(y-lcY)>10){ cx.fillStyle='#787b86'; cx.textAlign='left';
+      cx.fillText(sc==='pct'?('\u2066'+(tv>=0?'+':'')+tv.toFixed(1)+'%\u2069'):f2(p),x1+6,y+3.5); }
   }
   var placed=[],lastM=-1;
   function place(g,label){
@@ -1863,6 +1870,6 @@ window.addEventListener('resize',function(){
 window.addEventListener('error',function(ev){
   if(!S.bars) showError('حصل خطأ والصفحة واقفة',(ev&&ev.message)||'script error');
 });
-window.EGXDRAW={S:S,cv:cv,redraw:drawChart};
+window.EGXDRAW={S:S,cv:cv,redraw:drawChart,setScale:function(m){ S.scale=m; drawChart(); }};
 boot();
 })();
