@@ -456,7 +456,7 @@
  "older_bars_counted_not_listed": {
   "close outside its own range": 47594,
   "open more than 10% outside its own range": 1491,
-  "single-session move over 40% with no recorded action": 292,
+  "single-session move over 40% with no recorded action": 293,
   "low above high": 2
  },
  "recent_sessions_checked": 5

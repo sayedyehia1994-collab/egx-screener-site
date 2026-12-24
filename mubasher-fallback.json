@@ -1,6 +1,6 @@
 {
  "schema": "mubasher-fallback-v1",
- "generated_at": "2026-12-24T20:53:52Z",
+ "generated_at": "2026-12-24T22:00:58Z",
  "closed_session": "2026-12-24",
  "filled": {
   "ACAP": {
@@ -374,8 +374,8 @@
   },
   "VLMR": {
    "source": "mubasher:companyPrices/chartData",
-   "bars": 1938,
-   "first": "2019-01-02",
+   "bars": 6194,
+   "first": "2001-05-16",
    "last": "2026-12-24",
    "verified_by": "exchange-bulletin",
    "refused_bars": 0,

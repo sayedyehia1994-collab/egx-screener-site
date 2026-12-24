@@ -1,8 +1,8 @@
 {
- "last_attempt_at": "2026-12-24T20:59:38+00:00",
+ "last_attempt_at": "2026-12-24T22:06:52+00:00",
  "last_attempt_status": "success",
  "last_failure": null,
- "last_success_at": "2026-12-24T20:59:38+00:00",
+ "last_success_at": "2026-12-24T22:06:52+00:00",
  "session": "2026-12-24",
  "expected_session": "2026-12-24",
  "panel_freshness": {
@@ -122,18 +122,18 @@
     "d": "2026-12-23"
    }
   ],
-  "checked_at": "2026-12-24T20:54:25+00:00"
+  "checked_at": "2026-12-24T22:01:30+00:00"
  },
  "session_closed": true,
  "signals_asof": "2026-12-24",
- "workflow_run": "51664701010",
+ "workflow_run": "51674045906",
  "archive": {
   "state": "already_archived",
   "written_by_workflow": true,
-  "workflow_run": "51664701010",
+  "workflow_run": "51674045906",
   "session": "2026-12-24",
   "expected_session": "2026-12-24",
-  "screener_asof": "2026-12-24T22:11:31+02:00",
+  "screener_asof": "2026-12-25T00:04:59+02:00",
   "scan_session": "2026-12-24",
   "file": "2026-12-24.json",
   "original_workflow_run": "51635924315",
@@ -150,14 +150,12 @@
  },
  "freshness": {
   "expected": "2026-12-24",
-  "checked_at": "2026-12-24T20:59:58Z",
-  "ok": true,
-  "state": "ok",
   "calendar_expected": "2026-12-24",
-  "data_session": "2026-12-24",
   "red_after": "2026-12-27T14:30:00Z",
+  "state": "ok",
+  "checked_at": "2026-12-24T22:04:59Z",
+  "ok": true,
   "stale": [],
-  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-24",
@@ -206,8 +204,8 @@
   }
  },
  "screener": {
-  "asof": "2026-12-24T22:11:31+02:00",
-  "age_minutes": 48,
+  "asof": "2026-12-25T00:04:59+02:00",
+  "age_minutes": 1,
   "names": 299,
   "state": "fresh",
   "limit_minutes": 720

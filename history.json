@@ -2,7 +2,7 @@
  "schema": "egx-history-v1",
  "source": "mubasher",
  "source_note": "Mubasher Info companyPrices/chartData. Personal use with attribution; no commercial use without written permission.",
- "generated_at": "2026-12-24T20:50:23Z",
+ "generated_at": "2026-12-24T21:57:29Z",
  "window": {
   "from": "2024-12-24",
   "to": "2026-12-24"
@@ -2524,7 +2524,7 @@
    ],
    "refused": [],
    "gaps": [],
-   "first": "2019-01-22",
+   "first": "2001-05-20",
    "last": "2026-12-24"
   },
   "SIEG": {
@@ -30532,7 +30532,7 @@
    ],
    "refused": [],
    "gaps": [],
-   "first": "2019-01-02",
+   "first": "2006-11-22",
    "last": "2026-12-24"
   },
   "TRTO": {
@@ -35222,7 +35222,7 @@
    ],
    "refused": [],
    "gaps": [],
-   "first": "2019-01-02",
+   "first": "2006-02-14",
    "last": "2026-12-24"
   },
   "NCGC": {
