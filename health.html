@@ -42,13 +42,13 @@
 </div>
 <script>
 (function(){
-  var DATE_KEYS = ['asof','session','session_date','last_bar','grades_asof','data_session','expected_session'];
+  var DATE_KEYS = ['asof','session','session_date','last_bar','charts_asof','grades_asof','data_session','expected_session','updated_at'];
   var FILES = [
     {tab:'الخطط',            file:'plans.json',            dateKeys:DATE_KEYS},
     {tab:'القرار',           file:'decision-v2.json',      dateKeys:DATE_KEYS},
     {tab:'الشارت — الفهرس',  file:'chart-data-index.json', dateKeys:DATE_KEYS},
     {tab:'الشارت — شموع الأسهم', file:'chart-data/AALR.json', seriesOf:'chart-data-index.json'},
-    {tab:'الشارت — إضافي',   file:'chart-data-extra.json', dateKeys:DATE_KEYS},
+    {tab:'الشارت — إضافي',   file:'chart-data-extra.json', ref:true},
     {tab:'الفلاتر',          file:'filters-shortlist.json', dateKeys:DATE_KEYS},
     {tab:'الفلاتر — كامل',   file:'filters.json',          dateKeys:DATE_KEYS},
     {tab:'المستويات',        file:'levels.json',           dateKeys:DATE_KEYS},
@@ -64,8 +64,8 @@
     {tab:'الأرشيف',          file:'archive_index.json',    dateKeys:DATE_KEYS},
     {tab:'بيكس v2',          file:'data/picks-v2.json',    dateKeys:DATE_KEYS},
     {tab:'الحالة',           file:'status.json',           dateKeys:DATE_KEYS},
-    {tab:'الأسماء',          file:'names_ar.json'},
-    {tab:'اللوجوهات',        file:'logos_local.json'}
+    {tab:'الأسماء',          file:'names_ar.json', ref:true},
+    {tab:'اللوجوهات',        file:'logos_local.json', ref:true}
   ];
 
   function day(x){
@@ -112,7 +112,7 @@
           });
         }
         var p = pick(doc, f.dateKeys);
-        if (!p){ row.state = 'na'; row.note = 'مفيش حقل تاريخ'; return row; }
+        if (!p){ row.state = f.ref ? 'ref' : 'na'; row.note = f.ref ? 'ملف مرجعي — مالوش جلسة' : 'مفيش حقل تاريخ'; return row; }
         row.session = p.val; row.key = p.key;
         row.state = (session && row.session === session) ? 'ok' : 'bad';
         return row;
@@ -120,12 +120,14 @@
     })).then(function(rows){
       var bad = rows.filter(function(r){ return r.state === 'bad'; });
       var na  = rows.filter(function(r){ return r.state === 'na'; });
+      var refs = rows.filter(function(r){ return r.state === 'ref'; });
       var sum = document.getElementById('sum');
       if (!session){
         sum.className = 'sum'; sum.innerHTML = 'جلسة الصفحة مش معروفة — status.json مش مقروء';
       } else if (!bad.length && !na.length){
         sum.className = 'sum ok';
-        sum.innerHTML = 'كل التابات على جلسة ' + d2 + '<small>' + rows.length + ' ملف · مفيش حاجة واقفة</small>';
+        sum.innerHTML = 'كل التابات على جلسة ' + d2 + '<small>' + (rows.length - refs.length) + ' ملف بجلسة · مفيش حاجة واقفة'
+          + (refs.length ? ' · ' + refs.length + ' ملف مرجعي مالوش جلسة' : '') + '</small>';
       } else {
         sum.className = 'sum bad';
         var names = bad.map(function(r){ return r.tab + ' (' + (r.session ? r.session.slice(8,10)+'/'+r.session.slice(5,7) : 'مفيش') + ')'; });
@@ -136,6 +138,7 @@
         var sday = r.session ? (r.session.slice(8,10) + '/' + r.session.slice(5,7) + '/' + r.session.slice(0,4)) : '—';
         var st = r.state === 'ok' ? '<span class="st ok">✔ متسق</span>'
                : r.state === 'bad' ? '<span class="st bad">✘ واقف</span>'
+               : r.state === 'ref' ? '<span class="st na">مرجعي</span>'
                : '<span class="st na">— ' + esc(r.note || '') + '</span>';
         return '<tr><td class="tab">' + esc(r.tab) + '</td>'
              + '<td class="file">' + esc(r.file) + '</td>'
