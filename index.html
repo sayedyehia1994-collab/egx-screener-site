@@ -2086,7 +2086,7 @@ function patCardHTML(r){
      '<div><span>ex5</span><b>'+patNum(r.ex5,true)+'</b></div>'+
      '<div><span>t5</span><b>'+patNum(r.t5,false)+'</b></div>'+
      '<div><span>ex20</span><b>'+patNum(r.ex20,true)+'</b></div>'+
-     '<div><span>إصابة</span><b>'+(r.hit==null?'—':patNum(r.hit,false))+'</b></div>'+
+     '<div><span>إصابة</span><b>'+(r.hit==null?'—':('\u2066'+(Number(r.hit)*100).toFixed(1)+'%\u2069'))+'</b></div>'+
      '<div><span>حالات</span><b>'+(r.n==null?'—':Number(r.n).toLocaleString('en-US'))+'</b></div>'+
      '</div>';
   if(v.label==='مش مقاس'){
