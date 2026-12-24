@@ -4,10 +4,10 @@
  "note": "every name in the universe, whether we can compute from it, and why not when we cannot; a name that traded and has no history is a gap we own, a name that did not trade is correctly absent",
  "counts": {
   "universe": 290,
-  "computable": 251,
+  "computable": 248,
   "thin": 0,
-  "no_bars": 39,
-  "no_bars_traded": 6,
+  "no_bars": 42,
+  "no_bars_traded": 9,
   "no_bars_suspended": 33
  },
  "names": {
@@ -23,7 +23,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 12386931,
+   "volume": 13477585,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -191,7 +191,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 6616541,
+   "volume": 7141462,
    "reason": "the source series is shorter than 60 bars",
    "source_code": "SHORT_SERIES"
   },
@@ -216,6 +216,14 @@
    "bars": 0,
    "traded": false,
    "volume": 0,
+   "reason": "the source has no series for this ticker",
+   "source_code": "NO_SERIES"
+  },
+  "NCGC": {
+   "state": "no_bars",
+   "bars": 0,
+   "traded": true,
+   "volume": 275,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -299,6 +307,14 @@
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
+  "SNFI": {
+   "state": "no_bars",
+   "bars": 0,
+   "traded": true,
+   "volume": 125,
+   "reason": "the source has no series for this ticker",
+   "source_code": "NO_SERIES"
+  },
   "SPHT": {
    "state": "no_bars",
    "bars": 0,
@@ -312,6 +328,14 @@
    "bars": 0,
    "traded": false,
    "volume": 0,
+   "reason": "the source has no series for this ticker",
+   "source_code": "NO_SERIES"
+  },
+  "WATP": {
+   "state": "no_bars",
+   "bars": 0,
+   "traded": true,
+   "volume": 241,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },

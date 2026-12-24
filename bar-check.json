@@ -1,6 +1,6 @@
 {
  "asof": "2026-12-23",
- "tickers": 251,
+ "tickers": 248,
  "rules": {
   "low_above_high": "any",
   "close_outside_range_pct": 0.5,
@@ -444,18 +444,6 @@
    "prev_close": 100.0
   },
   {
-   "t": "SNFI",
-   "d": "2026-12-21",
-   "why": "open more than 10% outside its own range",
-   "fatal": false,
-   "o": 9.5,
-   "h": 8.63,
-   "l": 8.6,
-   "c": 8.63,
-   "v": 120.0,
-   "prev_close": 9.5
-  },
-  {
    "t": "TRTO",
    "d": "2026-12-20",
    "why": "close outside its own range",
@@ -478,18 +466,6 @@
    "c": 0.06,
    "v": 53312.0,
    "prev_close": 0.06
-  },
-  {
-   "t": "WATP",
-   "d": "2026-12-14",
-   "why": "open more than 10% outside its own range",
-   "fatal": false,
-   "o": 50.99,
-   "h": 45.0,
-   "l": 30.1,
-   "c": 40.0,
-   "v": 1165.0,
-   "prev_close": 50.99
   }
  ],
  "weak": {
@@ -565,9 +541,9 @@
   }
  },
  "older_bars_counted_not_listed": {
-  "close outside its own range": 47594,
-  "open more than 10% outside its own range": 1517,
-  "single-session move over 40% with no recorded action": 301,
+  "close outside its own range": 46976,
+  "open more than 10% outside its own range": 1456,
+  "single-session move over 40% with no recorded action": 284,
   "low above high": 2
  },
  "recent_sessions_checked": 5

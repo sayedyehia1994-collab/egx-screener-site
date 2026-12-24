@@ -408,6 +408,10 @@
    "code": "NO_SERIES",
    "detail": "NBCC has no Yahoo series (404 on 2 attempts)"
   },
+  "NCGC": {
+   "code": "NO_SERIES",
+   "detail": "NCGC has no Yahoo series (404 on 2 attempts)"
+  },
   "NFCI": {
    "code": "NO_SERIES",
    "detail": "NFCI has no Yahoo series (404 on 2 attempts)"
@@ -440,9 +444,17 @@
    "code": "NO_SERIES",
    "detail": "SINA has no Yahoo series (404 on 2 attempts)"
   },
+  "SNFI": {
+   "code": "NO_SERIES",
+   "detail": "SNFI has no Yahoo series (404 on 2 attempts)"
+  },
   "SPRK": {
    "code": "NO_SERIES",
    "detail": "SPRK has no Yahoo series (404 on 2 attempts)"
+  },
+  "WATP": {
+   "code": "NO_SERIES",
+   "detail": "WATP has no Yahoo series (404 on 2 attempts)"
   },
   "YAYT": {
    "code": "NO_SERIES",

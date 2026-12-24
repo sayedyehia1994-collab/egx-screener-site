@@ -1,6 +1,6 @@
 {
  "schema": "mubasher-fallback-v1",
- "generated_at": "2026-12-24T12:41:22Z",
+ "generated_at": "2026-12-24T13:00:59Z",
  "closed_session": "2026-12-23",
  "filled": {
   "ACAP": {
@@ -165,6 +165,15 @@
    "refused_bars": 0,
    "open_basis": "previous_close"
   },
+  "GTWL": {
+   "source": "mubasher:companyPrices/chartData",
+   "bars": 896,
+   "first": "2019-02-05",
+   "last": "2026-12-23",
+   "verified_by": "exchange-bulletin",
+   "refused_bars": 0,
+   "open_basis": "previous_close"
+  },
   "HBCO": {
    "source": "mubasher:companyPrices/chartData",
    "bars": 477,
@@ -228,15 +237,6 @@
    "refused_bars": 0,
    "open_basis": "previous_close"
   },
-  "NCGC": {
-   "source": "mubasher:companyPrices/chartData",
-   "bars": 280,
-   "first": "2022-05-23",
-   "last": "2026-12-23",
-   "verified_by": "internal",
-   "refused_bars": 0,
-   "open_basis": "previous_close"
-  },
   "PACH": {
    "source": "mubasher:companyPrices/chartData",
    "bars": 1285,
@@ -268,15 +268,6 @@
    "source": "mubasher:companyPrices/chartData",
    "bars": 337,
    "first": "2019-01-03",
-   "last": "2026-12-23",
-   "verified_by": "internal",
-   "refused_bars": 0,
-   "open_basis": "previous_close"
-  },
-  "SNFI": {
-   "source": "mubasher:companyPrices/chartData",
-   "bars": 642,
-   "first": "2019-01-02",
    "last": "2026-12-23",
    "verified_by": "internal",
    "refused_bars": 0,
@@ -407,15 +398,23 @@
    "verified_by": "exchange-bulletin",
    "refused_bars": 0,
    "open_basis": "previous_close"
+  }
+ },
+ "refused_spike": {
+  "NCGC": {
+   "date": "2026-01-05",
+   "move_pct": -92.9,
+   "reverse_pct": 1308.5
+  },
+  "SNFI": {
+   "date": "2026-01-05",
+   "move_pct": 1150.0,
+   "reverse_pct": -91.6
   },
   "WATP": {
-   "source": "mubasher:companyPrices/chartData",
-   "bars": 521,
-   "first": "2019-01-02",
-   "last": "2026-12-23",
-   "verified_by": "internal",
-   "refused_bars": 0,
-   "open_basis": "previous_close"
+   "date": "2026-01-05",
+   "move_pct": -99.7,
+   "reverse_pct": 36254.5
   }
  },
  "still_empty": [

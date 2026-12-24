@@ -1,5 +1,5 @@
 {
- "last_attempt_at": "2026-12-24T12:42:00+00:00",
+ "last_attempt_at": "2026-12-24T13:05:46+00:00",
  "last_attempt_status": "failed",
  "last_success_at": "2026-12-24T12:42:22Z",
  "session": "2026-12-23",
@@ -7,9 +7,9 @@
  "panel_freshness": {
   "state": "pass",
   "expected_session": "2026-12-23",
-  "panel_tickers": 251,
+  "panel_tickers": 248,
   "stale_tickers": 5,
-  "stale_percent": 1.99,
+  "stale_percent": 2.02,
   "future_tickers": 0,
   "threshold_percent": 10.0,
   "stale_sample": [
@@ -20,11 +20,11 @@
    "TOUR"
   ],
   "future_sample": [],
-  "checked_at": "2026-12-24T12:41:58+00:00"
+  "checked_at": "2026-12-24T13:01:40+00:00"
  },
  "session_closed": true,
  "signals_asof": "2026-12-23",
- "workflow_run": "51586524542",
+ "workflow_run": "51589606928",
  "archive": {
   "state": "not_attempted",
   "reason": "archive step did not produce a result"
@@ -32,19 +32,20 @@
  "index_series_source": {
   "provider": "Mubasher",
   "symbol": "EGX30",
-  "state": "not_reported",
-  "reason": "index_source_status_missing"
+  "state": "already_current",
+  "session_requested": "2026-12-23",
+  "provider_session": "2026-12-24",
+  "added": 0,
+  "attempts": 1
  },
  "freshness": {
   "expected": "2026-12-23",
-  "checked_at": "2026-12-24T12:42:22Z",
-  "ok": true,
-  "state": "ok",
   "calendar_expected": "2026-12-23",
-  "data_session": "2026-12-23",
   "red_after": "2026-12-24T14:30:00Z",
+  "state": "ok",
+  "checked_at": "2026-12-24T13:05:45Z",
+  "ok": true,
   "stale": [],
-  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-23",
@@ -93,13 +94,11 @@
   }
  },
  "screener": {
-  "asof": "2026-12-24T12:34:18+02:00",
-  "age_minutes": 127,
+  "asof": "2026-12-24T15:05:45+02:00",
+  "age_minutes": 0,
   "names": 299,
-  "state": "stale",
+  "state": "fresh",
   "limit_minutes": 45
  },
- "warnings": [
-  "screener tape is 127 minutes old (limit 45)"
- ]
+ "warnings": []
 }

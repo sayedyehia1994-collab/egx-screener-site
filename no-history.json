@@ -107,6 +107,10 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
+  "NCGC": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
   "NDRL": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
@@ -147,11 +151,19 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
+  "SNFI": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
   "SPHT": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
   "SPRK": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "WATP": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
