@@ -2100,7 +2100,7 @@ function patCardHTML(r){
   var fam=r.family||'';
   var h='<article class="pcard">'+
     '<div class="ph"><b>'+esc(ar||patEn(r))+'</b>'+
-      '<i>'+esc(patEn(r))+'</i>'+
+      (ar?'<i>'+esc(patEn(r))+'</i>':'')+
       '<span class="pside '+(side==='شراء'?'buy':(side==='بيع'?'sell':'neu'))+'">'+esc(side||'حيرة')+'</span></div>'+
     '<div class="pchips"><span class="vchip '+v.cls+'">'+v.label+'</span>'+
       '<span class="dchip '+(r.conf==='حاسم'?'dc-hard':'dc-soft')+'">'+(r.conf||'—')+'</span>'+
