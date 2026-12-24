@@ -4389,13 +4389,16 @@ function renderListNow(){
     if(STATE.universe!=='ALL') rows=rows.filter(inUniverse);
     rows.sort(cmpProb);
     poolN=rows.length;
-    if(STATE.armed.length===0){                          // nothing armed: ranked watchlist
-      var pool;
-      if(STATE.view==='all'){ pool=STATE.uni.slice(); }
-      else {
-        pool=STATE.uni.filter(function(r){return STATE.s1.indexOf(r)>=0;});
-        if(!pool.length) pool=STATE.uni.slice();
-      }
+    if(STATE.view==='all'){                              // the «كل الأسهم» tab: the whole universe
+      rows=STATE.uni.slice();
+      if(STATE.universe!=='ALL') rows=rows.filter(inUniverse);
+      rows.sort(cmpProb);
+      poolN=rows.length;
+      poolAll=rows.slice();
+    }
+    else if(STATE.armed.length===0){                     // nothing armed: ranked watchlist
+      var pool=STATE.uni.filter(function(r){return STATE.s1.indexOf(r)>=0;});
+      if(!pool.length) pool=STATE.uni.slice();
       rows=pool;
       if(STATE.universe!=='ALL') rows=rows.filter(inUniverse);
       rows.sort(cmpProb);
