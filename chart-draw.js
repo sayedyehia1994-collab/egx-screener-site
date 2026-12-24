@@ -24,6 +24,11 @@ st.textContent=
 '.dfib[hidden]{display:none}'+
 '.dfib::-webkit-scrollbar{display:none}'+
 '.dfib .dlab{flex:0 0 auto;color:#787b86}'+
+'.dw{position:absolute;left:8px;bottom:8px;z-index:3;background:rgba(19,23,34,.92);border:1px solid #2a2e39;border-radius:8px;padding:6px 8px;font-size:10.5px;line-height:1.55;color:#b2b5be;direction:rtl;pointer-events:none;max-width:calc(100% - 16px)}'+
+'.dw[hidden]{display:none}'+
+'.dw b{color:#d1d4dc;font-weight:700}'+
+'.dw .n{direction:ltr;unicode-bidi:isolate;color:#e8eaed}'+
+'.dw .up{color:#26a69a}.dw .dn{color:#ef5350}'+
 '.dfib input{flex:0 0 auto;font-family:inherit;font-size:11px;background:#131722;color:#d1d4dc;border:1px solid #2a2e39;border-radius:5px;padding:3px 6px;width:180px;direction:ltr;text-align:left}'+
 '.cwrap .leg{z-index:2}';
 document.head.appendChild(st);
@@ -57,7 +62,8 @@ bar.innerHTML=TOOLS.map(function(t){return btn(t.k,t.ar,t.ic);}).join('')+
  btn('clear','مسح الكل','M2.5 2.5l11 11M13.5 2.5l-11 11','warn')+
  '<span class="dsep"></span>'+
  btn('undo','تراجع','M6 4 2.5 7.5 6 11M2.5 7.5h7A3.5 3.5 0 0 1 13 11v1.5')+
- btn('redo','إعادة','M10 4l3.5 3.5L10 11M13.5 7.5h-7A3.5 3.5 0 0 0 3 11v1.5');
+ btn('redo','إعادة','M10 4l3.5 3.5L10 11M13.5 7.5h-7A3.5 3.5 0 0 0 3 11v1.5')+
+ btn('dw','بيانات','M2.5 3.5h11v9h-11zM2.5 6.5h11M6 6.5v6');
 var tvbar=document.querySelector('.tvbar');
 var stat=document.createElement('div'); stat.className='dstat'; stat.id='dHint'; stat.textContent='مفيش أداة';
 var fibBox=document.createElement('div'); fibBox.className='dfib'; fibBox.id='dfib'; fibBox.hidden=true;
@@ -270,6 +276,31 @@ document.getElementById('dfibReset').addEventListener('click',function(){
  var d=curFib(); if(!d) return;
  snap(); d.lv={r:FIB_R.slice(),e:FIB_E.slice()}; saveList(); paint(); hint('رجعت أرقام صفحة الفيب');
 });
+var dwOn=false;
+try{ dwOn=(localStorage.getItem('egxDw')==='1'); }catch(e){}
+var dwEl=document.createElement('div'); dwEl.className='dw'; dwEl.id='dw'; dwEl.hidden=true; wrap.appendChild(dwEl);
+function f2d(x){ return (x==null||!isFinite(x))?'—':(Math.round(x*100)/100).toFixed(2); }
+function fVol(x){ if(!x) return '0'; if(x>=1e6) return (x/1e6).toFixed(2)+'M'; if(x>=1e3) return (x/1e3).toFixed(1)+'K'; return String(x); }
+function dwShow(q){
+ if(!dwOn||!S.bars||!S.bars.length||armed!=='cursor'){ dwEl.hidden=true; return; }
+ var i=Math.round(iAt(q.x)); i=Math.max(0,Math.min(S.bars.length-1,i));
+ var B=S.bars, b=B[i], pv=(i>0?B[i-1].c:b.o), ch=pv?((b.c/pv-1)*100):0;
+ var up=ch>=0, rows=[], k;
+ rows.push('<b>'+b.d+'</b>');
+ rows.push('ف <span class="n">'+f2d(b.o)+'</span> · ع <span class="n">'+f2d(b.h)+'</span> · ن <span class="n">'+f2d(b.l)+'</span> · ق <span class="n">'+f2d(b.c)+'</span>');
+ rows.push('<span class="'+(up?'up':'dn')+'">'+(up?'+':'')+ch.toFixed(2)+'%</span> · حجم <span class="n">'+fVol(b.v)+'</span>');
+ if(S.ind.rsi&&S.iRsi&&S.iRsi[i]!=null) rows.push('RSI14 <span class="n">'+f2d(S.iRsi[i])+'</span>');
+ if(S.ind.ema50100&&S.iEma50&&S.iEma50[i]!=null) rows.push('EMA50 <span class="n">'+f2d(S.iEma50[i])+'</span> · EMA100 <span class="n">'+f2d(S.iEma100[i])+'</span>');
+ if(S.ind.ma10&&S.iMa10&&S.iMa10[i]!=null) rows.push('MA10 <span class="n">'+f2d(S.iMa10[i])+'</span>');
+ if(S.ind.ma20&&S.iMa20&&S.iMa20[i]!=null) rows.push('MA20 <span class="n">'+f2d(S.iMa20[i])+'</span>');
+ if(S.ind.ma50&&S.iMa50&&S.iMa50[i]!=null) rows.push('MA50 <span class="n">'+f2d(S.iMa50[i])+'</span>');
+ if(S.ind.ma200&&S.iMa200&&S.iMa200[i]!=null) rows.push('MA200 <span class="n">'+f2d(S.iMa200[i])+'</span>');
+ if(S.ind.macd&&S.iMacd&&S.iMacd[i]!=null) rows.push('MACD <span class="n">'+f2d(S.iMacd[i])+'</span> / <span class="n">'+f2d(S.iSig[i])+'</span>');
+ if(S.ind.loken&&S.lok&&S.lok.hbma&&S.lok.hbma[i]!=null) rows.push('LOKEN <span class="n">'+f2d(S.lok.bank[i])+'</span> · hot <span class="n">'+f2d(S.lok.hot[i])+'</span> · hbma <span class="n">'+f2d(S.lok.hbma[i])+'</span>');
+ rows.push('<span style="color:#787b86">شمعة '+(i+1)+' من '+B.length+'</span>');
+ dwEl.innerHTML=rows.join('<br>');
+ dwEl.hidden=false;
+}
 function drawMeas(){
  if(!meas||meas.pts.length<2) return;
  var m=M(); if(!m) return;
@@ -376,14 +407,14 @@ function syncBar(){
  for(i=0;i<bs.length;i++){
   b=bs[i]; var k=b.getAttribute('data-k');
   var on=(k===armed&&(k==='cursor'||TOOLS.some(function(t){return t.k===k;})))?true:
-         (k==='mag'&&mag)||(k==='lock'&&lockAll)||(k==='hide'&&hidden);
+         (k==='mag'&&mag)||(k==='lock'&&lockAll)||(k==='hide'&&hidden)||(k==='dw'&&dwOn);
   if(k==='cursor') on=(armed==='cursor');
   b.className='db'+((k==='mag'||k==='lock'||k==='hide'||k==='del'||k==='clear')?' warn':'')+(on?' on':'');
   if(on) b.setAttribute('aria-pressed','true'); else b.removeAttribute('aria-pressed');
  }
 }
 function setArmed(k){
- armed=k; pending=[]; preview=null;
+ armed=k; pending=[]; preview=null; if(k!=='cursor') dwEl.hidden=true;
  if(k!=='cursor') sel=null;
  syncBar();
  if(k==='cursor') hint('مؤشر — اسحب بيتحرك الشارت');
@@ -458,6 +489,7 @@ cv.addEventListener('pointermove',function(e){
  if(drag){ e.stopPropagation(); moveDrag(q); return; }
  if(armed!=='cursor'){ e.stopPropagation(); preview=q; paint(); return; }
  if(tapQ&&(Math.abs(q.x-tapQ.x)>6||Math.abs(q.y-tapQ.y)>6)) tapQ.moved=true;
+ dwShow(q);
 },true);
 cv.addEventListener('pointerup',function(e){
  if(drag){ e.stopPropagation(); endDrag(); return; }
@@ -470,6 +502,7 @@ cv.addEventListener('pointerup',function(e){
  }
  tapQ=null;
 },true);
+cv.addEventListener('pointerleave',function(){ dwEl.hidden=true; },true);
 cv.addEventListener('pointercancel',function(){ endDrag(); tapQ=null; },true);
 document.addEventListener('keydown',function(e){
  if(e.key==='Escape'){ setArmed('cursor'); sel=null; meas=null; paint(); }
@@ -498,6 +531,7 @@ bar.addEventListener('click',function(e){
   if(lockAll){ hint('الرسومات مقفولة'); return; }
   snap(); list=[]; sel=null; saveList(); paint(); hint('اتمسح كله — تقدر ترجع بـ«تراجع»'); return;
  }
+ if(k==='dw'){ dwOn=!dwOn; try{ localStorage.setItem('egxDw',dwOn?'1':'0'); }catch(e){} if(!dwOn) dwEl.hidden=true; syncBar(); hint(dwOn?'خانة البيانات شغالة — حرّك الماوس على الشموع':'خانة البيانات مقفولة'); return; }
  if(k==='undo'){ undo(); return; }
  if(k==='redo'){ redo(); return; }
  setArmed(k);
