@@ -488,6 +488,18 @@ jobs:
       - name: Archive this session from the same-run screener tape
         run: python3 scripts/build-session-archive.py --root . --run-id "$GITHUB_RUN_ID" --result /tmp/archive-result.json
 
+      # الرأي النهائي — the five-gate screen that sits above «قرار اليوم». The panel is the
+      # same one every other measurement used; the rules are the repo's own, untouched.
+      # It runs after the archive step because that step is what writes <session>.json,
+      # which carries the names and logos the screen prints.
+      - name: Final verdict for this session
+        run: |
+          python3 scripts/final-verdict.py --panel /tmp/panel.csv.gz \
+            --session "$(cat /tmp/session.txt)" --names-json "$(cat /tmp/session.txt).json" \
+            --out final-verdict.json
+          python3 scripts/build-verdict-page.py --verdict final-verdict.json \
+            --out final-verdict-fragment.html --fragment
+
       - name: Write the run status
         if: always()
         run: |
