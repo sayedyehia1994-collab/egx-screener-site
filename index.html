@@ -1157,7 +1157,7 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
 </style>
 <div class="fs-h"><b>الفلاتر اختارت</b><span id="fsAsOf"></span></div>
 <div id="fsBody"><div style="font-size:12px;color:#5b6472;padding:6px 2px">بنجيب الاختيار…</div></div>
-<div class="blkSrc">المرحلة 2 — اختراق قناة 55 + جفاف فوليوم (مقاس على 19 سنة)</div>
+<div class="blkSrc">المرحلة 1 — التركيبة الكاملة: قناة 55 + جفاف فوليوم + جوه 5٪ من أعلى 52 أسبوع</div>
 </section></div>
 
 <div class="view" id="v-mo"></div>
@@ -1167,7 +1167,7 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
 <div class="sechead" id="indSec"><b>المؤشرات</b><span>أرقام باك تست لكل مؤشر، واختيار آخر جلسة</span></div>
 <div class="secnav" id="secnav"><button type="button" class="secbtn" id="indBtn" aria-expanded="false"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>افتح الكروت</span></button></div>
 <div id="fpInd"></div>
-<div class="blkSrc">المرحلة 1 — 12 شرط قوة، قطع 10 من 12</div>
+<div class="blkSrc">تشيك ليست — 12 شرط قوة، قطع 10 من 12 (مش بوّابة للقرار)</div>
 <div class="indbox" id="indBox"></div>
 <div class="cons" id="indCons"></div>
 <div class="catbar"><input id="catQ" type="search" placeholder="فلتر بالاسم أو النوع أو المؤلف" autocomplete="off"><select id="catSort"><option value="strong">الأقوى أولاً</option><option value="cat">بالنوع</option></select><span class="catn" id="catN"></span></div>
@@ -2837,9 +2837,8 @@ function renderUnderManagement(j){
   function paint(filSet, filN, brk, brkN){ brkSet=brk||null;
     function miss(c){
       var n=c.n||0;
-      /* الترتيب الرسمي: الفلاتر ← الاختراق ← المؤشرات. أول مرحلة مش واقف فيها هي اللي بتتكتب */
-      if(filSet && !filSet[c.t]) return 'ناقصه شروط الفلاتر';
-      if(brkSet && !brkSet[c.t]) return 'ناقصه اختراق بجفاف الفوليوم';
+      /* الترتيب الرسمي: التركيبة الكاملة ← المؤشرات. أول مرحلة مش واقف فيها هي اللي بتتكتب */
+      if(brkSet && !brkSet[c.t]) return 'ناقصه التركيبة الكاملة (قناة 55 + جفاف فوليوم)';
       if(n<need){ var k=need-n; return 'ناقصه '+(k===1?'صوت':k+' أصوات'); }
       return 'مستني إشارة';
     }
@@ -2860,7 +2859,7 @@ function renderUnderManagement(j){
         '<button type="button" class="umMore" id="umMore">و'+rest.length+' سهم بصوت واحد</button>';
     }
     h+='<div class="umF">قاعدة القرار: '+esc(ruleTxt)+'</div>';
-    h+='<div class="blkSrc">المرحلة 3 — مرشحين بالمؤشرات، مش قرار</div>';
+    h+='<div class="blkSrc">المرحلة 2 — مرشحين بالمؤشرات، مش قرار</div>';
     box.innerHTML=h; box.hidden=false;
     var b=document.getElementById('umMore');
     if(b) b.addEventListener('click',function(){ var r=document.getElementById('umRest'); if(r){ r.hidden=false; b.style.display='none'; } });
@@ -2883,30 +2882,24 @@ function renderUnderManagement(j){
 function renderDecision(){
   var box=document.getElementById('decCard'); if(!box) return;
   function jget(u){ return fetch(u,{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); }
-  var pFp=(window.FILTER_PICKS&&window.FILTER_PICKS.load)
-    ? window.FILTER_PICKS.load().then(function(D){ try{ return window.FILTER_PICKS.compute(D); }catch(e){ return null; } }).catch(function(){ return null; })
-    : Promise.resolve(null);
-  Promise.all([jget('decision.json'), jget('filters-shortlist.json'), pFp]).then(function(a){
-    var j=a[0], fsj=a[1], C=a[2];
+  Promise.all([jget('decision.json'), jget('filters-shortlist.json')]).then(function(a){
+    var j=a[0], fsj=a[1];
     if(!j){ box.hidden=true; return; }
     var asof=esc(String(j.asof||'').slice(0,10));
-    /* المرحلة 1 — الفلاتر: 12 شرط، قطع 10 من 12 */
+    /* المرحلة 1 — التركيبة الكاملة: قناة 55 + جفاف فوليوم + جوه 5% من أعلى 52 أسبوع */
     var s1={}, n1=0;
-    if(C&&C.list){ C.list.forEach(function(x){ s1[x.t]=1; }); n1=C.list.length; }
-    /* المرحلة 2 — الاختراق بجفاف الفوليوم */
-    var s2={}, n2=0;
-    if(fsj){ [fsj.section1,fsj.section2].forEach(function(sec){ ((sec&&sec.stocks)||[]).forEach(function(x){ var t=x&&x.ticker; if(t&&!s2[t]){ s2[t]=1; n2++; } }); }); }
-    /* المرحلة 3 — المؤشرات: صوتين على الأقل */
+    if(fsj){ [fsj.section1,fsj.section2].forEach(function(sec){ ((sec&&sec.stocks)||[]).forEach(function(x){ var t=x&&x.ticker; if(t&&!s1[t]){ s1[t]=1; n1++; } }); }); }
+    /* المرحلة 2 — المؤشرات: صوتين على الأقل */
     var votes={}, nm={}, inds={};
     (j.candidates||[]).forEach(function(c){ votes[c.t]=c.n||0; nm[c.t]=c.nm||''; inds[c.t]=c.inds||[]; });
     if(j.decision){ votes[j.decision.t]=j.decision.n||0; nm[j.decision.t]=j.decision.nm||''; inds[j.decision.t]=j.decision.inds||[]; }
-    var n3=Object.keys(votes).filter(function(t){ return votes[t]>=2; }).length;
-    var qual=Object.keys(votes).filter(function(t){ return s1[t]&&s2[t]&&votes[t]>=2; });
+    var n2=Object.keys(votes).filter(function(t){ return votes[t]>=2; }).length;
+    var qual=Object.keys(votes).filter(function(t){ return s1[t]&&votes[t]>=2; });
     qual.sort(function(x,y){ return votes[y]-votes[x]; });
-    var chain='المرحلة 1 الفلاتر: '+n1+' سهم · المرحلة 2 الاختراق: '+n2+' سهم · المرحلة 3 المؤشرات: '+n3+' سهم · عدّوا التلاتة: '+qual.length;
+    var chain='المرحلة 1 التركيبة الكاملة: '+n1+' سهم · المرحلة 2 المؤشرات: '+n2+' سهم · عدّوا الاتنين: '+qual.length;
     var h='<div class="decH"><b>قرار اليوم</b><span class="decAsof">جلسة '+asof+'</span></div>';
     if(!qual.length){
-      h+='<div class="decEmpty"><b>مفيش قرار النهاردة</b> — مفيش سهم عدّى التلات مراحل. مش بنعرض مرشح كأنه قرار.</div>'+
+      h+='<div class="decEmpty"><b>مفيش قرار النهاردة</b> — مفيش سهم عدّى المرحلتين. مش بنعرض مرشح كأنه قرار.</div>'+
          '<div class="decChain">'+chain+'</div>';
       box.innerHTML=h; box.hidden=false;
       try{ renderUnderManagement(j); }catch(e){}
@@ -2922,7 +2915,7 @@ function renderDecision(){
       var gapTxt=(gap==null)?'':(gap>0?('بعيد '+gap.toFixed(1)+'٪ فوق السعر'):(gap<0?('السعر فوق الدخول '+Math.abs(gap).toFixed(1)+'٪'):'عند السعر'));
       return '<div class="decOne">'+
         '<div class="decT"><span class="decSym">'+esc(t)+'</span><span class="decNm">'+esc(nm[t]||'')+'</span></div>'+
-        '<div class="decMarks"><span class="mk">الفلاتر ✓</span><span class="mk">الاختراق ✓</span><span class="mk">المؤشرات ✓ ('+n+')</span></div>'+
+        '<div class="decMarks"><span class="mk">الاختراق ✓</span><span class="mk">المؤشرات ✓ ('+n+')</span></div>'+
         '<div class="decG">'+
           '<div class="decC"><span>الدخول</span><b>'+num(p.entry)+'</b></div>'+
           '<div class="decC"><span>الوقف</span><b class="dn">'+num(p.stop)+'</b></div>'+
