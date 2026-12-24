@@ -2001,6 +2001,21 @@ function cardHTML(r){
     sigGrid(r)+
   '</div>';
 }
+/* A verdict per card, from the card's own figures only: the excess return after 5 and 20
+   sessions and the t of that measurement, all of which the card already carries. The order of
+   the rules is the order of the judgement: the first one that holds wins. */
+function indicatorVerdict(x){
+  var st=(x&&x.stats)||{};
+  var ex5=st.ex5, t5=st.t5, ex20=st.ex20;
+  if(ex5==null||t5==null) return {label:'مش مقاس', cls:'v-na'};
+  ex5=Number(ex5); t5=Number(t5);
+  if(t5<2) return {label:'مرفوض', cls:'v-bad'};
+  if(ex5>=1.00&&t5>=8&&ex20!=null&&Number(ex20)>=0.50) return {label:'ممتاز', cls:'v-best'};
+  if(ex5>=0.60&&t5>=6&&ex20!=null&&Number(ex20)>=0.30) return {label:'جيد جدًا', cls:'v-great'};
+  if(ex5>=0.30&&t5>=3&&ex20!=null&&Number(ex20)>=0.15) return {label:'جيد', cls:'v-good'};
+  return {label:'مقبول', cls:'v-ok'};
+}
+function verdictChip(x){ var v=indicatorVerdict(x); return '<span class="vchip '+v.cls+'">'+v.label+'</span>'; }
 function sigGrid(r){
   var v=sigOf(r.tick);
   var rows='', ch='';
@@ -4288,7 +4303,7 @@ function renderInd(){
   var h='';
   D.indicators.forEach(function(x){
     var link = x.link ? ('<a href="'+esc2(x.link)+'" target="_blank" rel="noopener">TradingView</a>') : '<span class="bi">مؤشر جوه ترينج فيو</span>';
-    h+='<div class="icard" data-ind="'+esc2(x.id)+'"><div class="ih"><b>'+esc2(x.name)+'</b>'+link+'<span class="chev2">›</span></div>'+
+    h+='<div class="icard" data-ind="'+esc2(x.id)+'"><div class="ih"><b>'+esc2(x.name)+'</b>'+verdictChip(x)+link+'<span class="chev2">›</span></div>'+
        '<div class="il"><span class="btb">'+esc2(D.bt_label||'رقم باك تست')+'</span>'+esc2(x.line1)+'</div>'+
        '<div class="ibody"><div class="il2">'+esc2(x.line2)+'</div>'+
        '<div class="idate">محسوب على جلسة '+esc2(D.asof)+' · '+esc2(D.sel_note||'')+'</div>';
@@ -5502,6 +5517,12 @@ setInterval(autoTick,30000);
 }
 
 .staleTag{display:inline-block;margin-inline-start:6px;padding:2px 7px;border-radius:999px;background:#fff4e5;border:1px solid #f0c98a;color:#8a5a00;font-size:11px;font-weight:700}
+.vchip{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent;vertical-align:middle}
+.vchip.v-best,.vchip.v-great{background:#e8f5ec;border-color:#a9d8b8;color:#146c2e}
+.vchip.v-good{background:#e8eefc;border-color:#b7c8f0;color:#1d4ed8}
+.vchip.v-ok{background:#f1f3f6;border-color:#d6dbe3;color:#4b5563}
+.vchip.v-bad{background:#fdeceb;border-color:#f0b3ad;color:#a51b12}
+.vchip.v-na{background:#f7f8fa;border-color:#e6e9ee;color:#98a1ad}
 .staleTag.staleLine{display:block;margin:3px 0 0;padding:0;border:0;border-radius:0;background:none;color:#8a5a00;font-size:11px;font-weight:700}
 </style>
 <script src="statusbar.js" defer></script>
