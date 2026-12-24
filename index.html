@@ -3243,17 +3243,22 @@ window.renderFailBar=function(st){
   var dataBad=(fr.ok===false)||(expected&&dataSession&&dataSession!==expected)||badFiles.length>0||staleArr.length>0;
   var pf=st.panel_freshness||null;
   var buildFailed=!!(pf&&(pf.state==='fail'||pf.state==='error'))||st.last_attempt_status==='failed';
+  function esc(s){ return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c];}); }
+  var fail=st.last_failure||{};
+  var hasRecordedFailure=(typeof fail.summary_ar==='string'&&fail.summary_ar.trim().length>0);
+  var failReason=hasRecordedFailure?fail.summary_ar:'السبب مش مسجل في هذا التشغيل';
   if(dataBad){
     var h='<b>البيانات مش محدّثة</b> — المعروض جلسة '+(dataSession?fd(dataSession):'قديمة');
     if(expected) h+=' والمطلوب جلسة '+fd(expected);
     h+='.';
     if(badFiles.length) h+='<br>ملفات مش محدّثة: '+badFiles.slice(0,4).join(' · ')+(badFiles.length>4?(' و'+(badFiles.length-4)+' غيرها'):'')+'.';
     h+='<br>الأرقام اللي تحت من آخر جلسة ناجحة.';
+    if(buildFailed||hasRecordedFailure) h+='<br>سبب فشل المحاولة: '+esc(failReason);
     el.className=''; el.innerHTML=h; el.hidden=false; return;
   }
   if(buildFailed){
     el.className='calm';
-    el.innerHTML='<b>آخر محاولة بناء فشلت</b> (مصدر البيانات بيرفض مؤقتاً). البيانات المعروضة جلسة '+(dataSession?fd(dataSession):'\u2014')+' وهي الجلسة المطلوبة.';
+    el.innerHTML='<b>آخر محاولة بناء فشلت</b>. '+esc(failReason)+'<br>البيانات المعروضة جلسة '+(dataSession?fd(dataSession):'\u2014')+' وهي الجلسة المطلوبة.';
     el.hidden=false; return;
   }
   el.hidden=true; el.className='';
@@ -5302,7 +5307,7 @@ setInterval(autoTick,30000);
 </div>
 <!-- build-marker chart-numbers 2026-12-22 -->
 <script src="./filter-picks.js"></script>
-<script src="./picks-v2.js?v=20261225-0200"></script>
+<script src="./picks-v2.js?v=20261225-0100"></script>
 <script>
 /* The filter section is on its own tab and needs three files of its own. Mounted at idle,
    or on the first visit to the tab, whichever comes first: it no longer competes with the
