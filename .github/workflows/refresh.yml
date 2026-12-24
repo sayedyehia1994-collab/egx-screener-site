@@ -387,6 +387,20 @@ jobs:
           SESSION=$(python3 -c "import json;print(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')")
           python3 scripts/build-index-series.py --root . --session "$SESSION"
 
+      # The chart tab draws from chart-data/<TICKER>.json, indexed into chart-data-index.json.
+      # Nothing in this repo wrote those two files, so the tab stopped on 2026-12-23 while every
+      # other tab moved to 2026-12-24, and SUGR drew 56.50 instead of 58.50. Append-only: the
+      # dates array only grows, a ticker only gains one bar, and index_series.json only gains
+      # the session stamp it never had.
+      - name: Extend the chart data to this session (append-only)
+        id: chart_data
+        run: |
+          SESSION=$(python3 -c "import json;print(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')")
+          python3 scripts/extend-chart-data.py --root . --session "$SESSION"
+          test -s chart-data-index.json || { echo "chart-data-index.json was not written"; exit 1; }
+          python3 -c "import json,sys;s=open('/tmp/session.txt').read().strip();a=str(json.load(open('chart-data-index.json',encoding='utf-8')).get('asof') or '')[:10];sys.exit(0 if a==s else 'chart-data-index.json is on %r, this run is %r' % (a,s))"
+          python3 -c "import json,sys;s=open('/tmp/session.txt').read().strip();a=str(json.load(open('index_series.json',encoding='utf-8')).get('asof') or '')[:10];sys.exit(0 if a==s else 'index_series.json is on %r, this run is %r' % (a,s))"
+
       - name: Guard the charts against an unexplained 30% session
         id: chart_guard
         run: |
@@ -781,7 +795,7 @@ jobs:
           # Add every file that exists. A missing artifact is a reason to fix the step that
           # should have written it, not a reason to publish nothing: git add on an absent
           # path exits 128 and took the whole commit down with it (run 23).
-          DATA_FILES="signals.json indicators.json criteria.json criteria-measure.json criteria-grades.csv plans.json decision.json decision-v2.json signal-history.json ohlc.json status.json freshness.json archive_index.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json final-verdict.json panel-skips.json history-prints-dropped.json fundamentals.json fundamentals-history.jsonl probability.json screener.json filters.json filters-shortlist.json mcdx.json market_summary.json index_series.json history.json history-range-missing.json mubasher-fallback.json hlc_sessions.json market-summary-error.txt data/picks-v2.json"
+          DATA_FILES="signals.json indicators.json criteria.json criteria-measure.json criteria-grades.csv plans.json decision.json decision-v2.json signal-history.json ohlc.json status.json freshness.json archive_index.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json final-verdict.json panel-skips.json history-prints-dropped.json fundamentals.json fundamentals-history.jsonl probability.json screener.json filters.json filters-shortlist.json mcdx.json market_summary.json index_series.json chart-data-index.json history.json history-range-missing.json mubasher-fallback.json hlc_sessions.json market-summary-error.txt data/picks-v2.json"
           stage_data() {
             for f in $DATA_FILES; do
               if [ -f "$f" ]; then git add "$f"; else echo "not present this run: $f"; fi
@@ -789,6 +803,8 @@ jobs:
             for f in 20[0-9][0-9]-[0-9][0-9]-[0-9][0-9].json; do
               if [ -f "$f" ]; then git add "$f"; fi
             done
+            # the per-ticker chart series live one level down
+            if [ -d chart-data ]; then git add chart-data; fi
           }
           stage_data
           if git diff --cached --quiet; then
