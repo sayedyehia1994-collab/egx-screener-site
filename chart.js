@@ -744,6 +744,24 @@ function showNoData(tk,why){
   var rt=el('ndRetry');
   if(rt&&!rt._wired){ rt._wired=1; rt.addEventListener('click',function(){ var q=el('q'); if(q){ q.focus(); try{q.select();}catch(e){} q.scrollIntoView({block:'center'}); } }); }
 }
+var MIN_DRAW_BARS=20;
+function showThinData(tk,n){
+  var b=el('noData'); if(!b) return;
+  var t=el('ndTitle'), w=el('ndWhy');
+  if(t) t.textContent='بيانات '+tk+' مش كفاية للرسم';
+  if(w) w.textContent='السهم ده عنده '+(n||0)+' شمعة بس (أقل من '+MIN_DRAW_BARS+'). الشارت والمؤشرات مابيتحسبوش على بيانات أقل من كده.';
+  b.hidden=false;
+  var lg=el('leg'); if(lg) lg.style.visibility='hidden';
+  var px=el('px'), cg=el('chg');
+  if(px){ px.textContent='—'; px.className='p'; }
+  if(cg){ cg.textContent='مش كفاية بيانات'; cg.className='c'; }
+  try{ cx.clearRect(0,0,cv.width,cv.height); }catch(e){}
+  var rd=el('read'); if(rd) rd.innerHTML='<div class="rrow"><b>مش كفاية بيانات</b> · مفيش أرقام تتحسب على '+(n||0)+' شمعة.</div>';
+  var pl=el('patList'); if(pl) pl.innerHTML='';
+  var pi=el('patInfo'); if(pi) pi.innerHTML='<b>مفيش نماذج</b> · الداتا أقل من '+MIN_DRAW_BARS+' شمعة.';
+  var rt=el('ndRetry');
+  if(rt&&!rt._wired){ rt._wired=1; rt.addEventListener('click',function(){ var q=el('q'); if(q){ q.focus(); try{q.select();}catch(e){} q.scrollIntoView({block:'center'}); } }); }
+}
 function hideNoData(){
   var b=el('noData'); if(b) b.hidden=true;
   var lg=el('leg'); if(lg) lg.style.visibility='';
@@ -1218,6 +1236,8 @@ function applyTF(tf){
 function buildSeries(tk,bars,more){
   var i;
   S.ticker=tk; S.bars=bars; S.more=!!more; S.loadingOld=false;
+  if(bars.length<MIN_DRAW_BARS){ showThinData(tk,bars.length); syncTfButtons(); return; }
+  hideNoData();
   /* the legend names the timeframe actually drawn, whatever the switch was */
   try{ var _ls=el('legSym'); if(_ls) _ls.textContent=S.ticker+' · '+(({W:'1W','4H':'4H',M:'1M','1H':'1H','10M':'10M','5M':'5M'})[S.tf]||'1D')+' · EGX'; }catch(e){}
   S.up20=new Array(bars.length); S.lo10=new Array(bars.length);
