@@ -1112,6 +1112,14 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
 .umCard .umF{margin-top:10px;font-size:11px;color:#7b8794;line-height:1.8;border-top:1px solid #eef1f5;padding-top:8px}
 .umMore{display:block;width:100%;min-height:44px;margin-top:8px;background:#f4f7fa;border:1px solid #dbe4ee;border-radius:12px;font:inherit;font-weight:800;font-size:12.5px;color:#12507e}
 .blkSrc{font-size:11px;color:#8b95a3;margin:8px 0 0;line-height:1.75;text-align:start}
+.decMarks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.decMarks .mk{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;background:#eef7f0;border:1px solid #cfe6d6;color:#0f6b3a;white-space:nowrap}
+.decMarks .mk.no{background:#f4f6f9;border-color:#e2e7ee;color:#98a2b0}
+.decOne{border-top:1px solid #eef1f5;padding-top:10px;margin-top:10px}
+.decOne:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.decEmpty{background:#fff4e5;border:1px solid #f0c48a;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.9;color:#6b3f00;margin:6px 0 0}
+.decEmpty b{color:#4a2b00}
+.decChain{font-size:11px;color:#7b8794;line-height:1.85;margin:8px 0 0}
 .allBtn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin:12px 0 0;background:#0b6b3a;color:#fff;border-radius:12px;font-weight:800;font-size:14px;text-decoration:none}
 #v-top > section,#v-top > div.top10,#v-top > div.hot,#v-top > div.stages{margin:12px 0 0}
 #v-top #stateCard,#v-top .hot,#v-top #top10{background:var(--panel);border:1px solid var(--cardline);border-radius:14px;padding:12px 13px}
@@ -1149,7 +1157,7 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
 </style>
 <div class="fs-h"><b>الفلاتر اختارت</b><span id="fsAsOf"></span></div>
 <div id="fsBody"><div style="font-size:12px;color:#5b6472;padding:6px 2px">بنجيب الاختيار…</div></div>
-<div class="blkSrc">اختراق قناة 55 + جفاف فوليوم — مقاس على 19 سنة</div>
+<div class="blkSrc">المرحلة 2 — اختراق قناة 55 + جفاف فوليوم (مقاس على 19 سنة)</div>
 </section></div>
 
 <div class="view" id="v-mo"></div>
@@ -1159,7 +1167,7 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
 <div class="sechead" id="indSec"><b>المؤشرات</b><span>أرقام باك تست لكل مؤشر، واختيار آخر جلسة</span></div>
 <div class="secnav" id="secnav"><button type="button" class="secbtn" id="indBtn" aria-expanded="false"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>افتح الكروت</span></button></div>
 <div id="fpInd"></div>
-<div class="blkSrc">12 شرط قوة — قطع 10 من 12</div>
+<div class="blkSrc">المرحلة 1 — 12 شرط قوة، قطع 10 من 12</div>
 <div class="indbox" id="indBox"></div>
 <div class="cons" id="indCons"></div>
 <div class="catbar"><input id="catQ" type="search" placeholder="فلتر بالاسم أو النوع أو المؤلف" autocomplete="off"><select id="catSort"><option value="strong">الأقوى أولاً</option><option value="cat">بالنوع</option></select><span class="catn" id="catN"></span></div>
@@ -2825,16 +2833,18 @@ function renderUnderManagement(j){
   var asofTxt=esc(String(j.asof||'').slice(0,10));
   var ruleTxt=String(j.rule||'').replace(/[\u0660-\u0669]/g,function(d){ return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); });
 
-  function paint(filSet, filN){
+  var brkSet=null;
+  function paint(filSet, filN, brk, brkN){ brkSet=brk||null;
     function miss(c){
       var n=c.n||0;
-      /* المرحلة الأولى فلتر: اللي مش في مخرج الفلاتر مينفعش يبقى قرار مهما كانت أصواته */
+      /* الترتيب الرسمي: الفلاتر ← الاختراق ← المؤشرات. أول مرحلة مش واقف فيها هي اللي بتتكتب */
       if(filSet && !filSet[c.t]) return 'ناقصه شروط الفلاتر';
+      if(brkSet && !brkSet[c.t]) return 'ناقصه اختراق بجفاف الفوليوم';
       if(n<need){ var k=need-n; return 'ناقصه '+(k===1?'صوت':k+' أصوات'); }
       return 'مستني إشارة';
     }
     function row(c){
-      var n=c.n||0, out=(filSet && !filSet[c.t]);
+      var n=c.n||0, out=(filSet && !filSet[c.t])||(brkSet && !brkSet[c.t]);
       return '<div class="umR'+(out?' out':'')+'"><b class="umT">'+esc(c.t)+'</b>'+
         '<span class="umV'+((n<need)?' z':'')+'">'+n+(n===1?' صوت':' أصوات')+'</span>'+
         '<span class="umM">'+esc(miss(c))+'</span></div>';
@@ -2850,65 +2860,90 @@ function renderUnderManagement(j){
         '<button type="button" class="umMore" id="umMore">و'+rest.length+' سهم بصوت واحد</button>';
     }
     h+='<div class="umF">قاعدة القرار: '+esc(ruleTxt)+'</div>';
-    h+='<div class="blkSrc">مرشحين بالمؤشرات — مش قرار</div>';
+    h+='<div class="blkSrc">المرحلة 3 — مرشحين بالمؤشرات، مش قرار</div>';
     box.innerHTML=h; box.hidden=false;
     var b=document.getElementById('umMore');
     if(b) b.addEventListener('click',function(){ var r=document.getElementById('umRest'); if(r){ r.hidden=false; b.style.display='none'; } });
   }
 
-  /* مخرج الفلاتر نفسه هو المرجع: بنحسبه من نفس الملفات اللي الصفحة بتقراها */
-  try{
-    if(window.FILTER_PICKS && window.FILTER_PICKS.load && window.FILTER_PICKS.compute){
-      window.FILTER_PICKS.load().then(function(D){
-        var C=null; try{ C=window.FILTER_PICKS.compute(D); }catch(e){}
-        if(C&&C.list&&C.list.length){
-          var set={}; C.list.forEach(function(x){ set[x.t]=1; });
-          paint(set, C.list.length);
-        } else paint(null, 0);
-      }).catch(function(){ paint(null, 0); });
-      return;
-    }
-  }catch(e){}
-  paint(null, 0);
+  /* المرجع هو نفس دوال الصفحة: الفلاتر من FILTER_PICKS، والاختراق من filters-shortlist.json */
+  var pFp=(window.FILTER_PICKS&&window.FILTER_PICKS.load)
+    ? window.FILTER_PICKS.load().then(function(D){ try{ return window.FILTER_PICKS.compute(D); }catch(e){ return null; } }).catch(function(){ return null; })
+    : Promise.resolve(null);
+  var pBr=fetch('filters-shortlist.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; });
+  Promise.all([pFp,pBr]).then(function(a){
+    var C=a[0], fsj=a[1];
+    var set=null, n=0;
+    if(C&&C.list&&C.list.length){ set={}; C.list.forEach(function(x){ set[x.t]=1; }); n=C.list.length; }
+    var brk=null, bn=0;
+    if(fsj){ brk={}; [fsj.section1,fsj.section2].forEach(function(sec){ ((sec&&sec.stocks)||[]).forEach(function(x){ var t=x&&x.ticker; if(t&&!brk[t]){ brk[t]=1; bn++; } }); }); }
+    paint(set, n, brk, bn);
+  }).catch(function(){ paint(null, 0, null, 0); });
 }
 function renderDecision(){
   var box=document.getElementById('decCard'); if(!box) return;
-  fetch('decision.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
-    if(!j||!j.decision) return;
-    var d=j.decision, pl=Object.assign({}, d.plan||{});
-    /* one source for one number: the levels on the card and on the row come from the
-       same plans.json entry, which carries the panel-measured plan where one exists */
-    try{
-      if(PLANS && PLANS[d.t] && PLANS[d.t].entry!=null){
-        var q=PLANS[d.t];
-        pl.entry=q.entry; pl.stop=q.stop; pl.target=q.target; pl.rr=q.rr;
-        pl.stop_pct=q.stop_pct; pl.target_pct=q.target_pct; pl.atr=q.atr;
-      }
-    }catch(e){}
-    var px=null;
-    try{ (STATE.rows||[]).forEach(function(r){ if(r.tick===d.t) px=r.close; }); }catch(e){}
-    if(px==null){ var tries=0; var t=setInterval(function(){ tries++; var q=null; try{ (STATE.rows||[]).forEach(function(r){ if(r.tick===d.t) q=r.close; }); }catch(e){} if(q!=null||tries>12){ clearInterval(t); if(q!=null) renderDecision(); } },1000); }
-    var gap=(px&&pl.entry)?((pl.entry/px-1)*100):null;
-    var gapTxt=(gap==null)?'':(gap>0?('بعيد '+gap.toFixed(1)+'٪ فوق السعر'):(gap<0?('السعر فوق الدخول '+Math.abs(gap).toFixed(1)+'٪'):'عند السعر'));
-    var h='<div class="decH"><b>قرار اليوم</b><span class="decAsof">جلسة '+esc(String(j.asof||'').slice(0,10))+'</span></div>'+
-      '<div class="decT"><span class="decSym">'+esc(d.t)+'</span><span class="decNm">'+esc(d.nm||'')+'</span></div>'+
-      '<div class="decG">'+
-        '<div class="decC"><span>الدخول</span><b>'+num(pl.entry)+'</b></div>'+
-        '<div class="decC"><span>الوقف</span><b class="dn">'+num(pl.stop)+'</b></div>'+
-        '<div class="decC"><span>الهدف</span><b class="up">'+num(pl.target)+'</b></div>'+
-      '</div>'+
-      '<div class="decM">RR <b>'+num(pl.rr,1)+'</b> · وقف <b>'+num(pl.stop_pct,1)+'٪</b> · هدف <b>'+num(pl.target_pct,1)+'٪</b> · ATR <b>'+num(pl.atr)+'</b>'+
-        (gapTxt?(' · <span class="decGap'+(gap!=null&&Math.abs(gap)>15?' far':'')+'">'+gapTxt+'</span>'):'')+'</div>'+
-      '<div class="decI">الأصوات ('+d.n+'): '+esc((d.inds||[]).join(' · '))+'</div>';
+  function jget(u){ return fetch(u,{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).catch(function(){ return null; }); }
+  var pFp=(window.FILTER_PICKS&&window.FILTER_PICKS.load)
+    ? window.FILTER_PICKS.load().then(function(D){ try{ return window.FILTER_PICKS.compute(D); }catch(e){ return null; } }).catch(function(){ return null; })
+    : Promise.resolve(null);
+  Promise.all([jget('decision.json'), jget('filters-shortlist.json'), pFp]).then(function(a){
+    var j=a[0], fsj=a[1], C=a[2];
+    if(!j){ box.hidden=true; return; }
+    var asof=esc(String(j.asof||'').slice(0,10));
+    /* المرحلة 1 — الفلاتر: 12 شرط، قطع 10 من 12 */
+    var s1={}, n1=0;
+    if(C&&C.list){ C.list.forEach(function(x){ s1[x.t]=1; }); n1=C.list.length; }
+    /* المرحلة 2 — الاختراق بجفاف الفوليوم */
+    var s2={}, n2=0;
+    if(fsj){ [fsj.section1,fsj.section2].forEach(function(sec){ ((sec&&sec.stocks)||[]).forEach(function(x){ var t=x&&x.ticker; if(t&&!s2[t]){ s2[t]=1; n2++; } }); }); }
+    /* المرحلة 3 — المؤشرات: صوتين على الأقل */
+    var votes={}, nm={}, inds={};
+    (j.candidates||[]).forEach(function(c){ votes[c.t]=c.n||0; nm[c.t]=c.nm||''; inds[c.t]=c.inds||[]; });
+    if(j.decision){ votes[j.decision.t]=j.decision.n||0; nm[j.decision.t]=j.decision.nm||''; inds[j.decision.t]=j.decision.inds||[]; }
+    var n3=Object.keys(votes).filter(function(t){ return votes[t]>=2; }).length;
+    var qual=Object.keys(votes).filter(function(t){ return s1[t]&&s2[t]&&votes[t]>=2; });
+    qual.sort(function(x,y){ return votes[y]-votes[x]; });
+    var chain='المرحلة 1 الفلاتر: '+n1+' سهم · المرحلة 2 الاختراق: '+n2+' سهم · المرحلة 3 المؤشرات: '+n3+' سهم · عدّوا التلاتة: '+qual.length;
+    var h='<div class="decH"><b>قرار اليوم</b><span class="decAsof">جلسة '+asof+'</span></div>';
+    if(!qual.length){
+      h+='<div class="decEmpty"><b>مفيش قرار النهاردة</b> — مفيش سهم عدّى التلات مراحل. مش بنعرض مرشح كأنه قرار.</div>'+
+         '<div class="decChain">'+chain+'</div>';
+      box.innerHTML=h; box.hidden=false;
+      try{ renderUnderManagement(j); }catch(e){}
+      return;
+    }
+    var px={};
+    try{ (STATE.rows||[]).forEach(function(r){ px[r.tick]=r.close; }); }catch(e){}
+    h+=qual.map(function(t){
+      var n=votes[t], plan=(PLANS&&PLANS[t])||null;
+      if(!plan && j.decision && j.decision.t===t) plan=j.decision.plan||null;
+      var p=plan||{};
+      var gap=(px[t]&&p.entry)?((p.entry/px[t]-1)*100):null;
+      var gapTxt=(gap==null)?'':(gap>0?('بعيد '+gap.toFixed(1)+'٪ فوق السعر'):(gap<0?('السعر فوق الدخول '+Math.abs(gap).toFixed(1)+'٪'):'عند السعر'));
+      return '<div class="decOne">'+
+        '<div class="decT"><span class="decSym">'+esc(t)+'</span><span class="decNm">'+esc(nm[t]||'')+'</span></div>'+
+        '<div class="decMarks"><span class="mk">الفلاتر ✓</span><span class="mk">الاختراق ✓</span><span class="mk">المؤشرات ✓ ('+n+')</span></div>'+
+        '<div class="decG">'+
+          '<div class="decC"><span>الدخول</span><b>'+num(p.entry)+'</b></div>'+
+          '<div class="decC"><span>الوقف</span><b class="dn">'+num(p.stop)+'</b></div>'+
+          '<div class="decC"><span>الهدف</span><b class="up">'+num(p.target)+'</b></div>'+
+        '</div>'+
+        '<div class="decM">RR <b>'+num(p.rr,1)+'</b> · وقف <b>'+num(p.stop_pct,1)+'٪</b> · هدف <b>'+num(p.target_pct,1)+'٪</b> · ATR <b>'+num(p.atr)+'</b>'+
+          (gapTxt?(' · <span class="decGap'+(gap!=null&&Math.abs(gap)>15?' far':'')+'">'+gapTxt+'</span>'):'')+'</div>'+
+        '<div class="decI">الأصوات ('+n+'): '+esc((inds[t]||[]).join(' · '))+'</div>'+
+      '</div>';
+    }).join('');
+    h+='<div class="decChain">'+chain+'</div>';
     box.innerHTML=h; box.hidden=false;
     try{ renderUnderManagement(j); }catch(e){}
-  }).catch(function(){});
+  }).catch(function(){ box.hidden=true; });
 }
 function loadPlans(){
   fetch('plans.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){
     if(!j||!j.tickers) return;
     PLANS=j.tickers;
     try{ renderTop(); }catch(e){}
+    try{ renderDecision(); }catch(e){}
     try{ if(document.getElementById('v-top').classList.contains('on')) renderTop(); }catch(e){}
   }).catch(function(){});
 }
