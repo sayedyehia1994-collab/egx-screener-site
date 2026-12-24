@@ -906,22 +906,6 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
   #v-mo .mo table.itab tr.tot td{font-weight:800}
 }
 
-/* design pass 3 — the «أقوى الأسهم» row on a phone: real gaps, name on its own line */
-@media (max-width:640px){
-  .t10rows .t10r{padding:10px 2px;border-top:1px solid #eef1f5}
-  .t10rows .t10r:first-child{border-top:0}
-  .t10r .l1{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:4px}
-  .t10r .l1 .rk{order:0}
-  .t10r .l1 .lg{order:0;margin:0}
-  .t10r .l1 .tkw{display:contents}
-  .t10r .l1 .tk{order:1;font-size:13px;font-weight:700;direction:ltr;unicode-bidi:isolate}
-  .t10r .l1 .sc{order:2;margin-inline-start:auto;font-size:13px;font-weight:800}
-  .t10r .l1 .tnm{order:3;flex:1 0 100%;max-width:100%;font-size:11px;color:#4d5766;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 2px}
-  .t10r .l1 .px{order:4;font-size:12.5px;font-variant-numeric:tabular-nums;margin-inline-start:0}
-  .t10r .l1 .chg{order:5;font-size:11.5px;padding:2px 7px;border-radius:999px;background:#f3f6fa;display:inline-flex;align-items:center;gap:3px;font-weight:700}
-  .t10r .l1 .chg.up{background:#e9f7ee;color:#0f6b2e}
-  .t10r .l1 .chg.dn{background:#fbeceb;color:#a51b12}
-}
 </style>
 </head>
 <body>
@@ -4911,6 +4895,24 @@ setInterval(autoTick,30000);
   },true);
 })();
 </script>
+<style>
+/* design pass 3 — the «أقوى الأسهم» row on a phone: real gaps, name on its own line */
+@media (max-width:640px){
+  .t10rows .t10r{padding:10px 2px;border-top:1px solid #eef1f5}
+  .t10rows .t10r:first-child{border-top:0}
+  .t10r .l1{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:4px}
+  .t10r .l1 .rk{order:0}
+  .t10r .l1 .lg{order:0;margin:0}
+  .t10r .l1 .tkw{display:contents}
+  .t10r .l1 .tk{order:1;font-size:13px;font-weight:700;direction:ltr;unicode-bidi:isolate}
+  .t10r .l1 .sc{order:2;margin-inline-start:auto;font-size:13px;font-weight:800}
+  .t10r .l1 .tnm{order:3;flex:1 0 100%;max-width:100%;font-size:11px;color:#4d5766;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 2px}
+  .t10r .l1 .px{order:4;font-size:12.5px;font-variant-numeric:tabular-nums;margin-inline-start:0}
+  .t10r .l1 .chg{order:5;font-size:11.5px;padding:2px 7px;border-radius:999px;background:#f3f6fa;display:inline-flex;align-items:center;gap:3px;font-weight:700}
+  .t10r .l1 .chg.up{background:#e9f7ee;color:#0f6b2e}
+  .t10r .l1 .chg.dn{background:#fbeceb;color:#a51b12}
+}
+</style>
 </body>
 </html>
 
