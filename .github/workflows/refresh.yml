@@ -571,6 +571,13 @@ jobs:
         id: hlc_output
         run: python3 scripts/write_hlc_snapshot.py --panel /tmp/panel.csv.gz --scan /tmp/scan.json --session-file /tmp/run-session.json --out hlc_sessions.json
 
+      # One gate for the whole page: every file a tab reads has to carry this run's session.
+      # A file that stops moving leaves its old session next to a new one, which is how a 23/12
+      # chart sat under a 24/12 header for a day. Any mismatch fails the run.
+      - name: Every file a tab reads is on this session
+        id: session_guard
+        run: python3 scripts/check_sessions.py --root . --session "$(cat /tmp/session.txt)"
+
       - name: Write the run status
         if: always()
         run: |
