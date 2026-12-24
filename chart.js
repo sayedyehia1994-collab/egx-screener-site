@@ -850,7 +850,7 @@ function renderHead(){
     ' &nbsp;<span style="color:'+(chg>=0?'#26a69a':'#ef5350')+'">'+(chg>=0?'+':'')+f2(chg)+' ('+(chgp>=0?'+':'')+chgp.toFixed(2)+'%)</span>';
   el('legInd').innerHTML=S.turtle?('<span class="k" style="background:#2962ff"></span><span dir="rtl">قنوات السلاحف 20/10</span><span class="l2" dir="ltr">'+f2(S.up20[S.up20.length-1])+' · '+f2(S.lo10[S.lo10.length-1])+'</span>'):'';
   if(S.tf==='W') setStatus('آخر أسبوع <b>'+dAr(ASOF||last.d)+'</b> · أسبوعي مجمّع من الشموع اليومية · <b>'+b.length.toLocaleString('en-US')+'</b> أسبوع محمّل');
-  else if(S.tf==='4H') setStatus('آخر جلسة <b>'+dAr(ASOF||last.d)+'</b> · شمعة ٤ ساعات = الجلسة الكاملة · <b>'+b.length.toLocaleString('en-US')+'</b> جلسة محمّلة');
+  else if(S.tf==='4H') setStatus('آخر جلسة <b>'+dAr(ASOF||last.d)+'</b> · ٤ ساعات حقيقية من TradingView · <b>'+b.length.toLocaleString('en-US')+'</b> شمعة');
   else setStatus('آخر جلسة <b>'+dAr(ASOF||last.d)+'</b> · شموع يومية حقيقية · <b>'+b.length.toLocaleString('en-US')+'</b> جلسة محمّلة'+(S.more?' (وفيه أقدم)':''));
   el('foot').innerHTML='<b>حد النماذج المستخدم:</b> عدد الحالات n ≥ 300، و|t| ≥ 2، والنصفين في نفس الاتجاه. ثمانية نماذج عدّت من ٢٢ اتقاسوا؛ '+
     'حد كتالوج المؤشرات (5,000 حالة) مفيش نموذج وصله. الأرقام من كتالوج الأنماط المتقاس على 210 سهم و4,977 جلسة.<br>'+
@@ -1122,7 +1122,7 @@ function syncTfButtons(){
 }
 var BARS_STORE=null, BARS_IMPORT=null;
 var TF_AR={'M':'شهري','W':'أسبوعي','4H':'٤ ساعات','D':'يومي','1H':'الساعة','10M':'١٠ دقايق','5M':'٥ دقايق'};
-var TF_STORE={'M':'M','1H':'60','10M':'10','5M':'5'};
+var TF_STORE={'M':'M','4H':'240','1H':'60','10M':'10','5M':'5'};
 function loadBarstore(){
   if(BARS_IMPORT) return BARS_IMPORT;
   BARS_IMPORT=import('./data/bars/barstore.js').then(function(m){
@@ -1161,6 +1161,25 @@ function barsFromStore(tk,tf){
     return out;
   });
 }
+function store4H(){
+  if(!S.barsDaily||!S.ticker) return;
+  if(S.tf==='4H'){ syncTfButtons(); return; }
+  var tk=S.ticker, seq=++S.reqSeq;
+  S.tf='4H'; syncTfButtons();
+  setStatus('بنزّل شموع ٤ ساعات لـ <b>'+esc(tk)+'</b>…');
+  barsFromStore(tk,'4H').then(function(bars){
+    if(seq!==S.reqSeq) return;
+    buildSeries(tk,bars,false);
+    syncTfButtons();
+    setStatus('٤ ساعات حقيقية من TradingView · <b>'+bars.length.toLocaleString('en-US')+'</b> شمعة');
+  }).catch(function(){
+    if(seq!==S.reqSeq) return;
+    S.tf='D'; syncTfButtons();
+    buildSeries(tk,S.barsDaily,S.more);
+    setStatus('<b>مش متاح ٤ ساعات للسهم ده</b> — مخزن الـ٤ ساعات فيه ٢٦٥ سهم بس. الشارت رجع لليومي.');
+    try{ showToast('مش متاح ٤ ساعات للسهم ده — رجعنا لليومي'); }catch(e){}
+  });
+}
 function storeTF(tf,fallback){
   if(!S.barsDaily||!S.ticker) return;
   if(S.tf===tf){ syncTfButtons(); return; }
@@ -1187,6 +1206,7 @@ function storeTF(tf,fallback){
 }
 function applyTF(tf){
   if(!S.barsDaily) return;
+  if(tf==='4H'&&BARS_STORE){ store4H(); return; }
   if(tf==='1H'||tf==='10M'||tf==='5M'){ storeTF(tf,'D'); return; }
   if(tf==='M'){ storeTF('M','D'); return; }
   if(tf==='W'&&BARS_STORE){ storeTF('W','W'); return; }
@@ -1209,7 +1229,7 @@ function buildSeries(tk,bars,more){
                 bars.map(function(b){return b.l}),bars.map(function(b){return b.c}),
                 bars.map(function(b){return b.v}));
   S.insts={};
-  if(S.tf==='D'||S.tf==='4H'){
+  if(S.tf==='D'){
     for(i=0;i<PATS.length;i++){
       var list=[];
       try{ list=PATS[i].fn(S.ctx)||[]; }catch(e){ list=[]; }
