@@ -34,7 +34,7 @@ and the shortlist rules were fixed before this script existed.
 """
 import argparse
 import gzip
-import json
+import hashlib, json
 import os
 import sys
 from datetime import date, datetime
@@ -221,443 +221,483 @@ CATALOGUE = [
         "id": "s1_breakout_veto",
         "name_ar": "s1_breakout_veto",
         "grade": "ممتاز",
-        "ex5": 1.13,
-        "t5": 16.16,
-        "n5": 15241,
+        "ex5_raw": 1.095,
+        "ex5": 1.09,
+        "t5": 15.57,
+        "n5": 15394,
         "kind": "composite",
-        "ex20": 0.817,
-        "t20": 8.44
+        "ex20": 0.696,
+        "t20": 7.2
     },
     {
         "id": "above_upper_price_channel_55",
         "name_ar": "اختراق قناة 55 جلسة",
         "grade": "ممتاز",
-        "ex5": 1.07,
-        "t5": 13.4,
-        "n5": 12999,
+        "ex5_raw": 1.037,
+        "ex5": 1.04,
+        "t5": 12.93,
+        "n5": 13070,
         "kind": "filter",
-        "ex20": 0.413,
-        "t20": 3.8
+        "ex20": 0.305,
+        "t20": 2.81
     },
     {
         "id": "breakout_vol",
         "name_ar": "اختراق بفوليوم 1.5× وإغلاق في أعلى 25%",
         "grade": "ممتاز",
-        "ex5": 1.33,
-        "t5": 10.9,
-        "n5": 6027,
+        "ex5_raw": 1.321,
+        "ex5": 1.32,
+        "t5": 10.83,
+        "n5": 6084,
         "kind": "filter",
-        "ex20": 0.595,
-        "t20": 3.7,
-        "note": "العينة أضيق من الصف القديم: 6,027 إشارة مقابل 16,540، والأفق 20 جلسة أضعف: t 3.7 مقابل 4.62",
-        "line": "العينة أضيق: 6,027 إشارة (كانت 16,540) · 20 جلسة أضعف: t 3.7 (كان 4.62)"
+        "ex20": 0.519,
+        "t20": 3.24,
+        "note": "الرقم مقاس على تعريف أونيل الجديد (فوليوم 1.5× متوسط 50 + إغلاق في أعلى 25% من المدى)، مش على قاعدة 1.4× القديمة — فمينفعش يتقارن بالصف القديم ويطلع فرق وهمي. والعينة أضيق: 6,084 إشارة مقابل 16,540، والأفق 20 جلسة أضعف: t 3.24 مقابل 4.62",
+        "line": "تعريف أونيل الجديد، مش 1.4× · العينة أضيق: 6,084 إشارة (كانت 16,540) · 20 جلسة أضعف: t 3.24 (كان 4.62)"
     },
     {
         "id": "donchian20_break",
         "name_ar": "اختراق أعلى 20 جلسة",
         "grade": "جيد جدًا",
-        "ex5": 0.83,
-        "t5": 14.16,
-        "n5": 20522,
+        "ex5_raw": 0.795,
+        "ex5": 0.8,
+        "t5": 13.48,
+        "n5": 20596,
         "kind": "filter",
-        "ex20": 0.514,
-        "t20": 6.27
+        "ex20": 0.419,
+        "t20": 5.11
     },
     {
         "id": "gravestone_doji",
         "name_ar": "gravestone_doji",
         "grade": "جيد جدًا",
+        "ex5_raw": 0.726,
         "ex5": 0.73,
-        "t5": 11.49,
-        "n5": 11529,
+        "t5": 11.44,
+        "n5": 11477,
         "kind": "filter",
-        "ex20": 1.419,
-        "t20": 14.63
+        "ex20": 1.396,
+        "t20": 14.42
     },
     {
         "id": "strong_vol_gainer",
         "name_ar": "صعود +3% بفوليوم 1.5×",
-        "grade": "جيد جدًا",
-        "ex5": 0.61,
-        "t5": 12.36,
-        "n5": 29152,
+        "grade": "جيد",
+        "ex5_raw": 0.562,
+        "ex5": 0.56,
+        "t5": 11.37,
+        "n5": 29110,
         "kind": "filter",
-        "ex20": 0.156,
-        "t20": 2.28
+        "ex20": 0.063,
+        "t20": 0.92
     },
     {
         "id": "bb_above_upper",
         "name_ar": "فوق البولنجر العلوي",
         "grade": "جيد",
-        "ex5": 0.49,
-        "t5": 10.66,
-        "n5": 30498,
+        "ex5_raw": 0.464,
+        "ex5": 0.46,
+        "t5": 9.98,
+        "n5": 30616,
         "kind": "filter",
-        "ex20": 0.441,
-        "t20": 6.76
+        "ex20": 0.361,
+        "t20": 5.53
     },
     {
         "id": "chg_gt3",
         "name_ar": "جلسة +3%",
         "grade": "جيد",
-        "ex5": 0.46,
-        "t5": 11.48,
-        "n5": 42828,
+        "ex5_raw": 0.414,
+        "ex5": 0.41,
+        "t5": 10.3,
+        "n5": 42889,
         "kind": "filter",
-        "ex20": 0.094,
-        "t20": 1.68
+        "ex20": 0.002,
+        "t20": 0.04
     },
     {
         "id": "chgopen_gt2",
         "name_ar": "إغلاق فوق الافتتاح +2%",
         "grade": "جيد",
-        "ex5": 0.45,
-        "t5": 13.47,
-        "n5": 53327,
+        "ex5_raw": 0.404,
+        "ex5": 0.4,
+        "t5": 12.06,
+        "n5": 53548,
         "kind": "filter",
-        "ex20": 0.209,
-        "t20": 4.34
+        "ex20": 0.116,
+        "t20": 2.4
     },
     {
         "id": "oversold_improving_rsi",
         "name_ar": "oversold_improving_rsi",
         "grade": "مقبول",
-        "ex5": 0.4,
-        "t5": 5.14,
-        "n5": 7312,
+        "ex5_raw": 0.379,
+        "ex5": 0.38,
+        "t5": 4.92,
+        "n5": 7187,
         "kind": "filter",
-        "ex20": 0.874,
-        "t20": 7.54
+        "ex20": 0.846,
+        "t20": 7.27
     },
     {
         "id": "two_day_follow",
         "name_ar": "جلستين +2% متتاليتين",
         "grade": "مقبول",
-        "ex5": 0.37,
-        "t5": 5.54,
-        "n5": 17349,
+        "ex5_raw": 0.331,
+        "ex5": 0.33,
+        "t5": 4.93,
+        "n5": 17352,
         "kind": "filter",
-        "ex20": -0.167,
-        "t20": -1.81
+        "ex20": -0.254,
+        "t20": -2.75
     },
     {
         "id": "shortlist_union",
         "name_ar": "shortlist_union",
         "grade": "مقبول",
-        "ex5": 0.34,
-        "t5": 14.41,
-        "n5": 76616,
+        "ex5_raw": 0.399,
+        "ex5": 0.4,
+        "t5": 14.99,
+        "n5": 68187,
         "kind": "composite",
-        "ex20": 0.227,
-        "t20": 6.3
+        "ex20": 0.298,
+        "t20": 7.48
     },
     {
         "id": "close_in_range_top",
         "name_ar": "إغلاق فوق الافتتاح +1%",
         "grade": "مقبول",
-        "ex5": 0.34,
-        "t5": 12.65,
-        "n5": 75374,
+        "ex5_raw": 0.294,
+        "ex5": 0.29,
+        "t5": 11.12,
+        "n5": 75781,
         "kind": "filter",
-        "ex20": 0.212,
-        "t20": 5.42
+        "ex20": 0.123,
+        "t20": 3.15
     },
     {
         "id": "macd_cross_up",
         "name_ar": "MACD كروس لأعلى",
         "grade": "مقبول",
-        "ex5": 0.33,
-        "t5": 5.25,
-        "n5": 12330,
+        "ex5_raw": 0.286,
+        "ex5": 0.29,
+        "t5": 4.65,
+        "n5": 12332,
         "kind": "filter",
-        "ex20": 0.267,
-        "t20": 2.9
+        "ex20": 0.17,
+        "t20": 1.85
     },
     {
         "id": "macd_hist_turn",
         "name_ar": "تحوّل MACD للموجب",
         "grade": "مقبول",
-        "ex5": 0.33,
-        "t5": 5.25,
-        "n5": 12330,
+        "ex5_raw": 0.286,
+        "ex5": 0.29,
+        "t5": 4.65,
+        "n5": 12332,
         "kind": "filter",
-        "ex20": 0.267,
-        "t20": 2.9
+        "ex20": 0.17,
+        "t20": 1.85
     },
     {
         "id": "psar_flip_up",
         "name_ar": "انقلاب Parabolic SAR",
         "grade": "مقبول",
-        "ex5": 0.32,
-        "t5": 6.01,
-        "n5": 16304,
+        "ex5_raw": 0.304,
+        "ex5": 0.3,
+        "t5": 5.66,
+        "n5": 16085,
         "kind": "filter",
-        "ex20": 0.143,
-        "t20": 1.8
+        "ex20": 0.123,
+        "t20": 1.52
     },
     {
         "id": "bull_engulf",
         "name_ar": "ابتلاع شرائي",
         "grade": "مقبول",
-        "ex5": 0.3,
-        "t5": 6.7,
-        "n5": 22229,
+        "ex5_raw": 0.273,
+        "ex5": 0.27,
+        "t5": 6.03,
+        "n5": 22524,
         "kind": "filter",
-        "ex20": 0.167,
-        "t20": 2.44
+        "ex20": 0.103,
+        "t20": 1.52
     },
     {
         "id": "near_52w_high_5",
         "name_ar": "داخل 5% من أعلى 52 أسبوع",
         "grade": "مقبول",
-        "ex5": 0.29,
-        "t5": 10.41,
-        "n5": 50028,
+        "ex5_raw": 0.388,
+        "ex5": 0.39,
+        "t5": 11.79,
+        "n5": 41019,
         "kind": "filter",
-        "ex20": 0.095,
-        "t20": 2.22
+        "ex20": 0.227,
+        "t20": 4.52
     },
     {
         "id": "shooting_star",
         "name_ar": "shooting_star",
         "grade": "مقبول",
-        "ex5": 0.28,
-        "t5": 8.34,
-        "n5": 37336,
+        "ex5_raw": 0.266,
+        "ex5": 0.27,
+        "t5": 7.87,
+        "n5": 37608,
         "kind": "filter",
-        "ex20": 0.595,
-        "t20": 11.22
+        "ex20": 0.54,
+        "t20": 10.24
     },
     {
         "id": "vol_dryup_then_up",
         "name_ar": "جفاف فوليوم ثم صعود",
         "grade": "مقبول",
-        "ex5": 0.27,
-        "t5": 5.28,
-        "n5": 21463,
+        "ex5_raw": 0.233,
+        "ex5": 0.23,
+        "t5": 4.61,
+        "n5": 21474,
         "kind": "filter",
-        "ex20": 0.257,
-        "t20": 3.48
+        "ex20": 0.181,
+        "t20": 2.45
     },
     {
         "id": "weekly_up",
         "name_ar": "أسبوع صاعد +1%",
         "grade": "مقبول",
-        "ex5": 0.26,
-        "t5": 9.24,
-        "n5": 69456,
+        "ex5_raw": 0.232,
+        "ex5": 0.23,
+        "t5": 8.24,
+        "n5": 69663,
         "kind": "filter",
-        "ex20": 0.101,
-        "t20": 2.45
+        "ex20": 0.035,
+        "t20": 0.85
     },
     {
         "id": "three_white",
         "name_ar": "ثلاث شموع بيضاء",
         "grade": "مقبول",
-        "ex5": 0.25,
-        "t5": 5.3,
-        "n5": 24611,
+        "ex5_raw": 0.212,
+        "ex5": 0.21,
+        "t5": 4.52,
+        "n5": 24874,
         "kind": "filter",
-        "ex20": 0.094,
-        "t20": 1.36
+        "ex20": 0.012,
+        "t20": 0.17
     },
     {
         "id": "cmf_gt0_1",
         "name_ar": "Chaikin Money Flow فوق 0.1",
         "grade": "مقبول",
-        "ex5": 0.23,
-        "t5": 7.96,
-        "n5": 58379,
+        "ex5_raw": 0.2,
+        "ex5": 0.2,
+        "t5": 6.75,
+        "n5": 58471,
         "kind": "filter",
-        "ex20": 0.174,
-        "t20": 3.98
+        "ex20": 0.091,
+        "t20": 2.07
     },
     {
         "id": "relvol_gt2",
         "name_ar": "فوليوم 2× المعدل",
-        "grade": "مقبول",
-        "ex5": 0.22,
-        "t5": 8.0,
-        "n5": 67577,
+        "grade": "ضعيف",
+        "ex5_raw": 0.19,
+        "ex5": 0.19,
+        "t5": 6.91,
+        "n5": 67100,
         "kind": "filter",
-        "ex20": 0.143,
-        "t20": 3.58
+        "ex20": 0.081,
+        "t20": 2.02
     },
     {
         "id": "elder_green",
         "name_ar": "elder_green",
-        "grade": "مقبول",
-        "ex5": 0.2,
-        "t5": 5.23,
-        "n5": 25949,
+        "grade": "ضعيف",
+        "ex5_raw": 0.155,
+        "ex5": 0.15,
+        "t5": 4.09,
+        "n5": 26100,
         "kind": "filter",
-        "ex20": 0.31,
-        "t20": 5.09
+        "ex20": 0.238,
+        "t20": 3.94
     },
     {
         "id": "rsi14_gt70",
         "name_ar": "RSI(14) فوق 70",
         "grade": "مقبول",
+        "ex5_raw": 0.205,
         "ex5": 0.2,
-        "t5": 6.18,
-        "n5": 54074,
+        "t5": 6.12,
+        "n5": 51067,
         "kind": "filter",
-        "ex20": -0.027,
-        "t20": -0.59
+        "ex20": -0.02,
+        "t20": -0.42
     },
     {
         "id": "keltner_above",
         "name_ar": "فوق كيلتنر العلوي",
-        "grade": "مقبول",
-        "ex5": 0.19,
-        "t5": 5.82,
-        "n5": 59293,
+        "grade": "ضعيف",
+        "ex5_raw": 0.165,
+        "ex5": 0.17,
+        "t5": 5.01,
+        "n5": 57644,
         "kind": "filter",
-        "ex20": -0.081,
-        "t20": -1.76
+        "ex20": -0.13,
+        "t20": -2.73
     },
     {
         "id": "new_52w_high",
         "name_ar": "أعلى 52 أسبوع جديد",
-        "grade": "مقبول",
-        "ex5": 0.17,
-        "t5": 5.13,
-        "n5": 20221,
+        "grade": "جيد",
+        "ex5_raw": 0.409,
+        "ex5": 0.41,
+        "t5": 8.54,
+        "n5": 13503,
         "kind": "filter",
-        "ex20": -0.165,
-        "t20": -3.0
+        "ex20": 0.143,
+        "t20": 1.91
     },
     {
         "id": "mfi_gt80",
         "name_ar": "MFI فوق 80",
-        "grade": "مقبول",
-        "ex5": 0.16,
-        "t5": 4.71,
-        "n5": 46681,
+        "grade": "ضعيف",
+        "ex5_raw": 0.141,
+        "ex5": 0.14,
+        "t5": 4.13,
+        "n5": 46738,
         "kind": "filter",
-        "ex20": 0.093,
-        "t20": 1.87
+        "ex20": 0.024,
+        "t20": 0.48
     },
     {
         "id": "s2_selective_veto",
         "name_ar": "s2_selective_veto",
-        "grade": "مقبول",
-        "ex5": 0.15,
-        "t5": 6.13,
-        "n5": 61375,
+        "grade": "ضعيف",
+        "ex5_raw": 0.196,
+        "ex5": 0.2,
+        "t5": 7.12,
+        "n5": 52793,
         "kind": "composite",
-        "ex20": 0.081,
-        "t20": 2.12
+        "ex20": 0.182,
+        "t20": 4.22
     },
     {
         "id": "aroon_up_gt70",
         "name_ar": "aroon_up_gt70",
-        "grade": "مقبول",
-        "ex5": 0.15,
-        "t5": 6.57,
-        "n5": 104410,
+        "grade": "ضعيف",
+        "ex5_raw": 0.122,
+        "ex5": 0.12,
+        "t5": 5.46,
+        "n5": 103924,
         "kind": "filter",
-        "ex20": 0.115,
-        "t20": 3.47
+        "ex20": 0.056,
+        "t20": 1.69
     },
     {
         "id": "volchg_gt50",
         "name_ar": "الفوليوم +50% عن أمس",
-        "grade": "مقبول",
-        "ex5": 0.14,
-        "t5": 7.73,
-        "n5": 128049,
+        "grade": "ضعيف",
+        "ex5_raw": 0.122,
+        "ex5": 0.12,
+        "t5": 6.76,
+        "n5": 127648,
         "kind": "filter",
-        "ex20": 0.247,
-        "t20": 8.95
+        "ex20": 0.198,
+        "t20": 7.15
     },
     {
         "id": "perf5_gt5",
         "name_ar": "+5% في 5 جلسات",
-        "grade": "مقبول",
-        "ex5": 0.13,
-        "t5": 4.35,
-        "n5": 65227,
+        "grade": "ضعيف",
+        "ex5_raw": 0.105,
+        "ex5": 0.1,
+        "t5": 3.39,
+        "n5": 65309,
         "kind": "filter",
-        "ex20": -0.189,
-        "t20": -4.24
+        "ex20": -0.261,
+        "t20": -5.83
     },
     {
         "id": "relvol_gt1_5",
         "name_ar": "فوليوم 1.5× المعدل",
-        "grade": "مقبول",
-        "ex5": 0.13,
-        "t5": 6.21,
-        "n5": 103674,
+        "grade": "ضعيف",
+        "ex5_raw": 0.107,
+        "ex5": 0.11,
+        "t5": 4.96,
+        "n5": 103163,
         "kind": "filter",
-        "ex20": 0.131,
-        "t20": 4.09
+        "ex20": 0.069,
+        "t20": 2.14
     },
     {
         "id": "roc20_pos",
         "name_ar": "roc20_pos",
-        "grade": "مقبول",
-        "ex5": 0.11,
-        "t5": 5.82,
-        "n5": 141256,
+        "grade": "ضعيف",
+        "ex5_raw": 0.075,
+        "ex5": 0.07,
+        "t5": 4.05,
+        "n5": 140948,
         "kind": "filter",
-        "ex20": 0.07,
-        "t20": 2.49
+        "ex20": 0.002,
+        "t20": 0.09
     },
     {
         "id": "mom10_pos",
         "name_ar": "مومنتيوم 10 موجب",
-        "grade": "مقبول",
-        "ex5": 0.1,
-        "t5": 5.67,
-        "n5": 144185,
+        "grade": "ضعيف",
+        "ex5_raw": 0.074,
+        "ex5": 0.07,
+        "t5": 4.09,
+        "n5": 144282,
         "kind": "filter",
-        "ex20": 0.065,
-        "t20": 2.35
+        "ex20": -0.003,
+        "t20": -0.1
     },
     {
         "id": "px_gt_vwap20",
         "name_ar": "السعر فوق VWAP 20",
-        "grade": "مقبول",
-        "ex5": 0.09,
-        "t5": 5.14,
-        "n5": 144916,
+        "grade": "ضعيف",
+        "ex5_raw": 0.077,
+        "ex5": 0.08,
+        "t5": 4.21,
+        "n5": 143805,
         "kind": "filter",
-        "ex20": 0.06,
-        "t20": 2.18
+        "ex20": 0.02,
+        "t20": 0.72
     },
     {
         "id": "adx_gt25",
         "name_ar": "adx_gt25",
-        "grade": "مقبول",
-        "ex5": 0.09,
-        "t5": 4.78,
-        "n5": 135936,
+        "grade": "ضعيف",
+        "ex5_raw": 0.076,
+        "ex5": 0.08,
+        "t5": 4.02,
+        "n5": 131830,
         "kind": "filter",
-        "ex20": 0.088,
-        "t20": 3.12
+        "ex20": 0.058,
+        "t20": 2.0
     },
     {
         "id": "psar_bullish",
         "name_ar": "Parabolic SAR صاعد",
-        "grade": "مقبول",
+        "grade": "ضعيف",
+        "ex5_raw": 0.093,
         "ex5": 0.09,
         "t5": 5.66,
-        "n5": 171973,
+        "n5": 162032,
         "kind": "filter",
-        "ex20": 0.002,
-        "t20": 0.08
+        "ex20": 0.004,
+        "t20": 0.14
     },
     {
         "id": "px_gt_sma20",
         "name_ar": "السعر فوق متوسط 20",
-        "grade": "مقبول",
-        "ex5": 0.07,
-        "t5": 4.23,
-        "n5": 149250,
+        "grade": "ضعيف",
+        "ex5_raw": 0.046,
+        "ex5": 0.05,
+        "t5": 2.6,
+        "n5": 149028,
         "kind": "filter",
-        "ex20": 0.042,
-        "t20": 1.54
+        "ex20": -0.025,
+        "t20": -0.92
     }
 ]
 
@@ -682,6 +722,27 @@ METHOD = ("corrected EGX daily panel, 209 names, 2006-12-24..2026-12-22; signal 
           "excess vs that session's liquid universe (turnover >= session median, close >= 2 EGP); forward "
           "return clipped at +/-25%; events counted on liquid names only; t as reported by scripts/indicator-backtest.py")
 HIDDEN = "weak (10) / very weak (5) / not enough evidence (58) are not shown as recommendations"
+
+
+VISIBLE_GRADES = ('ممتاز', 'جيد جدًا', 'جيد')
+
+
+def grade_of(ex5, n5):
+    """MEASURE.md section 6 applied to the row's own five-session excess. A row with fewer
+    than 5,000 events is not graded at all: it is «دليل غير كافٍ». """
+    if n5 < 5000:
+        return 'دليل غير كافٍ'
+    if ex5 >= 0.90:
+        return 'ممتاز'
+    if ex5 >= 0.60:
+        return 'جيد جدًا'
+    if ex5 >= 0.40:
+        return 'جيد'
+    if ex5 >= 0.20:
+        return 'مقبول'
+    if ex5 >= 0:
+        return 'ضعيف'
+    return 'ضعيف جدًا'
 
 
 def session_date_from_screener(doc):
@@ -710,6 +771,7 @@ def main(argv=None):
     ap.add_argument('--out-filters', default='filters.json')
     ap.add_argument('--out-shortlist', default='filters-shortlist.json')
     ap.add_argument('--catalogue', default='', help='existing filters.json to copy the graded catalogue from')
+    ap.add_argument('--panel-commit', default='', help='repo commit the panel was built from, recorded in both outputs')
     a = ap.parse_args(argv)
 
     scr = json.load(open(a.screener, encoding='utf-8'))
@@ -719,6 +781,11 @@ def main(argv=None):
     if panel_last != sess:
         raise SystemExit('SESSION_MISMATCH: screener is %s, panel ends %s - refusing to write a shortlist '
                          'measured on a different session' % (sess, panel_last))
+
+    # provenance: every published figure carries the panel it was measured on
+    panel_sha = hashlib.sha256(open(a.panel, 'rb').read()).hexdigest() if os.path.exists(a.panel) else ''
+    provenance = {'file': os.path.basename(a.panel), 'sha256': panel_sha,
+                  'commit': a.panel_commit, 'last_session': panel_last}
 
     W = {k: df.pivot(index='date', columns='ticker', values=k).sort_index()
          for k in ('open', 'high', 'low', 'close', 'volume')}
@@ -774,12 +841,24 @@ def main(argv=None):
 
     counts = {}
     for row in cat:
+        # the grade is a function of the row's own figure, never a separate opinion: a row whose
+        # stored grade disagrees with MEASURE.md's table is a bug, so it stops the run.
+        want = grade_of(row['ex5_raw'], row['n5'])
+        if row['grade'] != want:
+            raise SystemExit('GRADE_MISMATCH: %s carries %r but its own measured ex5 %.4f grades %r'
+                             % (row['id'], row['grade'], row['ex5_raw'], want))
+        row['visible'] = row['grade'] in VISIBLE_GRADES
         counts[row['grade']] = counts.get(row['grade'], 0) + 1
-    filters_doc = {'asof': sess, 'measured_rules': 112, 'shown': len(cat), 'counts': counts,
+    n_vis = sum(1 for row in cat if row['visible'])
+    filters_doc = {'asof': sess, 'panel': provenance, 'measured_rules': 112,
+                   'shown': n_vis, 'in_data': len(cat), 'counts': counts,
+                   'visible_rule': ' · '.join(VISIBLE_GRADES),
+                   'note': 'بنعرض %d من %d — الباقي درجته أقل من جيد' % (n_vis, len(cat)),
                    'method': METHOD, 'hidden': HIDDEN, 'catalogue': cat}
 
     short_doc = {
         'asof': sess,
+        'panel': provenance,
         'note': 'liquid names only (%d of %d on this session)' % (len(names), len(c.columns)),
         'section1': {'title': 'اختراق مؤكد',
                      'rule': "معيار أونيل: إغلاق فوق أعلى 20 جلسة + فوليوم ≥ 1.5× متوسط 50 جلسة + الإغلاق في أعلى 25% من مدى الشمعة؛ ومن غير أي تحذير",
