@@ -86,10 +86,6 @@ jobs:
         id: session_tape
         run: python3 scripts/fetch_scan.py --out /tmp/scan.json
 
-      - name: Screener tape for the filter tab
-        id: screener_tape
-        run: python3 scripts/fetch-screener.py --out screener.json --names names_ar.json || echo "screener fetch failed; keeping the previous file"
-
       - name: Resolve the session from this run's scanner
         id: resolve_session
         run: python3 scripts/resolve_session_sources.py --scan /tmp/scan.json --out /tmp/run-session.json --session-text /tmp/session.txt
