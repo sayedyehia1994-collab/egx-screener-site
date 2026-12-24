@@ -880,6 +880,48 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
   .row .r1{gap:5px}
   .row .r1 .lg{flex:0 0 auto}
 }
+
+/* design pass 2 — «نظرة على السوق»: one rhythm, and a compact investor table on a phone */
+#v-mo{padding:10px 11px 26px}
+#v-mo .mocard{padding:12px 13px;border-radius:14px;margin:0 0 10px}
+#v-mo .mocard h3{font-size:14px;font-weight:800;margin:0 0 9px}
+#v-mo .mo .moh{margin:0 0 10px}
+#v-mo .mo .moh b{font-size:14px;font-weight:800}
+#v-mo .mrow{padding:7px 0;font-size:12.5px}
+#v-mo .mnote{margin:9px 0 0;font-size:10.5px;line-height:1.8}
+@media (max-width:560px){
+  #v-mo .mo table.itab{display:block;width:100%;margin-top:4px}
+  #v-mo .mo table.itab thead{display:none}
+  #v-mo .mo table.itab tbody{display:block}
+  #v-mo .mo table.itab tr{display:grid;grid-template-columns:1fr auto auto auto;align-items:baseline;gap:3px 12px;padding:9px 0;border-top:1px solid #eef1f5}
+  #v-mo .mo table.itab tr:first-child{border-top:0}
+  #v-mo .mo table.itab td{display:block;padding:0;border:0}
+  #v-mo .mo table.itab td:first-child{grid-column:1/-1;font-weight:700;font-size:12px;margin-bottom:3px}
+  #v-mo .mo table.itab td.bar{grid-column:1/-1;height:6px;margin:2px 0 4px;background:#f1f4f8;border-radius:3px;overflow:hidden;position:relative}
+  #v-mo .mo table.itab td.bar i{position:absolute;top:0;bottom:0;display:block}
+  #v-mo .mo table.itab td.bar i.b{inset-inline-start:0;background:#26a69a}
+  #v-mo .mo table.itab td.bar i.s{inset-inline-end:0;background:#ef5350}
+  #v-mo .mo table.itab td.n{font-size:12px;text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #v-mo .mo table.itab td.n:before{content:attr(data-l);color:#6b7280;font-weight:600;font-size:10px;margin-inline-end:4px}
+  #v-mo .mo table.itab tr.tot td{font-weight:800}
+}
+
+/* design pass 3 — the «أقوى الأسهم» row on a phone: real gaps, name on its own line */
+@media (max-width:640px){
+  .t10rows .t10r{padding:10px 2px;border-top:1px solid #eef1f5}
+  .t10rows .t10r:first-child{border-top:0}
+  .t10r .l1{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:4px}
+  .t10r .l1 .rk{order:0}
+  .t10r .l1 .lg{order:0;margin:0}
+  .t10r .l1 .tkw{display:contents}
+  .t10r .l1 .tk{order:1;font-size:13px;font-weight:700;direction:ltr;unicode-bidi:isolate}
+  .t10r .l1 .sc{order:2;margin-inline-start:auto;font-size:13px;font-weight:800}
+  .t10r .l1 .tnm{order:3;flex:1 0 100%;max-width:100%;font-size:11px;color:#4d5766;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0 2px}
+  .t10r .l1 .px{order:4;font-size:12.5px;font-variant-numeric:tabular-nums;margin-inline-start:0}
+  .t10r .l1 .chg{order:5;font-size:11.5px;padding:2px 7px;border-radius:999px;background:#f3f6fa;display:inline-flex;align-items:center;gap:3px;font-weight:700}
+  .t10r .l1 .chg.up{background:#e9f7ee;color:#0f6b2e}
+  .t10r .l1 .chg.dn{background:#fbeceb;color:#a51b12}
+}
 </style>
 </head>
 <body>
