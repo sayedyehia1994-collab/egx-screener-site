@@ -837,6 +837,27 @@ def main():
     except Exception:
         _prev_ind={}
     _carried={k:_prev_ind[k] for k in ('measured_total','measured_definition') if k in _prev_ind}
+    # The page puts a verdict on every card from the card's own figures. It needs the
+    # significance of that same measurement to do it, and it must not read a second source,
+    # so the t of the row each card was built from travels with the card.
+    try:
+        _byev={}
+        for _r in res:
+            if _r.get('window')=='20y' and _r.get('events'):
+                try: _byev[int(float(_r['events']))]=_r
+                except Exception: pass
+        for _c in cards:
+            _st=_c.get('stats') or {}
+            _ev=_st.get('events')
+            if _ev is None: continue
+            _r=_byev.get(int(_ev))
+            if not _r: continue
+            for _k in ('t5','t20'):
+                try: _st[_k]=round(float(_r[_k]),2)
+                except Exception: pass
+            _c['stats']=_st
+    except Exception:
+        pass
     guard_write('indicators.json', {**_carried, 'asof':asof,'bt_label':'رقم باك تست','sel_note':'الاختيار تحت جلسة %s، آخر جلسة مقفولة'%asof,
         'state':mkt,
         'basis':('corrected daily panel, excess over the equal-weighted liquid universe (names passing the liquidity gate that session), '
