@@ -2098,7 +2098,7 @@ function renderPatterns(){
   var box=document.getElementById('v-patterns'); if(!box) return;
   if(box.getAttribute('data-ready')==='1') return;
   box.innerHTML='<div class="pwrap"><div class="pempty">لحظة…</div></div>';
-  fetch('patterns.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+  fetch(sessUrl('patterns.json'),{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(d){
       var rows=(d&&d.rows)||[];
       var by={};
