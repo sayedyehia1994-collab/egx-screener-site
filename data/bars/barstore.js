@@ -11,7 +11,7 @@
 // timestamp, so a chart that re-reads the file replaces the last candle instead of adding one.
 
 const TF_DIRS = new Set(['M', 'W', 'D', '240', '60', '10', '5']);
-const BASE = '/data/bars';
+const BASE = new URL('./', import.meta.url).pathname.slice(0, -1);
 
 const cache = new Map();
 
