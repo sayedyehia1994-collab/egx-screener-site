@@ -6,7 +6,9 @@
   "signals_is_session": true,
   "captured_at": "2026-12-24T17:46:14Z",
   "writer": "public_refresh_workflow",
-  "workflow_run": "51635924315"
+  "workflow_run": "51635924315",
+  "refreshed_at": "2026-12-24T18:23:15+00:00",
+  "refreshed_asof": "2026-12-24"
  },
  "session_date": "2026-12-24",
  "session_label": "الخميس 24 ديسمبر 2026",
@@ -124,7 +126,8 @@
   "signals": {
    "file": "signals.json",
    "asof": "2026-12-24",
-   "is_session": true
+   "is_session": true,
+   "refreshed_at": "2026-12-24T18:23:15+00:00"
   },
   "indicators": {
    "file": "indicators.json",

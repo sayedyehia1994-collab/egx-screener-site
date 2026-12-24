@@ -1,6 +1,6 @@
 {
  "schema": "mubasher-fallback-v1",
- "generated_at": "2026-12-24T17:41:27Z",
+ "generated_at": "2026-12-24T18:20:51Z",
  "closed_session": "2026-12-24",
  "filled": {
   "ACAP": {
@@ -179,7 +179,7 @@
    "bars": 478,
    "first": "2024-12-26",
    "last": "2026-12-24",
-   "verified_by": "internal",
+   "verified_by": "exchange-bulletin",
    "refused_bars": 0,
    "open_basis": "previous_close"
   },

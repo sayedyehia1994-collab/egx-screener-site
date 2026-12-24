@@ -1,8 +1,8 @@
 {
- "last_attempt_at": "2026-12-24T17:46:23+00:00",
+ "last_attempt_at": "2026-12-24T18:25:40+00:00",
  "last_attempt_status": "success",
  "last_failure": null,
- "last_success_at": "2026-12-24T17:46:23+00:00",
+ "last_success_at": "2026-12-24T18:25:40+00:00",
  "session": "2026-12-24",
  "expected_session": "2026-12-24",
  "panel_freshness": {
@@ -36,52 +36,40 @@
    "TOUR"
   ],
   "future_sample": [],
-  "checked_at": "2026-12-24T17:41:54+00:00"
+  "checked_at": "2026-12-24T18:21:17+00:00"
  },
  "session_closed": true,
  "signals_asof": "2026-12-24",
- "workflow_run": "51635924315",
+ "workflow_run": "51642145774",
  "archive": {
-  "state": "written",
+  "state": "already_archived",
   "written_by_workflow": true,
-  "workflow_run": "51635924315",
+  "workflow_run": "51642145774",
   "session": "2026-12-24",
   "expected_session": "2026-12-24",
-  "screener_asof": "2026-12-24T19:11:18+02:00",
+  "screener_asof": "2026-12-24T20:24:02+02:00",
   "scan_session": "2026-12-24",
   "file": "2026-12-24.json",
-  "rows": 299,
-  "ranked_count": 1,
-  "funnel": {
-   "universe": 243,
-   "liquidity": 96,
-   "regime": 96,
-   "trend": 7,
-   "setup": 4,
-   "trigger": 1,
-   "armed": 1
-  },
-  "reason": null
+  "original_workflow_run": "51635924315",
+  "reason": "session already exists; immutable archive record left unchanged"
  },
  "index_series_source": {
   "provider": "Mubasher",
   "symbol": "EGX30",
-  "state": "updated",
+  "state": "already_current",
   "session_requested": "2026-12-24",
   "provider_session": "2026-12-24",
-  "added": 1,
+  "added": 0,
   "attempts": 1
  },
  "freshness": {
   "expected": "2026-12-24",
-  "checked_at": "2026-12-24T17:46:44Z",
-  "ok": true,
-  "state": "ok",
   "calendar_expected": "2026-12-24",
-  "data_session": "2026-12-24",
   "red_after": "2026-12-27T14:30:00Z",
+  "state": "ok",
+  "checked_at": "2026-12-24T18:24:02Z",
+  "ok": true,
   "stale": [],
-  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-24",
@@ -116,8 +104,8 @@
     "state": "fresh"
    },
    "chart_guard.json": {
-    "session": "2026-12-23",
-    "state": "behind"
+    "session": "2026-12-24",
+    "state": "fresh"
    },
    "index_series.json": {
     "session": "2026-12-24",
@@ -130,8 +118,8 @@
   }
  },
  "screener": {
-  "asof": "2026-12-24T19:11:18+02:00",
-  "age_minutes": 35,
+  "asof": "2026-12-24T20:24:02+02:00",
+  "age_minutes": 1,
   "names": 299,
   "state": "fresh",
   "limit_minutes": 720
