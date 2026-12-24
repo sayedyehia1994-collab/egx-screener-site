@@ -279,14 +279,22 @@ def main():
                                                   'red_after', 'stale', 'missing')}
         st['freshness']['files'] = {n: {'session': v['session'], 'state': v['state']}
                                     for n, v in files.items()}
+        # The reporter does not fix the result of the run it is reporting on. A run that
+        # failed keeps saying failed here, however healthy the layers look: on 2026-12-24 the
+        # panel build failed, the run recorded 'failed', and this step turned it back into
+        # 'success' ten minutes later, so the page read a green line over a failed refresh.
+        keep_failed = st.get('last_attempt_status') in ('failed', 'stale_layers')
         if session_missing:
             # the page must not show a green line over a session nobody produced
             st['last_attempt_status'] = 'session_missing'
-        elif ok:
+        elif ok and not keep_failed:
             # every layer agrees, so this is the moment the data was last known good
             # 'success' is what index.html tests; the writer used to say 'ok', which made the
             # page's live-session branch unreachable on every good run
             st['last_attempt_status'] = 'success'
+        if ok:
+            # last_success_at is the last time the data was known good, which the freshness
+            # check is the authority on; only the attempt status belongs to the run.
             prev = st.get('last_success_at')
             if prev is None or _ts(prev) < _ts(result['checked_at']):
                 st['last_success_at'] = result['checked_at']
