@@ -1,6 +1,6 @@
 {
- "last_attempt_at": "2026-12-24T12:02:03+00:00",
- "last_attempt_status": "success",
+ "last_attempt_at": "2026-12-24T12:10:36+00:00",
+ "last_attempt_status": "failed",
  "last_success_at": "2026-12-24T12:02:26Z",
  "session": "2026-12-23",
  "expected_session": "2026-12-23",
@@ -12,12 +12,12 @@
   "stale_percent": null,
   "future_tickers": null,
   "threshold_percent": 10.0,
-  "checked_at": "2026-12-24T12:02:03+00:00",
+  "checked_at": "2026-12-24T12:10:36+00:00",
   "error": "panel file is missing; OHLC refresh is blocked"
  },
  "session_closed": true,
  "signals_asof": "2026-12-23",
- "workflow_run": "51569007240",
+ "workflow_run": "51581132749",
  "archive": {
   "state": "not_attempted",
   "reason": "archive step did not produce a result"
@@ -30,14 +30,12 @@
  },
  "freshness": {
   "expected": "2026-12-23",
+  "calendar_expected": "2026-12-23",
+  "red_after": "2026-12-24T14:30:00Z",
+  "state": "ok",
   "checked_at": "2026-12-24T12:02:26Z",
   "ok": true,
-  "state": "ok",
-  "calendar_expected": "2026-12-23",
-  "data_session": "2026-12-23",
-  "red_after": "2026-12-24T14:30:00Z",
   "stale": [],
-  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-23",
@@ -87,12 +85,12 @@
  },
  "screener": {
   "asof": "2026-12-24T12:34:18+02:00",
-  "age_minutes": 87,
+  "age_minutes": 96,
   "names": 299,
   "state": "stale",
   "limit_minutes": 45
  },
  "warnings": [
-  "screener tape is 87 minutes old (limit 45)"
+  "screener tape is 96 minutes old (limit 45)"
  ]
 }
