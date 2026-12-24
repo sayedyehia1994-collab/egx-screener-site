@@ -150,6 +150,75 @@ jobs:
             --skips panel-skips.json \
             --out coverage.json
 
+      - name: Guard panel ticker dates before writing OHLC
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import csv, gzip, json, os, sys
+          from datetime import datetime, timezone
+
+          panel = '/tmp/panel.csv.gz'
+          output = '/tmp/panel-session-check.json'
+          threshold_pct = 10.0
+
+          def save(record):
+              with open(output + '.tmp', 'w', encoding='utf-8') as fh:
+                  json.dump(record, fh, ensure_ascii=False, indent=1)
+              os.replace(output + '.tmp', output)
+
+          def fail(message, session=None):
+              save({'state': 'error', 'expected_session': session,
+                    'panel_tickers': None, 'stale_tickers': None,
+                    'stale_percent': None, 'future_tickers': None,
+                    'threshold_percent': threshold_pct,
+                    'checked_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+                    'error': message})
+              print('::error title=Panel freshness guard::' + message, file=sys.stderr)
+              sys.exit(1)
+
+          try:
+              if not os.path.isfile(panel):
+                  fail('panel file is missing; OHLC refresh is blocked')
+              doc = json.load(open('hlc_sessions.json', encoding='utf-8'))
+              sessions = [x for x in (doc.get('sessions') or []) if isinstance(x, str)]
+              if not sessions:
+                  fail('exchange bulletin has no session date; OHLC refresh is blocked')
+              session = max(sessions)
+              latest = {}
+              with gzip.open(panel, 'rt', newline='') as fh:
+                  reader = csv.DictReader(fh)
+                  if not {'ticker', 'date'}.issubset(set(reader.fieldnames or [])):
+                      fail('panel is missing ticker/date columns; OHLC refresh is blocked', session)
+                  for row in reader:
+                      ticker = (row.get('ticker') or '').strip()
+                      bar_date = (row.get('date') or '').strip()
+                      if ticker and bar_date and (ticker not in latest or bar_date > latest[ticker]):
+                          latest[ticker] = bar_date
+              if not latest:
+                  fail('panel has no ticker bars; OHLC refresh is blocked', session)
+
+              stale = [ticker for ticker, last in latest.items() if last < session]
+              future = [ticker for ticker, last in latest.items() if last > session]
+              stale_pct = round(100.0 * len(stale) / len(latest), 2)
+              stale_ratio = len(stale) / len(latest)
+              passed = stale_ratio <= threshold_pct / 100.0 and not future
+              report = {'state': 'pass' if passed else 'fail',
+                        'expected_session': session, 'panel_tickers': len(latest),
+                        'stale_tickers': len(stale), 'stale_percent': stale_pct,
+                        'future_tickers': len(future), 'threshold_percent': threshold_pct,
+                        'stale_sample': sorted(stale)[:20], 'future_sample': sorted(future)[:20],
+                        'checked_at': datetime.now(timezone.utc).isoformat(timespec='seconds')}
+              save(report)
+              print('panel freshness: ' + json.dumps(report, ensure_ascii=False))
+              if not passed:
+                  print('::error title=Panel freshness guard::stale ticker share exceeds 10% or future bars are present; refusing to write ohlc.json', file=sys.stderr)
+                  sys.exit(1)
+          except SystemExit:
+              raise
+          except Exception as exc:
+              fail('panel freshness check failed: ' + str(exc))
+          PY
+
       - name: Refresh the data files and correct the session record
         run: python3 scripts/refresh-signals.py --panel /tmp/panel.csv.gz --names scripts/ticker-names.csv --out . --archive-dir .
 
@@ -444,6 +513,13 @@ jobs:
               index_source = {'provider': 'Mubasher', 'symbol': 'EGX30',
                               'state': 'not_reported', 'reason': 'index_source_status_missing'}
           stale = fresh.get('stale') or []
+          try:
+              panel_freshness = json.load(open('/tmp/panel-session-check.json', encoding='utf-8'))
+          except Exception:
+              panel_freshness = {'state': 'not_checked', 'expected_session': None,
+                                 'panel_tickers': None, 'stale_tickers': None,
+                                 'stale_percent': None, 'future_tickers': None,
+                                 'threshold_percent': 10.0}
           agree = ok and bool(fresh) and fresh.get('ok') is True
           try:
               from zoneinfo import ZoneInfo
@@ -481,6 +557,7 @@ jobs:
               'last_success_at': now.isoformat(timespec='seconds') if agree and archive_complete else prev.get('last_success_at'),
               'session': session,
               'expected_session': expected_session,
+              'panel_freshness': panel_freshness,
               'session_closed': session_closed,
               'signals_asof': asof,
               'workflow_run': os.environ.get('GITHUB_RUN_ID'),
