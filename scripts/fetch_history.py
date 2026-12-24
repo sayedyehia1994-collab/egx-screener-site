@@ -241,6 +241,17 @@ def main():
         for sym, h in (doc.get('tickers') or {}).items():
             exchange[sym] = {d: {'h': h['h'][i], 'l': h['l'][i], 'c': h['c'][i], 'v': h['v'][i]}
                              for i, d in enumerate(h['d'])}
+        # The bulletin is the record of which sessions have closed. The source serves a bar
+        # for the session that is still open (on 2026-12-24 at 12:10 UTC it returned a 24/12
+        # bar forty minutes before the close), and writing that bar makes the panel guard see
+        # a "future" session. Nothing after the newest closed session in the bulletin is
+        # written unless --to says otherwise.
+        closed_days = set()
+        for rows_by_day in exchange.values():
+            closed_days.update(rows_by_day.keys())
+        if closed_days and not a.date_to:
+            a.date_to = max(closed_days)
+            print('history: writing up to the newest closed session in the bulletin: %s' % a.date_to)
 
     out = {'schema': 'egx-history-v1',
            'source': SOURCE,
