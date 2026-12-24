@@ -953,6 +953,7 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
   <a class="sectab on" href="#/list" data-view="list" aria-current="page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M13.2 2.9v3.3H9.9" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>قرار اليوم</span></a>
   <a class="sectab" href="#/mo" data-view="mo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5 6 8l3 2.5 5-6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>نظرة على السوق</span></a>
   <a class="sectab" href="#/ind" data-view="ind"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>المؤشرات</span></a>
+  <a class="sectab" href="#/patterns" data-view="patterns"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12l3-4 2.5 2L11 5l3 3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>النماذج</span></a>
   <a class="sectab" href="#/va" data-view="va"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.5 12.5 3M6.5 3h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span>الاختراق</span></a>
   <a class="sectab" href="#/fib" data-view="fib"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h7.5M2.5 12h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span>فيبوناتشي</span></a>
   <a class="sectab" href="#/all" data-view="all"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg><span>كل الأسهم</span></a>
@@ -1222,6 +1223,7 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
 
 </div>
 
+<div class="view" id="v-patterns"></div>
 <div class="view" id="v-va">
 <div class="vbackBar"><a class="backBtn" href="#/list">→ رجوع للقايمة</a></div>
 
@@ -2016,6 +2018,109 @@ function indicatorVerdict(x){
   return {label:'مقبول', cls:'v-ok'};
 }
 function verdictChip(x){ var v=indicatorVerdict(x); return '<span class="vchip '+v.cls+'">'+v.label+'</span>'; }
+/* ---- «النماذج» tab: every measured pattern, including the rejected ones ------------
+   Rows come from patterns.json exactly as the measurement delivered them: same numbers,
+   same verdict, same detection class. Nothing is recomputed here and no pattern is hidden:
+   a rejected pattern is shown, marked, and stays in the list because knowing it is the point. */
+var PATTERN_NAMES_AR={
+ 'Head & Shoulders Top':'الرأس والكتفين','Inverse Head & Shoulders':'الرأس والكتفين المقلوب',
+ 'Inverse H&S + volume':'الرأس والكتفين المقلوب',
+ 'Double Top':'القمة المزدوجة','Double Bottom':'القاع المزدوج',
+ 'Triple Top':'القمة الثلاثية','Triple Bottom':'القاع الثلاثي',
+ 'Rising Wedge':'الوتد الصاعد','Falling Wedge':'الوتد الهابط','Rounding Bottom':'القاع الدائري',
+ 'Diamond Top':'النموذج الماسي','Diamond Bottom':'النموذج الماسي',
+ 'Bullish Flag':'العلم الصاعد','Bearish Flag':'العلم الهابط',
+ 'Bullish Pennant':'الراية الصاعدة','Bearish Pennant':'الراية الهابطة',
+ 'Rectangle':'المستطيل','Cup & Handle':'الكوب والعروة',
+ 'Ascending Triangle':'المثلث الصاعد','Descending Triangle':'المثلث الهابط','Symmetrical Triangle':'المثلث المتماثل',
+ 'Hammer':'المطرقة','Inverted Hammer':'المطرقة المقلوبة',
+ 'Bullish Engulfing':'الابتلاع الشرائي','Bearish Engulfing':'الابتلاع البيعي',
+ 'Morning Star':'نجمة الصباح','Evening Star':'نجمة المساء',
+ 'Three White Soldiers':'الجنود الثلاثة البيض','Three Black Crows':'الغربان الثلاثة السود',
+ 'Piercing Line':'الخط الثاقب','Dark Cloud Cover':'السحابة القاتمة',
+ 'Hanging Man':'الرجل المشنوق','Shooting Star':'الشهاب الساقط',
+ 'Doji':'الدوجي','Dragonfly Doji':'دوجي اليعسوب','Gravestone Doji':'دوجي شاهد القبر',
+ 'Spinning Top':'الشمعة الدوارة',
+ 'Gartley':'جارتلي','Butterfly':'الفراشة','Bat':'الخفاش','Crab':'الكابوريا','Shark':'القرش','Cypher':'السايفر','AB=CD':'AB=CD'
+};
+var PATTERN_GROUPS=[
+ {id:'rev',   title:'نماذج كلاسيكية — انعكاسية', labels:['Head & Shoulders Top','Inverse Head & Shoulders','Inverse H&S + volume','Double Top','Double Bottom','Triple Top','Triple Bottom','Rising Wedge','Falling Wedge','Rounding Bottom']},
+ {id:'cont',  title:'نماذج كلاسيكية — استمرارية', labels:['Bullish Flag','Bearish Flag','Bullish Pennant','Bearish Pennant','Rectangle','Cup & Handle','Ascending Triangle','Descending Triangle']},
+ {id:'contn', title:'استمرارية — محايدة / ثنائية الاتجاه', sub:true, labels:['Symmetrical Triangle','Diamond Top','Diamond Bottom']},
+ {id:'candb', title:'شموع يابانية — انعكاسية صعودية', sub:true, labels:['Hammer','Inverted Hammer','Bullish Engulfing','Morning Star','Piercing Line','Three White Soldiers','Dragonfly Doji']},
+ {id:'cands', title:'شموع يابانية — انعكاسية هبوطية', sub:true, labels:['Hanging Man','Shooting Star','Bearish Engulfing','Evening Star','Dark Cloud Cover','Three Black Crows','Gravestone Doji']},
+ {id:'candn', title:'شموع يابانية — حيرة وتردد', sub:true, labels:['Spinning Top']},
+ {id:'harm',  title:'هارمونيك', labels:['Gartley','Butterfly','Bat','Crab','Shark','Cypher','AB=CD']}
+];
+function patVerdict(r){
+  var v=r.verdict;
+  if(!v) return {label:'مش مقاس', cls:'v-na'};
+  if(v==='ممتاز'||v==='جيد جدًا') return {label:v, cls:'v-best'};
+  if(v==='جيد') return {label:v, cls:'v-good'};
+  if(v==='مقبول') return {label:v, cls:'v-ok'};
+  if(v==='مرفوض') return {label:v, cls:'v-bad'};
+  return {label:'مش مقاس', cls:'v-na'};
+}
+function patNum(x,plus){
+  if(x==null||isNaN(Number(x))) return '—';
+  var n=Number(x), t=(n>0&&plus?'+':'')+n.toFixed(2);
+  return '\u2066'+t.replace('-','\u2212')+'\u2069';
+}
+function patWhyNA(r){
+  var n=r.n;
+  if(n==null) return 'مفيش حالات كافية في ١٩ سنة';
+  if(Number(n)<300) return 'ظهر '+Number(n).toLocaleString('en-US')+' مرة في ١٩ سنة — مش كفاية';
+  return 'الاتجاه مش ثابت أو الدلالة ضعيفة — الرقم مش كفاية';
+}
+function patCardHTML(r){
+  var v=patVerdict(r);
+  var ar=PATTERN_NAMES_AR[r.label]||null;
+  var side=r.side||'';
+  var h='<article class="pcard">'+
+    '<div class="ph"><b>'+esc(ar||r.label)+'</b>'+
+      (ar?'<i>'+esc(r.label)+'</i>':'<i>'+esc(r.label)+'</i>')+
+      '<span class="pside '+(side==='شراء'?'buy':'sell')+'">'+esc(side)+'</span></div>'+
+    '<div class="pchips"><span class="vchip '+v.cls+'">'+v.label+'</span>'+
+      '<span class="dchip '+(r.conf==='حاسم'?'dc-hard':'dc-soft')+'">'+(r.conf||'—')+'</span></div>';
+  if(v.label==='مش مقاس'){
+    h+='<div class="pna">'+esc(patWhyNA(r))+'</div>';
+  } else {
+    h+='<div class="pnums">'+
+       '<div><span>ex5</span><b>'+patNum(r.ex5,true)+'</b></div>'+
+       '<div><span>t5</span><b>'+patNum(r.t5,false)+'</b></div>'+
+       '<div><span>ex20</span><b>'+patNum(r.ex20,true)+'</b></div>'+
+       '<div><span>إصابة</span><b>'+(r.hit==null?'—':patNum(r.hit,false))+'</b></div>'+
+       '<div><span>حالات</span><b>'+(r.n==null?'—':Number(r.n).toLocaleString('en-US'))+'</b></div>'+
+       '</div>';
+  }
+  return h+'</article>';
+}
+function renderPatterns(){
+  var box=document.getElementById('v-patterns'); if(!box) return;
+  if(box.getAttribute('data-ready')==='1') return;
+  box.innerHTML='<div class="pwrap"><div class="pempty">لحظة…</div></div>';
+  fetch('patterns.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(d){
+      var rows=(d&&d.rows)||[];
+      var by={};
+      rows.forEach(function(r){ (by[r.label]=by[r.label]||[]).push(r); });
+      var html='<div class="pwrap"><h2 class="phead">النماذج</h2>'+
+        '<div class="psub">كل نمط اتقاس على ١٩ سنة — اللي عدّى واللي ما عدّاش. الترتيب داخل كل مجموعة بالـt من الأقوى للأضعف. الأرقام من patterns.json زي ما القياس طلّعها.</div>';
+      var counts={};
+      PATTERN_GROUPS.forEach(function(g){
+        var list=[];
+        g.labels.forEach(function(l){ (by[l]||[]).forEach(function(r){ list.push(r); }); });
+        if(!list.length) return;
+        list.sort(function(a,b){ var x=(a.t5==null?-1e9:a.t5), y=(b.t5==null?-1e9:b.t5); return y-x; });
+        html+='<h3 class="pgroup'+(g.sub?' psub':'')+'">'+esc(g.title)+' <span>'+list.length+'</span></h3>';
+        list.forEach(function(r){ var v=patVerdict(r); counts[v.label]=(counts[v.label]||0)+1; html+=patCardHTML(r); });
+      });
+      html+='<div class="pfoot">'+(d.rows||[]).length+' صف في الملف · '+
+        Object.keys(counts).map(function(k){ return k+' '+counts[k]; }).join(' · ')+'</div></div>';
+      box.innerHTML=html; box.setAttribute('data-ready','1');
+    })
+    .catch(function(){ box.innerHTML='<div class="pwrap"><div class="pempty">مش قادر أقرا patterns.json — حاول تاني</div></div>'; });
+}
 function sigGrid(r){
   var v=sigOf(r.tick);
   var rows='', ch='';
@@ -4686,13 +4791,14 @@ function trendCoverageNote(){
 
 
 /* ---------- separate views: one page per tab (2026-12-22) ---------- */
-var VIEWS=['list','all','top','picks','mo','ind','va','fib'];
-var VIEW_EL={list:'v-list',all:'v-all',top:'v-top',picks:'v-picks',mo:'v-mo',ind:'v-ind',va:'v-va',fib:'v-fib'};
+var VIEWS=['list','all','top','picks','mo','ind','patterns','va','fib'];
+var VIEW_EL={list:'v-list',all:'v-all',top:'v-top',picks:'v-picks',mo:'v-mo',ind:'v-ind',patterns:'v-patterns',va:'v-va',fib:'v-fib'};
 var VIEW_SCROLL={list:0,ind:0,va:0,fib:0};
 function viewFromHash(){
   var h=String(location.hash||'').replace(/^#\/?/,'').replace(/\/+$/,'').toLowerCase();
   if(h==='mo'||h==='market') return 'mo';
   if(h==='ind'||h==='indicators') return 'ind';
+  if(h==='patterns'||h==='نماذج') return 'patterns';
   if(h==='va'||h==='breakout') return 'va';
   if(h==='fib'||h==='fibonacci') return 'fib';
   if(h==='all'||h==='stocks') return 'all';
@@ -4729,6 +4835,7 @@ function applyView(name){
       }
     }
     else if(name==='ind'){ STATE.indOpen=true; renderInd(); }
+    else if(name==='patterns'){ renderPatterns(); }
     else if(name==='va'){ renderVA(); }
     else if(name==='fib'){
       if(!STATE.ohlc) loadOHLC();
@@ -5524,6 +5631,30 @@ setInterval(autoTick,30000);
 .vchip.v-bad{background:#fdeceb;border-color:#f0b3ad;color:#a51b12}
 .vchip.v-na{background:#f7f8fa;border-color:#e6e9ee;color:#98a1ad}
 .staleTag.staleLine{display:block;margin:3px 0 0;padding:0;border:0;border-radius:0;background:none;color:#8a5a00;font-size:11px;font-weight:700}
+.pwrap{padding:2px 0 30px}
+.phead{font-size:18px;margin:14px 0 4px}
+.psub{font-size:12px;color:#55606e;line-height:1.8;margin-bottom:10px}
+.pgroup{font-size:14px;margin:18px 0 8px;color:#111418}
+.pgroup.psub{font-size:13px;color:#425671;margin-top:14px}
+.pgroup span{font-size:11px;color:#8892a0;font-weight:400}
+.pcard{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+.ph b{font-size:14px}
+.ph i{font-size:11px;color:#8892a0;font-style:normal;direction:ltr}
+.pside{margin-inline-start:auto;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px}
+.pside.buy{background:#e8f5ec;color:#146c2e}
+.pside.sell{background:#fdeceb;color:#a51b12}
+.pchips{margin-top:6px;display:flex;gap:6px;align-items:center}
+.dchip{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px}
+.dc-hard{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}
+.dc-soft{background:#f5f3ff;border:1px solid #ddd6fe;color:#6d28d9}
+.pnums{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}
+.pnums div{background:#f7f9fc;border-radius:8px;padding:4px 2px;text-align:center}
+.pnums span{display:block;font-size:10px;color:#8892a0}
+.pnums b{font-size:12px}
+.pna{margin-top:8px;font-size:12px;color:#8a5a00;background:#fff8ec;border:1px solid #f0d9ae;border-radius:8px;padding:6px 8px}
+.pfoot{margin-top:14px;font-size:11px;color:#8892a0}
+.pempty{padding:20px;text-align:center;color:#55606e}
 </style>
 <script src="statusbar.js" defer></script>
 </body>
