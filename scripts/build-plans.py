@@ -110,6 +110,8 @@ def main():
     ap.add_argument('--bars', default='ohlc', choices=['ohlc', 'chart-data', 'auto'])
     ap.add_argument('--session', default=None)
     ap.add_argument('--out', default='plans.json')
+    ap.add_argument('--overlay', default='indicators.json',
+                    help='plans already measured on the panel win over the recomputed ones')
     ap.add_argument('--dry-run', action='store_true')
     a = ap.parse_args()
     root = a.root
@@ -175,6 +177,28 @@ def main():
     out = {}
     for tk, ser in tickers.items():
         out[tk] = plan(ser, session)
+    overlaid = 0
+    if a.overlay and os.path.exists(os.path.join(root, a.overlay)):
+        try:
+            with open(os.path.join(root, a.overlay), encoding='utf-8') as f:
+                ind = json.load(f)
+            for r in ((ind.get('consensus') or {}).get('rows') or []):
+                t, pl = r.get('t'), r.get('plan') or {}
+                if not t or 'entry' not in pl:
+                    continue
+                keep = {k: pl.get(k) for k in ('entry', 'entry_label', 'stop', 'stop_pct',
+                                               'target', 'target_pct', 'rr', 'atr') if pl.get(k) is not None}
+                keep['target_label'] = 'أول قمة متقاسة' if (pl.get('rr') or 0) < 1.99 else 'هدف 2R'
+                keep['source'] = 'panel'
+                prev = out.get(t) or {}
+                if 'close' in prev and prev['close']:
+                    keep['close'] = prev['close']
+                    keep['entry_gap_pct'] = round((pl['entry'] / prev['close'] - 1) * 100, 1)
+                keep['last'] = prev.get('last')
+                out[t] = keep
+                overlaid += 1
+        except Exception as e:
+            print('overlay skipped:', e)
     plans = sum(1 for r in out.values() if 'entry' in r)
     body = json.dumps({'asof': session, 'source': 'ohlc.json bars · _trade_plan rules (entry/stop/target)',
                        'count': len(out), 'with_levels': plans, 'tickers': out},
@@ -184,7 +208,8 @@ def main():
         return 0
     with open(os.path.join(root, a.out), 'w', encoding='utf-8') as f:
         f.write(body)
-    print('wrote %s: %d tickers · %d with levels · session %s' % (a.out, len(out), plans, session))
+    print('wrote %s: %d tickers · %d with levels · %d from the panel · session %s'
+          % (a.out, len(out), plans, overlaid, session))
     return 0
 
 
