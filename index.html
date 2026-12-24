@@ -831,6 +831,55 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .row .r1 .tnm{max-width:100%;white-space:normal;overflow:hidden;text-overflow:clip;
     line-height:1.3;max-height:2.6em}
 }
+
+/* ==== design pass 1 — home page rhythm + header (2026-12-24) ==== */
+header h1{font-size:21px;line-height:1.3;margin:0 0 6px;letter-spacing:-.2px}
+header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
+.sessline,.statusline,.autoline{font-size:11px;line-height:1.9;margin:4px 0 0;color:#6b7280}
+.srcnote{font-size:10.5px;line-height:1.9;margin:2px 0 0;color:#98a1ae}
+.sessline:empty,.statusline:empty,.autoline:empty{display:none}
+#v-list > section,#v-list > div.top10,#v-list > div.hot,#v-list > div.stages{margin:12px 0 0}
+#v-list #mo,#v-list #stateCard,#v-list .hot,#v-list #top10{background:var(--panel);border:1px solid var(--cardline);border-radius:14px;padding:12px 13px}
+#v-list #top10 .t10c{border:0;background:transparent;padding:0;margin-top:9px;border-radius:0}
+#v-list h2,#v-list h3,#v-list .t10h b,#v-list .t10c b,#v-list .hot b:first-child{font-size:14px;font-weight:800;line-height:1.45;margin:0 0 7px;text-align:start}
+#v-list #top10 .t10h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0}
+#v-list #top10 .t10h b{margin:0}
+#v-list #stages{margin-top:14px}
+
+/* design pass 1b — header meta strip, market card title, tab strip */
+#sessLine{border-top:1px solid var(--line);padding-top:7px;margin-top:9px!important}
+#autoLine{padding-bottom:6px;border-bottom:1px solid var(--line)}
+.srcnote{margin-top:5px!important}
+.sectabs{padding-top:5px;padding-bottom:5px}
+.sectabs .sectab{scroll-snap-align:center}
+.sectabs{scroll-snap-type:x proximity}
+#v-list #mo .moh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 9px}
+#v-list #mo .moh b{font-size:14px;font-weight:800}
+#v-list #mo .moh .mos{font-size:10.5px;color:#6b7280}
+
+/* design pass 1c — alignment of the market card head, tab strip edges */
+#v-list #mo .moh{justify-content:flex-start;text-align:start}
+#v-list #mo .moh .mos{margin-inline-start:0}
+.sectabs{padding-inline:2px}
+.sectabs .sectab:first-child{margin-inline-start:2px}
+
+/* design pass 1d — the three row rules Sayed asked for */
+.row .r1{gap:5px}
+.row .tkw{margin-inline-start:0}
+.row .lg{margin-inline-end:0}
+.row .chg .cw{display:none}
+.row .chg{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;background:#f3f6fa;font-weight:700;font-variant-numeric:tabular-nums}
+.row .chg.up{background:#e9f7ee;color:#0f6b2e}
+.row .chg.dn{background:#fbeceb;color:#a51b12}
+.row .chg.fl{background:#f4f5f7;color:#6b7280}
+
+/* design pass 1e — one line for the company name, logo glued to the ticker */
+@media (max-width:640px){
+  .row .r1 .tnm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw;display:block}
+  .row .r1 .tkw{max-width:min(46vw,240px)}
+  .row .r1{gap:5px}
+  .row .r1 .lg{flex:0 0 auto}
+}
 </style>
 </head>
 <body>
@@ -3275,9 +3324,8 @@ function chgCell(r){
   var v=r.chg;
   var cls=(v==null)?'fl':(v>0?'up':(v<0?'dn':'fl'));
   var ar=(v==null||v===0)?'\u00b7':(v>0?'\u25b2':'\u25bc');
-  var w=(v==null||v===0)?'ثابت':(v>0?'صعود':'هبوط');
   return '<span class="chg '+cls+'"><span class="ar" aria-hidden="true">'+ar+'</span>'+
-    (v==null?'\u2014':pct(v))+'<span class="cw">'+w+'</span></span>';
+    (v==null?'\u2014':pct(v))+'</span>';
 }
 function rowHTML(r){
   var st=stageOf(r);

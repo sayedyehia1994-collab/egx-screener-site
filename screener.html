@@ -105,6 +105,7 @@ table.cat td{vertical-align:top}
 table.cat .cid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:#8a93a0;direction:ltr;unicode-bidi:isolate;display:block}
 table.cat .len{display:block;font-size:10.5px;color:var(--dim);direction:ltr;unicode-bidi:isolate}
 .len.cline{color:#8a5a00;background:#fdf8ee;border-radius:5px;padding:2px 6px;margin-top:3px;display:block;line-height:1.75;white-space:normal;word-break:break-word;max-width:100%}
+.cat td.chg,.cat td .chgb{padding:2px 7px;border-radius:999px;background:#f3f6fa;font-weight:700;font-variant-numeric:tabular-nums}
 .grade{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px dashed #d7dce4;color:#8a93a0;white-space:nowrap}
 .grade.g4{background:#e7f6ec;border:1px solid #b7e4c7;color:#0f6b2e}
 .grade.g3{background:#eef7e9;border:1px solid #cfe6c8;color:#2f6b1f}
@@ -296,7 +297,7 @@ function vol(v){
   if(a>=1e3) return fmtNum(v/1e3,1)+' ألف';
   return fmtNum(v,0);
 }
-function pct(v,d){ if(v==null||isNaN(v)) return '—'; var s=(v>0?'+':(v<0?'−':'')); return s+fmtNum(Math.abs(v),d==null?2:d)+'%'; }
+function pct(v,d){ if(v==null||isNaN(v)) return '—'; var a=(v>0?'▲ ':(v<0?'▼ ':'')); var s=(v>0?'+':(v<0?'−':'')); return a+s+fmtNum(Math.abs(v),d==null?2:d)+'%'; }
 
 var DATA=null, IDX={}, rows=[], view=[];
 var BAD={}, BADWHY={};   // names the platform's own validity check flagged
