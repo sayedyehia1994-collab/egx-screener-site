@@ -1111,6 +1111,7 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
 .umR.out .umV{opacity:.75}
 .umCard .umF{margin-top:10px;font-size:11px;color:#7b8794;line-height:1.8;border-top:1px solid #eef1f5;padding-top:8px}
 .umMore{display:block;width:100%;min-height:44px;margin-top:8px;background:#f4f7fa;border:1px solid #dbe4ee;border-radius:12px;font:inherit;font-weight:800;font-size:12.5px;color:#12507e}
+.blkSrc{font-size:11px;color:#8b95a3;margin:8px 0 0;line-height:1.75;text-align:start}
 .allBtn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin:12px 0 0;background:#0b6b3a;color:#fff;border-radius:12px;font-weight:800;font-size:14px;text-decoration:none}
 #v-top > section,#v-top > div.top10,#v-top > div.hot,#v-top > div.stages{margin:12px 0 0}
 #v-top #stateCard,#v-top .hot,#v-top #top10{background:var(--panel);border:1px solid var(--cardline);border-radius:14px;padding:12px 13px}
@@ -1148,6 +1149,7 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
 </style>
 <div class="fs-h"><b>الفلاتر اختارت</b><span id="fsAsOf"></span></div>
 <div id="fsBody"><div style="font-size:12px;color:#5b6472;padding:6px 2px">بنجيب الاختيار…</div></div>
+<div class="blkSrc">اختراق قناة 55 + جفاف فوليوم — مقاس على 19 سنة</div>
 </section></div>
 
 <div class="view" id="v-mo"></div>
@@ -1157,6 +1159,7 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
 <div class="sechead" id="indSec"><b>المؤشرات</b><span>أرقام باك تست لكل مؤشر، واختيار آخر جلسة</span></div>
 <div class="secnav" id="secnav"><button type="button" class="secbtn" id="indBtn" aria-expanded="false"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>افتح الكروت</span></button></div>
 <div id="fpInd"></div>
+<div class="blkSrc">12 شرط قوة — قطع 10 من 12</div>
 <div class="indbox" id="indBox"></div>
 <div class="cons" id="indCons"></div>
 <div class="catbar"><input id="catQ" type="search" placeholder="فلتر بالاسم أو النوع أو المؤلف" autocomplete="off"><select id="catSort"><option value="strong">الأقوى أولاً</option><option value="cat">بالنوع</option></select><span class="catn" id="catN"></span></div>
@@ -2847,6 +2850,7 @@ function renderUnderManagement(j){
         '<button type="button" class="umMore" id="umMore">و'+rest.length+' سهم بصوت واحد</button>';
     }
     h+='<div class="umF">قاعدة القرار: '+esc(ruleTxt)+'</div>';
+    h+='<div class="blkSrc">مرشحين بالمؤشرات — مش قرار</div>';
     box.innerHTML=h; box.hidden=false;
     var b=document.getElementById('umMore');
     if(b) b.addEventListener('click',function(){ var r=document.getElementById('umRest'); if(r){ r.hidden=false; b.style.display='none'; } });
