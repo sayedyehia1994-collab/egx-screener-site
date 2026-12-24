@@ -100,7 +100,6 @@ jobs:
             --dead ORAS,BIDI,DCCC,ELNA,EPPK,GPPL,ICLE,MEGM,MISR,NAHO,NDRL,SAIB,SPHT,TRTO \
             --from "$(date -u -d '2 years ago' +%F)" \
             --to "$(cat /tmp/session.txt)" \
-            --also-in history.json \
             --exchange-hlc hlc_sessions.json \
             --out history.json || echo "history: the source did not answer; the names it covers stay absent this run"
 
@@ -342,6 +341,14 @@ jobs:
       # before an action date, so bars after the last action are raw and a new session's
       # close can simply be appended. extend-charts.py refuses to write if any old value
       # moves. The asof check below fails the run rather than let the series sit behind.
+      - name: Build the v2 standard picks from this panel
+        id: picks_v2
+        run: |
+          SESSION=$(python3 -c "import json;print(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')")
+          mkdir -p data
+          python3 scripts/build-picks-v2.py --panel ohlc.json --members index_members.json \
+            --session "$SESSION" --stop-rule atr20 --out data/picks-v2.json
+
       - name: Extend the chart series to this session (append-only)
         id: charts
         run: |
@@ -762,7 +769,7 @@ jobs:
           # Add every file that exists. A missing artifact is a reason to fix the step that
           # should have written it, not a reason to publish nothing: git add on an absent
           # path exits 128 and took the whole commit down with it (run 23).
-          DATA_FILES="signals.json indicators.json criteria.json criteria-measure.json criteria-grades.csv plans.json decision.json decision-v2.json signal-history.json ohlc.json status.json freshness.json archive_index.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json history-prints-dropped.json fundamentals.json fundamentals-history.jsonl probability.json screener.json filters.json filters-shortlist.json mcdx.json market_summary.json index_series.json history.json history-range-missing.json mubasher-fallback.json hlc_sessions.json market-summary-error.txt"
+          DATA_FILES="signals.json indicators.json criteria.json criteria-measure.json criteria-grades.csv plans.json decision.json decision-v2.json signal-history.json ohlc.json status.json freshness.json archive_index.json charts.json levels.json bar-check.json quarantine.json weak-data.json no-history.json coverage.json panel-skips.json history-prints-dropped.json fundamentals.json fundamentals-history.jsonl probability.json screener.json filters.json filters-shortlist.json mcdx.json market_summary.json index_series.json history.json history-range-missing.json mubasher-fallback.json hlc_sessions.json market-summary-error.txt data/picks-v2.json"
           stage_data() {
             for f in $DATA_FILES; do
               if [ -f "$f" ]; then git add "$f"; else echo "not present this run: $f"; fi
