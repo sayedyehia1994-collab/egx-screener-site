@@ -1,6 +1,6 @@
 {
  "expected": "2026-12-24",
- "checked_at": "2026-12-24T17:44:44Z",
+ "checked_at": "2026-12-24T17:46:44Z",
  "ok": true,
  "state": "ok",
  "calendar_expected": "2026-12-24",
@@ -58,8 +58,8 @@
    "marker": "session_date"
   },
   "chart_guard.json": {
-   "session": "2026-12-24",
-   "state": "fresh",
+   "session": "2026-12-23",
+   "state": "behind",
    "required": false,
    "marker": "charts_asof"
   },
@@ -70,8 +70,8 @@
    "marker": "window_to"
   },
   "hlc_sessions.json": {
-   "session": "2026-12-23",
-   "state": "behind",
+   "session": "2026-12-24",
+   "state": "fresh",
    "required": false,
    "marker": "last_session"
   }
