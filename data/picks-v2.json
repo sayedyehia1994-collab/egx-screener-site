@@ -1,61 +1,92 @@
 {
  "standard": "v2",
- "session_date": "2026-12-23",
- "generated_at": "2026-12-24T19:24:00+02:00",
- "universe": 96,
+ "session_date": "2026-12-24",
+ "generated_at": "2026-12-24T20:02:06+02:00",
+ "universe": 99,
  "count": 0,
  "picks": [],
- "liquidity_rule": "أعلى 90% من قيمة تداول الجلسة (نسبي) — بيستبعد أقل 10% بس، ودي اللي مش ممكن تخرج منها",
- "reason": "مفيش سهم عدّى بوابة الاتجاه: 77 من 96 سهم فشلوا في شرط الاتجاه الصاعد (السعر فوق متوسط 50 وفوق 200 و50 فوق 200). الـ9 اللي عدّوا السيولة والاتجاه كلهم فشلوا في الاختراق — أقربهم ETEL ناقصه 1.01% عن قمة 20 جلسة. السوق نفسه في تصحيح: 23% بس من الأسهم فوق متوسط 200 يوم، والمؤشر المتساوي الأوزان تحت متوسطه 200 و−10.3% في 60 جلسة.",
+ "liquidity_rule": "أعلى 90% من متوسط قيمة التداول على 20 جلسة (نسبي) — بيستبعد أقل 10% بس، ودي اللي مش ممكن تخرج منها",
+ "reason": "مفيش سهم عدّى بوابة الحجم: 2 سهم اخترقوا قمة 20 جلسة، وكلهم حجمهم النسبي تحت 2×. أعلى واحد KABO بحجم 1.04× (فوق المستوى 2.75%). السوق نفسه: 29% من أسهم EGX100 فوق متوسط 200 يوم.",
  "gate_diagnostics": {
   "liquidity_blocked": 10,
-  "trend_blocked": 77,
-  "breakout_blocked": 9,
-  "volume_blocked": 0,
+  "trend_blocked": 75,
+  "breakout_blocked": 12,
+  "volume_blocked": 2,
   "passed": 0
  },
  "closest_to_passing": [
   {
    "ticker": "ETEL",
-   "close": 145.5,
-   "breakout_level": 146.99,
-   "gap_to_breakout_pct": -1.01,
-   "rel_volume": 0.36,
+   "close": 144.85,
+   "breakout_level": 147.45,
+   "gap_to_breakout_pct": -1.76,
+   "rel_volume": 0.12,
    "liquidity_pctile": 100.0
   },
   {
    "ticker": "ETRS",
-   "close": 11.48,
+   "close": 11.44,
    "breakout_level": 11.77,
-   "gap_to_breakout_pct": -2.46,
-   "rel_volume": 0.32,
+   "gap_to_breakout_pct": -2.8,
+   "rel_volume": 0.23,
    "liquidity_pctile": 54.0
   },
   {
-   "ticker": "ZEOT",
-   "close": 13.45,
-   "breakout_level": 13.98,
-   "gap_to_breakout_pct": -3.79,
-   "rel_volume": 2.52,
-   "liquidity_pctile": 31.0
-  },
-  {
-   "ticker": "AIFI",
-   "close": 2.74,
-   "breakout_level": 2.86,
-   "gap_to_breakout_pct": -4.2,
-   "rel_volume": 0.13,
-   "liquidity_pctile": 62.0
+   "ticker": "EFIH",
+   "close": 24.04,
+   "breakout_level": 25.2,
+   "gap_to_breakout_pct": -4.6,
+   "rel_volume": 0.38,
+   "liquidity_pctile": 55.0
   },
   {
    "ticker": "MPCO",
    "close": 2.17,
    "breakout_level": 2.28,
    "gap_to_breakout_pct": -4.82,
-   "rel_volume": 0.52,
-   "liquidity_pctile": 91.0
+   "rel_volume": 0.39,
+   "liquidity_pctile": 90.0
+  },
+  {
+   "ticker": "AIFI",
+   "close": 2.72,
+   "breakout_level": 2.86,
+   "gap_to_breakout_pct": -4.9,
+   "rel_volume": 0.28,
+   "liquidity_pctile": 62.0
   }
  ],
- "execution_warning": "حجم الصفقة ≤ 1% من متوسط قيمة تداول السهم اليومية. لسهم بسيولة الوسيط (24.3 مليون) الحد 243 ألف جنيه.",
- "data_note": "آخر جلسة كاملة في المصدر (Yahoo) هي 2026-12-23؛ مفيش بار منشور لـ2026-12-24 وقت التوليد."
+ "volume_blocked": [
+  {
+   "ticker": "KABO",
+   "close": 8.58,
+   "breakout_level": 8.35,
+   "above_level_pct": 2.75,
+   "rel_volume": 1.04,
+   "liquidity_pctile": 60.0
+  },
+  {
+   "ticker": "EFID",
+   "close": 22.14,
+   "breakout_level": 22.03,
+   "above_level_pct": 0.5,
+   "rel_volume": 0.48,
+   "liquidity_pctile": 68.0
+  }
+ ],
+ "execution_warning": "حجم الصفقة ≤ 1% من متوسط قيمة تداول السهم اليومية.",
+ "data_note": "مبني من بانل الريبو المصحح (ohlc.json) لجلسة 2026-12-24.",
+ "universe_definition": "EGX100 lists (indices['EGX100 EWI'] union indices_third_party['EGX100 EWI']) intersected with the panel: a bar on the session and >=200 sessions of history",
+ "excluded": {
+  "VLMR": "duplicate ticker code for VLMRA (Valmore Holding): stale price 0.62 against 24.32 on the live code, so counting it would measure one company twice"
+ },
+ "entry_basis": "the breakout level; the executable fill is the next session's open and is recorded by the ledger, never mixed with this printed entry",
+ "stop_rule_evidence": "stop-rule study 2006-2026 on 10,229 breakouts: ATR20 mean R +0.334 with a next-open entry, stable across four eras; see v2-standard.md",
+ "source": {
+  "panel": "ohlc.json",
+  "members": "index_members.json",
+  "universe_rule": "EGX100 members with a bar on the session and 200 sessions of history",
+  "rel_volume": "volume / mean(volume, previous 20 sessions)",
+  "breakout": "close > highest high of the previous 20 sessions"
+ }
 }
