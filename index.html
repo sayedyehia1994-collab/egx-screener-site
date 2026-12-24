@@ -2068,9 +2068,9 @@ function patNum(x,plus){
 }
 function patWhyNA(r){
   var n=r.n;
-  if(n==null) return 'مفيش حالات كافية في ١٩ سنة';
+  if(n==null) return 'مفيش حالات كافية في ١٩ سنة — مش كفاية';
   if(Number(n)<300) return 'ظهر '+Number(n).toLocaleString('en-US')+' مرة في ١٩ سنة — مش كفاية';
-  return 'الاتجاه مش ثابت أو الدلالة ضعيفة — الرقم مش كفاية';
+  return 'الدلالة ضعيفة (t = '+patNum(r.t5,false)+') — مش كفاية';
 }
 function patCardHTML(r){
   var v=patVerdict(r);
@@ -2082,16 +2082,15 @@ function patCardHTML(r){
       '<span class="pside '+(side==='شراء'?'buy':'sell')+'">'+esc(side)+'</span></div>'+
     '<div class="pchips"><span class="vchip '+v.cls+'">'+v.label+'</span>'+
       '<span class="dchip '+(r.conf==='حاسم'?'dc-hard':'dc-soft')+'">'+(r.conf||'—')+'</span></div>';
+  h+='<div class="pnums">'+
+     '<div><span>ex5</span><b>'+patNum(r.ex5,true)+'</b></div>'+
+     '<div><span>t5</span><b>'+patNum(r.t5,false)+'</b></div>'+
+     '<div><span>ex20</span><b>'+patNum(r.ex20,true)+'</b></div>'+
+     '<div><span>إصابة</span><b>'+(r.hit==null?'—':patNum(r.hit,false))+'</b></div>'+
+     '<div><span>حالات</span><b>'+(r.n==null?'—':Number(r.n).toLocaleString('en-US'))+'</b></div>'+
+     '</div>';
   if(v.label==='مش مقاس'){
     h+='<div class="pna">'+esc(patWhyNA(r))+'</div>';
-  } else {
-    h+='<div class="pnums">'+
-       '<div><span>ex5</span><b>'+patNum(r.ex5,true)+'</b></div>'+
-       '<div><span>t5</span><b>'+patNum(r.t5,false)+'</b></div>'+
-       '<div><span>ex20</span><b>'+patNum(r.ex20,true)+'</b></div>'+
-       '<div><span>إصابة</span><b>'+(r.hit==null?'—':patNum(r.hit,false))+'</b></div>'+
-       '<div><span>حالات</span><b>'+(r.n==null?'—':Number(r.n).toLocaleString('en-US'))+'</b></div>'+
-       '</div>';
   }
   return h+'</article>';
 }
