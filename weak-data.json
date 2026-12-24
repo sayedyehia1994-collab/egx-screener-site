@@ -1,6 +1,6 @@
 {
  "schema": "weak-data-v2",
- "asof": "2026-12-24",
+ "asof": "2026-12-23",
  "note": "names whose last sessions carry a carried-forward close or a close outside its own range; shown, not presented as a clean reading",
  "names": {
   "CFGH": {
@@ -83,7 +83,7 @@
   },
   "TRTO": {
    "since": "2026-12-23",
-   "sessions": 1,
+   "sessions": 2,
    "why": "close outside its own range",
    "state": "weak"
   }

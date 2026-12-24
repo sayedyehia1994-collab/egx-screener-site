@@ -7,8 +7,8 @@
   "computable": 251,
   "thin": 0,
   "no_bars": 39,
-  "no_bars_traded": 7,
-  "no_bars_suspended": 32
+  "no_bars_traded": 6,
+  "no_bars_suspended": 33
  },
  "names": {
   "ACFR": {
@@ -23,7 +23,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 11704556,
+   "volume": 12386931,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
   },
@@ -55,7 +55,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 7001121,
+   "volume": 7089138,
    "reason": "the source series is shorter than 60 bars",
    "source_code": "SHORT_SERIES"
   },
@@ -174,8 +174,8 @@
   "MISR": {
    "state": "no_bars",
    "bars": 0,
-   "traded": true,
-   "volume": 1,
+   "traded": false,
+   "volume": 0,
    "reason": "the source series is shorter than 60 bars",
    "source_code": "SHORT_SERIES"
   },
@@ -191,7 +191,7 @@
    "state": "no_bars",
    "bars": 0,
    "traded": true,
-   "volume": 4363419,
+   "volume": 6616541,
    "reason": "the source series is shorter than 60 bars",
    "source_code": "SHORT_SERIES"
   },

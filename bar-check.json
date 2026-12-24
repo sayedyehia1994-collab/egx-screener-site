@@ -1,5 +1,5 @@
 {
- "asof": "2026-12-24",
+ "asof": "2026-12-23",
  "tickers": 251,
  "rules": {
   "low_above_high": "any",
@@ -262,6 +262,18 @@
    "c": 767.530029,
    "v": 258.0,
    "prev_close": 767.530029
+  },
+  {
+   "t": "NAHO",
+   "d": "2026-12-17",
+   "why": "close outside its own range",
+   "fatal": false,
+   "o": 0.121,
+   "h": 0.123,
+   "l": 0.122,
+   "c": 0.121,
+   "v": 22085.0,
+   "prev_close": 0.121
   },
   {
    "t": "NBKE",
@@ -548,13 +560,13 @@
   },
   "TRTO": {
    "since": "2026-12-23",
-   "sessions": 1,
+   "sessions": 2,
    "why": "close outside its own range"
   }
  },
  "older_bars_counted_not_listed": {
-  "close outside its own range": 46975,
-  "open more than 10% outside its own range": 1509,
+  "close outside its own range": 47594,
+  "open more than 10% outside its own range": 1517,
   "single-session move over 40% with no recorded action": 301,
   "low above high": 2
  },
