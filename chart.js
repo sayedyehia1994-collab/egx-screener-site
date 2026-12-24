@@ -1135,10 +1135,13 @@ function enableIntraday(){
   if(n) n.textContent='كل الفريمات بتتقرا من مخزن الشموع المحفوظ. لو ملف الفريم مش موجود بترجع لليومي.';
 }
 function barsFromStore(tk,tf){
-  if(!BARS_STORE) return Promise.reject(new Error('لا يوجد مخزن شموع'));
   var tfk=TF_STORE[tf];
   if(!tfk) return Promise.reject(new Error('فريم غير مدعوم'));
-  return Promise.resolve(BARS_STORE.loadBars('EGX_'+tk,tfk)).then(function(res){
+  var sym='EGX_'+String(tk==null?'':tk).replace(/^EGX:/,'');
+  return (BARS_STORE?Promise.resolve(BARS_STORE):loadBarstore()).then(function(m){
+    if(!m) throw new Error('لا يوجد مخزن شموع');
+    return m.loadBars(sym,tfk);
+  }).then(function(res){
     if(!res||!res.t||!res.t.length) throw new Error('فاضي');
     var out=[];
     for(var i=0;i<res.t.length;i++){
