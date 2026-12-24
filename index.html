@@ -975,7 +975,7 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
    the session this page is showing, used for the lazy loads once status.json has answered;
    before that the ETag revalidation already keeps them correct. */
 var SESSION_TAG='';
-function noteSession(j){ try{ SESSION_TAG=String((j&&(j.session||j.asof))||'').slice(0,10); }catch(e){} }
+function noteSession(j){ try{ SESSION_TAG=String((j&&(j.session||j.asof))||'').slice(0,10); }catch(e){} try{ if(typeof applyStatusStale==='function') applyStatusStale(j); }catch(e){} }
 function sessUrl(u){ if(!SESSION_TAG) return u; return u + (u.indexOf('?')>-1?'&':'?') + 'v=' + SESSION_TAG; }
 /* filter shortlist: reads filters-shortlist.json only. Additive block; it touches nothing else on this page. */
 (function(){
@@ -4146,6 +4146,21 @@ function weakWhy(w){ var k=String(w||'').trim(); return WEAK_AR[k]||k; }
    while its series stops a session earlier. Display only: nothing here changes a price,
    a filter or which names appear. */
 var STALE_SET={}, PANEL_ASOF='';
+/* status.json already carries the panel's own verdict (panel_freshness). The run now writes
+   every behind-the-session name with its last bar, so the row can say «آخر جلسة: 23/12» from
+   the same fact the guard used, without pulling the 2.6MB ohlc.json just to read a date. */
+function applyStatusStale(j){
+  try{
+    var pf=j&&j.panel_freshness; if(!pf) return;
+    PANEL_ASOF=String(pf.expected_session||'').slice(0,10)||PANEL_ASOF;
+    var ns=pf.stale_names||null;
+    if(ns&&ns.length){
+      var m={};
+      for(var i=0;i<ns.length;i++){ var e=ns[i]; if(e&&e.t) m[String(e.t)]=String(e.d||'').slice(0,10); }
+      STALE_SET=m;
+    }
+  }catch(e){}
+}
 function computeStale(j){
   try{
     var a=String((j&&j.asof)||'').slice(0,10); PANEL_ASOF=a; STALE_SET={};
