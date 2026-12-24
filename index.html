@@ -1126,6 +1126,8 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
 #failBar{margin:8px 11px 0;padding:10px 12px;border-radius:10px;background:#fdecec;border:1px solid #f0a9a9;font-size:12.5px;line-height:1.9;color:#7a1414}
 #failBar[hidden]{display:none}
 #failBar b{color:#7a1414}
+#failBar.calm{background:#fff7ea;border-color:#efd2a2;color:#6b4a12}
+#failBar.calm b{color:#6b4a12}
 .umCard{background:#fff;border:1px solid #dbe4ee;border-radius:14px;padding:12px 13px;margin:12px 0 0}
 .umCard .umH{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 4px}
 .umCard .umH b{font-size:14px;font-weight:800}
@@ -3226,26 +3228,35 @@ function statusLineFor(j,k,now){
 }
 window.renderFailBar=function(st){
   var el=document.getElementById('failBar'); if(!el) return;
-  if(!st){ el.hidden=true; return; }
-  var pf=st.panel_freshness||null;
-  var pfBad=!!(pf&&(pf.state==='fail'||pf.state==='error'));
-  var bad=(st.last_attempt_status==='failed')||pfBad;
-  if(!bad){ el.hidden=true; return; }
+  if(!st){ el.hidden=true; el.className=''; return; }
   function fd(x){ x=String(x||''); return x.length>=10?(x.slice(8,10)+'/'+x.slice(5,7)):x; }
-  var sess=st.session?String(st.session).slice(0,10):null;
-  var h='<b>التحديث فشل</b> — البيانات المعروضة جلسة '+(sess?fd(sess):'قديمة')+'، وأحدث محاولة تحديث فشلت.';
-  if(pfBad){
-    var pct=(pf.stale_percent!=null)?Number(pf.stale_percent):null;
-    h+='<br>السبب: بانل الشموع ناقص — ';
-    if(pct!=null) h+=pct+'٪ من الأسهم آخر بار عندهم قبل الجلسة المتوقعة';
-    else h+='بارات الأسهم مش على الجلسة المتوقعة';
-    if(pf.expected_session) h+=' ('+fd(pf.expected_session)+')';
-    if(pf.stale_tickers!=null&&pf.panel_tickers) h+=' — '+pf.stale_tickers+' من '+pf.panel_tickers+' سهم';
+  var fr=st.freshness||{};
+  var files=fr.files||{};
+  var badFiles=[];
+  for(var n in files){ if(!Object.prototype.hasOwnProperty.call(files,n)) continue;
+    var fs=files[n]&&files[n].state; if(fs==='stale'||fs==='missing') badFiles.push(n); }
+  var dataSession=st.session?String(st.session).slice(0,10):null;
+  var expected=fr.expected?String(fr.expected).slice(0,10):(fr.calendar_expected?String(fr.calendar_expected).slice(0,10):null);
+  var staleArr=(fr.stale||[]).concat(fr.missing||[]);
+  /* the page only misleads the reader when the data it shows is behind the session the
+     calendar expects. A failed build on its own is a source problem, not a data problem. */
+  var dataBad=(fr.ok===false)||(expected&&dataSession&&dataSession!==expected)||badFiles.length>0||staleArr.length>0;
+  var pf=st.panel_freshness||null;
+  var buildFailed=!!(pf&&(pf.state==='fail'||pf.state==='error'))||st.last_attempt_status==='failed';
+  if(dataBad){
+    var h='<b>البيانات مش محدّثة</b> — المعروض جلسة '+(dataSession?fd(dataSession):'قديمة');
+    if(expected) h+=' والمطلوب جلسة '+fd(expected);
     h+='.';
-    if(pf.state==='error'&&pf.error) h+='<br>'+esc(String(pf.error));
+    if(badFiles.length) h+='<br>ملفات مش محدّثة: '+badFiles.slice(0,4).join(' · ')+(badFiles.length>4?(' و'+(badFiles.length-4)+' غيرها'):'')+'.';
+    h+='<br>الأرقام اللي تحت من آخر جلسة ناجحة.';
+    el.className=''; el.innerHTML=h; el.hidden=false; return;
   }
-  h+='<br>الأرقام اللي تحت من آخر جلسة ناجحة.';
-  el.innerHTML=h; el.hidden=false;
+  if(buildFailed){
+    el.className='calm';
+    el.innerHTML='<b>آخر محاولة بناء فشلت</b> (مصدر البيانات بيرفض مؤقتاً). البيانات المعروضة جلسة '+(dataSession?fd(dataSession):'\u2014')+' وهي الجلسة المطلوبة.';
+    el.hidden=false; return;
+  }
+  el.hidden=true; el.className='';
 }
 function renderStatus(){
   var el=document.getElementById('statusLine'); if(!el) return;
