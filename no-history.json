@@ -3,7 +3,23 @@
  "asof": "2026-12-23",
  "note": "names the session file lists that have no bars in the panel, so there is nothing to compute from: they are shown with this state, not hidden",
  "names": {
+  "ACAP": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
   "ACFR": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "ACTF": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "ADRI": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "AIDC": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -11,7 +27,15 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
+  "ALEX": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
   "ALXD": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "AMII": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -19,7 +43,15 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
+  "APPC": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
   "APPF": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "BONY": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -28,6 +60,22 @@
    "why": "in the session file, no bars in the panel"
   },
   "CID": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "CPME": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "CRST": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "DCRC": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "DGTZ": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -47,6 +95,10 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
+  "EITP": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
   "ELAB": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
@@ -59,7 +111,27 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
+  "GGRN": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "GOUR": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "GPIM": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
   "GROV": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "GTEX": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "GTHE": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -67,11 +139,15 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
+  "HBCO": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
   "HDST": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
-  "ICLE": {
+  "IRAX": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -79,11 +155,15 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
-  "LKGP": {
+  "KORA": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
-  "MISR": {
+  "KRDI": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "LKGP": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -103,11 +183,23 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
+  "NAPR": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "NARE": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
   "NBCC": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
-  "NDRL": {
+  "NBKE": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "NCGC": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -123,6 +215,14 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
+  "PACH": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "PHGC": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
   "PMSC": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
@@ -131,11 +231,11 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
-  "RMTV": {
+  "QNBE": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
-  "SAIB": {
+  "RMTV": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -147,7 +247,11 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
-  "SPHT": {
+  "SMPP": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "SNFI": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -155,7 +259,63 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
+  "SUCE": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "TANM": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "TAQA": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "TORA": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
   "TOUR": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "TWSA": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "TYCN": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "UBEE": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "UPMS": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "UTOP": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "VALU": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "VERT": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "VLMR": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "VLMRA": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "WATP": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },

@@ -3,9 +3,15 @@
  "asof": "2026-12-23",
  "note": "names whose last sessions carry a carried-forward close or a close outside its own range; shown, not presented as a clean reading",
  "names": {
+  "BIDI": {
+   "since": "2026-12-22",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume",
+   "state": "weak"
+  },
   "CFGH": {
    "since": "2026-12-21",
-   "sessions": 3,
+   "sessions": 2,
    "why": "close outside its own range",
    "state": "weak"
   },
@@ -33,28 +39,46 @@
    "why": "carried forward: no trade, close repeated at zero volume",
    "state": "weak"
   },
+  "ELNA": {
+   "since": "2026-12-22",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume",
+   "state": "weak"
+  },
   "EOSB": {
    "since": "2026-12-22",
    "sessions": 2,
    "why": "close outside its own range",
    "state": "weak"
   },
+  "EPPK": {
+   "since": "2026-12-22",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume",
+   "state": "weak"
+  },
   "GMCI": {
    "since": "2026-12-20",
-   "sessions": 2,
+   "sessions": 1,
    "why": "close outside its own range",
    "state": "weak"
   },
-  "GTEX": {
+  "GPPL": {
    "since": "2026-12-22",
    "sessions": 4,
-   "why": "close outside its own range",
+   "why": "carried forward: no trade, close repeated at zero volume",
    "state": "weak"
   },
   "IBCT": {
    "since": "2026-12-20",
-   "sessions": 2,
+   "sessions": 1,
    "why": "close outside its own range",
+   "state": "weak"
+  },
+  "ICLE": {
+   "since": "2026-12-22",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume",
    "state": "weak"
   },
   "MEGM": {
@@ -63,28 +87,52 @@
    "why": "carried forward: no trade, close repeated at zero volume",
    "state": "weak"
   },
-  "MIPH": {
-   "since": "2026-12-17",
-   "sessions": 1,
-   "why": "close outside its own range",
+  "MISR": {
+   "since": "2026-12-22",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume",
+   "state": "weak"
+  },
+  "NDRL": {
+   "since": "2026-12-22",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume",
    "state": "weak"
   },
   "NEDA": {
    "since": "2026-12-22",
-   "sessions": 4,
+   "sessions": 3,
    "why": "close outside its own range",
+   "state": "weak"
+  },
+  "ORAS": {
+   "since": "2026-12-22",
+   "sessions": 3,
+   "why": "carried forward: no trade, close repeated at zero volume",
    "state": "weak"
   },
   "RAKT": {
    "since": "2026-12-22",
-   "sessions": 4,
+   "sessions": 3,
    "why": "close outside its own range",
    "state": "weak"
   },
   "RTVC": {
    "since": "2026-12-20",
-   "sessions": 2,
+   "sessions": 1,
    "why": "close outside its own range",
+   "state": "weak"
+  },
+  "SAIB": {
+   "since": "2026-12-22",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume",
+   "state": "weak"
+  },
+  "SPHT": {
+   "since": "2026-12-22",
+   "sessions": 4,
+   "why": "carried forward: no trade, close repeated at zero volume",
    "state": "weak"
   },
   "TRTO": {
