@@ -23,7 +23,7 @@
  "panel": {
   "file": "panel.csv.gz",
   "sha256": "bad8366615ab527898bc02c00b2f8bca3967efcd39eeb68a1fd5ddf6b6e15556",
-  "commit": "6961b6ca20949566297dbdbf75ade7418a0e52b4",
+  "commit": "681cd30d402688b3c90b5d4384c0b01cec318da0",
   "last_session": "2026-12-24"
  }
 }
