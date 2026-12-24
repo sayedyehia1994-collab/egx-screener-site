@@ -41,6 +41,8 @@ def main():
     ap.add_argument('--scan', default=None, help='the scanner tape: who traded today')
     ap.add_argument('--skips', default=None, help='panel-skips.json from the panel build')
     ap.add_argument('--signals', default='signals.json', help='for the session date')
+    ap.add_argument('--asof', default=None,
+                    help='the session this run produced; wins over the signals file')
     ap.add_argument('--out', default='coverage.json')
     a = ap.parse_args()
 
@@ -60,11 +62,12 @@ def main():
     if a.skips and os.path.exists(a.skips):
         skips = json.load(open(a.skips, encoding='utf-8')).get('skipped') or {}
 
-    asof = None
-    try:
-        asof = json.load(open(a.signals, encoding='utf-8')).get('asof')
-    except Exception:
-        pass
+    asof = a.asof or None
+    if not asof:
+        try:
+            asof = json.load(open(a.signals, encoding='utf-8')).get('asof')
+        except Exception:
+            pass
 
     names, counts = {}, {'universe': len(universe), 'computable': 0, 'thin': 0,
                          'no_bars': 0, 'no_bars_traded': 0, 'no_bars_suspended': 0}
