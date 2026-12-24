@@ -152,7 +152,7 @@ function compute(D){
   while(cut>CFG.minCut && passing(cut).length<CFG.minNames) cut--;
   var list=passing(cut).slice(0,CFG.maxNames);
   return {error:null, asof:S.asof||null, universe:out.length, skipped:skipped, all:out,
-          totalWeight:Math.round(TW*100)/100, weights:W, cut:cut, list:list,
+          totalWeight:Math.round(TW*100)/100, weights:W, cut:cut, list:list, lines:LN,
           maxCnt:(out[0]?out[0].cnt:0), names:D.names, logos:D.logos, logoids:logoids,
           sigAsof:(D.signals&&D.signals.asof)||null,
           indAsof:(D.indicators&&D.indicators.asof)||null,
@@ -274,6 +274,7 @@ function pctOf(v){ var x=nv(v); var a=(x==null||x===0)?'':(x>0?'▲ ':'▼ '); r
 function chCls(v){ var x=nv(v); return (x==null||x===0)?'fl':(x>0?'up':'dn'); }
 
 function headHTML(C,opts){
+  var LINES=(C&&C.lines)||{};
   var names=C.names, h='';
   h+='<h3 class="fp-h">'+esc(opts.title||'أقوى الأسهم بإجماع الفلاتر')+'</h3>';
   h+='<div class="fp-meta">جلسة <b>'+esc(dTag(C.asof))+'</b> · <b>'+C.list.length+'</b> سهم عدّوا <b>'+C.cut+'</b> شرط من '+CONDS.length+
@@ -286,7 +287,7 @@ function headHTML(C,opts){
      '<div class="fp-cgrid">';
   CONDS.forEach(function(c,i){
     var w=C.weights[c.id];
-    var ln=(c.crit&&LN[c.crit])?LN[c.crit]:(LN[c.id]||'');
+    var ln=(c.crit&&LINES[c.crit])?LINES[c.crit]:(LINES[c.id]||'');
     h+='<div class="fp-cg"><i>'+(i+1)+'.</i><span>'+esc(c.ar)+'</span>'+(w!==1?('<span class="fp-wt">وزن '+n(w,2)+'</span>'):'')+
       (ln?('<span class="fp-cgline">'+esc(ln)+'</span>'):'')+'</div>';
   });

@@ -71,6 +71,9 @@ button.st.on .chev{color:#0051ac}
 .lg{width:1.8em;height:1.8em;border-radius:.42em;background:#e7edf4;display:inline-flex;align-items:center;
   justify-content:center;overflow:hidden;flex:0 0 auto;position:relative}
 .lg img{position:absolute;inset:.1em;width:calc(100% - .2em);height:calc(100% - .2em);object-fit:contain;display:block}
+.lgf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:inherit;color:#fff;font-size:11px;font-weight:800;letter-spacing:.02em;line-height:1}
+.top10 .l1 .lg .lgf{font-size:9px}
+.row .lg .lgf{font-size:10px}
 .lg .sic{width:.78em;height:.78em;color:#4e5764;flex:0 0 auto}
 .st.s0 .n{color:var(--ink)} .st.s1 .n{color:#0054b4} .st.s2 .n{color:#6f00e5}
 .st.s3 .n{color:#6410f2} .st.s4 .n{color:var(--amber)} .st.s5 .n{color:#8a400b}
@@ -1992,12 +1995,23 @@ function sectorIcon(sector){
   return '<svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '+
     'stroke-linecap="round" stroke-linejoin="round">'+P+'</svg>';
 }
+/* every row carries a mark: the real logo when the file has one, and otherwise a clean
+   two-letter square on a fixed colour for that ticker — never an empty slot or a broken icon */
+function logoColor(t){
+  var pal=['#0f6b3a','#1d4ed8','#8a4b00','#7c2d12','#12507e','#4c1d95','#9d174d','#065f46','#374151','#b45309'];
+  var h=0, s=String(t||'');
+  for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0;
+  return pal[h%pal.length];
+}
 function logoHTML(r){
-  var ico=sectorIcon(r.sector);
-  var loc=(r&&r.tick&&STATE.logoLocal)?STATE.logoLocal[r.tick]:null;
-  if(!loc) return '<span class="lg">'+ico+'</span>';
-  return '<span class="lg"><img alt="" loading="lazy" src="'+loc+'" onload="this.nextElementSibling.style.visibility=\'hidden\'" '+
-    'onerror="this.style.display=\'none\'">'+ico+'</span>';
+  var t=String((r&&r.tick)||'');
+  var letters=t.replace(/[^A-Za-z0-9]/g,'').slice(0,2).toUpperCase()||'\u2014';
+  var sq='<span class="lgf" style="background:'+logoColor(t)+'">'+letters+'</span>';
+  var loc=(t&&STATE.logoLocal)?STATE.logoLocal[t]:null;
+  if(!loc) return '<span class="lg">'+sq+'</span>';
+  return '<span class="lg"><img alt="" loading="lazy" src="'+loc+'" '+
+    'onload="this.nextElementSibling.style.display=\'none\'" '+
+    'onerror="this.style.display=\'none\'">'+sq+'</span>';
 }
 try{ window.__logoHTML=logoHTML; }catch(e){}
 
