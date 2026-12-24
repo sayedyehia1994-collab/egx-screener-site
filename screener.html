@@ -26,7 +26,8 @@ nav.sectabs a svg{width:12px;height:12px;flex:0 0 auto}
 nav.sectabs a.on{background:#e8f1ff;border-color:#1d4ed8;color:var(--blue);font-weight:700;
   box-shadow:inset 0 -2px 0 #1d4ed8}
 @media (max-width:520px){
-  nav.sectabs{flex-wrap:nowrap;overflow-x:auto;gap:4px;padding-bottom:2px}
+  nav.sectabs{flex-wrap:nowrap;overflow-x:auto;gap:4px;padding-bottom:2px;scrollbar-width:none;-ms-overflow-style:none}
+  nav.sectabs::-webkit-scrollbar{display:none;height:0}
   nav.sectabs a{flex:0 0 auto;font-size:11px;padding:6px 9px}
 }
 
@@ -763,6 +764,8 @@ document.getElementById('segFilters').addEventListener('click',function(){ showS
 // ---- measured filters (filters.json) -----------------------------------
 var GCLS={'ممتاز':'g4','جيد جدا':'g3','جيد':'g2','مقبول':'g1','ضعيف':'g0','ضعيف جدا':'gn'};
 function gcls2(g){ return GCLS[String(g||'').replace('ً','ا').replace('جدًا','جدا')] || 'gu'; }
+/* الأسماء اللي لسه بتوصل من الملف بالكود الخام — بتتعرّب هنا للعرض بس */
+var FILTER_AR={'s1_breakout_veto':'اختراق مع فيتو (s1)','gravestone_doji':'دوجي شاهد القبر'};
 function loadFilters(){
   fetch('filters.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
     if(!d||!d.catalogue) return;
@@ -783,7 +786,7 @@ function loadFilters(){
       : ('بنعرض كل الـ'+all.length+' فلتر — كلهم جيد وأعلى');
     document.getElementById('fbody').innerHTML=rows.map(function(r){
       var t20=(r.ex20!=null)?fmtNum(r.ex20,2):'—';
-      return '<tr><td>'+esc(r.name_ar||r.id)+'</td>'
+      return '<tr><td>'+esc(FILTER_AR[r.id]||r.name_ar||r.id)+'</td>'
         +'<td><span class="grade '+gcls2(r.grade)+'">'+esc(r.grade)+'</span></td>'
         +'<td class="n up">'+fmtNum(r.ex5,2)+'</td>'
         +'<td class="n">'+fmtNum(r.t5,2)+'</td>'

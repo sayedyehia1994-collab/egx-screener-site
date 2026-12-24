@@ -1117,7 +1117,7 @@ function syncTfButtons(){
   for(k in ids){ b=el(k); if(!b) continue; b.className='tf'+((S.tf===ids[k])?' on':''); if(S.tf===ids[k]) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); }
 }
 var BARS_STORE=null, BARS_IMPORT=null;
-var TF_AR={'M':'شهري','1H':'الساعة','10M':'١٠ دقايق','5M':'٥ دقايق'};
+var TF_AR={'M':'شهري','W':'أسبوعي','4H':'٤ ساعات','D':'يومي','1H':'الساعة','10M':'١٠ دقايق','5M':'٥ دقايق'};
 var TF_STORE={'M':'M','1H':'60','10M':'10','5M':'5'};
 function loadBarstore(){
   if(BARS_IMPORT) return BARS_IMPORT;
@@ -1171,7 +1171,13 @@ function storeTF(tf,fallback){
   }).catch(function(){
     if(seq!==S.reqSeq) return;
     S.tf=fallback||'D'; syncTfButtons();
-    if(fallback==='W'){ buildSeries(tk,S.barsW,false); setStatus('مفيش شموع '+TF_AR[tf]+' في المخزن — الأسبوعي مجمّع من اليومي زي الأول.'); }
+    if(fallback==='W'){
+      /* no weekly bars in the store: build them from the daily series this page already has,
+         so the weekly view always draws instead of saying there is nothing */
+      if(!S.barsW||!S.barsW.length) S.barsW=weeklyBars(S.barsDaily||[]);
+      buildSeries(tk,S.barsW,false);
+      setStatus('مفيش شموع أسبوعية في المخزن — الأسبوعي مجمّع من اليومي (<b>'+(S.barsW||[]).length+'</b> أسبوع).');
+    }
     else { buildSeries(tk,S.barsDaily,S.more); setStatus('مفيش شموع '+TF_AR[tf]+' للسهم ده في المخزن — رجعت لليومي.'); }
   });
 }

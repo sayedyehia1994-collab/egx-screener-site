@@ -965,6 +965,9 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
   font-size:10px;font-weight:700;color:#8a5a00;background:#fff4e5;border:1px solid #f0c48a;border-radius:999px;padding:1px 7px}
 #v-mo{padding:10px 11px 26px}
 #v-mo .mocard{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:11px 12px;margin:0 0 10px}
+#v-mo .mo{background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:12px 13px;margin:0 0 10px}
+#v-mo .mo .moh,#v-mo .mo .moh b{font-size:14px;font-weight:800}
+#v-mo .mo table td:last-child,#v-mo .mo .mv{white-space:nowrap}
 #v-mo h3{margin:0 0 8px;font-size:13.5px;color:#111;font-weight:800}
 #v-mo .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f0f2f5;font-size:12.5px;color:#2a2e39}
 #v-mo .mrow:first-of-type{border-top:0}
@@ -3577,8 +3580,8 @@ function renderMOTab(){
     var top=parts[0]||'';
     var inv='';
     for(var pi=1;pi<parts.length;pi++){ if(parts[pi].indexOf('نشاط المستثمرين')>=0){ inv='<div class="moh2"'+parts[pi]; break; } }
-    h+='<div class="mocard"><div class="mo">'+top+'</div></div>';
-    if(inv) h+='<div class="mocard"><div class="mo">'+inv+'</div></div>';
+    h+='<div class="mo">'+top+'</div>';
+    if(inv) h+='<div class="mo">'+inv+'</div>';
   } else {
     h+='<div class="mocard"><h3>تقرير البورصة</h3><div class="mload">بنجيب تقرير البورصة…</div></div>';
     setTimeout(function(){ var v=$('v-mo'); if((typeof MO_FULL==='string')&&MO_FULL&&v&&v.classList.contains('on')) renderMOTab(); },1600);
