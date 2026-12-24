@@ -235,6 +235,7 @@ table.ftab td.n{font-variant-numeric:tabular-nums}
   <h2>الفلاتر المُقاسة</h2>
   <div class="hint">كل فلتر هنا اتقاس على اللوحة المصححة: العائد الزائد هو زيادة السهم على متوسط السوق بعد 5 جلسات من إشارة الفلتر، و t هو ثبات النتيجة، وعدد الإشارات هو حجم العينة. الترتيب بالعائد الزائد تنازلي.</div>
   <div class="fcounts" id="fCounts">…</div>
+  <div class="catnote" id="fnoteTop"></div>
   <div class="tw"><table class="ftab" id="ftbl">
     <thead><tr><th>الفلتر</th><th>الدرجة</th><th class="n">العائد الزائد 5 جلسات</th><th class="n">t</th><th class="n">عدد الإشارات</th><th class="n">20 جلسة</th></tr></thead>
     <tbody id="fbody"><tr><td class="empty" colspan="6">بنجيب الفلاتر…</td></tr></tbody>
@@ -764,10 +765,21 @@ function gcls2(g){ return GCLS[String(g||'').replace('ً','ا').replace('جدً�
 function loadFilters(){
   fetch('filters.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
     if(!d||!d.catalogue) return;
-    var rows=d.catalogue.slice().sort(function(x,y){ return (y.ex5||0)-(x.ex5||0); });
-    var c=d.counts||{}, order=['ممتاز','جيد جدًا','جيد','مقبول'];
+    // Sayed's rule: only ممتاز / جيد جدًا / جيد are shown. The file carries a visible flag per
+    // row; a file written before the flag existed still obeys the same rule through the grade.
+    var VIS=['ممتاز','جيد جدًا','جيد'];
+    var visGrade=function(g){ var x=String(g||'').replace('ً','ا').replace('جدًا','جيدًا').replace('جيدًا','جيدا'); return x==='ممتاز'||x==='جيد جدا'||x==='جيد'; };
+    var all=d.catalogue;
+    var rows=all.filter(function(r){ return (typeof r.visible==='boolean')?r.visible:visGrade(r.grade); })
+                .sort(function(x,y){ return (y.ex5||0)-(x.ex5||0); });
+    var c={}; rows.forEach(function(r){ c[r.grade]=(c[r.grade]||0)+1; });
+    var order=['ممتاز','جيد جدًا','جيد'];
     document.getElementById('fCounts').innerHTML=order.filter(function(k){ return c[k]; })
       .map(function(k){ return '<span class="fchip">'+esc(k)+' <b>'+c[k]+'</b></span>'; }).join('');
+    var fn=document.getElementById('fnoteTop')||document.getElementById('fnote');
+    if(fn) fn.textContent=(rows.length<all.length)
+      ? ('بنعرض '+rows.length+' من '+all.length+' — الباقي درجته أقل من جيد')
+      : ('بنعرض كل الـ'+all.length+' فلتر — كلهم جيد وأعلى');
     document.getElementById('fbody').innerHTML=rows.map(function(r){
       var t20=(r.ex20!=null)?fmtNum(r.ex20,2):'—';
       return '<tr><td>'+esc(r.name_ar||r.id)+'</td>'
@@ -777,7 +789,7 @@ function loadFilters(){
         +'<td class="n">'+(r.n5!=null?Number(r.n5).toLocaleString('en-US'):'—')+'</td>'
         +'<td class="n">'+t20+'</td></tr>';
     }).join('');
-    var fc=document.getElementById('filtCount'); if(fc) fc.textContent='('+rows.length+')';
+    var fc=document.getElementById('filtCount'); if(fc) fc.textContent='('+rows.length+(rows.length<all.length?(' من '+all.length):'')+')';
   }).catch(function(){});
 }
 loadCriteria();
