@@ -126,7 +126,9 @@ def build_rules(o, h, l, c, v):
     hi55_prev = h.shift(1).rolling(55, min_periods=27).max()
     lo55_prev = l.shift(1).rolling(55, min_periods=27).min()
     avgvol20 = sma(v, 20)
+    avgvol50 = sma(v, 50)
     relvol = v / avgvol20.replace(0, np.nan)
+    top_pct = (c - l) / rng          # where the close sits in the day's range (0 = low, 1 = high)
     chg = c.pct_change(fill_method=None)
     chg_open = c / o - 1
     gap = o / prev_close - 1
@@ -140,7 +142,12 @@ def build_rules(o, h, l, c, v):
     # --- breakout family (section 1)
     f['above_upper_price_channel_55'] = c > hi55_prev
     f['donchian20_break'] = c > hi20_prev
-    f['breakout_vol'] = (c > hi20_prev) & (v >= 1.4 * avgvol20)
+    f['breakout_vol'] = (c > hi20_prev) & (v >= 1.4 * avgvol20)   # old rule, kept for reference only
+    # O'Neil breakout: price clears the 20-session high, volume >= 1.5x its 50-session average,
+    # and the close sits in the top quarter of the day's range (accumulation, not distribution).
+    f['oneil_breakout'] = (c > hi20_prev) & (v >= 1.5 * avgvol50) & (top_pct >= 0.75)
+    # institutional accumulation badge: double volume and a close in the top quarter
+    f['inst_accum'] = (v >= 2 * avgvol50) & (top_pct >= 0.75)
     # --- kept filters (section 2)
     f['new_52w_high'] = c >= hi52
     f['near_52w_high_5'] = dist_hi > -0.05
@@ -197,7 +204,7 @@ def build_rules(o, h, l, c, v):
     w['strong_vol_decliner'] = (chg < -0.03) & (relvol > 1.5)
     w['breakaway_gap_up'] = (gap > 0.03) & (relvol > 1.5) & (c > ma50)
 
-    breakout = f['above_upper_price_channel_55'] | f['donchian20_break'] | f['breakout_vol']
+    breakout = f['oneil_breakout']
     selective = (f['near_52w_high_5'] | f['bb_above_upper'] | f['three_white']
                  | f['psar_flip_up'] | f['two_day_follow'] | f['strong_vol_gainer'])
     triple = f['above_upper_price_channel_55'] & f['vol_dryup_then_up'] & f['near_52w_high_5']
@@ -234,14 +241,14 @@ CATALOGUE = [
     },
     {
         "id": "breakout_vol",
-        "name_ar": "اختراق بفوليوم 1.4×",
-        "grade": "جيد جدًا",
-        "ex5": 0.85,
-        "t5": 12.8,
-        "n5": 16540,
+        "name_ar": "اختراق بفوليوم 1.5× وإغلاق في أعلى 25%",
+        "grade": "ممتاز",
+        "ex5": 1.33,
+        "t5": 10.9,
+        "n5": 6027,
         "kind": "filter",
-        "ex20": 0.425,
-        "t20": 4.62
+        "ex20": 0.595,
+        "t20": 3.7
     },
     {
         "id": "donchian20_break",
@@ -732,6 +739,7 @@ def main(argv=None):
     cat = json.load(open(a.catalogue, encoding='utf-8'))['catalogue'] if a.catalogue and os.path.exists(a.catalogue) else CATALOGUE
     weight = {row['id']: row.get('ex5', 0.0) for row in cat}
     label = {row['id']: row.get('name_ar', row['id']) for row in cat}
+    label.update({'oneil_breakout': "اختراق أونيل (فوليوم 1.5× وإغلاق في أعلى 25%)"})
     rev = {v: k for k, v in label.items()}
     def names_ar(ids):
         return [label.get(k, k) for k in ids]
@@ -740,7 +748,8 @@ def main(argv=None):
     names = [t for t in c.columns if liq.get(t, False)]
     s1, s2, excluded = [], [], []
     for t in names:
-        brk = [k for k in ('above_upper_price_channel_55', 'donchian20_break', 'breakout_vol') if bool(f[k].iloc[-1].get(t, False))]
+        brk = [k for k in ('oneil_breakout',) if bool(f[k].iloc[-1].get(t, False))]
+        acc = bool(f['inst_accum'].iloc[-1].get(t, False))
         sel = [k for k in ('near_52w_high_5', 'bb_above_upper', 'three_white', 'psar_flip_up', 'two_day_follow', 'strong_vol_gainer')
                if bool(f[k].iloc[-1].get(t, False))]
         wn = [k for k in w if bool(w[k].iloc[-1].get(t, False))]
@@ -748,9 +757,10 @@ def main(argv=None):
             excluded.append({'ticker': t, 'why': ' · '.join(WARNING_LABELS.get(k, k) for k in wn)})
         elif brk:
             s1.append({'ticker': t, 'why': names_ar(brk), 'also': names_ar(sel),
-                       'strong_combo': bool(triple.iloc[-1].get(t, False))})
+                       'strong_combo': bool(triple.iloc[-1].get(t, False)), 'inst_accum': acc})
         elif sel:
-            s2.append({'ticker': t, 'why': names_ar(sel), 'strong_combo': bool(triple.iloc[-1].get(t, False))})
+            s2.append({'ticker': t, 'why': names_ar(sel), 'strong_combo': bool(triple.iloc[-1].get(t, False)),
+                       'inst_accum': acc})
     # Order inside each section: the combo badge first, then the sum of the measured
     # 5-session excess of the filters the name passed (the ordering the published file used).
     s1.sort(key=lambda s: (not s['strong_combo'], -score(s), s['ticker']))
@@ -767,14 +777,18 @@ def main(argv=None):
         'asof': sess,
         'note': 'liquid names only (%d of %d on this session)' % (len(names), len(c.columns)),
         'section1': {'title': 'اختراق مؤكد',
-                     'rule': 'any of: 55-session channel break, 20-session break, break with 1.4x volume; and no warning',
-                     'note': 'القواعد التلاتة متداخلة: اختراق أعلى 20 جلسة بيغطي التانيتين، فمحرّك القسم فعليًا قاعدة واحدة. نصف أول +1.42 (t 5.55) · نصف تاني +1.10 (t 7.73)',
+                     'rule': "معيار أونيل: إغلاق فوق أعلى 20 جلسة + فوليوم ≥ 1.5× متوسط 50 جلسة + الإغلاق في أعلى 25% من مدى الشمعة؛ ومن غير أي تحذير",
+                     'note': 'القسم كامل (بعد التحذيرات الـ13): +1.37 نقطة في 5 جلسات (t 10.71 · 5,501 إشارة) · نصف أول +1.73 · نصف تاني +1.00',
                      'stocks': s1},
         'section2': {'title': 'مرشحين',
                      'rule': 'at least one selective filter (<=10% of names) and no warning',
-                     'evidence': 'دليل ضعيف: +0.15 نقطة في 5 جلسات · t 6.15 على تعريف السيولة الحالي',
+                     'evidence': 'دليل ضعيف: +0.22 نقطة في 5 جلسات · t 9.89 على تعريف السيولة الحالي',
                      'stocks': s2},
         'excluded_by_warnings': excluded,
+        'inst_accum': {'rule': 'فوليوم ≥ 2× متوسط 50 جلسة والإغلاق في أعلى 25% من مدى الشمعة',
+                       'badge': 'تجميع مؤسسي',
+                       'note': 'القاعدة لوحدها: +0.48 نقطة في 5 جلسات (t 6.9 · 13,657 إشارة)',
+                       'tickers': [s['ticker'] for s in s1 + s2 if s.get('inst_accum')]},
         'strong_combo': {'rule': 'قناة 55 + جفاف فوليوم ثم صعود + داخل 5% من أعلى 52 أسبوع',
                          'badge': 'تركيبة قوية',
                          'line_under_list': 'التركيبة التلاتية: اختُبرت على نص السنين اللي مش دخل في اختيارها: +2.54 · t 6.38 · 920 إشارة',
@@ -790,8 +804,9 @@ def main(argv=None):
     os.replace(tmp_f, a.out_filters)
     os.replace(tmp_s, a.out_shortlist)
     print('filters: %s | asof %s | catalogue %d rows | counts %s' % (a.out_filters, sess, len(cat), counts))
-    print('shortlist: %s | liquid %d/%d | section1 %d | section2 %d | excluded %d | combo %s'
-          % (a.out_shortlist, len(names), len(c.columns), len(s1), len(s2), len(excluded), combo))
+    print('shortlist: %s | liquid %d/%d | section1 %d | section2 %d | excluded %d | combo %s | inst_accum %s'
+          % (a.out_shortlist, len(names), len(c.columns), len(s1), len(s2), len(excluded), combo,
+             short_doc['inst_accum']['tickers']))
 
 
 if __name__ == '__main__':
