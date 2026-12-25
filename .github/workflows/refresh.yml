@@ -876,6 +876,19 @@ jobs:
           OUT_SESSION_ARCHIVE: ${{ steps.session_archive.outcome }}
           OUT_VERDICT: ${{ steps.verdict.outcome }}
 
+      - name: Completeness check
+        if: always()
+        run: |
+          # Every file index.html reads has to carry this run's session. The list comes out of
+          # the page's own fetch calls, so a file a new feature starts reading is covered with
+          # no edit here. This step must never fail the job: a file that did not update has to
+          # be named on the page, not turn the whole refresh red with a blank screen.
+          if [ -f scripts/check-completeness.py ]; then
+            python3 scripts/check-completeness.py || echo "completeness check itself failed; page will show the last written completeness.json" >&2
+          else
+            echo "scripts/check-completeness.py missing" >&2
+          fi
+
       - name: Commit
         if: always()
         run: |
