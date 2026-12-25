@@ -97,7 +97,7 @@ td.empty{color:#c2c9d2}
     <select id="sel" aria-label="اختيار السهم"></select>
   </div>
 
-  <div id="state" class="loader"></div>
+  <div id="state" class="loader">بيحمّل البيانات…</div>
 
   <div class="grid" id="main" style="display:none">
     <div class="list" id="list"></div>
@@ -116,7 +116,6 @@ const MISS_AR = {not_published:'مباشر مش منشور', page_empty:'صفح�
 let DATA = null, CUR = null;
 
 const el = id => document.getElementById(id);
-document.getElementById('state').textContent='بيحمّل البيانات…';
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 function fail(msg){
