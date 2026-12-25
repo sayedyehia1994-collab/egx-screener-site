@@ -614,8 +614,31 @@ jobs:
         id: criteria
         run: |
           if [ -f criteria-measure.json ]; then
-            python3 scripts/build-criteria.py --root . --measure criteria-measure.json \
-              --grades criteria-grades.csv
+            # The builder refuses to write when the dump is not on a newer session than the file,
+            # and it exits 0 when it refuses: the refusal used to pass for a green run and nobody
+            # could see that the grades this run measured never reached criteria.json. It must not
+            # fail here either — a failed step skips every step after it and turns /tmp/run-ok to
+            # 0, and the commit step then publishes status.json only and throws the whole session
+            # away. So the refusal is read off the two files, carried in the step outputs, and
+            # raised by the last step of the job, after the session has been published.
+            FILE_ASOF_BEFORE=$(python3 -c "import json;print(str(json.load(open('criteria.json',encoding='utf-8')).get('asof') or '')[:10])")
+            DUMP_ASOF=$(python3 -c "import json;print(str(json.load(open('criteria-measure.json',encoding='utf-8')).get('asof') or '')[:10])")
+            set +e
+            OUT=$(python3 scripts/build-criteria.py --root . --measure criteria-measure.json \
+              --grades criteria-grades.csv 2>&1)
+            RC=$?
+            set -e
+            printf '%s\n' "$OUT"
+            if [ "$RC" != "0" ]; then exit "$RC"; fi
+            FILE_ASOF_AFTER=$(python3 -c "import json;print(str(json.load(open('criteria.json',encoding='utf-8')).get('asof') or '')[:10])")
+            # Refused means: nothing was written, and the dump is not on a newer session than the
+            # file. A run that writes always moves the file's asof to the dump's, so this pair can
+            # only both hold when the builder declined. Keep it in step with the guard's own test.
+            if [ "$FILE_ASOF_BEFORE" = "$FILE_ASOF_AFTER" ] && [ ! "$DUMP_ASOF" \> "$FILE_ASOF_BEFORE" ]; then
+              { echo "refused=1"
+                echo "dump_asof=$DUMP_ASOF"
+                echo "file_asof=$FILE_ASOF_BEFORE"; } >> "$GITHUB_OUTPUT"
+            fi
           else
             echo "no measurement dump this run; criteria.json left as it is"
           fi
@@ -1052,3 +1075,25 @@ jobs:
             fi
             echo "published check: $PUBLISHED_CHECK on origin/main is on $GOT"
           fi
+
+      # The criteria builder refuses to rebuild criteria.json when the measurement dump is not on a
+      # newer session than the file, and it exits 0 when it refuses, so a refusal could pass for a
+      # green run. It cannot fail the step where it happens either: a failed step skips every step
+      # after it and turns /tmp/run-ok to 0, and the commit step then publishes status.json only
+      # and throws the whole session away. So the refusal travels here, to the last step of the
+      # job, and the run goes red after the session has already been published.
+      - name: Criteria grade guard
+        if: always()
+        env:
+          REFUSED: ${{ steps.criteria.outputs.refused }}
+          DUMP_ASOF: ${{ steps.criteria.outputs.dump_asof }}
+          FILE_ASOF: ${{ steps.criteria.outputs.file_asof }}
+        run: |
+          if [ "$REFUSED" = "1" ]; then
+            MSG="criteria.json was NOT rebuilt: the measurement dump is on ${DUMP_ASOF} and criteria.json is on ${FILE_ASOF}, so the builder refused to write. criteria-grades.csv was measured this run, but its grades are not in criteria.json, which is the file index.html and screener.html read."
+            echo "::error title=criteria.json was not rebuilt::$MSG"
+            echo "$MSG"
+            echo "The session's data was published; only the criteria grades were left behind."
+            exit 1
+          fi
+          echo "criteria grade guard: the builder did not refuse this run"
