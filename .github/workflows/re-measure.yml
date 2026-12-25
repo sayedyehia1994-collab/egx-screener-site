@@ -92,17 +92,15 @@ jobs:
             --register archive-register.json --out build
           python3 scripts/check-archive.py --build build --mubasher /tmp/mubasher
 
-      - name: Build both panels
+      - name: Build the panel
         id: panels
         run: |
-          python3 scripts/build-panel-from-archive.py --build build --out /tmp/panel-archive.csv.gz
-          python3 scripts/build-panel-old-open.py --panel /tmp/panel-archive.csv.gz --out /tmp/panel-old-open.csv.gz
-          PANEL=/tmp/panel-old-open.csv.gz
-          if [ "${{ inputs.open_variant }}" = "archive" ]; then PANEL=/tmp/panel-archive.csv.gz; fi
-          cp "$PANEL" /tmp/panel.csv.gz
-          echo "panel=$PANEL" >> "$GITHUB_OUTPUT"
+          # One panel: the archive. The old-open variant existed to separate the entry price
+          # from the data when two stores were joined at 2019-01-02; with one source there is
+          # no second store and no join, so there is nothing to separate.
+          python3 scripts/build-panel-from-archive.py --build build --out /tmp/panel.csv.gz
           echo "sha=$(sha256sum /tmp/panel.csv.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-          echo "measuring on $PANEL"
+          echo "measuring on /tmp/panel.csv.gz"
 
       # the card figures. 21 of the 27 measured cards have their rule in the repo; the six
       # builtin ones (VAH cross, Ichimoku, PSAR, CCI, Choppiness, SuperTrend) carry a figure
