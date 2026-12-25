@@ -1,0 +1,176 @@
+{
+ "method": "card id -> the CSV label that carries the card figures (events, ex5, ex20 matched), then the module that registers that label in EVENTS. Where the label is not registered, the module EVENTS entry under the script id from the card link is used and marked via=script id.",
+ "built_at": "2026-12-25",
+ "cards": [
+  {
+   "card": "va",
+   "label": "Volume Profile VAH cross + 20d high",
+   "module": null,
+   "key": null,
+   "why": "no rule function in the repo under this label - the figure exists only in indicator-results.csv"
+  },
+  {
+   "card": "shockwave",
+   "label": "Shockwave up",
+   "module": "all50-2026-12-24.py",
+   "key": "CyxUdqnp",
+   "via": "script id in the link"
+  },
+  {
+   "card": "ichimoku",
+   "label": "Ichimoku TK cross + above cloud",
+   "module": null,
+   "key": null,
+   "why": "no rule function in the repo under this label - the figure exists only in indicator-results.csv"
+  },
+  {
+   "card": "div",
+   "label": "Bearish divergence (>=3 oscillators)",
+   "module": "all50-2026-12-24.py",
+   "key": "n8AGnIZd",
+   "via": "script id in the link"
+  },
+  {
+   "card": "psar",
+   "label": "Parabolic SAR flip long",
+   "module": null,
+   "key": null,
+   "why": "no rule function in the repo under this label - the figure exists only in indicator-results.csv"
+  },
+  {
+   "card": "cci",
+   "label": "CCI(20) above 100",
+   "module": null,
+   "key": null,
+   "why": "no rule function in the repo under this label - the figure exists only in indicator-results.csv"
+  },
+  {
+   "card": "chop",
+   "label": "Choppiness < 38 + close > SMA50",
+   "module": null,
+   "key": null,
+   "why": "no rule function in the repo under this label - the figure exists only in indicator-results.csv"
+  },
+  {
+   "card": "supertrend",
+   "label": "SuperTrend(10,4) flip long",
+   "module": null,
+   "key": null,
+   "why": "no rule function in the repo under this label - the figure exists only in indicator-results.csv"
+  },
+  {
+   "card": "tvttp",
+   "label": "Trend Target Probabilities",
+   "module": "tv-indicators.py",
+   "key": "Trend Target Probabilities"
+  },
+  {
+   "card": "tvsr",
+   "label": "Auto Multi-Timeframe S/R Zones",
+   "module": "tv-indicators.py",
+   "key": "Auto Multi-Timeframe S/R Zones"
+  },
+  {
+   "card": "tvreg",
+   "label": "Regime Switch Desk",
+   "module": "tv-indicators.py",
+   "key": "Regime Switch Desk"
+  },
+  {
+   "card": "tvsweep",
+   "label": "Viprasol Quantum Market X-Ray",
+   "module": "tv-indicators.py",
+   "key": "Viprasol Quantum Market X-Ray"
+  },
+  {
+   "card": "tvfollow",
+   "label": "Candle Follow-Through Reality",
+   "module": "tv-indicators.py",
+   "key": "Candle Follow-Through Reality"
+  },
+  {
+   "card": "tvchan",
+   "label": "Auto Trend Channels + HTF",
+   "module": "tv-indicators.py",
+   "key": "Auto Trend Channels + HTF"
+  },
+  {
+   "card": "tvehlers",
+   "label": "Ehlers Filter Factory",
+   "module": "tv-indicators.py",
+   "key": "Ehlers Filter Factory"
+  },
+  {
+   "card": "tvsmooth",
+   "label": "Smooth Move XL",
+   "module": "tv-indicators.py",
+   "key": "Smooth Move XL"
+  },
+  {
+   "card": "tvlevels",
+   "label": "Automated Major Price Levels",
+   "module": "tv-indicators.py",
+   "key": "Automated Major Price Levels"
+  },
+  {
+   "card": "freedom",
+   "label": "Freedom SMA's",
+   "module": "tv-indicators.py",
+   "key": "Freedom SMA's"
+  },
+  {
+   "card": "abpf",
+   "label": "Adaptive Breakout Pattern Filter",
+   "module": "tv-indicators.py",
+   "key": "Adaptive Breakout Pattern Filter"
+  },
+  {
+   "card": "powerbar",
+   "label": "Power Bar Finder",
+   "module": "tv-indicators.py",
+   "key": "Power Bar Finder"
+  },
+  {
+   "card": "smrm",
+   "label": "Smart Money Reversal Matrix [Leo]",
+   "module": "tv-indicators.py",
+   "key": "Smart Money Reversal Matrix [Leo]"
+  },
+  {
+   "card": "momentum",
+   "label": "MOMENTUM BREAKOUT PRO [Kelly carter]",
+   "module": "tv-indicators.py",
+   "key": "MOMENTUM BREAKOUT PRO [Kelly carter]"
+  },
+  {
+   "card": "rvolbo",
+   "label": "RVOL Breakout Candles",
+   "module": "tv-indicators.py",
+   "key": "RVOL Breakout Candles"
+  },
+  {
+   "card": "slipstream",
+   "label": "Slipstream Pressure Breakout",
+   "module": "tv-indicators.py",
+   "key": "Slipstream Pressure Breakout"
+  },
+  {
+   "card": "albert",
+   "label": "ALBERT Market Structure Intelligence V6",
+   "module": "tv-indicators.py",
+   "key": "ALBERT Market Structure Intelligence V6"
+  },
+  {
+   "card": "ratchet",
+   "label": "Channel Ratchet Desk",
+   "module": "tv-indicators.py",
+   "key": "Channel Ratchet Desk"
+  },
+  {
+   "card": "srscore",
+   "label": "Support and Resistance Scorecard",
+   "module": "tv-indicators.py",
+   "key": "Support and Resistance Scorecard"
+  }
+ ]
+}
