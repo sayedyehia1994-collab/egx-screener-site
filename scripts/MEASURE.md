@@ -147,3 +147,27 @@ Two consequences for a worker:
   it looks: it cannot be reproduced and therefore cannot be verified.
 - Reproducibility means the same input gives the same output: no randomness, no wall-clock
   dependence, no hand-tuned parameter that is not in the file.
+
+## 7. Grading a row, stated once and applied to every row
+
+The grade is not a judgement call and not per-file. It is this, in this order:
+
+1. **`|t5| < 2` → «مش مقاس».** A figure whose t is under 2 in either direction is not
+   evidence, so it is not graded at all.
+2. Otherwise, by `ex5` (percentage points of mean excess return after 5 sessions):
+
+| ex5 | grade |
+| --- | --- |
+| >= +1.00 | ممتاز |
+| +0.60 to +0.99 | جيد جدًا |
+| +0.40 to +0.59 | جيد |
+| +0.20 to +0.39 | مقبول |
+| below +0.20 | مرفوض |
+
+3. **`n < 30` carries a visible «عينة صغيرة» mark.** It still gets the grade the rule gives,
+   but the reader is told the sample is too small to lean on.
+
+A row whose grade in a file disagrees with this rule is a defect in the file, not an
+exception. `patterns.json` carries the rule itself under `grade_rule`, and every measured
+row carries the `panel_sha256` and `measured_at` it was measured on, so a number can always
+be traced back to the data behind it.
