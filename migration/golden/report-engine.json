@@ -1,0 +1,334 @@
+{
+ "checks": [
+  {
+   "id": "home.order",
+   "kind": "rank",
+   "pass": true,
+   "differences": []
+  },
+  {
+   "id": "home.section",
+   "kind": "membership",
+   "pass": true,
+   "differences": []
+  },
+  {
+   "id": "home.strength",
+   "kind": "grade",
+   "pass": true,
+   "differences": []
+  },
+  {
+   "id": "home.excluded_by_warnings",
+   "kind": "membership",
+   "pass": true,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "home.strong_combo",
+   "kind": "membership",
+   "pass": true,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "rule.adx.membership",
+   "kind": "membership",
+   "pass": true,
+   "baseline_count": 128,
+   "candidate_count": 128,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "rule.adx.weight",
+   "kind": "grade",
+   "pass": true,
+   "baseline": 0.75,
+   "candidate": 0.75
+  },
+  {
+   "id": "rule.align.membership",
+   "kind": "membership",
+   "pass": true,
+   "baseline_count": 102,
+   "candidate_count": 102,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "rule.align.weight",
+   "kind": "grade",
+   "pass": true,
+   "baseline": 1,
+   "candidate": 1
+  },
+  {
+   "id": "rule.m1.membership",
+   "kind": "membership",
+   "pass": true,
+   "baseline_count": 78,
+   "candidate_count": 78,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "rule.m1.weight",
+   "kind": "grade",
+   "pass": true,
+   "baseline": 0.5,
+   "candidate": 0.5
+  },
+  {
+   "id": "rule.m3.membership",
+   "kind": "membership",
+   "pass": true,
+   "baseline_count": 34,
+   "candidate_count": 34,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "rule.m3.weight",
+   "kind": "grade",
+   "pass": true,
+   "baseline": 1,
+   "candidate": 1
+  },
+  {
+   "id": "rule.near.membership",
+   "kind": "membership",
+   "pass": true,
+   "baseline_count": 19,
+   "candidate_count": 19,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "rule.near.weight",
+   "kind": "grade",
+   "pass": true,
+   "baseline": 1,
+   "candidate": 1
+  },
+  {
+   "id": "rule.relvol.membership",
+   "kind": "membership",
+   "pass": true,
+   "baseline_count": 55,
+   "candidate_count": 55,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "rule.relvol.weight",
+   "kind": "grade",
+   "pass": true,
+   "baseline": 1,
+   "candidate": 1
+  },
+  {
+   "id": "rule.rsi.membership",
+   "kind": "membership",
+   "pass": true,
+   "baseline_count": 66,
+   "candidate_count": 66,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "rule.rsi.weight",
+   "kind": "grade",
+   "pass": true,
+   "baseline": 2,
+   "candidate": 2
+  },
+  {
+   "id": "rule.sma200.membership",
+   "kind": "membership",
+   "pass": true,
+   "baseline_count": 83,
+   "candidate_count": 83,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "rule.sma200.weight",
+   "kind": "grade",
+   "pass": true,
+   "baseline": 1,
+   "candidate": 1
+  },
+  {
+   "id": "rule.sma50.membership",
+   "kind": "membership",
+   "pass": true,
+   "baseline_count": 69,
+   "candidate_count": 69,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "rule.sma50.weight",
+   "kind": "grade",
+   "pass": true,
+   "baseline": 0.75,
+   "candidate": 0.75
+  },
+  {
+   "id": "rule.tech.membership",
+   "kind": "membership",
+   "pass": true,
+   "baseline_count": 55,
+   "candidate_count": 55,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "rule.tech.weight",
+   "kind": "grade",
+   "pass": true,
+   "baseline": 0.75,
+   "candidate": 0.75
+  },
+  {
+   "id": "rule.turn.membership",
+   "kind": "membership",
+   "pass": true,
+   "baseline_count": 116,
+   "candidate_count": 116,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "rule.turn.weight",
+   "kind": "grade",
+   "pass": true,
+   "baseline": 0.5,
+   "candidate": 0.5
+  },
+  {
+   "id": "rule.y1.membership",
+   "kind": "membership",
+   "pass": true,
+   "baseline_count": 165,
+   "candidate_count": 165,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "rule.y1.weight",
+   "kind": "grade",
+   "pass": true,
+   "baseline": 1,
+   "candidate": 1
+  },
+  {
+   "id": "tab.order",
+   "kind": "rank",
+   "pass": true,
+   "differences": []
+  },
+  {
+   "id": "tab.list",
+   "kind": "membership",
+   "pass": true,
+   "baseline_count": 13,
+   "candidate_count": 13,
+   "missing": [],
+   "extra": []
+  },
+  {
+   "id": "tab.cut",
+   "kind": "grade",
+   "pass": true,
+   "baseline": 10,
+   "candidate": 10
+  },
+  {
+   "id": "tab.total_weight",
+   "kind": "grade",
+   "pass": true,
+   "baseline": 11.25,
+   "candidate": 11.25
+  },
+  {
+   "id": "tab.score_per_name",
+   "kind": "grade",
+   "pass": true,
+   "differences": [],
+   "count": 0
+  },
+  {
+   "id": "exclusions.reason_per_name",
+   "kind": "exclusion",
+   "pass": true,
+   "differences": [],
+   "count": 0
+  },
+  {
+   "id": "dropped.reason_per_name",
+   "kind": "exclusion",
+   "pass": true,
+   "differences": [],
+   "count": 0
+  },
+  {
+   "id": "totals.home_count",
+   "kind": "guard",
+   "pass": true,
+   "baseline": 11,
+   "candidate": 11
+  },
+  {
+   "id": "totals.tab_scored",
+   "kind": "guard",
+   "pass": true,
+   "baseline": 245,
+   "candidate": 245
+  },
+  {
+   "id": "totals.tab_skipped",
+   "kind": "guard",
+   "pass": true,
+   "baseline": 54,
+   "candidate": 54
+  }
+ ],
+ "summary": {
+  "checks": 39,
+  "passed": 39,
+  "failed": 0,
+  "by_kind": {
+   "rank": {
+    "pass": 2,
+    "fail": 0
+   },
+   "membership": {
+    "pass": 16,
+    "fail": 0
+   },
+   "grade": {
+    "pass": 16,
+    "fail": 0
+   },
+   "exclusion": {
+    "pass": 2,
+    "fail": 0
+   },
+   "guard": {
+    "pass": 3,
+    "fail": 0
+   }
+  },
+  "verdict": "PASS"
+ },
+ "failures": [],
+ "meta": {
+  "engine": "../engine/engine.js",
+  "repo": "/workspace/egx-screener-site",
+  "baseline": "/downloads/migration/baseline",
+  "at": "2026-12-25T20:04:40.331Z"
+ }
+}
