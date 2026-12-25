@@ -104,6 +104,18 @@ jobs:
           if [ -f lost.txt ]; then
             LOST="--tickers-file lost.txt"
             echo "history: lost.txt carries $(wc -l < lost.txt) names"
+          elif [ -f panel-skips.json ]; then
+            # build-panel.py writes the names it could not serve, with the reason, at the end of
+            # every run; the commit step publishes it. Until lost.txt itself is in the tree,
+            # the same list is rebuilt from it here so the fallback never depends on a human.
+            python3 - <<'PY'
+          import json
+          d = json.load(open('panel-skips.json', encoding='utf-8'))
+          names = sorted((d.get('skipped') or {}).keys())
+          open('/tmp/lost.txt', 'w', encoding='utf-8').write('\n'.join(names) + ('\n' if names else ''))
+          print('history: lost.txt rebuilt from panel-skips.json (%d names)' % len(names))
+          PY
+            LOST="--tickers-file /tmp/lost.txt"
           fi
           python3 scripts/fetch_history.py \
             --coverage coverage.json \
