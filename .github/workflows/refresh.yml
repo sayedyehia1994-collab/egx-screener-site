@@ -860,6 +860,10 @@ jobs:
                   _e.get('label') or _e.get('step'), _e.get('file'), _e.get('session') or 'غير معروفة'))
           st['warnings'] = warnings
           json.dump(st, open('status.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+          # The commit step reads this file. A run that failed publishes its own status and
+          # nothing else, so a tree the chain stopped half-way through can never reach the page.
+          open('/tmp/run-ok', 'w').write('1' if (ok and archive_complete) else '0')
+          print('run-ok', '1' if (ok and archive_complete) else '0')
           print(st)
           PY
         env:
@@ -934,16 +938,31 @@ jobs:
         run: |
           git config user.name "egx-screener-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Stage the working tree, not a list of names. Three files that every run rebuilt
-          # correctly never reached the page because their name was missing from that list:
-          # plans.json, final-verdict.json, and chart_guard.json - which sat three sessions
-          # behind while charts.json moved on, so the card kept drawing a series the guard had
-          # stopped. A hand-written list cannot keep up with the chain: any file a new step
-          # writes has to publish itself. .gitignore owns what stays out.
-          stage_data() {
+          # All or nothing. A run that failed a check publishes its own status.json and
+          # nothing else: run 51801357416 pushed a new chart store and new session files and
+          # then failed at the bar guard, which left main half-published. The tree the chain
+          # stopped half-way through is not a tree to serve, so the only file allowed out of a
+          # failed run is the one that tells the page the run failed.
+          # /tmp/run-ok is written by the status step above (1 = every step passed and the
+          # archive is complete). If it is missing, treat the run as failed.
+          RUN_OK=$(cat /tmp/run-ok 2>/dev/null || echo 0)
+          if [ "$RUN_OK" = "1" ]; then
+            # Stage the working tree, not a list of names. Three files that every run rebuilt
+            # correctly never reached the page because their name was missing from that list:
+            # plans.json, final-verdict.json, and chart_guard.json - which sat three sessions
+            # behind while charts.json moved on, so the card kept drawing a series the guard had
+            # stopped. A hand-written list cannot keep up with the chain: any file a new step
+            # writes has to publish itself. .gitignore owns what stays out.
             git add -A .
-          }
-          stage_data
+          else
+            git reset -q
+            if [ ! -f status.json ]; then
+              echo "run failed before the status step wrote status.json; nothing to publish"
+              exit 0
+            fi
+            git add -f status.json
+            echo "run failed: publishing status.json only, every other file stays as it was"
+          fi
           if git diff --cached --quiet; then
             echo "Nothing new for this session."
             exit 0
