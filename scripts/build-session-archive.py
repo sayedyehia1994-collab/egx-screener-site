@@ -238,6 +238,12 @@ def main():
         if not raw:
             raise ValueError('no normalized scan rows')
         # Write immutable session snapshot and append the public index. Existing files are never overwritten.
+        # «اتداولوا» is this file's own traded flag, stock by stock; the market universe is every
+        # row. Both are recorded with names so a count on the page can be checked, not recomputed.
+        _traded = sorted(r.get('ticker') for r in raw if r.get('traded') is True and r.get('ticker'))
+        rec['traded'] = {'count': len(_traded), 'tickers': _traded, 'basis': 'row.traded',
+                         'note': 'الأسهم اللي ليها تداول في الجلسة، صف صف — تعريف «اتداولوا» الوحيد'}
+        rec['market_universe'] = {'count': len(raw), 'basis': 'session_rows', 'label_ar': 'أسهم السوق'}
         file_path=root/(session+'.json')
         file_path.write_text(json.dumps(rec,ensure_ascii=False,indent=1)+'\n',encoding='utf-8')
         idx_entry={'date':session,'label':session_label(session),'market':'EGX','kind':'universe','instrument':None,'file':file_path.name,'regime':rec['regime'],'funnel':rec['funnel'],'armed':rec['funnel']['armed']}

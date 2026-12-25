@@ -206,6 +206,21 @@ def armed_from_session(doc):
     return {'count': len(ticks), 'tickers': ticks, 'basis': 'funnel_trigger_stage'}
 
 
+def traded_from_session(doc):
+    """«اتداولوا» is the session file's own traded count, stock by stock.
+
+    final-verdict counted 228 through its panel; the session file records 279 rows with
+    traded=true out of 299, and that is the only count that can be checked name by name.
+    """
+    try:
+        rec = json.load(open(doc['asof'] + '.json', encoding='utf-8'))
+    except Exception:
+        return None, None
+    t = rec.get('traded') or {}
+    m = rec.get('market_universe') or {}
+    return (t.get('count'), m.get('count'))
+
+
 def build(doc, logos, out, extra_note=None, fragment=False):
     f = doc['funnel']
     passed = doc['passed']
@@ -213,9 +228,13 @@ def build(doc, logos, out, extra_note=None, fragment=False):
     armed_n = armed['count']
     rows = doc['rows'][:5]
     label = session_label(doc['asof'])
+    traded_n, market_n = traded_from_session(doc)
     chips = [
-        ('اتداولوا', f['traded']), ('اختراق جديد', f['breakout_fresh']),
-        ('عدّوا السيولة', f['liquid']), ('معاهم مؤشر مؤكد', f['voted']),
+        ('اتداولوا', traded_n if traded_n is not None else f['traded']),
+        ('أسهم السوق', market_n if market_n is not None else f['panel']),
+        ('اختراق جديد (آخر 3 جلسات)', f['breakout_fresh']),
+        ('عدّوا السيولة بعد الاختراق', f['liquid']),
+        ('معاهم مؤشر مؤكد', f['voted']),
         ('وقفهم معقول', f['stop_ok']), ('قرار اليوم: ادخل', passed),
     ]
     chip_html = ''.join('<span class="chip"><b>%d</b> %s</span>' % (v, esc(k)) for k, v in chips)
