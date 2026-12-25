@@ -6,9 +6,11 @@
   "ترتيب غير معروف ORDER UNKNOWN: الاتنين اتلمسوا في نفس الجلسة والشمعة اليومية مش بتحدد مين جه الأول — ما بيتحسبش فوز ولا خسارة.",
   "باطل VOID: الخطة مش قابلة للتنفيذ زي ما هي مطبوعة (الهدف عند سعر الدخول أو تحته، أو مفيش مستويات أصلاً).",
   "مفتوح OPEN: ولا الهدف ولا الوقف اتلمسوا؛ بيتفضل مفتوح لحد جلسة الخمسة، وبعدها بيتقفل بسعر إغلاق الجلسة الخامسة كعلامة سوقية، وبيتعرض منفصل عن الفوز/الخسارة.",
-  "رقمين أساسيين، كل واحد على عينته، ودائماً معاه n: اختيارات الفلتر لوحدها (الصفوف اللي عليها شارة فرصة شراء)، واختيارات المؤشرات المتفقة (صفوف التوافق بـ3 أصوات أو أكتر).",
+  "أرقام أساسية، كل رقم على عينته ومجموعته لوحده ودائماً معاه n: اختيارات الفلتر (قايمة القسم ١ + القسم ٢)، واختيارات المؤشرات المتفقة (صفوف التوافق بـ3 أصوات أو أكتر)، وشارة فرصة الشراء (درجة المنصة) — مفيش رقم بيجمع أكتر من قاعدة.",
   "التداخل: أي سهم في المجموعتين بيتحسب في الاتنين، والتداخل بيتعرض مش بيتخبى.",
-  "المجموعات بالاسم والقاعدة: «توافق ١٢ شرط» (consensus_12cond) = القاعدة القديمة اللي كانت بتعدّي السهم على ١٢ شرط من الكتالوج، بدأت ٢٠٢٤/١٢/٢٤ واتلغت — مسجّلة باسمها ومش بتتخلط مع أي قاعدة تانية. «الفلتر — أونيل + انتقائي» (shortlist_oneill) = الفلتر الحالي على المنصة، بدأ أول جلسة اتنشر فيها وهي ٢٠٢٤/١٢/٢٤."
+  "المجموعات بالاسم والقاعدة: «توافق ١٢ شرط» (consensus_12cond) = القاعدة القديمة اللي كانت بتعدّي السهم على ١٢ شرط من الكتالوج، بدأت ٢٠٢٦/١٢/٢٤ واتلغت — مسجّلة باسمها ومش بتتخلط مع أي قاعدة تانية. «الفلتر — أونيل + انتقائي» (shortlist_oneill) = الفلتر الحالي على المنصة، بدأ أول جلسة اتنشر فيها وهي ٢٠٢٦/١٢/٢٤.",
+  "قاعدة النسبة: مفيش نسبة تحت 10 نتايج محسومة، في أي مكان على الصفحة.",
+  "قاعدة الوحدة: نفس الخطة بنفس المستويات لو اتجمّدت في جلسة بعدها بتتحسب مرة واحدة، والصف المتكرر بيتعرض معلّم «نفس صفقة»."
  ],
  "method": [
   "التجميد: قبل الافتتاح (٠٩:٠٠ القاهرة) بتتجمّد اختيارات المنصة كما هي معروضة، بملف محفوظ وبصمة sha256.",
@@ -55,7 +57,8 @@
      "raw_status": "OPEN",
      "session": "2026-12-23",
      "mark_pct": 1.54,
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "badge",
@@ -81,7 +84,8 @@
      "raw_status": "OPEN",
      "session": "2026-12-23",
      "mark_pct": -0.91,
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "badge",
@@ -107,7 +111,8 @@
      "raw_status": "OPEN",
      "session": "2026-12-23",
      "mark_pct": 2.74,
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "indicator_agreed",
@@ -130,7 +135,8 @@
      "close": 710.01,
      "raw_status": "no levels",
      "session": "2026-12-23",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "indicator_agreed",
@@ -153,7 +159,8 @@
      "close": 56.5,
      "raw_status": "WIN target",
      "session": "2026-12-23",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "indicator_agreed",
@@ -176,7 +183,8 @@
      "close": 129.97,
      "raw_status": "triggered at close - position starts next session",
      "session": "2026-12-23",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "indicator_agreed",
@@ -199,7 +207,8 @@
      "close": 1.63,
      "raw_status": "WIN target",
      "session": "2026-12-23",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "indicator_agreed",
@@ -222,7 +231,8 @@
      "close": 9.4,
      "raw_status": "entry never reached",
      "session": "2026-12-23",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "indicator_agreed",
@@ -245,7 +255,8 @@
      "close": 13.45,
      "raw_status": "entry never reached",
      "session": "2026-12-23",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "indicator_agreed",
@@ -268,7 +279,8 @@
      "close": 12.89,
      "raw_status": "entry never reached",
      "session": "2026-12-23",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "indicator_agreed",
@@ -291,7 +303,8 @@
      "close": 6.12,
      "raw_status": "no levels",
      "session": "2026-12-23",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     }
    ],
    "note": "الجلسة الأولى في السجل.",
@@ -527,7 +540,8 @@
      "session_move_pct": null,
      "raw_status": "NOT_ARMED",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "indicator_agreed",
@@ -551,7 +565,9 @@
      "session_move_pct": null,
      "raw_status": "NOT_ARMED",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": false,
+     "carry_of": "2026-12-23"
     },
     {
      "set": "indicator_agreed",
@@ -575,7 +591,9 @@
      "session_move_pct": null,
      "raw_status": "NOT_ARMED",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": false,
+     "carry_of": "2026-12-23"
     },
     {
      "set": "indicator_agreed",
@@ -599,7 +617,9 @@
      "session_move_pct": null,
      "raw_status": "WIN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": false,
+     "carry_of": "2026-12-23"
     },
     {
      "set": "badge",
@@ -623,7 +643,8 @@
      "session_move_pct": -0.87,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "badge",
@@ -647,7 +668,8 @@
      "session_move_pct": 0,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "badge",
@@ -671,7 +693,8 @@
      "session_move_pct": -1.07,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "badge",
@@ -695,7 +718,8 @@
      "session_move_pct": -1.4,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "badge",
@@ -719,7 +743,8 @@
      "session_move_pct": 4.58,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "badge",
@@ -743,7 +768,8 @@
      "session_move_pct": 0,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "badge",
@@ -767,7 +793,8 @@
      "session_move_pct": -2.6,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "consensus_12cond",
@@ -792,7 +819,8 @@
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
      "standard": "v1",
-     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية",
+     "counted": true
     },
     {
      "set": "consensus_12cond",
@@ -817,7 +845,8 @@
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
      "standard": "v1",
-     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية",
+     "counted": true
     },
     {
      "set": "consensus_12cond",
@@ -842,7 +871,8 @@
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
      "standard": "v1",
-     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية",
+     "counted": true
     },
     {
      "set": "consensus_12cond",
@@ -867,7 +897,8 @@
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
      "standard": "v1",
-     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية",
+     "counted": true
     },
     {
      "set": "consensus_12cond",
@@ -892,7 +923,8 @@
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
      "standard": "v1",
-     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية",
+     "counted": true
     },
     {
      "set": "consensus_12cond",
@@ -917,7 +949,8 @@
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
      "standard": "v1",
-     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية",
+     "counted": true
     },
     {
      "set": "consensus_12cond",
@@ -942,7 +975,8 @@
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
      "standard": "v1",
-     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية",
+     "counted": true
     },
     {
      "set": "consensus_12cond",
@@ -967,7 +1001,8 @@
      "raw_status": "STALE_BAR",
      "session": "2026-12-24",
      "standard": "v1",
-     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية",
+     "counted": true
     },
     {
      "set": "consensus_12cond",
@@ -992,7 +1027,8 @@
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
      "standard": "v1",
-     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية",
+     "counted": true
     },
     {
      "set": "consensus_12cond",
@@ -1017,7 +1053,8 @@
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
      "standard": "v1",
-     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية",
+     "counted": true
     },
     {
      "set": "consensus_12cond",
@@ -1042,7 +1079,8 @@
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
      "standard": "v1",
-     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية",
+     "counted": true
     },
     {
      "set": "consensus_12cond",
@@ -1067,7 +1105,8 @@
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
      "standard": "v1",
-     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية",
+     "counted": true
     },
     {
      "set": "consensus_12cond",
@@ -1092,7 +1131,8 @@
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
      "standard": "v1",
-     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية",
+     "counted": true
     },
     {
      "set": "consensus_12cond",
@@ -1117,7 +1157,8 @@
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
      "standard": "v1",
-     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية",
+     "counted": true
     },
     {
      "set": "shortlist_oneill",
@@ -1134,7 +1175,9 @@
      "fill_type": null,
      "fill_price": null,
      "status": "NO_PLAN",
-     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه",
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "shortlist_oneill",
@@ -1151,7 +1194,9 @@
      "fill_type": null,
      "fill_price": null,
      "status": "NO_PLAN",
-     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه",
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "shortlist_oneill",
@@ -1168,7 +1213,9 @@
      "fill_type": null,
      "fill_price": null,
      "status": "NO_PLAN",
-     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه",
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "shortlist_oneill",
@@ -1185,7 +1232,9 @@
      "fill_type": null,
      "fill_price": null,
      "status": "NO_PLAN",
-     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه",
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "shortlist_oneill",
@@ -1202,7 +1251,9 @@
      "fill_type": null,
      "fill_price": null,
      "status": "NO_PLAN",
-     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه",
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "shortlist_oneill",
@@ -1219,7 +1270,9 @@
      "fill_type": null,
      "fill_price": null,
      "status": "NO_PLAN",
-     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه",
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "shortlist_oneill",
@@ -1236,7 +1289,9 @@
      "fill_type": null,
      "fill_price": null,
      "status": "NO_PLAN",
-     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه",
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "shortlist_oneill",
@@ -1253,7 +1308,9 @@
      "fill_type": null,
      "fill_price": null,
      "status": "NO_PLAN",
-     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه",
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "shortlist_oneill",
@@ -1270,7 +1327,9 @@
      "fill_type": null,
      "fill_price": null,
      "status": "NO_PLAN",
-     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه",
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "shortlist_oneill",
@@ -1287,7 +1346,9 @@
      "fill_type": null,
      "fill_price": null,
      "status": "NO_PLAN",
-     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه",
+     "standard": "v1",
+     "counted": true
     },
     {
      "set": "shortlist_oneill",
@@ -1304,7 +1365,9 @@
      "fill_type": null,
      "fill_price": null,
      "status": "NO_PLAN",
-     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه",
+     "standard": "v1",
+     "counted": true
     }
    ],
    "note": "",
@@ -1325,105 +1388,122 @@
   }
  ],
  "running": {
-  "as_of": "2026-12-24",
-  "sessions": 2,
   "v1": {
    "badge": {
     "start": "2026-12-23",
     "WIN": 0,
     "LOSS": 0,
-    "UNKNOWN": 0,
+    "PENDING": 0,
+    "OPEN": 3,
     "VOID": 0,
     "NO_LEVELS": 0,
-    "OPEN": 3,
-    "PENDING": 0,
     "NOT_ARMED": 0,
+    "UNKNOWN": 0,
     "NO_PLAN": 7,
     "NO_DATA": 0,
-    "UNRESOLVED": 0,
     "n": 10,
     "resolved": 0,
+    "wins": 0,
+    "losses": 0,
     "rate_pct": null,
     "rate_visible": false,
     "min_resolved_to_show": 10,
     "direction": {
      "n": 10,
      "up": 3,
-     "down": 7,
-     "up_pct": 30.0,
+     "down": 5,
+     "flat": 2,
      "mean_move_pct": 0.17
     },
-    "excess_mean_pct": 0.63,
-    "mark_mean_pct": 1.02,
-    "mark_median_pct": 1.54,
-    "mark_up": 2,
-    "mark_n": 3
+    "label_ar": "شارة فرصة الشراء",
+    "rule_ar": "كل سهم ظهرت عليه شارة «فرصة شراء» على المنصة قبل الافتتاح"
+   },
+   "indicator_agreed": {
+    "start": "2026-12-23",
+    "WIN": 1,
+    "LOSS": 0,
+    "PENDING": 1,
+    "OPEN": 0,
+    "VOID": 1,
+    "NO_LEVELS": 2,
+    "NOT_ARMED": 4,
+    "UNKNOWN": 0,
+    "NO_PLAN": 0,
+    "NO_DATA": 0,
+    "n": 9,
+    "resolved": 1,
+    "wins": 1,
+    "losses": 0,
+    "rate_pct": null,
+    "rate_visible": false,
+    "min_resolved_to_show": 10,
+    "direction": {
+     "n": 0,
+     "up": 0,
+     "down": 0,
+     "flat": 0,
+     "mean_move_pct": null
+    },
+    "label_ar": "المؤشرات المتفقة",
+    "rule_ar": "٣ أصوات أو أكتر من مؤشرات الكتالوج على نفس السهم"
    },
    "consensus_12cond": {
     "start": "2026-12-24",
     "WIN": 0,
     "LOSS": 0,
-    "UNKNOWN": 0,
+    "PENDING": 0,
+    "OPEN": 0,
     "VOID": 0,
     "NO_LEVELS": 0,
-    "OPEN": 0,
-    "PENDING": 0,
     "NOT_ARMED": 0,
+    "UNKNOWN": 0,
     "NO_PLAN": 13,
     "NO_DATA": 1,
-    "UNRESOLVED": 0,
     "n": 14,
     "resolved": 0,
+    "wins": 0,
+    "losses": 0,
     "rate_pct": null,
     "rate_visible": false,
     "min_resolved_to_show": 10,
     "direction": {
      "n": 13,
      "up": 3,
-     "down": 10,
-     "up_pct": 23.08,
-     "mean_move_pct": 0.07
+     "down": 6,
+     "flat": 4,
+     "mean_move_pct": 0.06
     },
-    "rule_ar": "١٢ شرط من الكتالوج — القاعدة القديمة، اتلغت ومش بتتخلط مع الفلتر الحالي"
-   },
-   "indicator_agreed": {
-    "start": "2026-12-23",
-    "WIN": 2,
-    "LOSS": 0,
-    "UNKNOWN": 0,
-    "VOID": 1,
-    "NO_LEVELS": 2,
-    "OPEN": 0,
-    "PENDING": 1,
-    "NOT_ARMED": 6,
-    "NO_PLAN": 0,
-    "NO_DATA": 0,
-    "UNRESOLVED": 0,
-    "n": 12,
-    "resolved": 2,
-    "rate_pct": 100.0,
-    "rate_visible": false,
-    "min_resolved_to_show": 10
+    "label_ar": "توافق ١٢ شرط — قاعدة ملغية",
+    "rule_ar": "١٢ شرط من الكتالوج — القاعدة القديمة اللي اتلغت من ٢٧/١٢، مسجّلة باسمها ومش بتتخلط مع أي قاعدة تانية"
    },
    "shortlist_oneill": {
     "start": "2026-12-24",
-    "rule_ar": "الفلتر الحالي: قسم ١ معيار أونيل + قسم ٢ فلتر انتقائي واحد على الأقل",
     "WIN": 0,
     "LOSS": 0,
-    "UNKNOWN": 0,
+    "PENDING": 0,
+    "OPEN": 0,
     "VOID": 0,
     "NO_LEVELS": 0,
-    "OPEN": 0,
-    "PENDING": 0,
     "NOT_ARMED": 0,
+    "UNKNOWN": 0,
     "NO_PLAN": 11,
     "NO_DATA": 0,
-    "UNRESOLVED": 0,
     "n": 11,
     "resolved": 0,
+    "wins": 0,
+    "losses": 0,
     "rate_pct": null,
     "rate_visible": false,
-    "min_resolved_to_show": 10
+    "min_resolved_to_show": 10,
+    "direction": {
+     "n": 0,
+     "up": 0,
+     "down": 0,
+     "flat": 0,
+     "mean_move_pct": null
+    },
+    "label_ar": "الفلتر — أونيل + انتقائي",
+    "rule_ar": "قسم ١: اختراق مؤكد بمعيار أونيل (إغلاق فوق أعلى ٢٠ جلسة + فوليوم ≥ ١.٥× + إغلاق في أعلى ٢٥٪ من المدى، بدون تحذير) · قسم ٢: فلتر انتقائي واحد على الأقل (≤١٠٪) وبدون تحذير"
    }
   },
   "v2": {
@@ -1431,27 +1511,23 @@
     "start": null,
     "WIN": 0,
     "LOSS": 0,
-    "UNKNOWN": 0,
+    "PENDING": 0,
+    "OPEN": 0,
     "VOID": 0,
     "NO_LEVELS": 0,
-    "OPEN": 0,
-    "PENDING": 0,
     "NOT_ARMED": 0,
+    "UNKNOWN": 0,
     "NO_PLAN": 0,
     "NO_DATA": 0,
-    "UNRESOLVED": 0,
     "n": 0,
     "resolved": 0,
+    "wins": 0,
+    "losses": 0,
     "rate_pct": null,
     "rate_visible": false,
     "min_resolved_to_show": 10
    }
-  },
-  "overlap_ticks": [
-   "MMAT",
-   "SUGR",
-   "ZEOT"
-  ]
+  }
  },
  "updated_at": "2026-12-24T19:22:24+02:00",
  "carry_log": [
@@ -1459,5 +1535,53 @@
    "session": "2026-12-24",
    "moved": []
   }
- ]
+ ],
+ "snapshots": {
+  "2026-12-24": {
+   "shortlist": {
+    "file_sha256": "78f56301841ef6b182bf76b4682b22ae1d2d7f1b5a6ec55387665f5b930af74a",
+    "file_ref": "7ed07fc",
+    "asof": "2026-12-24",
+    "n": 11,
+    "tickers": [
+     "AMPI",
+     "MMAT",
+     "SUGR",
+     "KABO",
+     "MOIN",
+     "AMER",
+     "ZMID",
+     "EGSA",
+     "ECAP",
+     "MENA",
+     "TWSA"
+    ],
+    "tickers_sha256": "f87aa81c42851d35b7b877b33efbec63b9f6f7c0b3115d125e9787e32aa4ef55",
+    "published_file_sha256": "941d44e12feda2c1428dc4e6f737f5e906181d82f8dcda59c4e3a8ae8ba1bead",
+    "published_n": 10
+   }
+  }
+ },
+ "groups_meta": {
+  "shortlist_oneill": {
+   "label_ar": "الفلتر — أونيل + انتقائي",
+   "rule_ar": "قسم ١: اختراق مؤكد بمعيار أونيل (إغلاق فوق أعلى ٢٠ جلسة + فوليوم ≥ ١.٥× + إغلاق في أعلى ٢٥٪ من المدى، بدون تحذير) · قسم ٢: فلتر انتقائي واحد على الأقل (≤١٠٪) وبدون تحذير",
+   "order": 0
+  },
+  "indicator_agreed": {
+   "label_ar": "المؤشرات المتفقة",
+   "rule_ar": "٣ أصوات أو أكتر من مؤشرات الكتالوج على نفس السهم",
+   "order": 1
+  },
+  "badge": {
+   "label_ar": "شارة فرصة الشراء",
+   "rule_ar": "كل سهم ظهرت عليه شارة «فرصة شراء» على المنصة قبل الافتتاح",
+   "order": 2
+  },
+  "consensus_12cond": {
+   "label_ar": "توافق ١٢ شرط — قاعدة ملغية",
+   "rule_ar": "١٢ شرط من الكتالوج — القاعدة القديمة اللي اتلغت من ٢٧/١٢، مسجّلة باسمها ومش بتتخلط مع أي قاعدة تانية",
+   "order": 3
+  }
+ }
 }
