@@ -2,9 +2,9 @@
  "schema": "egx-history-v1",
  "source": "mubasher",
  "source_note": "Mubasher Info companyPrices/chartData. Personal use with attribution; no commercial use without written permission.",
- "generated_at": "2026-12-24T21:57:29Z",
+ "generated_at": "2026-12-25T14:41:55Z",
  "window": {
-  "from": "2024-12-24",
+  "from": "2024-12-25",
   "to": "2026-12-24"
  },
  "names": {
@@ -513,7 +513,7 @@
      "open": 5.28,
      "high": 5.31,
      "low": 5.26,
-     "close": 5.28,
+     "close": 5.29,
      "volume": 7089138,
      "src": "mubasher:companyPrices/chartData",
      "open_basis": "previous_close",
@@ -1171,7 +1171,7 @@
      "open": 19.23,
      "high": 19.25,
      "low": 18.98,
-     "close": 19.14,
+     "close": 19.2,
      "volume": 496771,
      "src": "mubasher:companyPrices/chartData",
      "open_basis": "previous_close",
@@ -2524,7 +2524,7 @@
    ],
    "refused": [],
    "gaps": [],
-   "first": "2001-05-20",
+   "first": "2019-01-22",
    "last": "2026-12-24"
   },
   "SIEG": {
@@ -2765,18 +2765,6 @@
    "source": "mubasher",
    "symbol": "ORAS",
    "bars": [
-    {
-     "date": "2024-12-24",
-     "open": 151.4,
-     "high": 151.73,
-     "low": 148.8,
-     "close": 149.43,
-     "volume": 305574,
-     "src": "mubasher:companyPrices/chartData",
-     "open_basis": "previous_close",
-     "hl_status": "ok",
-     "verified_by": "internal"
-    },
     {
      "date": "2024-12-25",
      "open": 149.43,
@@ -8608,18 +8596,6 @@
    "symbol": "BIDI",
    "bars": [
     {
-     "date": "2024-12-24",
-     "open": 1.5,
-     "high": 1.57,
-     "low": 1.49,
-     "close": 1.57,
-     "volume": 191468,
-     "src": "mubasher:companyPrices/chartData",
-     "open_basis": "previous_close",
-     "hl_status": "ok",
-     "verified_by": "internal"
-    },
-    {
      "date": "2024-12-25",
      "open": 1.57,
      "high": 1.64,
@@ -12838,18 +12814,6 @@
    "source": "mubasher",
    "symbol": "ELNA",
    "bars": [
-    {
-     "date": "2024-12-24",
-     "open": 25.94,
-     "high": 27.23,
-     "low": 24.82,
-     "close": 26.97,
-     "volume": 93339,
-     "src": "mubasher:companyPrices/chartData",
-     "open_basis": "previous_close",
-     "hl_status": "ok",
-     "verified_by": "internal"
-    },
     {
      "date": "2024-12-25",
      "open": 26.97,
@@ -18525,21 +18489,21 @@
      "open_basis": "previous_close",
      "hl_status": "refused: V1 close 41.2800 above high 39.2200",
      "verified_by": "internal"
-    },
-    {
-     "date": "2026-12-24",
-     "open": 41.28,
-     "high": 39.22,
-     "low": 39.22,
-     "close": 39.22,
-     "volume": 51,
-     "src": "mubasher:companyPrices/chartData",
-     "open_basis": "previous_close",
-     "hl_status": "ok",
-     "verified_by": "exchange-bulletin"
     }
    ],
-   "refused": [],
+   "refused": [
+    {
+     "date": "2026-12-24",
+     "why": "V3 close 41.2800 vs exchange 39.2200",
+     "bar": {
+      "open": 41.28,
+      "high": 39.22,
+      "low": 39.22,
+      "close": 41.28,
+      "volume": 51
+     }
+    }
+   ],
    "gaps": [],
    "first": "2019-01-02",
    "last": "2026-12-24"
@@ -18548,18 +18512,6 @@
    "source": "mubasher",
    "symbol": "EPPK",
    "bars": [
-    {
-     "date": "2024-12-24",
-     "open": 9.53,
-     "high": 10.0,
-     "low": 9.1,
-     "close": 10.0,
-     "volume": 280531,
-     "src": "mubasher:companyPrices/chartData",
-     "open_basis": "previous_close",
-     "hl_status": "ok",
-     "verified_by": "internal"
-    },
     {
      "date": "2024-12-25",
      "open": 10.0,
@@ -24722,18 +24674,6 @@
    "symbol": "NAHO",
    "bars": [
     {
-     "date": "2024-12-24",
-     "open": 0.144,
-     "high": 0.146,
-     "low": 0.144,
-     "close": 0.145,
-     "volume": 3621193,
-     "src": "mubasher:companyPrices/chartData",
-     "open_basis": "previous_close",
-     "hl_status": "ok",
-     "verified_by": "internal"
-    },
-    {
      "date": "2024-12-25",
      "open": 0.145,
      "high": 0.147,
@@ -30522,7 +30462,7 @@
      "open": 0.125,
      "high": 0.126,
      "low": 0.123,
-     "close": 0.123,
+     "close": 0.125,
      "volume": 38879,
      "src": "mubasher:companyPrices/chartData",
      "open_basis": "previous_close",
@@ -30532,7 +30472,7 @@
    ],
    "refused": [],
    "gaps": [],
-   "first": "2006-11-22",
+   "first": "2019-01-02",
    "last": "2026-12-24"
   },
   "TRTO": {
@@ -35212,7 +35152,7 @@
      "open": 0.06,
      "high": 0.06,
      "low": 0.058,
-     "close": 0.059,
+     "close": 0.06,
      "volume": 10899,
      "src": "mubasher:companyPrices/chartData",
      "open_basis": "previous_close",
@@ -35222,7 +35162,7 @@
    ],
    "refused": [],
    "gaps": [],
-   "first": "2006-02-14",
+   "first": "2019-01-02",
    "last": "2026-12-24"
   },
   "NCGC": {
@@ -41186,9 +41126,9 @@
    "SPRK",
    "YAYT"
   ],
-  "bars_written": 3391,
-  "bars_refused": 0,
+  "bars_written": 3385,
+  "bars_refused": 1,
   "bars_close_only": 293,
-  "bars_checked_against_exchange": 13
+  "bars_checked_against_exchange": 12
  }
 }

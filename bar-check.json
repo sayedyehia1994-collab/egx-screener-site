@@ -1,219 +1,88 @@
 {
  "asof": "2026-12-24",
- "tickers": 251,
+ "tickers": 260,
  "rules": {
   "low_above_high": "any",
   "close_outside_range_pct": 0.5,
   "open_outside_range_pct": 10.0,
   "session_jump_pct": 40.0
  },
- "ok": true,
- "blocking": [],
+ "ok": false,
+ "blocking": [
+  {
+   "t": "ARAB",
+   "d": "2026-12-22",
+   "why": "single-session move over 40% with no recorded action",
+   "fatal": true,
+   "o": 0.1508,
+   "h": 0.1664,
+   "l": 0.1508,
+   "c": 0.156,
+   "v": 2717.0,
+   "prev_close": 0.294
+  },
+  {
+   "t": "CFGH",
+   "d": "2026-12-20",
+   "why": "single-session move over 40% with no recorded action",
+   "fatal": true,
+   "o": 0.102,
+   "h": 0.103,
+   "l": 0.102,
+   "c": 0.102,
+   "v": 5000.0,
+   "prev_close": 0.431
+  },
+  {
+   "t": "DCCC",
+   "d": "2007-04-18",
+   "why": "single-session move over 40% with no recorded action",
+   "fatal": true,
+   "o": 1.54,
+   "h": 1.54,
+   "l": 1.54,
+   "c": 1.54,
+   "v": 5038.0,
+   "prev_close": 2.98
+  },
+  {
+   "t": "MEGM",
+   "d": "2020-08-10",
+   "why": "single-session move over 40% with no recorded action",
+   "fatal": true,
+   "o": 17.69,
+   "h": 18.35,
+   "l": 17.69,
+   "c": 17.69,
+   "v": 7.0,
+   "prev_close": 12.54
+  },
+  {
+   "t": "MEGM",
+   "d": "2022-04-28",
+   "why": "single-session move over 40% with no recorded action",
+   "fatal": true,
+   "o": 17.69,
+   "h": 17.69,
+   "l": 17.69,
+   "c": 17.69,
+   "v": 1404559.0,
+   "prev_close": 12.54
+  }
+ ],
  "quarantined": [],
  "reported_for_repair": [
   {
-   "t": "CFGH",
-   "d": "2026-12-20",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 0.102,
-   "h": 0.103,
-   "l": 0.103,
-   "c": 0.102,
-   "v": 5000.0,
-   "prev_close": 0.102
-  },
-  {
-   "t": "CFGH",
-   "d": "2026-12-21",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 0.102,
-   "h": 0.103,
-   "l": 0.103,
-   "c": 0.102,
-   "v": 11075.0,
-   "prev_close": 0.102
-  },
-  {
-   "t": "CFGH",
+   "t": "ARAB",
    "d": "2026-12-23",
-   "why": "close outside its own range",
+   "why": "open more than 10% outside its own range",
    "fatal": false,
-   "o": 0.102,
-   "h": 0.104,
-   "l": 0.104,
-   "c": 0.102,
-   "v": 10000.0,
-   "prev_close": 0.102
-  },
-  {
-   "t": "DEIN",
-   "d": "2026-12-20",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 8.657,
-   "h": 10.39,
-   "l": 10.39,
-   "c": 8.66,
-   "v": 2196.0,
-   "prev_close": 8.65645
-  },
-  {
-   "t": "EGBE",
-   "d": "2026-12-20",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 0.483,
-   "h": 0.487,
-   "l": 0.487,
-   "c": 0.483,
-   "v": 200.0,
-   "prev_close": 0.483
-  },
-  {
-   "t": "EGSA",
-   "d": "2026-12-20",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 8.92,
-   "h": 9.0,
-   "l": 9.0,
-   "c": 8.92,
-   "v": 112.0,
-   "prev_close": 8.92
-  },
-  {
-   "t": "EGSA",
-   "d": "2026-12-21",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 8.92,
-   "h": 9.0,
-   "l": 9.0,
-   "c": 8.92,
-   "v": 100.0,
-   "prev_close": 8.92
-  },
-  {
-   "t": "EOSB",
-   "d": "2026-12-21",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 1.61,
-   "h": 1.59,
-   "l": 1.58,
-   "c": 1.61,
-   "v": 5422.0,
-   "prev_close": 1.61
-  },
-  {
-   "t": "EOSB",
-   "d": "2026-12-22",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 1.61,
-   "h": 1.6,
-   "l": 1.58,
-   "c": 1.61,
-   "v": 4410.0,
-   "prev_close": 1.61
-  },
-  {
-   "t": "EOSB",
-   "d": "2026-12-23",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 1.61,
-   "h": 1.6,
-   "l": 1.58,
-   "c": 1.61,
-   "v": 271.0,
-   "prev_close": 1.61
-  },
-  {
-   "t": "GMCI",
-   "d": "2026-12-20",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 1.49,
-   "h": 1.46,
-   "l": 1.42,
-   "c": 1.49,
-   "v": 75515.0,
-   "prev_close": 1.49
-  },
-  {
-   "t": "GTEX",
-   "d": "2026-12-16",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 0.041,
-   "h": 0.039,
-   "l": 0.039,
-   "c": 0.041,
-   "v": 5346.0,
-   "prev_close": 0.041
-  },
-  {
-   "t": "GTEX",
-   "d": "2026-12-17",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 0.041,
-   "h": 0.04,
-   "l": 0.039,
-   "c": 0.041,
-   "v": 54160.0,
-   "prev_close": 0.041
-  },
-  {
-   "t": "GTEX",
-   "d": "2026-12-20",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 0.041,
-   "h": 0.04,
-   "l": 0.039,
-   "c": 0.041,
-   "v": 53500.0,
-   "prev_close": 0.041
-  },
-  {
-   "t": "GTEX",
-   "d": "2026-12-22",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 0.041,
-   "h": 0.039,
-   "l": 0.039,
-   "c": 0.041,
-   "v": 2242.0,
-   "prev_close": 0.041
-  },
-  {
-   "t": "IBCT",
-   "d": "2026-12-20",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 10.18,
-   "h": 10.1,
-   "l": 9.8,
-   "c": 10.18,
-   "v": 8960.0,
-   "prev_close": 10.18
-  },
-  {
-   "t": "IBCT",
-   "d": "2026-12-23",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 10.25,
-   "h": 10.19,
-   "l": 9.89,
-   "c": 10.25,
-   "v": 11248.0,
-   "prev_close": 10.25
+   "o": 0.156,
+   "h": 0.3,
+   "l": 0.289,
+   "c": 0.29,
+   "v": 829294510.0,
+   "prev_close": 0.156
   },
   {
    "t": "NBKE",
@@ -228,42 +97,6 @@
    "prev_close": 21.02
   },
   {
-   "t": "NEDA",
-   "d": "2026-12-20",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 2.46,
-   "h": 2.37,
-   "l": 2.34,
-   "c": 2.46,
-   "v": 21774.0,
-   "prev_close": 2.46
-  },
-  {
-   "t": "NEDA",
-   "d": "2026-12-21",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 2.46,
-   "h": 2.37,
-   "l": 2.34,
-   "c": 2.46,
-   "v": 18263.0,
-   "prev_close": 2.46
-  },
-  {
-   "t": "NEDA",
-   "d": "2026-12-22",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 2.46,
-   "h": 2.41,
-   "l": 2.34,
-   "c": 2.46,
-   "v": 51285.0,
-   "prev_close": 2.46
-  },
-  {
    "t": "PACH",
    "d": "2026-12-23",
    "why": "open more than 10% outside its own range",
@@ -276,64 +109,16 @@
    "prev_close": 85.0
   },
   {
-   "t": "RAKT",
-   "d": "2026-12-20",
-   "why": "close outside its own range",
+   "t": "SAIB",
+   "d": "2026-12-24",
+   "why": "open more than 10% outside its own range",
    "fatal": false,
-   "o": 22.35,
-   "h": 22.1,
-   "l": 21.24,
-   "c": 22.35,
-   "v": 2594.0,
-   "prev_close": 22.35
-  },
-  {
-   "t": "RAKT",
-   "d": "2026-12-21",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 22.35,
-   "h": 21.99,
-   "l": 21.24,
-   "c": 22.35,
-   "v": 156.0,
-   "prev_close": 22.35
-  },
-  {
-   "t": "RAKT",
-   "d": "2026-12-22",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 22.35,
-   "h": 21.940001,
-   "l": 21.299999,
-   "c": 22.35,
-   "v": 1711.0,
-   "prev_close": 22.35
-  },
-  {
-   "t": "RAKT",
-   "d": "2026-12-23",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 22.35,
-   "h": 21.9,
-   "l": 21.24,
-   "c": 22.35,
-   "v": 3900.0,
-   "prev_close": 22.35
-  },
-  {
-   "t": "RTVC",
-   "d": "2026-12-20",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 3.11,
-   "h": 2.96,
-   "l": 2.96,
-   "c": 3.11,
-   "v": 30997.0,
-   "prev_close": 3.11
+   "o": 2.53,
+   "h": 3.03,
+   "l": 3.03,
+   "c": 3.03,
+   "v": 368341.0,
+   "prev_close": 2.53
   },
   {
    "t": "SMPP",
@@ -360,30 +145,6 @@
    "prev_close": 9.5
   },
   {
-   "t": "TRTO",
-   "d": "2026-12-20",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 0.059,
-   "h": 0.057,
-   "l": 0.057,
-   "c": 0.059,
-   "v": 10000.0,
-   "prev_close": 0.059
-  },
-  {
-   "t": "TRTO",
-   "d": "2026-12-23",
-   "why": "close outside its own range",
-   "fatal": false,
-   "o": 0.06,
-   "h": 0.059,
-   "l": 0.059,
-   "c": 0.06,
-   "v": 53312.0,
-   "prev_close": 0.06
-  },
-  {
    "t": "WATP",
    "d": "2026-12-14",
    "why": "open more than 10% outside its own range",
@@ -396,68 +157,10 @@
    "prev_close": 50.99
   }
  ],
- "weak": {
-  "CFGH": {
-   "since": "2026-12-23",
-   "sessions": 2,
-   "why": "close outside its own range"
-  },
-  "DCCC": {
-   "since": "2026-12-23",
-   "sessions": 4,
-   "why": "carried forward: no trade, close repeated at zero volume"
-  },
-  "DEIN": {
-   "since": "2026-12-23",
-   "sessions": 4,
-   "why": "carried forward: no trade, close repeated at zero volume"
-  },
-  "EGSA": {
-   "since": "2026-12-23",
-   "sessions": 3,
-   "why": "carried forward: no trade, close repeated at zero volume"
-  },
-  "EOSB": {
-   "since": "2026-12-23",
-   "sessions": 3,
-   "why": "close outside its own range"
-  },
-  "GTEX": {
-   "since": "2026-12-22",
-   "sessions": 3,
-   "why": "close outside its own range"
-  },
-  "IBCT": {
-   "since": "2026-12-23",
-   "sessions": 1,
-   "why": "close outside its own range"
-  },
-  "MEGM": {
-   "since": "2026-12-23",
-   "sessions": 4,
-   "why": "carried forward: no trade, close repeated at zero volume"
-  },
-  "NEDA": {
-   "since": "2026-12-22",
-   "sessions": 2,
-   "why": "close outside its own range"
-  },
-  "RAKT": {
-   "since": "2026-12-23",
-   "sessions": 3,
-   "why": "close outside its own range"
-  },
-  "TRTO": {
-   "since": "2026-12-23",
-   "sessions": 1,
-   "why": "close outside its own range"
-  }
- },
+ "weak": {},
  "older_bars_counted_not_listed": {
-  "close outside its own range": 47594,
-  "open more than 10% outside its own range": 1491,
-  "single-session move over 40% with no recorded action": 293,
-  "low above high": 2
+  "single-session move over 40% with no recorded action": 748,
+  "open more than 10% outside its own range": 1929
  },
  "recent_sessions_checked": 5
 }

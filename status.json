@@ -1,163 +1,132 @@
 {
- "last_attempt_at": "2026-12-24T22:06:52+00:00",
- "last_attempt_status": "success",
- "last_failure": null,
+ "last_attempt_at": "2026-12-25T14:43:50+00:00",
+ "last_attempt_status": "failed",
+ "last_failure": {
+  "step": "Refuse a panel with an impossible bar",
+  "code": "FAILURE_DETAILS_MISSING",
+  "summary_ar": "السبب مش مسجل في هذا التشغيل",
+  "details": {}
+ },
  "last_success_at": "2026-12-24T22:06:52+00:00",
  "session": "2026-12-24",
  "expected_session": "2026-12-24",
  "panel_freshness": {
   "state": "pass",
   "expected_session": "2026-12-24",
-  "panel_tickers": 251,
-  "stale_tickers": 21,
-  "stale_percent": 8.37,
+  "panel_tickers": 260,
+  "traded_panel_tickers": 234,
+  "stale_tickers": 0,
+  "stale_percent": 0.0,
+  "stale": [],
+  "dormant_tickers": 26,
+  "dormant": {
+   "ALEX": {
+    "last_bar": "2026-12-23"
+   },
+   "APPC": {
+    "last_bar": "2026-12-23"
+   },
+   "BIDI": {
+    "last_bar": "2026-07-21"
+   },
+   "DCCC": {
+    "last_bar": "2022-12-20"
+   },
+   "DCRC": {
+    "last_bar": "2026-12-23"
+   },
+   "DEIN": {
+    "last_bar": "2026-12-21"
+   },
+   "EITP": {
+    "last_bar": "2026-12-23"
+   },
+   "EPPK": {
+    "last_bar": "2026-09-09"
+   },
+   "GPPL": {
+    "last_bar": "2026-12-20"
+   },
+   "GTHE": {
+    "last_bar": "2026-12-23"
+   },
+   "ICLE": {
+    "last_bar": "2026-12-20"
+   },
+   "IRAX": {
+    "last_bar": "2026-12-21"
+   },
+   "MEGM": {
+    "last_bar": "2022-05-08"
+   },
+   "MISR": {
+    "last_bar": "2026-12-23"
+   },
+   "NBKE": {
+    "last_bar": "2026-12-23"
+   },
+   "NCGC": {
+    "last_bar": "2026-12-23"
+   },
+   "NDRL": {
+    "last_bar": "2026-10-11"
+   },
+   "PACH": {
+    "last_bar": "2026-12-23"
+   },
+   "RMTV": {
+    "last_bar": "2021-12-16"
+   },
+   "SMPP": {
+    "last_bar": "2026-12-23"
+   },
+   "SNFI": {
+    "last_bar": "2026-12-23"
+   },
+   "SPHT": {
+    "last_bar": "2026-11-03"
+   },
+   "SUCE": {
+    "last_bar": "2026-12-23"
+   },
+   "TORA": {
+    "last_bar": "2026-12-23"
+   },
+   "TOUR": {
+    "last_bar": "2017-04-02"
+   },
+   "WATP": {
+    "last_bar": "2026-12-23"
+   }
+  },
   "future_tickers": 0,
   "threshold_percent": 10.0,
-  "stale_sample": [
-   "ALEX",
-   "APPC",
-   "BIDI",
-   "DCCC",
-   "DCRC",
-   "DEIN",
-   "EITP",
-   "EPPK",
-   "GPPL",
-   "GTHE",
-   "IRAX",
-   "MEGM",
-   "NBKE",
-   "NCGC",
-   "PACH",
-   "SMPP",
-   "SNFI",
-   "SUCE",
-   "TORA",
-   "TOUR"
-  ],
+  "stale_sample": [],
   "future_sample": [],
-  "stale_names": [
-   {
-    "t": "ALEX",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "APPC",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "BIDI",
-    "d": "2026-07-20"
-   },
-   {
-    "t": "DCCC",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "DCRC",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "DEIN",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "EITP",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "EPPK",
-    "d": "2026-09-09"
-   },
-   {
-    "t": "GPPL",
-    "d": "2026-12-20"
-   },
-   {
-    "t": "GTHE",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "IRAX",
-    "d": "2026-12-21"
-   },
-   {
-    "t": "MEGM",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "NBKE",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "NCGC",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "PACH",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "SMPP",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "SNFI",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "SUCE",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "TORA",
-    "d": "2026-12-23"
-   },
-   {
-    "t": "TOUR",
-    "d": "2017-03-29"
-   },
-   {
-    "t": "WATP",
-    "d": "2026-12-23"
-   }
-  ],
-  "checked_at": "2026-12-24T22:01:30+00:00"
+  "stale_names": [],
+  "checked_at": "2026-12-25T14:43:50+00:00"
  },
  "session_closed": true,
  "signals_asof": "2026-12-24",
- "workflow_run": "51674045906",
+ "workflow_run": "51801357416",
  "archive": {
-  "state": "already_archived",
-  "written_by_workflow": true,
-  "workflow_run": "51674045906",
-  "session": "2026-12-24",
-  "expected_session": "2026-12-24",
-  "screener_asof": "2026-12-25T00:04:59+02:00",
-  "scan_session": "2026-12-24",
-  "file": "2026-12-24.json",
-  "original_workflow_run": "51635924315",
-  "reason": "session already exists; immutable archive record left unchanged"
+  "state": "not_attempted",
+  "reason": "archive step did not produce a result"
  },
  "index_series_source": {
   "provider": "Mubasher",
   "symbol": "EGX30",
-  "state": "already_current",
-  "session_requested": "2026-12-24",
-  "provider_session": "2026-12-24",
-  "added": 0,
-  "attempts": 1
+  "state": "not_reported",
+  "reason": "index_source_status_missing"
  },
  "freshness": {
   "expected": "2026-12-24",
+  "calendar_expected": "2026-12-24",
+  "red_after": "2026-12-27T14:30:00Z",
+  "state": "ok",
   "checked_at": "2026-12-25T00:45:22Z",
   "ok": true,
-  "state": "ok",
-  "calendar_expected": "2026-12-24",
-  "data_session": "2026-12-24",
-  "red_after": "2026-12-27T14:30:00Z",
   "stale": [],
-  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-24",
@@ -207,10 +176,12 @@
  },
  "screener": {
   "asof": "2026-12-25T00:04:59+02:00",
-  "age_minutes": 1,
+  "age_minutes": 998,
   "names": 299,
-  "state": "fresh",
+  "state": "stale",
   "limit_minutes": 720
  },
- "warnings": []
+ "warnings": [
+  "screener tape is 998 minutes old (limit 720)"
+ ]
 }

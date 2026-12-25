@@ -23,10 +23,6 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
-  "BQDC": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
   "CID": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
@@ -63,15 +59,7 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
-  "HALN": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
   "HDST": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
-  "ICLE": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -83,15 +71,7 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
-  "MISR": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
   "MITR": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
-  "MLIC": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -104,10 +84,6 @@
    "why": "in the session file, no bars in the panel"
   },
   "NBCC": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
-  "NDRL": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -131,23 +107,11 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
-  "RMTV": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
-  "SAIB": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
   "SIEG": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
   "SINA": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
-  "SPHT": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
