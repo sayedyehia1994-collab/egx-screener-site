@@ -268,7 +268,7 @@ def build(led):
         parts.append(f'<div class="sessionhd"><span class="d">{sess["session"]}</span>'
                      f'<span class="i">مقابل {sess.get("baseline_session") or "—"} · '
                      f'{"المؤشر " + str(sess["index"]["close"]) if (sess.get("index") or {}).get("close") else "المؤشر لسه ما اتنشرش"}'
-                     f' · لقطة تجميد {esc(sess.get("frozen_source") or "—")}</span></div>')
+                     f' · {esc(sess.get("frozen_source") or "")}</span></div>')
         for name in ORDER:
             picks = [p for p in sess["picks"] if p["set"] == name]
             if not picks:
