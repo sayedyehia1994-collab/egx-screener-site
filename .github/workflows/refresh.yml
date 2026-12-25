@@ -499,6 +499,14 @@ jobs:
         id: session_filters
         run: python3 scripts/build-filters.py --panel /tmp/panel.csv.gz --screener screener.json --panel-commit "$(git rev-parse HEAD)"
 
+      # The funnel tab reads the stocks filters-shortlist.json already passed and asks the
+      # wired rules for their opinion on each one. It decides nothing and re-runs no filter.
+      # A missing session (Friday, holiday) leaves the previous numbers in place with their
+      # own date, and a failure here keeps the previous file rather than turning the run red.
+      - name: Funnel for the filter-results tab (patterns and indicators per pick)
+        id: funnel
+        run: python3 scripts/build-funnel.py --panel /tmp/panel.csv.gz --out funnel.json || echo "funnel step failed; keeping the previous funnel.json"
+
       # The decision line from 25 Dec: channel-55 breakout with volume dry-up, close
       # within 5% of the 52-week high, and at least 3 of the five confirmation filters.
       # An empty decision is a valid outcome and is written as one; the page reads this
