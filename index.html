@@ -834,6 +834,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #v-funnel .fnsum b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
 #v-funnel .fnsum span{font-size:10.5px;color:#5b6472}
 #v-funnel .fcard{background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:11px 12px;margin:0 0 10px}
+#v-funnel .fnSource{font-size:12px;color:#475569;padding:7px 3px 9px;line-height:1.55}
 #v-funnel .fhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1px solid #f1f3f6;padding-bottom:7px;margin-bottom:8px}
 #v-funnel .fhead b{font-size:16px;direction:ltr;unicode-bidi:isolate}
 #v-funnel .fhead i{font-style:normal;font-size:11px;color:#5b6472}
@@ -2197,12 +2198,32 @@ function fnGradeCls(g){
 }
 function renderFunnel(){
   var box=document.getElementById('fnBox'); if(!box) return;
-  if(box.getAttribute('data-ready')==='1') return;
+  if(box.getAttribute('data-loading')==='1') return;
+  box.setAttribute('data-loading','1');
   box.innerHTML='<div class="pempty">لحظة…</div>';
-  fetch(sessUrl('funnel.json'),{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(d){
-      var st=(d&&d.stocks)||[];
-      var h='<div class="fnsum"><div><span>دخل الفلتر</span><b>'+num(d.entered||0,0)+'</b></div>'+
+  function retry(message, proof){
+    box.removeAttribute('data-loading');
+    box.innerHTML=proof+'<div class="pempty">'+message+' <button type="button" class="chip fnRetry">حاول تاني</button></div>';
+    box.querySelector('.fnRetry').addEventListener('click',renderFunnel);
+  }
+  function proofLine(funnelSha, shortlistSha){
+    function val(sha){ return typeof sha==='string' && /^[0-9a-f]{64}$/.test(sha)?
+      '<bdi title="'+sha+'">'+sha.slice(0,12)+'</bdi>':'غير متاحة'; }
+    return '<div class="fnSource">بصمة القائمة: '+val(shortlistSha)+' · بصمة النتائج: '+val(funnelSha)+'</div>';
+  }
+  Promise.all([
+    fetch('funnel.json',{cache:'no-store'}).then(function(r){if(!r.ok) throw new Error('funnel'); return r.json();}),
+    fetch('filters-shortlist.json',{cache:'no-store'}).then(function(r){if(!r.ok) throw new Error('shortlist'); return r.arrayBuffer();})
+      .then(function(bytes){return crypto.subtle.digest('SHA-256',bytes);})
+      .then(function(digest){return Array.from(new Uint8Array(digest),function(n){return n.toString(16).padStart(2,'0');}).join('');})
+  ]).then(function(pair){
+      var d=pair[0], sha=pair[1], source=proofLine(d.shortlist_sha256,sha);
+      if(d.shortlist_sha256!==sha){
+        retry('النتائج مش من نفس نسخة قائمة الفلتر، حتى لو تاريخ الجلسة واحد. الأرقام والكروت مش معروضة لحد ما النسختين يتطابقوا.',source);
+        return;
+      }
+      var st=d.stocks||[];
+      var h=source+'<div class="fnsum"><div><span>دخل الفلتر</span><b>'+num(d.entered||0,0)+'</b></div>'+
             '<div><span>سائل منها</span><b>'+(d.liquid&&d.liquid.names!=null?num(d.liquid.names,0):'—')+'</b></div>'+
             '<div><span>خرج منه</span><b>'+num(st.length,0)+'</b></div>'+
             '<div><span>آخر جلسة</span><b>'+esc(String(d.asof||'').slice(5))+'</b></div></div>';
@@ -2219,9 +2240,9 @@ function renderFunnel(){
                        : '<div class="fnone">مفيش مؤشر شغال على آخر جلسة</div>';
         h+='</div></div>';
       });
-      box.innerHTML=h; box.setAttribute('data-ready','1');
+      box.innerHTML=h; box.removeAttribute('data-loading');
     })
-    .catch(function(){ box.innerHTML='<div class="pempty">مش قادر أقرا funnel.json — حاول تاني</div>'; });
+    .catch(function(){retry('مش قادر أتحقق من نسخة قائمة الفلتر والنتائج.',proofLine(null,null));});
 }
 function sigGrid(r){
   var v=sigOf(r.tick);
