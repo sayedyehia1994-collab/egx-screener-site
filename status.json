@@ -124,12 +124,14 @@
  },
  "freshness": {
   "expected": "2026-12-24",
-  "calendar_expected": "2026-12-24",
-  "red_after": "2026-12-27T14:30:00Z",
-  "state": "ok",
-  "checked_at": "2026-12-25T16:11:30Z",
+  "checked_at": "2026-12-25T16:13:23Z",
   "ok": true,
+  "state": "ok",
+  "calendar_expected": "2026-12-24",
+  "data_session": "2026-12-24",
+  "red_after": "2026-12-27T14:30:00Z",
   "stale": [],
+  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-24",
