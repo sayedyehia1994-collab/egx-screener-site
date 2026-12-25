@@ -4609,7 +4609,16 @@ function renderInd(){
   var el=$('indBox'); if(!el) return;
   var D=STATE.ind;
   if(!D||!D.indicators){ el.innerHTML=''; return; }
+  // Where the figures came from, next to the figures. The measurement is dated separately
+  // from the session on purpose: after the archive was rebuilt the page can serve a new
+  // close while a card still carries a figure measured on the panel before it.
   var h='';
+  (function(){ var M=D.measurement||{}; var md=M.measured_at||'';
+    if(!md) return;
+    h+='<div class="blkSrc" style="margin:2px 0 8px">الأرقام متقاسة على بانل <b>'+esc2(md)+'</b>'+
+       (String(md)!==String(D.asof)?' (مش من نفس جلسة الصفحة: '+esc2(D.asof)+')':'')+
+       '. الاختيار تحت جلسة '+esc2(D.asof)+'.</div>';
+  })();
   D.indicators.forEach(function(x){
     var link = x.link ? ('<a href="'+esc2(x.link)+'" target="_blank" rel="noopener">TradingView</a>') : '<span class="bi">مؤشر جوه ترينج فيو</span>';
     h+='<div class="icard" data-ind="'+esc2(x.id)+'"><div class="ih"><b>'+esc2(x.name)+'</b>'+verdictChip(x)+link+'<span class="chev2">›</span></div>'+
