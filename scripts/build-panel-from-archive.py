@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build-panel-from-archive.py - the measurement panel, built from the rebuilt archive.
 
-scripts/build-panel.py pulls Yahoo and repairs corporate actions on the way. The
+The Yahoo builder that used to feed the panel is deleted from this repo. The
 archive has already done that work, with a source on every bar, so this builder
 is only a formatter: it writes the panel the harness expects.
 
@@ -9,7 +9,7 @@ is only a formatter: it writes the panel the harness expects.
   rows:    one per session the archive holds, oldest first per ticker
   names:   every name with at least one bar (the harness itself drops <200)
 
-One difference from build-panel.py, stated rather than hidden: the open. The
+The open is one rule, stated rather than hidden. The
 archive carries the open the source gave. Mubasher's open is a carry-forward of
 the previous close (96.3% of 2019+ sessions), the old store's was too on 88.1%,
 and the exchange bulletin carries no open at all (658 bars). Those 658 bars take

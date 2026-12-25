@@ -7,7 +7,9 @@ in dates[] that this ticker actually traded). This script produces exactly that
 format from build/archive/<TICKER>.json, so the chart code does not change.
 
 Before it overwrites anything it copies the current chart-data and index to
-archive-old/ once, so the before/after can be shown for one session. A later run
+archive-old/ once, so the before/after can be shown for one session. That is gone: the
+old store was removed from the platform by the owner's decision, so this deletes any
+archive-old/ it finds and prunes every chart file the archive no longer produces. A later run
 with --drop-old removes that copy.
 
   python3 scripts/export-chart-data.py --build build --root . [--drop-old] [--dry-run]
@@ -51,31 +53,15 @@ def main(argv=None):
     if a.dry_run:
         return
 
-    # keep one copy of what the site serves today, for one session only: a copy
-    # whose asof is older than the store it sits beside has already served its
-    # purpose and is removed on the next run.
+    # No shadow copy and no survivor. The chart store is the archive, full stop: the old
+    # Yahoo-backed store is gone from this platform by the owner's decision, so keeping a
+    # copy of it beside the new one would leave two datasets on the site, which is exactly
+    # what he asked us to stop doing. archive-old/ is removed if it is there, and every
+    # chart file the archive does not produce is deleted rather than left behind.
     old_dir = os.path.join(a.root, a.keep_old)
-    old_index = os.path.join(old_dir, 'chart-data-index.json')
-    if a.drop_old and os.path.exists(old_dir):
+    if os.path.exists(old_dir):
         shutil.rmtree(old_dir)
-        print('removed %s' % old_dir)
-    elif os.path.exists(old_dir) and os.path.exists(old_index):
-        try:
-            old_asof = json.load(open(old_index)).get('asof')
-        except Exception:
-            old_asof = None
-        if old_asof and asof and old_asof != asof:
-            shutil.rmtree(old_dir)
-            print('removed %s (it held %s, this run is %s)' % (old_dir, old_asof, asof))
-    if not a.drop_old and not os.path.exists(old_dir):
-        os.makedirs(old_dir)
-        src = os.path.join(a.root, a.out)
-        if os.path.isdir(src):
-            shutil.copytree(src, os.path.join(old_dir, 'chart-data'))
-        idx = os.path.join(a.root, a.index)
-        if os.path.exists(idx):
-            shutil.copy2(idx, os.path.join(old_dir, 'chart-data-index.json'))
-        print('kept the old store in %s' % old_dir)
+        print('removed %s (the old store is not kept beside the archive)' % old_dir)
 
     out = os.path.join(a.root, a.out)
     os.makedirs(out, exist_ok=True)
@@ -90,6 +76,19 @@ def main(argv=None):
         }
         with open(os.path.join(out, '%s.json' % ticker), 'w', encoding='utf-8') as fh:
             json.dump(doc, fh, ensure_ascii=False, separators=(',', ':'))
+
+    # Delete every chart file the archive does not produce: a name that left the archive
+    # must leave the store, or the page keeps serving a series nothing measures any more.
+    stale = []
+    for fn in sorted(os.listdir(out)):
+        if not fn.endswith('.json'):
+            continue
+        if fn[:-5] not in names:
+            os.remove(os.path.join(out, fn))
+            stale.append(fn[:-5])
+    if stale:
+        print('removed %d chart files the archive no longer produces: %s%s'
+              % (len(stale), ', '.join(stale[:12]), ' ...' if len(stale) > 12 else ''))
 
     index = {'asof': asof, 'dates': dates, 'tickers': sorted(names)}
     with open(os.path.join(a.root, a.index), 'w', encoding='utf-8') as fh:

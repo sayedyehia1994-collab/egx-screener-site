@@ -5,7 +5,7 @@ The file that used to arrive from outside the chain was made by a script whose w
 written into the file it produced: swing pivots with a 2-bar fractal over a 180-session
 lookback, clustered at 1.5%, and trend duration as the count of consecutive sessions with the
 close above or below SMA50 / SMA200. This is that method, unchanged, fed from the same
-twenty-year panel the chain already builds (build-panel.py fetches range=20y, about 4,970
+panel the chain already builds from the archive (2019-01-02 onward, about 1,940
 sessions from 2006-12-21) plus the session append_session.py just closed.
 
 Two things it will not do: write a file whose last bar is not the session this run produced,

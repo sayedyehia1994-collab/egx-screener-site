@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Append the newly closed EGX30 session to index_series.json from Mubasher daily OHLC.
 
-The existing Yahoo hourly history is intentionally preserved. This adds only dates after the
+The Yahoo hourly history this file used to carry is removed from the platform. The series is
+rebuilt from Mubasher by build-index-from-mubasher.py; this script adds only dates after the
 file's current end, so the source boundary is explicit and historical rows are never rewritten.
 """
 import argparse
@@ -248,16 +249,11 @@ def main():
     }
     doc['thin_sessions'] = [r['d'] for r in rows if r.get('thin')]
 
-    # Preserve the historical source and record the daily-feed cutover without relabeling
-    # any existing Yahoo rows.
+    # One source. The Yahoo hourly history that used to sit under this series was removed
+    # from the platform by the owner's decision, so nothing here labels a range as Yahoo and
+    # nothing preserves those rows. The file is rebuilt from Mubasher by
+    # scripts/build-index-from-mubasher.py; this script only appends the closed session.
     source_ranges = doc.get('source_ranges') or {}
-    if 'yahoo' not in source_ranges:
-        source_ranges['yahoo'] = {
-            'provider': 'Yahoo Finance',
-            'frequency': '60m',
-            'from': window.get('from') or rows[0]['d'],
-            'through': last,
-        }
     mub = source_ranges.get('mubasher') or {
         'provider': 'Mubasher Info',
         'frequency': 'daily',
@@ -266,13 +262,9 @@ def main():
     mub['through'] = rows[-1]['d']
     source_ranges['mubasher'] = mub
     doc['source_ranges'] = source_ranges
-    doc['source'] = 'Mixed history: Yahoo ^CASE30 60m through %s; Mubasher EGX30 daily OHLC from %s onward' % (
-        source_ranges['yahoo'].get('through') or 'unknown', mub['from'])
-    doc['caveat'] = ('Existing Yahoo historical rows are unchanged. Appended sessions use Mubasher daily OHLC; '
-                     'the pre-cutover thin Yahoo sessions remain listed and excluded from return calculations.')
-    doc['source_note_ar'] = ('احتُفظ بالتاريخ السابق كما هو من ياهو حتى %s؛ والجلسات المضافة من %s فصاعدًا '
-                             'من OHLC اليومي لمباشر.' %
-                             (source_ranges['yahoo'].get('through') or 'غير معروف', mub['from']))
+    doc['source'] = 'Mubasher EGX30 daily OHLC from %s onward' % (doc.get('window') or {}).get('from')
+    doc['caveat'] = 'One source: Mubasher daily EGX30. No Yahoo history is kept or read.'
+    doc['source_note_ar'] = 'المؤشر كله من مباشر من %s، ومفيش أي بيانات ياهو.' % ((doc.get('window') or {}).get('from') or '')
 
     changed = _write(path, raw, doc)
     _status(a.source_status, 'updated' if changed else 'already_current', a.session,

@@ -56,8 +56,14 @@ the result is written back onto the right catalogue row.
 - **Clipping:** every forward return is clipped at +-25% before the excess is taken. The
   panel still carries a residue of unrepairable corporate actions, and one +600% print would
   otherwise decide the mean of a thousand events on its own.
-- **Window:** events from 2007-12-10 onward (the 200-bar warmup plus the start of the usable
+- **Window:** events from 2019-01-02 onward (the 200-bar warmup plus the start of the usable
   panel).
+  Changed on 2026-12-25: it read 2007-12-10 while the panel carried a pre-2019 Yahoo layer.
+  The owner removed that layer and the platform now runs on Mubasher and the exchange
+  bulletin alone, whose history starts 2019-01-02, so 2007-12-10 no longer exists in the
+  data. Every grade on the page was measured inside this window; a grade measured before
+  this date is not comparable with one measured after it, which is why each row carries the
+  panel and the date it was measured on.
 - **Long side only.** Short rules are not measured, and a short-only script is reported as
   not measured rather than inverted into a long one.
 - **t-stat:** the t of the mean excess, plus the mean over the first and second half of the
@@ -81,7 +87,7 @@ produce fewer events.
       "20": {"n": 12000, "ex": 1.8,  "t": 11.0,  "h1": 1.2, "h2": 1.1, "med": -0.4, "hit": 0.46}
     }
   },
-  "_meta": {"window_start": "2007-12-10", "window_end": "2026-12-22",
+  "_meta": {"window_start": "2019-01-02", "window_end": "2026-12-24",
             "sessions": 4977, "tickers": 210, "clip": 0.25}
 }
 ```

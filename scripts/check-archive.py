@@ -32,7 +32,12 @@ import json
 import os
 import sys
 
-ALLOWED = {'exchange', 'mubasher', 'session', 'yahoo'}
+# Deliberate, and the enforcement point for the owner's decision: the platform runs on
+# Mubasher and the exchange bulletin, and the old Yahoo store is gone. A bar labelled
+# 'yahoo' - from a stale file, a resurrected code path, or an old build left in the tree -
+# fails C6 here and stops the run, rather than reaching the page as if it were measured
+# data. Do not add it back without the owner's word.
+ALLOWED = {'exchange', 'mubasher', 'session'}
 MUB_START = '2019-01-02'
 
 

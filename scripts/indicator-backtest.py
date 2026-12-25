@@ -8,14 +8,14 @@ METHOD (identical for every indicator, so the numbers are comparable):
   close at or above 2 EGP). Excess = event return - benchmark return, in percentage
   points. Each event's forward return is clipped at +-25% before the excess is taken:
   the corrected panel still carries a residue of unrepairable corporate actions and
-  bad prints (see build-panel.py), and one +600% print would otherwise decide the
+  bad prints (see build-archive.py), and one +600% print would otherwise decide the
   mean of a thousand events on its own. Every row carries the clip it used.
 
   Reported per horizon: ex (mean excess, pp), t (t-stat of that mean), h1/h2 (the same
   mean over the first and second half of the sample, by date), n (events with a
   forward return), med (median excess), hit (share of events with positive excess).
 
-  --window 20y restricts events to 2007-12-10 onwards (the 200-bar warmup of the
+  events are measured from 2019-01-02 onwards (the 200-bar warmup of the
   indicators plus the start of the usable panel).
 
 USAGE
@@ -246,7 +246,7 @@ def main():
     ap.add_argument('--panel', required=True)
     ap.add_argument('--only', default='')
     ap.add_argument('--out', default='')
-    ap.add_argument('--from', dest='start', default='2007-12-10')
+    ap.add_argument('--from', dest='start', default='2019-01-02')
     ap.add_argument('--module', default='tv-indicators.py')
     ap.add_argument('--to', dest='end', default='')
     ap.add_argument('--sample-top', dest='sample_top', type=int, default=0,

@@ -26,7 +26,7 @@ USAGE
       --out-filters filters.json --out-shortlist filters-shortlist.json
 
   In the refresh workflow the panel is built earlier in the same run
-  (scripts/build-panel.py --out /tmp/panel.csv.gz), so pass that path.
+  (scripts/build-panel-from-archive.py --out /tmp/panel.csv.gz), so pass that path.
 
 RULES AND THRESHOLDS ARE THE MEASURED ONES. Do not tune them here: the grades in
 CATALOGUE come from the 19-year measurement in filters-results/filters-final-contract.csv

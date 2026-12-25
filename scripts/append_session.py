@@ -49,10 +49,19 @@ def write_panel(path, rows):
             fh = open(tmp, 'w', newline='', encoding='utf-8')
         with fh:
             writer = csv.writer(fh)
-            writer.writerow(['ticker', 'date', 'open', 'high', 'low', 'close', 'volume', 'src'])
+            # The panel carries six columns, plus a source column only if it already had one.
+            # An appended row is never labelled 'yahoo': that source no longer exists on this
+            # platform, and a row that claimed it would be a lie the gate cannot see.
+            cols = ['ticker', 'date', 'open', 'high', 'low', 'close', 'volume']
+            if any('src' in (r or {}) for r in rows):
+                cols.append('src')
+            writer.writerow(cols)
             for row in rows:
-                writer.writerow([row['ticker'], row['date'], row['open'], row['high'], row['low'],
-                                 row['close'], row['volume'], row.get('src') or 'yahoo'])
+                out = [row['ticker'], row['date'], row['open'], row['high'], row['low'],
+                       row['close'], row['volume']]
+                if len(cols) == 8:
+                    out.append(row.get('src') or 'exchange')
+                writer.writerow(out)
         os.replace(tmp, path)
     except Exception:
         try:

@@ -19,7 +19,7 @@ WHAT IT WRITES
                                traded, each carrying the source that produced it
   build/register.json          the corporate-action register, applied once, with
                                the evidence for each entry
-  build/report.json            counts, joins, drops and coverage per name
+  build/report.json            counts, drops and coverage per name
 
 SOURCE PRIORITY, PER SESSION
   exchange  hlc_sessions.json - the exchange's own closed-session bar. Wins where
@@ -28,8 +28,14 @@ SOURCE PRIORITY, PER SESSION
   mubasher  companyPrices/chartData - 2019-01-02 onward. Mubasher back-adjusts
             its own history for the actions it knows; the bars are stored as it
             serves them and labelled "mubasher".
-  yahoo     chart-data/<TICKER>.json - pre-2019 only, because Mubasher has no
-            history before 2019-01-02 and there is no second free source.
+  session   <YYYY-MM-DD>.json at the repo root - the tape the page published for
+            that session. Used only where neither of the other two holds a bar.
+
+NO YAHOO, NO PRE-2019 LAYER
+  The archive starts at 2019-01-02 and every bar in it comes from Mubasher, the
+  exchange bulletin, or the session tape. The old Yahoo store is not read here at
+  all: it is gone from this platform by the owner's decision, so a Yahoo bar is
+  not something this builder can produce even by accident.
 
 THE FROZEN-BAR RULE
   A bar is written only when it is a real session:
@@ -40,13 +46,6 @@ THE FROZEN-BAR RULE
       to be a copy of.
   A session whose close is an exact copy of the previous close with zero volume
   is dropped, and the reason is recorded in the file. Nothing is invented.
-
-THE JOIN
-  The Yahoo layer and the Mubasher layer are not on the same price basis. The
-  pre-2019 layer is scaled by one factor k = median(mubasher/yahoo) measured on
-  the first 120 sessions the two share, so the two halves meet continuously at
-  2019-01-02. k, the number of sessions behind it and its dispersion are written
-  into every file; a name whose k is not stable within 1% is flagged, not hidden.
 
 USAGE
   python3 scripts/build-archive.py --root . \
@@ -78,22 +77,6 @@ def dump(path, doc, compact=True):
             json.dump(doc, fh, ensure_ascii=False, separators=(',', ':'))
         else:
             json.dump(doc, fh, ensure_ascii=False, indent=1)
-
-
-def chart_bars(root, ticker, dates):
-    """The old store, as a date -> bar map. Returns {} when the name has none."""
-    path = os.path.join(root, 'chart-data', '%s.json' % ticker)
-    if not os.path.exists(path):
-        return {}
-    doc = load(path)
-    idx = doc.get('i') or []
-    out = {}
-    for k, pos in enumerate(idx):
-        out[dates[pos]] = {
-            'o': doc['o'][k], 'h': doc['h'][k], 'l': doc['l'][k],
-            'c': doc['c'][k], 'v': doc['v'][k],
-        }
-    return out
 
 
 def mubasher_bars(mub_dir, ticker):
@@ -128,21 +111,6 @@ def exchange_bars(hlc, ticker):
     return out
 
 
-def join_factor(chart, mub):
-    """k = median(mubasher / yahoo) on the first shared sessions, and its spread."""
-    shared = sorted(d for d in chart if d in mub)[:JOIN_SESSIONS]
-    ratios = []
-    for day in shared:
-        cy, my = chart[day]['c'], mub[day]['c']
-        if cy and my:
-            ratios.append(my / cy)
-    if len(ratios) < 30:
-        return 1.0, 0.0, len(ratios)
-    med = statistics.median(ratios)
-    spread = max(abs(r - med) / med for r in ratios)
-    return med, spread, len(ratios)
-
-
 def load_snapshots(root):
     """The session archives at the repo root, as ticker -> date -> bar.
 
@@ -171,18 +139,20 @@ def load_snapshots(root):
     return out
 
 
-def build_name(ticker, chart, mub, exch, dates, snap=None):
-    """Return (bars, dropped, meta) for one name."""
-    k, k_spread, k_n = join_factor(chart, mub)
+def build_name(ticker, mub, exch, snap=None):
+    """Return (bars, dropped, meta) for one name.
+
+    Two sources only: the exchange bulletin where it speaks, then Mubasher, plus the
+    session tape where neither holds a bar. The archive starts at MUB_START and nothing
+    before it is written from anywhere: the old Yahoo store is gone from this platform,
+    not merely outranked, so a Yahoo bar is not something this builder can produce.
+    """
     snap = snap or {}
-    sessions = set(chart) | set(mub) | set(exch) | set(snap)
+    sessions = {d for d in (set(mub) | set(exch) | set(snap)) if d >= MUB_START}
     bars, dropped = [], []
     prev_close = None
-    counts = {'exchange': 0, 'mubasher': 0, 'session': 0, 'yahoo': 0}
+    counts = {'exchange': 0, 'mubasher': 0, 'session': 0}
     for day in sorted(sessions):
-        # The exchange wins where it speaks; then Mubasher wherever it holds a
-        # bar (2019-01-02 for all but two names, which reach further back); the
-        # old store fills only what neither of them has, scaled by k.
         if day in exch:
             src, bar, scale = 'exchange', exch[day], 1.0
         elif day in mub:
@@ -190,8 +160,6 @@ def build_name(ticker, chart, mub, exch, dates, snap=None):
         elif day in snap:
             # the tape the page published for that session outranks a provider fill
             src, bar, scale = 'session', snap[day], 1.0
-        elif day in chart:
-            src, bar, scale = 'yahoo', chart[day], k
         else:
             dropped.append({'d': day, 'reason': 'no source holds a close'})
             continue
@@ -270,11 +238,7 @@ def build_name(ticker, chart, mub, exch, dates, snap=None):
         'last': bars[-1]['d'] if bars else None,
         'sources': counts,
         'dropped': len(dropped),
-        'join_factor': round(k, 6),
-        'join_spread_pct': round(100 * k_spread, 3),
-        'join_sessions': k_n,
-        'join_reliable': k_spread <= 0.02,
-        'join_flag': 'join unreliable: k spread %.2f%%' % (100 * k_spread) if k_spread > 0.02 else None,
+        'floor': MUB_START,
         'measured_at': MEASURED_AT,
     }
     return bars, dropped, meta
@@ -292,46 +256,36 @@ def main(argv=None):
     ap.add_argument('--limit', type=int, default=0)
     a = ap.parse_args(argv)
 
-    # The pre-2019 layer comes from the old Yahoo store. Once this branch has published
-    # once, chart-data/ holds the archive it produced and the old store is kept in
-    # archive-old/, so read that when it is there: a builder that reads its own output
-    # back as an independent source is not a check on anything.
-    old_dir = os.path.join(a.root, 'archive-old')
-    store_root = a.root
-    if os.path.exists(os.path.join(old_dir, 'chart-data-index.json')):
-        store_root = old_dir
-    idx = load(os.path.join(store_root, 'chart-data-index.json'))
-    dates = idx['dates']
+    # No old store and no chart index: the universe is the exchange ledger's names, the
+    # Mubasher series we fetched, and the names the session tapes carry. Anything else has
+    # no bar in this archive at all.
     hlc = load(os.path.join(a.root, 'hlc_sessions.json'))
-    tickers = list(idx['tickers'])
-    extra = []
+    snap = load_snapshots(a.root)
+    names_set = set((hlc.get('tickers') or {}).keys())
     if os.path.isdir(a.mubasher):
-        extra = [f[:-5] for f in os.listdir(a.mubasher) if f.endswith('.json')]
-    names = sorted(set(tickers) | set(extra))
+        names_set |= {f[:-5] for f in os.listdir(a.mubasher) if f.endswith('.json')}
+    names_set |= set(snap.keys())
+    names = sorted(names_set)
     if a.limit:
         names = names[:a.limit]
 
-    snap = load_snapshots(a.root)
     report = {'measured_at': MEASURED_AT, 'names': {}, 'totals': {}}
-    tot = {'bars': 0, 'dropped': 0, 'exchange': 0, 'mubasher': 0, 'session': 0, 'yahoo': 0, 'k_flags': 0}
+    tot = {'bars': 0, 'dropped': 0, 'exchange': 0, 'mubasher': 0, 'session': 0}
     for n, ticker in enumerate(names, 1):
-        chart = chart_bars(store_root, ticker, dates)
         mub = mubasher_bars(a.mubasher, ticker)
         exch = exchange_bars(hlc, ticker)
-        if not chart and not mub:
+        if not mub and not exch and not (snap.get(ticker) or {}):
             report['names'][ticker] = {'ticker': ticker, 'bars': 0, 'reason': 'no source'}
             continue
-        bars, dropped, meta = build_name(ticker, chart, mub, exch, dates, snap.get(ticker) or {})
+        bars, dropped, meta = build_name(ticker, mub, exch, snap.get(ticker) or {})
         dump(os.path.join(a.out, 'archive', '%s.json' % ticker),
              {'schema': 'egx-archive-v1', 'ticker': ticker, 'meta': meta,
               'bars': bars, 'dropped': dropped})
         report['names'][ticker] = meta
         tot['bars'] += meta['bars']
         tot['dropped'] += meta['dropped']
-        for s in ('exchange', 'mubasher', 'session', 'yahoo'):
+        for s in ('exchange', 'mubasher', 'session'):
             tot[s] += meta['sources'][s]
-        if meta['join_flag']:
-            tot['k_flags'] += 1
         if n % 50 == 0:
             print('built %d/%d' % (n, len(names)), flush=True)
 
