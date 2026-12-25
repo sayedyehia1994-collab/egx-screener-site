@@ -274,7 +274,9 @@ def main():
         print('sample: %d most liquid of %d' % (a.sample_top, pn['n']))
     names = [x.strip() for x in a.only.split(',') if x.strip()] or list(tv.EVENTS)
     res = {}
-    if a.out and os.path.exists(a.out):
+    # the runner empties the file to start a fresh set: an empty file is no prior result,
+    # while a non-empty one that will not parse is still an error worth seeing.
+    if a.out and os.path.exists(a.out) and os.path.getsize(a.out):
         res = json.load(open(a.out))
     for name in names:
         if name in tv.EVENTS:
