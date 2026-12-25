@@ -241,6 +241,28 @@ def build_name(ticker, chart, mub, exch, dates, snap=None):
         })
         counts[src] += 1
         prev_close = close
+    # A single bar sitting between two neighbours that agree with each other, at a level
+    # three times away or more, is not a session move: it is one bad print. NCGC printed
+    # 3.55 on 2026-01-05 between two 50.00 sessions, SNFI 128.50 on 37 shares between two
+    # ~10.00 sessions, WATP 0.11 on 2026-01-05 between a 33.00 and a 39.99. Dropped, not
+    # repaired: there is no trade to move the price to. A genuine re-rating does not match
+    # this shape, because the following bar agrees with the new level, not the old one.
+    if len(bars) >= 3:
+        keep = []
+        for i, b in enumerate(bars):
+            if 0 < i < len(bars) - 1 and b['c']:
+                a, z = bars[i - 1], bars[i + 1]
+                if a['c'] and z['c']:
+                    lo, hi = sorted((a['c'], z['c']))
+                    if hi and (hi - lo) / hi <= 0.30:
+                        mid = (a['c'] + z['c']) / 2.0
+                        if mid and (b['c'] / mid > 3.0 or b['c'] / mid < 1.0 / 3.0):
+                            dropped.append({'d': b['d'],
+                                            'reason': 'single bar between two agreeing neighbours at a different level'})
+                            continue
+            keep.append(b)
+        bars = keep
+
     meta = {
         'ticker': ticker,
         'bars': len(bars),
