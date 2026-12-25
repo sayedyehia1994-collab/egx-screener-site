@@ -26,6 +26,8 @@ import os
 import sys
 
 JUMP = 0.40
+MIN_MOVE_EGP = 0.05   # a percentage is not a price: on a 0.10 stock 40% is two ticks
+MAX_GAP = 5           # sessions between the two bars being compared; beyond it, not a session move
 CLOSE_TOL = 0.005
 OPEN_TOL = 0.10
 RECENT = 5   # how many sessions at the end of the panel this run is about to publish
@@ -34,6 +36,9 @@ RECENT = 5   # how many sessions at the end of the panel this run is about to pu
 # the bar's own range is reported for repair instead: this panel carries the previous close
 # forward on names that barely trade, so those flags are the fill convention showing through,
 # not corruption, and stopping the chain on them every night would hide the real thing.
+
+
+GIDX = {}
 
 
 def open_maybe_gz(path):
@@ -85,6 +90,10 @@ def main():
     a = ap.parse_args()
 
     series = load_panel(a.panel)
+    # The market's own session order, so "the bar before this one" can mean the previous
+    # session and not merely the previous bar this name happens to have.
+    global GIDX
+    GIDX = {d: i for i, d in enumerate(sorted({b[0] for bars in series.values() for b in bars}))}
     actions = load_actions(a.actions)
     q = {}
     if os.path.exists(a.quarantine):
@@ -109,7 +118,18 @@ def main():
                 why = 'open more than %d%% outside its own range' % int(OPEN_TOL * 100)
                 fatal = False
             elif i and bars[i - 1][4] and abs(c / bars[i - 1][4] - 1) > JUMP:
-                if d not in actions.get(tick, set()):
+                prev = bars[i - 1]
+                gap = GIDX.get(d, 0) - GIDX.get(prev[0], 0)
+                # Three things a >40% step can be that are not a 40% move, in this order:
+                # a fill (no trade, so no price to step from), a bar decades away in a
+                # sparse series, and a penny name where the whole move is a tick or two.
+                if (prev[5] or 0) == 0:
+                    pass
+                elif gap > MAX_GAP:
+                    pass
+                elif abs(c - prev[4]) < MIN_MOVE_EGP:
+                    pass
+                elif d not in actions.get(tick, set()):
                     why, fatal = 'single-session move over %d%% with no recorded action' % int(JUMP * 100), True
             if why:
                 if not recent:
@@ -144,7 +164,9 @@ def main():
         'asof': max(b[-1][0] for b in series.values() if b),
         'tickers': len(series),
         'rules': {'low_above_high': 'any', 'close_outside_range_pct': CLOSE_TOL * 100,
-                  'open_outside_range_pct': OPEN_TOL * 100, 'session_jump_pct': JUMP * 100},
+                  'open_outside_range_pct': OPEN_TOL * 100, 'session_jump_pct': JUMP * 100,
+                  'session_jump_min_egp': MIN_MOVE_EGP, 'session_jump_max_gap_sessions': MAX_GAP,
+                  'session_jump_needs_traded_prev_bar': True},
         'ok': not blocking,
         'blocking': blocking,
         'quarantined': known,

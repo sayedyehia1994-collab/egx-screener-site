@@ -17,7 +17,7 @@ import json
 import os
 import sys
 
-ALLOWED = {'exchange', 'mubasher', 'yahoo'}
+ALLOWED = {'exchange', 'mubasher', 'session', 'yahoo'}
 
 
 def main(argv=None):

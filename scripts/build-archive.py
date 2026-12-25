@@ -57,6 +57,7 @@ USAGE
 import argparse
 import json
 import os
+import re
 import statistics
 import sys
 
@@ -142,13 +143,42 @@ def join_factor(chart, mub):
     return med, spread, len(ratios)
 
 
-def build_name(ticker, chart, mub, exch, dates):
+def load_snapshots(root):
+    """The session archives at the repo root, as ticker -> date -> bar.
+
+    <YYYY-MM-DD>.json is the tape this repo published for that session. It is read only
+    where the exchange ledger and Mubasher both have nothing, because a session the page
+    already showed must not be filled from a provider that disagrees with it: ARAB on
+    2026-12-22 came out of Yahoo at 0.156 on 2,717 shares while the tape for that session
+    says 0.30 on 2,309,069,470, and Mubasher's series simply has no 22/12 bar.
+    """
+    out = {}
+    for fn in sorted(os.listdir(root)):
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}\.json', fn):
+            continue
+        day = fn[:-5]
+        try:
+            doc = load(os.path.join(root, fn))
+        except Exception:
+            continue
+        for s in doc.get('stocks') or []:
+            t = s.get('ticker') or s.get('symbol')
+            if not t:
+                continue
+            out.setdefault(t, {})[day] = {
+                'o': s.get('open'), 'h': s.get('high'), 'l': s.get('low'),
+                'c': s.get('close'), 'v': s.get('volume')}
+    return out
+
+
+def build_name(ticker, chart, mub, exch, dates, snap=None):
     """Return (bars, dropped, meta) for one name."""
     k, k_spread, k_n = join_factor(chart, mub)
-    sessions = set(chart) | set(mub) | set(exch)
+    snap = snap or {}
+    sessions = set(chart) | set(mub) | set(exch) | set(snap)
     bars, dropped = [], []
     prev_close = None
-    counts = {'exchange': 0, 'mubasher': 0, 'yahoo': 0}
+    counts = {'exchange': 0, 'mubasher': 0, 'session': 0, 'yahoo': 0}
     for day in sorted(sessions):
         # The exchange wins where it speaks; then Mubasher wherever it holds a
         # bar (2019-01-02 for all but two names, which reach further back); the
@@ -157,6 +187,9 @@ def build_name(ticker, chart, mub, exch, dates):
             src, bar, scale = 'exchange', exch[day], 1.0
         elif day in mub:
             src, bar, scale = 'mubasher', mub[day], 1.0
+        elif day in snap:
+            # the tape the page published for that session outranks a provider fill
+            src, bar, scale = 'session', snap[day], 1.0
         elif day in chart:
             src, bar, scale = 'yahoo', chart[day], k
         else:
@@ -173,6 +206,14 @@ def build_name(ticker, chart, mub, exch, dates):
             continue
         if (vol or 0) == 0 and prev_close is None:
             dropped.append({'d': day, 'reason': 'zero volume on the first session, no price to stand on'})
+            continue
+        # A provider bar with no trade is a fill, so it may only repeat the previous close.
+        # A zero-volume bar at a different price is a number no trade produced: CFGH printed
+        # 0.431 on no volume between two 0.102 sessions, and MEGM's 12.54 pads sat between
+        # 17.69 prints. Those pads are what turned a flat name into a 40% move.
+        if src != 'exchange' and (vol or 0) == 0 and prev_close is not None \
+                and abs(close - prev_close) > FROZEN_TOL:
+            dropped.append({'d': day, 'reason': 'zero volume at a price the previous close does not support'})
             continue
         hi, lo = bar.get('h'), bar.get('l')
         if hi is not None and lo is not None and hi < lo:
@@ -229,7 +270,15 @@ def main(argv=None):
     ap.add_argument('--limit', type=int, default=0)
     a = ap.parse_args(argv)
 
-    idx = load(os.path.join(a.root, 'chart-data-index.json'))
+    # The pre-2019 layer comes from the old Yahoo store. Once this branch has published
+    # once, chart-data/ holds the archive it produced and the old store is kept in
+    # archive-old/, so read that when it is there: a builder that reads its own output
+    # back as an independent source is not a check on anything.
+    old_dir = os.path.join(a.root, 'archive-old')
+    store_root = a.root
+    if os.path.exists(os.path.join(old_dir, 'chart-data-index.json')):
+        store_root = old_dir
+    idx = load(os.path.join(store_root, 'chart-data-index.json'))
     dates = idx['dates']
     hlc = load(os.path.join(a.root, 'hlc_sessions.json'))
     tickers = list(idx['tickers'])
@@ -240,23 +289,24 @@ def main(argv=None):
     if a.limit:
         names = names[:a.limit]
 
+    snap = load_snapshots(a.root)
     report = {'measured_at': MEASURED_AT, 'names': {}, 'totals': {}}
-    tot = {'bars': 0, 'dropped': 0, 'exchange': 0, 'mubasher': 0, 'yahoo': 0, 'k_flags': 0}
+    tot = {'bars': 0, 'dropped': 0, 'exchange': 0, 'mubasher': 0, 'session': 0, 'yahoo': 0, 'k_flags': 0}
     for n, ticker in enumerate(names, 1):
-        chart = chart_bars(a.root, ticker, dates)
+        chart = chart_bars(store_root, ticker, dates)
         mub = mubasher_bars(a.mubasher, ticker)
         exch = exchange_bars(hlc, ticker)
         if not chart and not mub:
             report['names'][ticker] = {'ticker': ticker, 'bars': 0, 'reason': 'no source'}
             continue
-        bars, dropped, meta = build_name(ticker, chart, mub, exch, dates)
+        bars, dropped, meta = build_name(ticker, chart, mub, exch, dates, snap.get(ticker) or {})
         dump(os.path.join(a.out, 'archive', '%s.json' % ticker),
              {'schema': 'egx-archive-v1', 'ticker': ticker, 'meta': meta,
               'bars': bars, 'dropped': dropped})
         report['names'][ticker] = meta
         tot['bars'] += meta['bars']
         tot['dropped'] += meta['dropped']
-        for s in ('exchange', 'mubasher', 'yahoo'):
+        for s in ('exchange', 'mubasher', 'session', 'yahoo'):
             tot[s] += meta['sources'][s]
         if meta['join_flag']:
             tot['k_flags'] += 1
