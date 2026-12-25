@@ -186,19 +186,41 @@ def scope_css(css, scope='.fvRoot'):
     return '\n'.join(out)
 
 
+def armed_from_session(doc):
+    """The armed count comes from the session file, not from this page's own gates.
+
+    The page used to print the number of stocks its six gates let through, under the same
+    label the stage bar uses for the funnel's last stage. The two are different rules: on
+    2026-12-24 the gates passed 2 (EFID, MMAT) while the funnel's trigger stage armed 1
+    (SUGR). The session file records the funnel's armed set with names, so that is the
+    number the hero shows; the gate count stays visible as its own chip.
+    """
+    try:
+        rec = json.load(open(doc['asof'] + '.json', encoding='utf-8'))
+    except Exception:
+        return None
+    rows = rec.get('stocks') or []
+    if not rows:
+        return None
+    ticks = [r.get('ticker') for r in rows if r.get('funnel_stage') == 'armed' and r.get('ticker')]
+    return {'count': len(ticks), 'tickers': ticks, 'basis': 'funnel_trigger_stage'}
+
+
 def build(doc, logos, out, extra_note=None, fragment=False):
     f = doc['funnel']
     passed = doc['passed']
+    armed = armed_from_session(doc) or {'count': passed, 'tickers': [], 'basis': 'final_verdict'}
+    armed_n = armed['count']
     rows = doc['rows'][:5]
     label = session_label(doc['asof'])
     chips = [
         ('اتداولوا', f['traded']), ('اختراق جديد', f['breakout_fresh']),
         ('عدّوا السيولة', f['liquid']), ('معاهم مؤشر مؤكد', f['voted']),
-        ('وقفهم معقول', f['stop_ok']),
+        ('وقفهم معقول', f['stop_ok']), ('قرار اليوم: ادخل', passed),
     ]
     chip_html = ''.join('<span class="chip"><b>%d</b> %s</span>' % (v, esc(k)) for k, v in chips)
-    if passed:
-        lbl = 'سهم عدّى كل الشروط'
+    if armed_n:
+        lbl = 'سهم عدّى شروط الفلتر كلها (آخر مرحلة)'
         zero = ''
     else:
         lbl = 'مفيش سهم عدّى كل الشروط'
@@ -236,7 +258,7 @@ def build(doc, logos, out, extra_note=None, fragment=False):
   </section>
   <div class="cards">%s</div>
   %s
-  %s""" % (' zero' if not passed else '', passed, lbl, esc(label),
+  %s""" % (' zero' if not armed_n else '', armed_n, lbl, esc(label),
              chip_html, zero, cards, excl_line, note)
     if fragment:
         body = '<style>%s</style>\n<div class="fvRoot">\n%s\n</div>' % (scope_css(CSS), inner)
