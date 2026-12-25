@@ -7,7 +7,8 @@
   "باطل VOID: الخطة مش قابلة للتنفيذ زي ما هي مطبوعة (الهدف عند سعر الدخول أو تحته، أو مفيش مستويات أصلاً).",
   "مفتوح OPEN: ولا الهدف ولا الوقف اتلمسوا؛ بيتفضل مفتوح لحد جلسة الخمسة، وبعدها بيتقفل بسعر إغلاق الجلسة الخامسة كعلامة سوقية، وبيتعرض منفصل عن الفوز/الخسارة.",
   "رقمين أساسيين، كل واحد على عينته، ودائماً معاه n: اختيارات الفلتر لوحدها (الصفوف اللي عليها شارة فرصة شراء)، واختيارات المؤشرات المتفقة (صفوف التوافق بـ3 أصوات أو أكتر).",
-  "التداخل: أي سهم في المجموعتين بيتحسب في الاتنين، والتداخل بيتعرض مش بيتخبى."
+  "التداخل: أي سهم في المجموعتين بيتحسب في الاتنين، والتداخل بيتعرض مش بيتخبى.",
+  "المجموعات بالاسم والقاعدة: «توافق ١٢ شرط» (consensus_12cond) = القاعدة القديمة اللي كانت بتعدّي السهم على ١٢ شرط من الكتالوج، بدأت ٢٠٢٤/١٢/٢٤ واتلغت — مسجّلة باسمها ومش بتتخلط مع أي قاعدة تانية. «الفلتر — أونيل + انتقائي» (shortlist_oneill) = الفلتر الحالي على المنصة، بدأ أول جلسة اتنشر فيها وهي ٢٠٢٤/١٢/٢٤."
  ],
  "method": [
   "التجميد: قبل الافتتاح (٠٩:٠٠ القاهرة) بتتجمّد اختيارات المنصة كما هي معروضة، بملف محفوظ وبصمة sha256.",
@@ -769,7 +770,7 @@
      "standard": "v1"
     },
     {
-     "set": "filter_consensus",
+     "set": "consensus_12cond",
      "tick": "ARAB",
      "name_ar": "المطورون العرب القابضة",
      "votes": null,
@@ -790,10 +791,11 @@
      "session_move_pct": 0,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
     },
     {
-     "set": "filter_consensus",
+     "set": "consensus_12cond",
      "tick": "ADRI",
      "name_ar": "العربية للتنمية والاستثمار العقاري",
      "votes": null,
@@ -814,10 +816,11 @@
      "session_move_pct": -0.87,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
     },
     {
-     "set": "filter_consensus",
+     "set": "consensus_12cond",
      "tick": "BQDC",
      "name_ar": "",
      "votes": null,
@@ -838,10 +841,11 @@
      "session_move_pct": 0,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
     },
     {
-     "set": "filter_consensus",
+     "set": "consensus_12cond",
      "tick": "ZEOT",
      "name_ar": "الزيوت المستخلصة ومنتجاتها",
      "votes": null,
@@ -862,10 +866,11 @@
      "session_move_pct": -2.6,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
     },
     {
-     "set": "filter_consensus",
+     "set": "consensus_12cond",
      "tick": "AJWA",
      "name_ar": "أجواء للصناعات الغذائية - مصر",
      "votes": null,
@@ -886,10 +891,11 @@
      "session_move_pct": 0,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
     },
     {
-     "set": "filter_consensus",
+     "set": "consensus_12cond",
      "tick": "SNFC",
      "name_ar": "الشرقية الوطنية للأمن الغذائي",
      "votes": null,
@@ -910,10 +916,11 @@
      "session_move_pct": 0.08,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
     },
     {
-     "set": "filter_consensus",
+     "set": "consensus_12cond",
      "tick": "AIFI",
      "name_ar": "أطلس للاستثمار والصناعات الغذائية",
      "votes": null,
@@ -934,10 +941,11 @@
      "session_move_pct": -0.36,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
     },
     {
-     "set": "filter_consensus",
+     "set": "consensus_12cond",
      "tick": "MISR",
      "name_ar": "ايجى ستون",
      "votes": null,
@@ -958,10 +966,11 @@
      "session_move_pct": null,
      "raw_status": "STALE_BAR",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
     },
     {
-     "set": "filter_consensus",
+     "set": "consensus_12cond",
      "tick": "FAITA",
      "name_ar": "بنك فيصل الإسلامي المصري (بالدولار)",
      "votes": null,
@@ -982,10 +991,11 @@
      "session_move_pct": 0,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
     },
     {
-     "set": "filter_consensus",
+     "set": "consensus_12cond",
      "tick": "CPME",
      "name_ar": "كفر الزيات للمبيدات والكيماويات",
      "votes": null,
@@ -1006,10 +1016,11 @@
      "session_move_pct": -1.07,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
     },
     {
-     "set": "filter_consensus",
+     "set": "consensus_12cond",
      "tick": "ICFC",
      "name_ar": "الدولية للأسمدة والكيماويات",
      "votes": null,
@@ -1030,10 +1041,11 @@
      "session_move_pct": 3.81,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
     },
     {
-     "set": "filter_consensus",
+     "set": "consensus_12cond",
      "tick": "EFID",
      "name_ar": "إيديتا للصناعات الغذائية",
      "votes": null,
@@ -1054,10 +1066,11 @@
      "session_move_pct": 2.12,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
     },
     {
-     "set": "filter_consensus",
+     "set": "consensus_12cond",
      "tick": "ETEL",
      "name_ar": "الشركة المصرية للاتصالات - وي",
      "votes": null,
@@ -1078,10 +1091,11 @@
      "session_move_pct": -0.08,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
     },
     {
-     "set": "filter_consensus",
+     "set": "consensus_12cond",
      "tick": "ETRS",
      "name_ar": "المصرية لخدمات النقل (إيجيترانس)",
      "votes": null,
@@ -1102,7 +1116,195 @@
      "session_move_pct": -0.17,
      "raw_status": "NO_PLAN",
      "session": "2026-12-24",
-     "standard": "v1"
+     "standard": "v1",
+     "set_ar": "توافق ١٢ شرط — قاعدة ملغية"
+    },
+    {
+     "set": "shortlist_oneill",
+     "set_ar": "الفلتر — أونيل + انتقائي",
+     "tick": "AMPI",
+     "name_ar": "",
+     "votes": null,
+     "strength": null,
+     "score": null,
+     "conditions_passed": null,
+     "entry": null,
+     "stop": null,
+     "target": null,
+     "fill_type": null,
+     "fill_price": null,
+     "status": "NO_PLAN",
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+    },
+    {
+     "set": "shortlist_oneill",
+     "set_ar": "الفلتر — أونيل + انتقائي",
+     "tick": "MMAT",
+     "name_ar": "",
+     "votes": null,
+     "strength": null,
+     "score": null,
+     "conditions_passed": null,
+     "entry": null,
+     "stop": null,
+     "target": null,
+     "fill_type": null,
+     "fill_price": null,
+     "status": "NO_PLAN",
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+    },
+    {
+     "set": "shortlist_oneill",
+     "set_ar": "الفلتر — أونيل + انتقائي",
+     "tick": "SUGR",
+     "name_ar": "",
+     "votes": null,
+     "strength": null,
+     "score": null,
+     "conditions_passed": null,
+     "entry": null,
+     "stop": null,
+     "target": null,
+     "fill_type": null,
+     "fill_price": null,
+     "status": "NO_PLAN",
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+    },
+    {
+     "set": "shortlist_oneill",
+     "set_ar": "الفلتر — أونيل + انتقائي",
+     "tick": "KABO",
+     "name_ar": "",
+     "votes": null,
+     "strength": null,
+     "score": null,
+     "conditions_passed": null,
+     "entry": null,
+     "stop": null,
+     "target": null,
+     "fill_type": null,
+     "fill_price": null,
+     "status": "NO_PLAN",
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+    },
+    {
+     "set": "shortlist_oneill",
+     "set_ar": "الفلتر — أونيل + انتقائي",
+     "tick": "MOIN",
+     "name_ar": "",
+     "votes": null,
+     "strength": null,
+     "score": null,
+     "conditions_passed": null,
+     "entry": null,
+     "stop": null,
+     "target": null,
+     "fill_type": null,
+     "fill_price": null,
+     "status": "NO_PLAN",
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+    },
+    {
+     "set": "shortlist_oneill",
+     "set_ar": "الفلتر — أونيل + انتقائي",
+     "tick": "AMER",
+     "name_ar": "",
+     "votes": null,
+     "strength": null,
+     "score": null,
+     "conditions_passed": null,
+     "entry": null,
+     "stop": null,
+     "target": null,
+     "fill_type": null,
+     "fill_price": null,
+     "status": "NO_PLAN",
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+    },
+    {
+     "set": "shortlist_oneill",
+     "set_ar": "الفلتر — أونيل + انتقائي",
+     "tick": "ZMID",
+     "name_ar": "",
+     "votes": null,
+     "strength": null,
+     "score": null,
+     "conditions_passed": null,
+     "entry": null,
+     "stop": null,
+     "target": null,
+     "fill_type": null,
+     "fill_price": null,
+     "status": "NO_PLAN",
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+    },
+    {
+     "set": "shortlist_oneill",
+     "set_ar": "الفلتر — أونيل + انتقائي",
+     "tick": "EGSA",
+     "name_ar": "",
+     "votes": null,
+     "strength": null,
+     "score": null,
+     "conditions_passed": null,
+     "entry": null,
+     "stop": null,
+     "target": null,
+     "fill_type": null,
+     "fill_price": null,
+     "status": "NO_PLAN",
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+    },
+    {
+     "set": "shortlist_oneill",
+     "set_ar": "الفلتر — أونيل + انتقائي",
+     "tick": "ECAP",
+     "name_ar": "",
+     "votes": null,
+     "strength": null,
+     "score": null,
+     "conditions_passed": null,
+     "entry": null,
+     "stop": null,
+     "target": null,
+     "fill_type": null,
+     "fill_price": null,
+     "status": "NO_PLAN",
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+    },
+    {
+     "set": "shortlist_oneill",
+     "set_ar": "الفلتر — أونيل + انتقائي",
+     "tick": "MENA",
+     "name_ar": "",
+     "votes": null,
+     "strength": null,
+     "score": null,
+     "conditions_passed": null,
+     "entry": null,
+     "stop": null,
+     "target": null,
+     "fill_type": null,
+     "fill_price": null,
+     "status": "NO_PLAN",
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
+    },
+    {
+     "set": "shortlist_oneill",
+     "set_ar": "الفلتر — أونيل + انتقائي",
+     "tick": "TWSA",
+     "name_ar": "",
+     "votes": null,
+     "strength": null,
+     "score": null,
+     "conditions_passed": null,
+     "entry": null,
+     "stop": null,
+     "target": null,
+     "fill_type": null,
+     "fill_price": null,
+     "status": "NO_PLAN",
+     "status_ar": "مفيش خطة — بيتقاس بالاتجاه"
     }
    ],
    "note": "",
@@ -1126,32 +1328,6 @@
   "as_of": "2026-12-24",
   "sessions": 2,
   "v1": {
-   "filter_consensus": {
-    "start": "2026-12-24",
-    "WIN": 0,
-    "LOSS": 0,
-    "UNKNOWN": 0,
-    "VOID": 0,
-    "NO_LEVELS": 0,
-    "OPEN": 0,
-    "PENDING": 0,
-    "NOT_ARMED": 0,
-    "NO_PLAN": 13,
-    "NO_DATA": 1,
-    "UNRESOLVED": 0,
-    "n": 14,
-    "resolved": 0,
-    "rate_pct": null,
-    "rate_visible": false,
-    "min_resolved_to_show": 10,
-    "direction": {
-     "n": 13,
-     "up": 3,
-     "down": 10,
-     "up_pct": 23.08,
-     "mean_move_pct": 0.07
-    }
-   },
    "badge": {
     "start": "2026-12-23",
     "WIN": 0,
@@ -1183,6 +1359,33 @@
     "mark_up": 2,
     "mark_n": 3
    },
+   "consensus_12cond": {
+    "start": "2026-12-24",
+    "WIN": 0,
+    "LOSS": 0,
+    "UNKNOWN": 0,
+    "VOID": 0,
+    "NO_LEVELS": 0,
+    "OPEN": 0,
+    "PENDING": 0,
+    "NOT_ARMED": 0,
+    "NO_PLAN": 13,
+    "NO_DATA": 1,
+    "UNRESOLVED": 0,
+    "n": 14,
+    "resolved": 0,
+    "rate_pct": null,
+    "rate_visible": false,
+    "min_resolved_to_show": 10,
+    "direction": {
+     "n": 13,
+     "up": 3,
+     "down": 10,
+     "up_pct": 23.08,
+     "mean_move_pct": 0.07
+    },
+    "rule_ar": "١٢ شرط من الكتالوج — القاعدة القديمة، اتلغت ومش بتتخلط مع الفلتر الحالي"
+   },
    "indicator_agreed": {
     "start": "2026-12-23",
     "WIN": 2,
@@ -1199,6 +1402,26 @@
     "n": 12,
     "resolved": 2,
     "rate_pct": 100.0,
+    "rate_visible": false,
+    "min_resolved_to_show": 10
+   },
+   "shortlist_oneill": {
+    "start": "2026-12-24",
+    "rule_ar": "الفلتر الحالي: قسم ١ معيار أونيل + قسم ٢ فلتر انتقائي واحد على الأقل",
+    "WIN": 0,
+    "LOSS": 0,
+    "UNKNOWN": 0,
+    "VOID": 0,
+    "NO_LEVELS": 0,
+    "OPEN": 0,
+    "PENDING": 0,
+    "NOT_ARMED": 0,
+    "NO_PLAN": 11,
+    "NO_DATA": 0,
+    "UNRESOLVED": 0,
+    "n": 11,
+    "resolved": 0,
+    "rate_pct": null,
     "rate_visible": false,
     "min_resolved_to_show": 10
    }

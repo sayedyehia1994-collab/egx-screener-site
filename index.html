@@ -2203,6 +2203,7 @@ function renderFunnel(){
     .then(function(d){
       var st=(d&&d.stocks)||[];
       var h='<div class="fnsum"><div><span>دخل الفلتر</span><b>'+num(d.entered||0,0)+'</b></div>'+
+            '<div><span>سائل منها</span><b>'+(d.liquid&&d.liquid.names!=null?num(d.liquid.names,0):'—')+'</b></div>'+
             '<div><span>خرج منه</span><b>'+num(st.length,0)+'</b></div>'+
             '<div><span>آخر جلسة</span><b>'+esc(String(d.asof||'').slice(5))+'</b></div></div>';
       st.forEach(function(x){
