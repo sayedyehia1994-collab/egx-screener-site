@@ -1001,6 +1001,7 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
 </nav>
 
 <div id="failBar" hidden></div>
+<div id="compBar" hidden></div>
 
 
 
@@ -1177,6 +1178,9 @@ function sessUrl(u){ if(!SESSION_TAG) return u; return u + (u.indexOf('?')>-1?'&
 #failBar b{color:#7a1414}
 #failBar.calm{background:#fff7ea;border-color:#efd2a2;color:#6b4a12}
 #failBar.calm b{color:#6b4a12}
+#compBar{margin:8px 11px 0;padding:10px 12px;border-radius:10px;background:#fff7ea;border:1px solid #efd2a2;font-size:12.5px;line-height:1.9;color:#6b4a12}
+#compBar[hidden]{display:none}
+#compBar b{color:#6b4a12}
 .umCard{background:#fff;border:1px solid #dbe4ee;border-radius:14px;padding:12px 13px;margin:12px 0 0}
 .decArch{background:#f6f7f9;border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin:12px 0 0;font-size:12.5px;color:#425671}
 .decArch b{color:#1f3350}
@@ -3526,6 +3530,21 @@ window.renderFailBar=function(st){
   }
   el.hidden=true; el.className='';
 }
+/* Which files the page reads is listed by scripts/check-completeness.py, read out of this
+   file's own fetch calls. Any file not on this run's session is named here with the date it
+   is actually on, so a stale part of the page cannot sit quietly under fresh numbers. */
+window.renderCompleteness=function(c){
+  var el=document.getElementById('compBar'); if(!el) return;
+  if(!c||!c.files){ el.hidden=true; el.className=''; return; }
+  function fd(x){ x=String(x||''); return x.length>=10?(x.slice(8,10)+'/'+x.slice(5,7)):x; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];}); }
+  var behind=(c.files||[]).filter(function(f){ return f.state==='stale'||f.state==='nodate'||f.state==='missing'; });
+  if(!behind.length){ el.hidden=true; el.className=''; el.innerHTML=''; return; }
+  var h='<b>ناقص من جلسة '+(c.session?fd(c.session):'?')+': '+behind.length+' ملف</b>';
+  h+='<br>'+behind.slice(0,8).map(function(f){ return esc(f.file)+' — '+esc(f.reason||''); }).join('<br>');
+  if(behind.length>8) h+='<br>و'+(behind.length-8)+' غيرها.';
+  el.className='calm'; el.innerHTML=h; el.hidden=false;
+};
 function renderStatus(){
   var el=document.getElementById('statusLine'); if(!el) return;
   fetch('status.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
@@ -3681,6 +3700,8 @@ try{ setTimeout(renderSessLine, 2500); setTimeout(renderSessLine, 6000); }catch(
       var s=st.signals_asof||(st.freshness&&st.freshness.data_session)||null;
       if(s) noteAsof('screener.json',s);
       try{ renderFailBar(st); }catch(e){}
+      fetch('completeness.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; })
+        .then(function(c){ try{ window.renderCompleteness(c); }catch(e){} }).catch(function(){});
     }).catch(function(){});
     fetch('filters.json',{cache:'no-cache'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
       if(d&&d.asof) noteAsof('filters.json',d.asof);

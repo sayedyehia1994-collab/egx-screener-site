@@ -1,0 +1,263 @@
+{
+ "schema": 1,
+ "checked_at": "2026-12-25T11:54:11+00:00",
+ "session": "2026-12-24",
+ "expected_source": "status.json:expected_session",
+ "files_checked": 30,
+ "counts": {
+  "missing": 0,
+  "nodate": 1,
+  "stale": 3,
+  "static": 2,
+  "ok": 24
+ },
+ "behind": 4,
+ "files": [
+  {
+   "file": "final-verdict-fragment.html",
+   "read_by": "index.html",
+   "state": "nodate",
+   "session": null,
+   "date_key": null,
+   "reason": "الملف مفتوح ومقروء لكن مفيش جواه أي تاريخ جلسة"
+  },
+  {
+   "file": "backfill.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-11-20",
+   "state": "stale",
+   "reason": "آخر تاريخ جواه 2026-11-20، والمطلوب 2026-12-24"
+  },
+  {
+   "file": "egx_screen.json",
+   "read_by": "index.html",
+   "date_key": "generated_at",
+   "session": "2026-12-22",
+   "state": "stale",
+   "reason": "آخر تاريخ جواه 2026-12-22، والمطلوب 2026-12-24"
+  },
+  {
+   "file": "index_members.json",
+   "read_by": "index.html",
+   "date_key": "generated_at",
+   "session": "2026-12-22",
+   "state": "stale",
+   "reason": "آخر تاريخ جواه 2026-12-22، والمطلوب 2026-12-24"
+  },
+  {
+   "file": "logos_local.json",
+   "read_by": "index.html",
+   "state": "static",
+   "session": null,
+   "date_key": null,
+   "reason": "قايمة أسماء ملفات اللوجو، مش بيانات جلسة"
+  },
+  {
+   "file": "names_ar.json",
+   "read_by": "index.html",
+   "state": "static",
+   "session": null,
+   "date_key": null,
+   "reason": "قايمة الأسماء العربي، مش بيانات جلسة"
+  },
+  {
+   "file": "archive_index.json",
+   "read_by": "index.html",
+   "date_key": "updated_at",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "chart_guard.json",
+   "read_by": "index.html",
+   "date_key": "charts_asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "charts.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "completeness.json",
+   "read_by": "index.html",
+   "date_key": "session",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "decision-v2.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "filters-shortlist.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "filters.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "fundamentals.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "funnel.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "hlc_sessions.json",
+   "read_by": "index.html",
+   "date_key": "updated_at",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "index_series.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "indicators.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "levels.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "market_summary.json",
+   "read_by": "index.html",
+   "date_key": "session_date",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "mcdx.json",
+   "read_by": "index.html",
+   "date_key": "last_bar",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "no-history.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "ohlc.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "opinions.json",
+   "read_by": "index.html",
+   "date_key": "session",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "patterns.json",
+   "read_by": "index.html",
+   "date_key": "session",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "plans.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "probability.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "signals.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "status.json",
+   "read_by": "index.html",
+   "date_key": "session",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "weak-data.json",
+   "read_by": "index.html",
+   "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  }
+ ],
+ "referenced_not_read": [
+  "chart-data-index.json",
+  "criteria.json",
+  "screener.json"
+ ],
+ "note_ar": "كل ملف الصفحة بتقراه اتفحص: 30 ملف، 24 على الجلسة، 2 قايمة ثابتة، 4 ورا."
+}
