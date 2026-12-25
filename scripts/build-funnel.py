@@ -166,7 +166,19 @@ def main():
             'patterns': p_out, 'indicators': i_out,
         })
 
-    doc = {'asof': short.get('asof'), 'entered': 251,
+    note = str(short.get('note') or (short.get('panel') or {}).get('note') or '')
+    liquid = {'note': note or None, 'names': None, 'universe': None,
+              'last_session': (short.get('panel') or {}).get('last_session')}
+    try:
+        import re as _re
+        m = _re.search(r'(\d+)\s*of\s*(\d+)', note)
+        if m:
+            liquid['names'] = int(m.group(1))
+            liquid['universe'] = int(m.group(2))
+    except Exception:
+        pass
+    doc = {'asof': short.get('asof'), 'entered': liquid.get('universe') or 251,
+           'liquid': liquid,
            'picks': len(picks), 'stocks': stocks,
            'note': ('القايمة نفسها من filters-shortlist.json — مفيش سهم اتضاف أو اتشال هنا'
                     if picks else 'الفلتر مطلّعش حاجة الجلسة دي')}
