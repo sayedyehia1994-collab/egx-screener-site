@@ -1,0 +1,207 @@
+{
+ "freeze": "legacy baseline, phase 1",
+ "frozen_at": "2026-12-25T22:05:00+02:00",
+ "frozen_by": "task agent agent-01MAQ7F18H5MFAZ45M14BWQYE9",
+ "repo": {
+  "path": "/workspace/egx-screener-site",
+  "commit": "b4049740c5df85cc4e4a991ce69881ad9ad92a79",
+  "commit_date": "2026-12-25T17:11:38+00:00",
+  "branch": "main",
+  "dirty": false,
+  "status_porcelain": ""
+ },
+ "data": {
+  "version_in_repo": "none — the repo carries the live chart store (chart-data/*.json), 264 names",
+  "data_v1": "exists outside the repo as a frozen snapshot (package egx-data-validity-package, 266 names); not committed at freeze time",
+  "last_session": "2026-12-24",
+  "tickers": {
+   "chart_store": 264,
+   "screener": 299,
+   "criteria_universe": 297,
+   "panel": 264
+  },
+  "panel_sha256": "32bd50b3bfce674cb6626b070053263f545530b663d40c484d0bc1eac01b612a",
+  "panel_commit": "c36971267b82b7aecf81c524489c01ef241ca690"
+ },
+ "screens": {
+  "home": {
+   "file": "filters-shortlist.json",
+   "asof": "2026-12-24",
+   "count": 11
+  },
+  "indicators_tab": {
+   "asof": "2026-12-25T18:22:49+02:00",
+   "universe": 245,
+   "cut": 10,
+   "list": 13
+  },
+  "picks_v2": {
+   "asof": "2026-12-24",
+   "count": 0
+  }
+ },
+ "screenshots": {
+  "status": "pending",
+  "note": "not taken by this agent: the browser agent takes them. Recorded here as the slot they belong to.",
+  "required": [
+   {
+    "id": "home-390",
+    "viewport": "390px wide",
+    "page": "index.html",
+    "tab": "المنصة بتقول إيه",
+    "status": "pending"
+   },
+   {
+    "id": "home-1280",
+    "viewport": "1280px wide",
+    "page": "index.html",
+    "tab": "المنصة بتقول إيه",
+    "status": "pending"
+   },
+   {
+    "id": "indicators-390",
+    "viewport": "390px wide",
+    "page": "index.html",
+    "tab": "المؤشرات",
+    "status": "pending"
+   },
+   {
+    "id": "indicators-1280",
+    "viewport": "1280px wide",
+    "page": "index.html",
+    "tab": "المؤشرات",
+    "status": "pending"
+   },
+   {
+    "id": "filters-1280",
+    "viewport": "1280px wide",
+    "page": "screener.html",
+    "tab": "الفلاتر",
+    "status": "pending"
+   }
+  ]
+ },
+ "outputs": [
+  {
+   "name": "legacy-results.json",
+   "sha256": "b591b73f3eee1014ef1aedf47d215afac4167bf65f04a84c3ed1dfd07efd612f",
+   "bytes": 690583
+  },
+  {
+   "name": "legacy-rules.json",
+   "sha256": "d4dfb3a12363e36eb2938faca709826a5984a01d73bc20597de29651a2259e76",
+   "bytes": 201475
+  },
+  {
+   "name": "legacy-indicators.json",
+   "sha256": "fd0ce257898304d71ba36f33f37a24e168ea033319a8b9dfd7ac5ab0b3bc6086",
+   "bytes": 31410
+  },
+  {
+   "name": "legacy-config.json",
+   "sha256": "4aaa29e7088f64ec1219ce6f9c299c21613095111752dbdb3df32337b8d891b5",
+   "bytes": 4038
+  },
+  {
+   "name": "legacy-manifest.json",
+   "sha256": null,
+   "note": "this file; its own hash cannot sit inside it"
+  }
+ ],
+ "inputs": {
+  "screener.json": {
+   "sha256": "216e19155954f5e6934a31a0ccc323b470f9a424dbcdf9ac90eb099975a536a3",
+   "bytes": 548630
+  },
+  "criteria.json": {
+   "sha256": "f8d089420c93317e0ef0c7c931cab68317711c60acb542a0640b59dbf4522efb",
+   "bytes": 97396
+  },
+  "criteria-grades.csv": {
+   "sha256": "fec022198fb4355619b0159317675d8f26a53cfa16263b82d372744f38ff9d4a",
+   "bytes": 3741
+  },
+  "criteria-fields.json": {
+   "sha256": "39bf3bec37120106ea4343a1042842b23da3279b0f042099cbe472d60e16839b",
+   "bytes": 78682
+  },
+  "criteria-measure.json": {
+   "sha256": "4df48ce954b80ed56411023d0333934c1489172fe1f4213fcf6ad91e16015b80",
+   "bytes": 6239
+  },
+  "bar-check.json": {
+   "sha256": "dd5a6021d8d7ac946deae1cc79023dfec5c131beffa02f7322d51706aca73dd7",
+   "bytes": 1424
+  },
+  "signals.json": {
+   "sha256": "68a71f6d502d8147decc334bf56ae23f8719fb263350067e5060c976feb73d8d",
+   "bytes": 47255
+  },
+  "indicators.json": {
+   "sha256": "380a3921b6af56004c1b1559f712ae9eb4a4e52903bce9da2bd2b524819ae2dc",
+   "bytes": 724967
+  },
+  "filters.json": {
+   "sha256": "24e93c75cf0175d5dea59547e8251b1999eb4eb5e0cb014e84e43b0e7861f3a7",
+   "bytes": 13005
+  },
+  "filters-shortlist.json": {
+   "sha256": "ee0f853bbfa19f6ebd007b0ee608a47164214510e0c85b8be24635cd60593b3e",
+   "bytes": 4274
+  },
+  "patterns.json": {
+   "sha256": "e365bdedbd21f097f4f31b079ed17b156a10b2698720b7bf90492da91e0ec38c",
+   "bytes": 55061
+  },
+  "names_ar.json": {
+   "sha256": "d4faeaca561f3d5071d132576fe10817904775d30bdd5d4883f722ea85b93fdb",
+   "bytes": 39683
+  },
+  "logos_local.json": {
+   "sha256": "06fd0fef2e9304efb82489dba9e900b100bb04e5f2f11012299bdf6630051b3e",
+   "bytes": 238529
+  },
+  "status.json": {
+   "sha256": "eb954239b1b020078504ac80bae372235be250631dbaa59381abf2b4a3e9f4f4",
+   "bytes": 3997
+  },
+  "decision-v2.json": {
+   "sha256": "513ad88041c3e6ddad67b61d3b0670e2002e1b2f79015670141f9a13bb5b3b0d",
+   "bytes": 1224
+  },
+  "final-verdict.json": {
+   "sha256": "70b84aed6bbfe55dc0aa89c74aa981d3cd6fea3a0e8ed91e1653e97813008802",
+   "bytes": 8858
+  },
+  "funnel.json": {
+   "sha256": "57ea173e126f290b9deec59aab7b19a7d149d55578f87f8a92ba1e5027d310d2",
+   "bytes": 2384
+  },
+  "egx_screen.json": {
+   "sha256": "c7eff055ee4b2d9f12e9d9cd0283ea99228cc52b1d3eae0d93ac92e7da030a47",
+   "bytes": 47686
+  },
+  "chart-data-index.json": {
+   "sha256": "69bfbad8269077f761855f3fb499fb2b8b9e247b21f233f22355374d57742438",
+   "bytes": 33746
+  },
+  "index_members.json": {
+   "sha256": "3c014b3d1e84e50ae7e898cedd52bbce0ecddaba5d8e16bae90f85af37d76779",
+   "bytes": 18571
+  },
+  "data/picks-v2.json": {
+   "sha256": "f1bef8b2c46966a0d2b71b40268361dd87db2b3dc9fdc9880e71abd2975a096c",
+   "bytes": 2966
+  },
+  "filter-picks.js": {
+   "sha256": "785f798fdbe6eca96fb40eb7837f736ef553330a6935af5c84ee32ebc89e75d7",
+   "bytes": 39954
+  },
+  "index.html": {
+   "sha256": "3abd4adee3e3ff055f2a97b4b52762eae9e3f6d55786335293442e121f13dbe5",
+   "bytes": 389374
+  }
+ },
+ "conflicts_recorded": 18,
+ "rule": "the repo was read, never written: git status is recorded above and must be empty for the freeze to mean anything"
+}

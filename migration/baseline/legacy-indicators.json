@@ -1,0 +1,1537 @@
+{
+ "frozen_at": "2026-12-25T22:05:00+02:00",
+ "asof": "2026-12-24",
+ "stated_measured_total": 240,
+ "measured_definition": "measured counts every row whose rule was actually run on the EGX daily panel, across all groups of this file: the graded list, the small-effect shelf, the measured-weak group, the description ports, the non-stock group and the duplicates. A row counted here carries a figure and a t-stat; rows with too little evidence are still counted as measured, and the insufficient group says how many of them cannot carry a grade. It is never the graded array alone.",
+ "catalogue_counts_as_written": [
+  [
+   "waiting",
+   103
+  ],
+  [
+   "waiting_intraday",
+   63
+  ],
+  [
+   "cannot",
+   460
+  ],
+  [
+   "measured",
+   302
+  ],
+  [
+   "duplicate",
+   4
+  ]
+ ],
+ "catalogue_rows_seen": 932,
+ "catalogue_state_counts": {
+  "measured": 302,
+  "cannot": 460,
+  "waiting_intraday": 63,
+  "duplicate": 4,
+  "waiting": 103
+ },
+ "measurement": {
+  "measured_at": "2026-12-24",
+  "panel_sha256": "267805470a31ab545b0dd75f81f34048a67b62d32f47b3c53cbb787fb800fe31",
+  "rows_source": "scripts/indicator-results.csv",
+  "note": "re-measured from the appended CSV rows on the archive panel"
+ },
+ "basis": "corrected daily panel, excess over the equal-weighted liquid universe (names passing the liquidity gate that session), entry at the next open, no look-ahead, no shorting. Figures are the measured backtest results from scripts/indicator-results.csv.",
+ "window": {
+  "filters": "corrected EGX daily panel, 209 names, 2006-12-24..2026-12-22; signal at close, entry next open; excess vs that session's liquid universe (turnover >= session median, close >= 2 EGP); forward return clipped at +/-25%; events counted on liquid names only; t as reported by scripts/indicator-backtest.py",
+  "indicators": "corrected daily panel, excess over the equal-weighted liquid universe (names passing the liquidity gate that session), entry at the next open, no look-ahead, no shorting. Figures are the measured backtest results from scripts/indicator-results.csv.",
+  "note": "the filters were measured on the older 2006-2026 panel (209 names); the indicators were re-measured on the archive panel. The two windows differ and both are recorded as they are."
+ },
+ "graded_list": [
+  {
+   "id": "va",
+   "name": "الاختراق مع منطقة القيمة",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/kIY0znXs-Volume-Profile-Fixed-Range/",
+   "stats": {
+    "ex5": 1.97,
+    "ex20": 3.01,
+    "events": 3997,
+    "t5": 11.21,
+    "t20": 9.41
+   },
+   "picks": 2,
+   "graded": true
+  },
+  {
+   "id": "shockwave",
+   "name": "Shockwave [TradeIQ]",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/CyxUdqnp-Shockwave-TradeIQ/",
+   "stats": {
+    "ex5": 0.88,
+    "ex20": 0.85,
+    "events": 523,
+    "t5": 2.34,
+    "t20": 1.67
+   },
+   "picks": 2,
+   "graded": true
+  },
+  {
+   "id": "ichimoku",
+   "name": "Ichimoku TK cross فوق السحابة",
+   "builtin": true,
+   "link": null,
+   "stats": {
+    "ex5": 0.59,
+    "ex20": 0.81,
+    "events": 3508,
+    "t5": 4.39,
+    "t20": 3.06
+   },
+   "picks": 7,
+   "graded": true
+  },
+  {
+   "id": "div",
+   "name": "الدايفرجنس الهابط",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/n8AGnIZd-Divergence-for-Many-Indicators-v4/",
+   "stats": {
+    "ex5": -0.03,
+    "ex20": 0.08,
+    "events": 5839,
+    "t5": -0.42,
+    "t20": 0.66
+   },
+   "picks": 9,
+   "graded": true
+  },
+  {
+   "id": "psar",
+   "name": "Parabolic SAR انقلاب لصعود",
+   "builtin": true,
+   "link": null,
+   "stats": {
+    "ex5": 0.59,
+    "ex20": 0.81,
+    "events": 8373,
+    "t5": 7.1,
+    "t20": 3.52
+   },
+   "picks": 4,
+   "graded": true
+  },
+  {
+   "id": "cci",
+   "name": "زخم CCI(20) فوق 100 [دخول]",
+   "builtin": true,
+   "link": null,
+   "stats": {
+    "ex5": 0.76,
+    "ex20": 0.86,
+    "events": 14394,
+    "t5": 11.6
+   },
+   "picks": 4,
+   "graded": true
+  },
+  {
+   "id": "chop",
+   "name": "تشوبي بيلو 38 مع إغلاق فوق متوسط 50 [حالة سوق]",
+   "builtin": true,
+   "link": null,
+   "stats": {
+    "ex5": 0.63,
+    "ex20": 0.94,
+    "events": 25997
+   },
+   "picks": 2,
+   "graded": true
+  },
+  {
+   "id": "supertrend",
+   "name": "SuperTrend(10,4) انقلاب لصعود [دخول + ستوب متحرك]",
+   "builtin": true,
+   "link": null,
+   "stats": {
+    "ex5": 0.57,
+    "ex20": 0.92,
+    "events": 2617
+   },
+   "picks": 0,
+   "graded": true
+  },
+  {
+   "id": "tvttp",
+   "name": "Trend Target Probabilities (Kaptain6)",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/hkaxq2BB-Trend-Target-Probabilities/",
+   "stats": {
+    "ex5": 0.37,
+    "ex20": 0.43,
+    "events": 2134,
+    "t5": 2.28,
+    "t20": 1.81
+   },
+   "picks": 0,
+   "graded": true
+  },
+  {
+   "id": "tvsr",
+   "name": "Auto MTF S/R Zones [Pineify]",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/f32tC1JZ-Auto-Multi-Timeframe-S-R-Zones-Pineify/",
+   "stats": {
+    "ex5": 0.23,
+    "ex20": 0.41,
+    "events": 24696,
+    "t5": 5.48,
+    "t20": 6.18
+   },
+   "picks": 21,
+   "graded": true
+  },
+  {
+   "id": "tvreg",
+   "name": "Regime Switch Desk [AlgoNexta]",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/9x8zQNEz-Regime-Switch-Desk-Long-When-Calm-Flat-in-Stress-AlgoNexta/",
+   "stats": {
+    "ex5": 0.66,
+    "ex20": 0.54,
+    "events": 11230,
+    "t5": 8.48,
+    "t20": 4.83
+   },
+   "picks": 0,
+   "graded": true
+  },
+  {
+   "id": "tvsweep",
+   "name": "Viprasol Quantum Market X-Ray",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/u0igi8zn-Viprasol-Quantum-Market-X-Ray/",
+   "stats": {
+    "ex5": -0.45,
+    "ex20": -0.33,
+    "events": 3613,
+    "t5": -4.48,
+    "t20": -2.05
+   },
+   "picks": 0,
+   "graded": true
+  },
+  {
+   "id": "tvfollow",
+   "name": "Candle Follow-Through Reality [TWC]",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/kMkVYj2N-Candle-Follow-Through-Reality-TWC/",
+   "stats": {
+    "ex5": 1.07,
+    "ex20": 0.56,
+    "events": 4500,
+    "t5": 7.83,
+    "t20": 3.08
+   },
+   "picks": 0,
+   "graded": true
+  },
+  {
+   "id": "tvchan",
+   "name": "Auto Trend Channels + HTF [AFD]",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/idjMKQIF-Auto-Trend-Channels-HTF-AFD/",
+   "stats": {
+    "ex5": 0.23,
+    "ex20": 0.24,
+    "events": 4895,
+    "t5": 2.36,
+    "t20": 1.56
+   },
+   "picks": 5,
+   "graded": true
+  },
+  {
+   "id": "tvehlers",
+   "name": "Ehlers Filter Factory [Qx]",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/C4ukhG7B-Ehlers-Filter-Factory-Qx/",
+   "stats": {
+    "ex5": 0.12,
+    "ex20": 0.18,
+    "events": 13173,
+    "t5": 2.1,
+    "t20": 1.99
+   },
+   "picks": 10,
+   "graded": true
+  },
+  {
+   "id": "tvsmooth",
+   "name": "Smooth Move XL",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/oRkidaBl-Smooth-Move-XL/",
+   "stats": {
+    "ex5": 0.59,
+    "ex20": 0.24,
+    "events": 11920,
+    "t5": 7.26,
+    "t20": 2.09
+   },
+   "picks": 3,
+   "graded": true
+  },
+  {
+   "id": "tvlevels",
+   "name": "Automated Major Price Levels",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/QacHr3zD-Automated-Major-Price-Levels-support-resistance-and-tests/",
+   "stats": {
+    "ex5": 0.49,
+    "ex20": 0.42,
+    "events": 12043,
+    "t5": 7.16,
+    "t20": 4.09
+   },
+   "picks": 11,
+   "graded": true
+  },
+  {
+   "id": "freedom",
+   "name": "Freedom SMA's",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/7iE4jpFE-Freedom-SMA-s/",
+   "stats": {
+    "ex5": 0.66,
+    "ex20": -0.32,
+    "events": 4730,
+    "t5": 4.74,
+    "t20": -1.67
+   },
+   "picks": 0,
+   "graded": true
+  },
+  {
+   "id": "abpf",
+   "name": "Adaptive Breakout Pattern Filter",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/rVl6bofO-Adaptive-Breakout-Pattern-Filter/",
+   "stats": {
+    "ex5": 0.43,
+    "ex20": 0.96,
+    "events": 693,
+    "t5": 1.45,
+    "t20": 2.09
+   },
+   "picks": 0,
+   "graded": true
+  },
+  {
+   "id": "powerbar",
+   "name": "Power Bar Finder",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/i4LESAAL-Power-Bar-Finder/",
+   "stats": {
+    "ex5": 0.76,
+    "ex20": 0.28,
+    "events": 7783,
+    "t5": 7.4,
+    "t20": 1.98
+   },
+   "picks": 0,
+   "graded": true
+  },
+  {
+   "id": "smrm",
+   "name": "Smart Money Reversal Matrix [Leo]",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/93PGIvsh-Smart-Money-Reversal-Matrix-Leo/",
+   "stats": {
+    "ex5": 0.3,
+    "ex20": 0.51,
+    "events": 1555,
+    "t5": 1.59,
+    "t20": 1.8
+   },
+   "picks": 0,
+   "graded": true
+  },
+  {
+   "id": "momentum",
+   "name": "MOMENTUM BREAKOUT PRO [Kelly carter]",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/jZDQicaJ-MOMENTUM-BREAKOUT-PRO-Kelly-carter/",
+   "stats": {
+    "ex5": 1.13,
+    "ex20": 0.47,
+    "events": 6167,
+    "t5": 9.37,
+    "t20": 2.86
+   },
+   "picks": 1,
+   "graded": true
+  },
+  {
+   "id": "rvolbo",
+   "name": "RVOL Breakout Candles",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/6CMpDeM5-RVOL-Breakout-Candles/",
+   "stats": {
+    "ex5": 0.84,
+    "ex20": 0.63,
+    "events": 5725,
+    "t5": 7.59,
+    "t20": 4.05
+   },
+   "picks": 1,
+   "graded": true
+  },
+  {
+   "id": "slipstream",
+   "name": "Slipstream | Pressure Breakout with Swing-Vector Trendlines",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/E88XeBrh-Slipstream-Pressure-Breakout-with-Swing-Vector-Trendlines/",
+   "stats": {
+    "ex5": 0.35,
+    "ex20": -0.26,
+    "events": 3244,
+    "t5": 2.41,
+    "t20": -1.27
+   },
+   "picks": 1,
+   "graded": true
+  },
+  {
+   "id": "albert",
+   "name": "ALBERT Market Structure Intelligence V6",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/o6ITfsST-ALBERT-Market-Structure-Intelligence-V6/",
+   "stats": {
+    "ex5": 0.81,
+    "ex20": 0.76,
+    "events": 4007,
+    "t5": 6.32,
+    "t20": 4.13
+   },
+   "picks": 1,
+   "graded": true
+  },
+  {
+   "id": "ratchet",
+   "name": "Channel Ratchet Desk: Breakout with a Ratchet Stop",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/FqxQvZI5-Channel-Ratchet-Desk-Breakout-with-a-Ratchet-Stop/",
+   "stats": {
+    "ex5": 0.37,
+    "ex20": 0.2,
+    "events": 9165,
+    "t5": 4.54,
+    "t20": 1.73
+   },
+   "picks": 3,
+   "graded": true
+  },
+  {
+   "id": "srscore",
+   "name": "Support and Resistance Scorecard [Quantum Algo]",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/X7Dohim0-Support-and-Resistance-Scorecard-Quantum-Algo-v1/",
+   "stats": {
+    "ex5": 0.87,
+    "ex20": 0.69,
+    "events": 3817,
+    "t5": 6.53,
+    "t20": 3.69
+   },
+   "picks": 2,
+   "graded": true
+  },
+  {
+   "id": "tvcost",
+   "name": "Movement Cost Reality [TWC]",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/QS0AKjMf-Movement-Cost-Reality-TWC/",
+   "stats": null,
+   "picks": 0,
+   "graded": false
+  },
+  {
+   "id": "tvsltp",
+   "name": "Stop Loss & Take Profit Hit Rates [Signal Pilot]",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/Pz4wgt4P-Stop-Loss-Take-Profit-Hit-Rates-Signal-Pilot/",
+   "stats": null,
+   "picks": 0,
+   "graded": false
+  },
+  {
+   "id": "tvsteve",
+   "name": "Steve's Levels (15 دقيقة)",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/zPci9XyJ-Steve-s-Levels/",
+   "stats": null,
+   "picks": 0,
+   "graded": false
+  },
+  {
+   "id": "tveoc",
+   "name": "EOC Timer",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/JLzU7fqr-EOC-Timer/",
+   "stats": null,
+   "picks": 0,
+   "graded": false
+  },
+  {
+   "id": "tvrush",
+   "name": "Rush Hour - Session Ranges & Asian Box [CUAT]",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/mV9UJod8-Rush-Hour-Session-Ranges-Asian-Box-CUAT/",
+   "stats": null,
+   "picks": 0,
+   "graded": false
+  },
+  {
+   "id": "tvny",
+   "name": "NY Macro Status",
+   "builtin": false,
+   "link": "https://www.tradingview.com/script/gRWud01E-NY-Macro-Status/",
+   "stats": null,
+   "picks": 0,
+   "graded": false
+  }
+ ],
+ "filters_as_written": {
+  "in_data": 46,
+  "measured_rules": 112,
+  "shown": 10,
+  "visible_rule": "ممتاز · جيد جدًا · جيد",
+  "hidden": "weak (10) / very weak (5) / not enough evidence (58) are not shown as recommendations",
+  "counts": {
+   "ممتاز": 3,
+   "جيد جدًا": 2,
+   "جيد": 5,
+   "مقبول": 16,
+   "ضعيف": 18,
+   "ضعيف جدًا": 2
+  }
+ },
+ "consensus": {
+  "asof": "2026-12-24",
+  "voters": 15,
+  "catalogue_total": 932,
+  "rows": [
+   {
+    "t": "TWSA",
+    "n": 4,
+    "nm": "",
+    "inds": [
+     "Ichimoku TK cross فوق السحابة",
+     "Auto MTF S/R Zones [Pineify]",
+     "Smooth Move XL",
+     "Automated Major Price Levels"
+    ],
+    "plan": {
+     "entry": 8.44,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 7.5,
+     "stop_pct": 11.1,
+     "target": 10.14,
+     "target_pct": 20.1,
+     "rr": 1.8,
+     "shares_100k": 1068,
+     "atr": 0.47
+    }
+   },
+   {
+    "t": "EFID",
+    "n": 3,
+    "nm": "",
+    "inds": [
+     "الاختراق مع منطقة القيمة",
+     "Auto MTF S/R Zones [Pineify]",
+     "Automated Major Price Levels"
+    ],
+    "plan": {
+     "entry": 22.03,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 20.93,
+     "stop_pct": 5,
+     "target": 24.24,
+     "target_pct": 10,
+     "rr": 2,
+     "shares_100k": 905,
+     "atr": 0.55
+    }
+   },
+   {
+    "t": "HELI",
+    "n": 3,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]",
+     "Auto Trend Channels + HTF [AFD]",
+     "Automated Major Price Levels"
+    ],
+    "plan": {
+     "entry": 6.8,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 6.41,
+     "stop_pct": 5.7,
+     "target": 7.2,
+     "target_pct": 5.9,
+     "rr": 1,
+     "shares_100k": 2573,
+     "atr": 0.19
+    }
+   },
+   {
+    "t": "MOIN",
+    "n": 3,
+    "nm": "",
+    "inds": [
+     "Parabolic SAR انقلاب لصعود",
+     "Auto MTF S/R Zones [Pineify]",
+     "Ehlers Filter Factory [Qx]"
+    ],
+    "plan": {
+     "entry": 33.2,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 30.71,
+     "stop_pct": 7.5,
+     "target": 35.5,
+     "target_pct": 6.9,
+     "rr": 0.9,
+     "shares_100k": 400,
+     "atr": 1.25
+    }
+   },
+   {
+    "t": "ABUK",
+    "n": 2,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]",
+     "Automated Major Price Levels"
+    ],
+    "plan": {
+     "entry": 84.6,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 81.66,
+     "stop_pct": 3.5,
+     "target": 90.47,
+     "target_pct": 6.9,
+     "rr": 2,
+     "shares_100k": 340,
+     "atr": 1.47
+    }
+   },
+   {
+    "t": "ACGC",
+    "n": 2,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]",
+     "Automated Major Price Levels"
+    ],
+    "plan": {
+     "entry": 14.1,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 13.26,
+     "stop_pct": 6,
+     "target": 14.2,
+     "target_pct": 0.7,
+     "rr": 0.1,
+     "shares_100k": 1186,
+     "atr": 0.42
+    }
+   },
+   {
+    "t": "HRHO",
+    "n": 2,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]",
+     "Automated Major Price Levels"
+    ],
+    "plan": {
+     "entry": 27.75,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 26.3,
+     "stop_pct": 5.2,
+     "target": 30.65,
+     "target_pct": 10.5,
+     "rr": 2,
+     "shares_100k": 688,
+     "atr": 0.73
+    }
+   },
+   {
+    "t": "ICFC",
+    "n": 2,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]",
+     "Automated Major Price Levels"
+    ],
+    "plan": {
+     "entry": 31,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 27.97,
+     "stop_pct": 9.8,
+     "target": 37.06,
+     "target_pct": 19.5,
+     "rr": 2,
+     "shares_100k": 330,
+     "atr": 1.51
+    }
+   },
+   {
+    "t": "ISMQ",
+    "n": 2,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]",
+     "Auto Trend Channels + HTF [AFD]"
+    ],
+    "plan": {
+     "entry": 7.2,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 6.8,
+     "stop_pct": 5.6,
+     "target": 7.7,
+     "target_pct": 6.9,
+     "rr": 1.2,
+     "shares_100k": 2473,
+     "atr": 0.2
+    }
+   },
+   {
+    "t": "KZPC",
+    "n": 2,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]",
+     "Automated Major Price Levels"
+    ],
+    "plan": {
+     "entry": 11.96,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 11.12,
+     "stop_pct": 7,
+     "target": 13.64,
+     "target_pct": 14,
+     "rr": 2,
+     "shares_100k": 1190,
+     "atr": 0.42
+    }
+   },
+   {
+    "t": "MFPC",
+    "n": 2,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]",
+     "Ehlers Filter Factory [Qx]"
+    ],
+    "plan": {
+     "entry": 45,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 42.9,
+     "stop_pct": 4.7,
+     "target": 47.96,
+     "target_pct": 6.6,
+     "rr": 1.4,
+     "shares_100k": 476,
+     "atr": 1.05
+    }
+   },
+   {
+    "t": "RREI",
+    "n": 2,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]",
+     "Ehlers Filter Factory [Qx]"
+    ],
+    "plan": {
+     "entry": 2.93,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 2.61,
+     "stop_pct": 10.8,
+     "target": 3.06,
+     "target_pct": 4.4,
+     "rr": 0.4,
+     "shares_100k": 3153,
+     "atr": 0.16
+    }
+   },
+   {
+    "t": "SAIB",
+    "n": 2,
+    "nm": "",
+    "inds": [
+     "Shockwave [TradeIQ]",
+     "زخم CCI(20) فوق 100 [دخول]"
+    ],
+    "plan": {
+     "entry": 3.03,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 2.53,
+     "stop_pct": 16.5,
+     "target": 4.03,
+     "target_pct": 33,
+     "rr": 2,
+     "shares_100k": 2000,
+     "atr": 0.5
+    }
+   },
+   {
+    "t": "SUGR",
+    "n": 2,
+    "nm": "",
+    "inds": [
+     "Shockwave [TradeIQ]",
+     "Automated Major Price Levels"
+    ],
+    "plan": {
+     "entry": 58.5,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 53.53,
+     "stop_pct": 8.5,
+     "target": 68.43,
+     "target_pct": 17,
+     "rr": 2,
+     "shares_100k": 201,
+     "atr": 2.48
+    }
+   },
+   {
+    "t": "ZMID",
+    "n": 2,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]",
+     "Ehlers Filter Factory [Qx]"
+    ],
+    "plan": {
+     "entry": 7.07,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 6.61,
+     "stop_pct": 6.6,
+     "target": 7.2,
+     "target_pct": 1.8,
+     "rr": 0.3,
+     "shares_100k": 2153,
+     "atr": 0.23
+    }
+   },
+   {
+    "t": "AJWA",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Ehlers Filter Factory [Qx]"
+    ],
+    "plan": {
+     "entry": 327.7,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 311,
+     "stop_pct": 5.1,
+     "target": 361.11,
+     "target_pct": 10.2,
+     "rr": 2,
+     "shares_100k": 59,
+     "atr": 8.35
+    }
+   },
+   {
+    "t": "AMER",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Automated Major Price Levels"
+    ],
+    "plan": {
+     "entry": 4.26,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 3.91,
+     "stop_pct": 8.3,
+     "target": 4.74,
+     "target_pct": 11.3,
+     "rr": 1.4,
+     "shares_100k": 2822,
+     "atr": 0.18
+    }
+   },
+   {
+    "t": "APSW",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "زخم CCI(20) فوق 100 [دخول]"
+    ],
+    "plan": {
+     "entry": 7.69,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 7.33,
+     "stop_pct": 4.7,
+     "target": 8.07,
+     "target_pct": 4.9,
+     "rr": 1.1,
+     "shares_100k": 2777,
+     "atr": 0.18
+    }
+   },
+   {
+    "t": "ASCM",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]"
+    ],
+    "plan": {
+     "entry": 61.9,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 56.8,
+     "stop_pct": 8.2,
+     "target": 72.1,
+     "target_pct": 16.5,
+     "rr": 2,
+     "shares_100k": 196,
+     "atr": 2.55
+    }
+   },
+   {
+    "t": "CCAP",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "زخم CCI(20) فوق 100 [دخول]"
+    ],
+    "plan": {
+     "entry": 5.9,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 5.5,
+     "stop_pct": 6.8,
+     "target": 6.29,
+     "target_pct": 6.6,
+     "rr": 1,
+     "shares_100k": 2499,
+     "atr": 0.2
+    }
+   },
+   {
+    "t": "CIRA",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Ehlers Filter Factory [Qx]"
+    ],
+    "plan": {
+     "entry": 39.19,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 36.93,
+     "stop_pct": 5.8,
+     "target": 40.11,
+     "target_pct": 2.3,
+     "rr": 0.4,
+     "shares_100k": 442,
+     "atr": 1.13
+    }
+   },
+   {
+    "t": "DAPH",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]"
+    ],
+    "plan": {
+     "entry": 94.5,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 87.2,
+     "stop_pct": 7.7,
+     "target": 98.1,
+     "target_pct": 3.8,
+     "rr": 0.5,
+     "shares_100k": 137,
+     "atr": 3.65
+    }
+   },
+   {
+    "t": "EFIH",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Ichimoku TK cross فوق السحابة"
+    ],
+    "plan": {
+     "entry": 24.99,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 23.68,
+     "stop_pct": 5.2,
+     "target": 25.12,
+     "target_pct": 0.5,
+     "rr": 0.1,
+     "shares_100k": 763,
+     "atr": 0.66
+    }
+   },
+   {
+    "t": "EGAL",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]"
+    ],
+    "plan": {
+     "entry": 306.2,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 293.83,
+     "stop_pct": 4,
+     "target": 334,
+     "target_pct": 9.1,
+     "rr": 2.2,
+     "shares_100k": 80,
+     "atr": 6.18
+    }
+   },
+   {
+    "t": "ETEL",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Ichimoku TK cross فوق السحابة"
+    ],
+    "plan": {
+     "entry": 147.45,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 140.01,
+     "stop_pct": 5,
+     "target": 156,
+     "target_pct": 5.8,
+     "rr": 1.1,
+     "shares_100k": 134,
+     "atr": 3.72
+    }
+   },
+   {
+    "t": "FAITA",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Ichimoku TK cross فوق السحابة"
+    ],
+    "plan": {
+     "entry": 1.03,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 1.01,
+     "stop_pct": 1.9,
+     "target": 1.07,
+     "target_pct": 3.9,
+     "rr": 2,
+     "shares_100k": 49999,
+     "atr": 0.01
+    }
+   },
+   {
+    "t": "GOUR",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Parabolic SAR انقلاب لصعود"
+    ],
+    "plan": {
+     "entry": 14,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 13.02,
+     "stop_pct": 7,
+     "target": 16.15,
+     "target_pct": 15.4,
+     "rr": 2.2,
+     "shares_100k": 1015,
+     "atr": 0.49
+    }
+   },
+   {
+    "t": "IFAP",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Automated Major Price Levels"
+    ],
+    "plan": {
+     "entry": 17.1,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 16,
+     "stop_pct": 6.4,
+     "target": 19.4,
+     "target_pct": 13.5,
+     "rr": 2.1,
+     "shares_100k": 912,
+     "atr": 0.55
+    }
+   },
+   {
+    "t": "INEG",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Parabolic SAR انقلاب لصعود"
+    ],
+    "plan": {
+     "entry": 0.38,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 0.35,
+     "stop_pct": 7.4,
+     "target": 0.43,
+     "target_pct": 12.1,
+     "rr": 1.6,
+     "shares_100k": 35353,
+     "atr": 0.01
+    }
+   },
+   {
+    "t": "KABO",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Ichimoku TK cross فوق السحابة"
+    ],
+    "plan": {
+     "entry": 8.35,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 7.64,
+     "stop_pct": 8.5,
+     "target": 9.76,
+     "target_pct": 16.9,
+     "rr": 2,
+     "shares_100k": 1414,
+     "atr": 0.35
+    }
+   },
+   {
+    "t": "MASR",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]"
+    ],
+    "plan": {
+     "entry": 6.8,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 6.46,
+     "stop_pct": 5,
+     "target": 7.11,
+     "target_pct": 4.6,
+     "rr": 0.9,
+     "shares_100k": 2953,
+     "atr": 0.17
+    }
+   },
+   {
+    "t": "MENA",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]"
+    ],
+    "plan": {
+     "entry": 7.13,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 6.6,
+     "stop_pct": 7.4,
+     "target": 7.9,
+     "target_pct": 10.8,
+     "rr": 1.5,
+     "shares_100k": 1891,
+     "atr": 0.26
+    }
+   },
+   {
+    "t": "MEPA",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Parabolic SAR انقلاب لصعود"
+    ],
+    "plan": {
+     "entry": 1.42,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 1.34,
+     "stop_pct": 5.8,
+     "target": 1.5,
+     "target_pct": 5.6,
+     "rr": 1,
+     "shares_100k": 12068,
+     "atr": 0.04
+    }
+   },
+   {
+    "t": "MICH",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Ehlers Filter Factory [Qx]"
+    ],
+    "plan": {
+     "entry": 48.5,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 44.82,
+     "stop_pct": 7.6,
+     "target": 48.84,
+     "target_pct": 0.7,
+     "rr": 0.1,
+     "shares_100k": 271,
+     "atr": 1.84
+    }
+   },
+   {
+    "t": "MMAT",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "الاختراق مع منطقة القيمة"
+    ],
+    "plan": {
+     "entry": 6.12,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 5.69,
+     "stop_pct": 7.1,
+     "target": 6.99,
+     "target_pct": 14.1,
+     "rr": 2,
+     "shares_100k": 2310,
+     "atr": 0.22
+    }
+   },
+   {
+    "t": "MPCO",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Ichimoku TK cross فوق السحابة"
+    ],
+    "plan": {
+     "entry": 2.28,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 2.09,
+     "stop_pct": 8.3,
+     "target": 2.58,
+     "target_pct": 13.2,
+     "rr": 1.6,
+     "shares_100k": 5263,
+     "atr": 0.1
+    }
+   },
+   {
+    "t": "MPRC",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]"
+    ],
+    "plan": {
+     "entry": 34.39,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 31.56,
+     "stop_pct": 8.2,
+     "target": 34.72,
+     "target_pct": 1,
+     "rr": 0.1,
+     "shares_100k": 353,
+     "atr": 1.41
+    }
+   },
+   {
+    "t": "MTIE",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Ehlers Filter Factory [Qx]"
+    ],
+    "plan": {
+     "entry": 7.17,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 6.62,
+     "stop_pct": 7.7,
+     "target": 7.72,
+     "target_pct": 7.7,
+     "rr": 1,
+     "shares_100k": 1808,
+     "atr": 0.28
+    }
+   },
+   {
+    "t": "OCDI",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]"
+    ],
+    "plan": {
+     "entry": 26.1,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 24.48,
+     "stop_pct": 6.2,
+     "target": 26.64,
+     "target_pct": 2.1,
+     "rr": 0.3,
+     "shares_100k": 615,
+     "atr": 0.81
+    }
+   },
+   {
+    "t": "ORAS",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Smooth Move XL"
+    ],
+    "plan": {
+     "entry": 790,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 752.29,
+     "stop_pct": 4.8,
+     "target": 865.42,
+     "target_pct": 9.5,
+     "rr": 2,
+     "shares_100k": 26,
+     "atr": 18.86
+    }
+   },
+   {
+    "t": "PHAR",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Auto Trend Channels + HTF [AFD]"
+    ],
+    "plan": {
+     "entry": 105,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 100.11,
+     "stop_pct": 4.7,
+     "target": 113.97,
+     "target_pct": 8.5,
+     "rr": 1.8,
+     "shares_100k": 204,
+     "atr": 2.44
+    }
+   },
+   {
+    "t": "PRCL",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Ehlers Filter Factory [Qx]"
+    ],
+    "plan": {
+     "entry": 19.88,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 18.39,
+     "stop_pct": 7.5,
+     "target": 23.06,
+     "target_pct": 16,
+     "rr": 2.1,
+     "shares_100k": 669,
+     "atr": 0.75
+    }
+   },
+   {
+    "t": "SAUD",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Ehlers Filter Factory [Qx]"
+    ],
+    "plan": {
+     "entry": 24.65,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 23.21,
+     "stop_pct": 5.8,
+     "target": 27.53,
+     "target_pct": 11.7,
+     "rr": 2,
+     "shares_100k": 695,
+     "atr": 0.72
+    }
+   },
+   {
+    "t": "SKPC",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Auto Trend Channels + HTF [AFD]"
+    ],
+    "plan": {
+     "entry": 15.55,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 14.97,
+     "stop_pct": 3.7,
+     "target": 15.9,
+     "target_pct": 2.3,
+     "rr": 0.6,
+     "shares_100k": 1728,
+     "atr": 0.29
+    }
+   },
+   {
+    "t": "SNFC",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Smooth Move XL"
+    ],
+    "plan": {
+     "entry": 12.5,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 11.99,
+     "stop_pct": 4.1,
+     "target": 13.53,
+     "target_pct": 8.2,
+     "rr": 2,
+     "shares_100k": 1949,
+     "atr": 0.26
+    }
+   },
+   {
+    "t": "SVCE",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Auto Trend Channels + HTF [AFD]"
+    ],
+    "plan": {
+     "entry": 9.21,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 8.69,
+     "stop_pct": 5.6,
+     "target": 10,
+     "target_pct": 8.6,
+     "rr": 1.5,
+     "shares_100k": 1928,
+     "atr": 0.26
+    }
+   },
+   {
+    "t": "TANM",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Auto MTF S/R Zones [Pineify]"
+    ],
+    "plan": {
+     "entry": 6.42,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 5.7,
+     "stop_pct": 11.2,
+     "target": 7.86,
+     "target_pct": 22.4,
+     "rr": 2,
+     "shares_100k": 1388,
+     "atr": 0.36
+    }
+   },
+   {
+    "t": "UNIT",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "Ichimoku TK cross فوق السحابة"
+    ],
+    "plan": {
+     "entry": 18.23,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 16.77,
+     "stop_pct": 8,
+     "target": 19,
+     "target_pct": 4.2,
+     "rr": 0.5,
+     "shares_100k": 684,
+     "atr": 0.73
+    }
+   },
+   {
+    "t": "VERT",
+    "n": 1,
+    "nm": "",
+    "inds": [
+     "زخم CCI(20) فوق 100 [دخول]"
+    ],
+    "plan": {
+     "entry": 3.96,
+     "entry_label": "قمة 20 جلسة",
+     "stop": 3.41,
+     "stop_pct": 13.8,
+     "target": 4.53,
+     "target_pct": 14.4,
+     "rr": 1,
+     "shares_100k": 1832,
+     "atr": 0.27
+    }
+   }
+  ]
+ },
+ "market_state": {
+  "asof": "2026-12-24",
+  "names": 96,
+  "in_state": 2,
+  "share": 2.1,
+  "p25": 4.8,
+  "median": 12.7,
+  "p75": 18.4,
+  "state": "chop",
+  "trailing": 250,
+  "series": [
+   0,
+   1.1,
+   1.1,
+   2.2,
+   2.2,
+   1.1,
+   2.1,
+   3.3,
+   3.2,
+   4.3,
+   4.3,
+   2.1,
+   1.1,
+   2.1,
+   2.2,
+   1,
+   1,
+   1.1,
+   1.1,
+   2.1
+  ],
+  "rule": "Choppiness(14) below 38 with the close above SMA50, counted on the liquid names of the session (turnover at or above the session median, close at or above 2 EGP). trend = today in the top quartile of the trailing 250 sessions, chop = bottom quartile, mixed = in between."
+ },
+ "conflicts": [
+  {
+   "id": "measured_total",
+   "kind": "count_disagreement",
+   "differences": [
+    {
+     "field": "measured",
+     "file_says": 240,
+     "catalogue_rows_state_measured": 302
+    }
+   ],
+   "note": "measured_total counts across the file's groups (graded list, shelf, weak, ports, non-stock, duplicates); the catalogue row state counts rows. Both are recorded; neither is changed."
+  },
+  {
+   "id": "measured_rules",
+   "kind": "count_disagreement",
+   "differences": [
+    {
+     "field": "measured_rules",
+     "file_says": 112,
+     "catalogue_rows": 46
+    }
+   ],
+   "note": "filters.json states 112 measured rules and carries 46 rows in its catalogue; the 46 are the ones with a grade."
+  }
+ ]
+}
