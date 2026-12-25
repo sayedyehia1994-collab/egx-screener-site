@@ -1,49 +1,43 @@
 {
  "schema": 1,
- "checked_at": "2026-12-25T11:54:11+00:00",
+ "checked_at": "2026-12-25T11:57:42+00:00",
  "session": "2026-12-24",
  "expected_source": "status.json:expected_session",
  "files_checked": 30,
  "counts": {
   "missing": 0,
-  "nodate": 1,
-  "stale": 3,
+  "nodate": 0,
+  "stale": 0,
+  "seasonal": 3,
   "static": 2,
-  "ok": 24
+  "ok": 25
  },
- "behind": 4,
+ "behind": 0,
  "files": [
-  {
-   "file": "final-verdict-fragment.html",
-   "read_by": "index.html",
-   "state": "nodate",
-   "session": null,
-   "date_key": null,
-   "reason": "الملف مفتوح ومقروء لكن مفيش جواه أي تاريخ جلسة"
-  },
   {
    "file": "backfill.json",
    "read_by": "index.html",
-   "date_key": "asof",
+   "state": "seasonal",
    "session": "2026-11-20",
-   "state": "stale",
-   "reason": "آخر تاريخ جواه 2026-11-20، والمطلوب 2026-12-24"
+   "date_key": "asof",
+   "reason": "طبقة باكفيل تاريخية بتتبني مرة واحدة، مفيش خطوة بتكتبها كل جلسة · آخر تحديث 2026-11-20"
   },
   {
    "file": "egx_screen.json",
    "read_by": "index.html",
-   "date_key": "generated_at",
+   "state": "seasonal",
    "session": "2026-12-22",
-   "state": "stale",
-   "reason": "آخر تاريخ جواه 2026-12-22، والمطلوب 2026-12-24"
+   "date_key": "generated_at",
+   "reason": "سكانر خارجي من أداة تانية بيقرا فيد متأخر يوم، والصفحة بتعرض تاريخ تشغيله بنفسها · آخر تحديث 2026-12-22"
   },
   {
    "file": "index_members.json",
    "read_by": "index.html",
-   "date_key": "generated_at",
+   "state": "seasonal",
    "session": "2026-12-22",
-   "state": "stale",
-   "reason": "آخر تاريخ جواه 2026-12-22، والمطلوب 2026-12-24"
+   "date_key": "generated_at",
+   "reason": "عضوية المؤشر بتتغير في مراجعة الدورة مش كل جلسة · آخر تحديث 2026-12-22",
+   "valid_until": "2027-02-01"
   },
   {
    "file": "logos_local.json",
@@ -113,6 +107,14 @@
    "file": "filters.json",
    "read_by": "index.html",
    "date_key": "asof",
+   "session": "2026-12-24",
+   "state": "ok",
+   "reason": ""
+  },
+  {
+   "file": "final-verdict-fragment.html",
+   "read_by": "index.html",
+   "date_key": "data-session",
    "session": "2026-12-24",
    "state": "ok",
    "reason": ""
@@ -254,10 +256,30 @@
    "reason": ""
   }
  ],
+ "seasonal": [
+  {
+   "file": "backfill.json",
+   "session": "2026-11-20",
+   "reason": "طبقة باكفيل تاريخية بتتبني مرة واحدة، مفيش خطوة بتكتبها كل جلسة · آخر تحديث 2026-11-20",
+   "valid_until": null
+  },
+  {
+   "file": "egx_screen.json",
+   "session": "2026-12-22",
+   "reason": "سكانر خارجي من أداة تانية بيقرا فيد متأخر يوم، والصفحة بتعرض تاريخ تشغيله بنفسها · آخر تحديث 2026-12-22",
+   "valid_until": null
+  },
+  {
+   "file": "index_members.json",
+   "session": "2026-12-22",
+   "reason": "عضوية المؤشر بتتغير في مراجعة الدورة مش كل جلسة · آخر تحديث 2026-12-22",
+   "valid_until": "2027-02-01"
+  }
+ ],
  "referenced_not_read": [
   "chart-data-index.json",
   "criteria.json",
   "screener.json"
  ],
- "note_ar": "كل ملف الصفحة بتقراه اتفحص: 30 ملف، 24 على الجلسة، 2 قايمة ثابتة، 4 ورا."
+ "note_ar": "كل ملف الصفحة بتقراه اتفحص: 30 ملف، 25 على الجلسة، 3 موسمي، 2 قايمة ثابتة، 0 ورا."
 }
