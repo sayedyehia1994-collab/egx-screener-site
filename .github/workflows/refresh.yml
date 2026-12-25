@@ -889,6 +889,21 @@ jobs:
             echo "scripts/check-completeness.py missing" >&2
           fi
 
+      - name: Card audits
+        if: always()
+        run: |
+          # Two card-by-card checks that must repeat every session, not be run once by hand:
+          # every number on the 33 indicator cards against the measured rows, and every number
+          # on the 91 pattern cards against a fresh measurement on this run's panel. Neither
+          # fails the job: the point is the record in the log, and a broken audit must not
+          # take the page down with it.
+          python3 scripts/audit-indicator-cards.py || echo "indicator audit failed" >&2
+          if [ -f /tmp/panel.csv.gz ]; then
+            python3 scripts/audit-pattern-cards.py --panel /tmp/panel.csv.gz || echo "pattern audit failed" >&2
+          else
+            echo "no /tmp/panel.csv.gz this run; pattern audit skipped" >&2
+          fi
+
       - name: Commit
         if: always()
         run: |
