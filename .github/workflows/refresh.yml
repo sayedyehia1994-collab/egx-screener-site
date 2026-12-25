@@ -95,9 +95,20 @@ jobs:
       - name: History for the names the main source cannot serve
         id: history
         run: |
+          # A run whose Yahoo fetch drops a series writes those names to lost.txt. When the
+          # file is there, the fallback covers exactly those names as well, so a series the
+          # main source lost this morning is not absent for the session. The exchange still
+          # wins: where the bulletin covers a session the bar keeps the exchange's
+          # close/high/low/volume and the provider's value goes into corrected[].
+          LOST=""
+          if [ -f lost.txt ]; then
+            LOST="--tickers-file lost.txt"
+            echo "history: lost.txt carries $(wc -l < lost.txt) names"
+          fi
           python3 scripts/fetch_history.py \
             --coverage coverage.json \
             --dead ORAS,BIDI,DCCC,ELNA,EPPK,GPPL,ICLE,MEGM,MISR,NAHO,NDRL,SAIB,SPHT,TRTO \
+            $LOST \
             --from "$(date -u -d '2 years ago' +%F)" \
             --to "$(cat /tmp/session.txt)" \
             --also-in history.json \
