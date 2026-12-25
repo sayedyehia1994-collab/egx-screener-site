@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>القوائم المالية والنسب · مباشر</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--panel2:#eef1f5;--line:#e4e7ec;--ink:#111418;--dim:#5b6472;
+      --green:#146c2e;--red:#b42318;--blue:#1d4ed8;--amber:#8a5a00;--grey:#6b7280}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.6;
+  -webkit-text-size-adjust:100%}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 14px 60px;overflow-x:hidden}
+header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;
+  border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+h1{font-size:24px;margin:0 0 4px;font-weight:700}
+.sub{color:var(--dim);font-size:12.5px;line-height:1.8}
+.chips{display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--dim)}
+.chip b{color:var(--ink);font-weight:600}
+.dataline{margin:10px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:7px 11px;font-size:11.5px;color:var(--dim);line-height:1.9}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+input[type=search],select{background:var(--panel);color:var(--ink);border:1px solid var(--line);
+  border-radius:10px;padding:9px 12px;font-size:14px;min-width:170px;font-family:inherit}
+input[type=search]{flex:1 1 190px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px;min-width:0}
+.grid>*{min-width:0}
+@media(max-width:899px){.grid{grid-template-columns:1fr}.panel{order:1}.list{order:2;max-height:45vh}}
+@media(min-width:900px){.grid{grid-template-columns:250px 1fr}}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-height:60vh;overflow:auto}
+@media(min-width:900px){.list{max-height:calc(100vh - 170px)}}
+.tk{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid #f0f3f7;
+  cursor:pointer;font-size:13.5px}
+.tk:last-child{border-bottom:0}
+.tk:hover{background:#f7f9fc}
+.tk.sel{background:#e8f1ff;box-shadow:inset -3px 0 0 var(--blue);font-weight:600}
+.tk .meta{color:var(--grey);font-size:10.5px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;overflow:hidden}
+.tkhead{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+.tkhead h2{margin:0;font-size:21px}
+.src{font-size:11.5px;color:var(--dim);line-height:1.9;margin-bottom:12px}
+.src code{background:var(--panel2);padding:1px 6px;border-radius:6px;color:#3b4654}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+h3{font-size:14px;margin:18px 0 8px;padding-right:9px;border-right:3px solid var(--blue)}
+h3 .n{color:var(--grey);font-weight:400;font-size:11px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{position:sticky;top:0;background:#f4f6f9;z-index:2;font-size:11px;color:var(--dim);
+  font-weight:600;padding:7px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:7px 8px;border-top:1px solid #f0f3f7;white-space:nowrap;text-align:right}
+tbody tr:hover{background:#f9fbfd}
+td.lbl{color:#3b4654;max-width:300px;overflow:hidden;text-overflow:ellipsis}
+td.num{font-variant-numeric:tabular-nums;color:var(--ink)}
+td.empty{color:#c2c9d2}
+.note{font-size:10.5px;color:var(--grey);margin-top:6px;line-height:1.8}
+.swipe{display:none;font-size:10.5px;color:var(--blue);margin-top:5px}
+.miss{background:#fdf6e6;border:1px solid #f0e0b8;color:#7a5200;border-radius:10px;
+  padding:9px 12px;font-size:12.5px;margin:10px 0;line-height:1.8}
+.eps{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){.eps{grid-template-columns:1fr 1fr}}
+.epscard{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.epscard .t{font-size:11.5px;color:var(--dim);margin-bottom:6px;line-height:1.7}
+.epscard .v{font-size:12.5px;line-height:1.95;font-variant-numeric:tabular-nums}
+.epscard .v span{display:inline-block;margin-left:10px}
+.def{background:#fff;border:1px solid #eef1f5;border-radius:8px;padding:7px 9px;margin-top:8px;font-size:11px;color:#3b4654;line-height:1.95}
+.epsnote{background:#f2f6ff;border:1px solid #dbe6fb;border-radius:10px;padding:9px 12px;
+  font-size:11.5px;color:#2b3b52;line-height:1.95;margin-top:10px}
+.loader{padding:40px;text-align:center;color:var(--dim)}
+.err{background:#fdf1f0;border:1px solid #f3c9c5;color:#8c1d13;border-radius:10px;padding:14px;margin:20px 0;font-size:13px}
+.err button{margin-top:10px;background:var(--blue);color:#fff;border:0;border-radius:8px;
+  padding:9px 16px;font-size:13.5px;font-family:inherit;cursor:pointer}
+.foot{color:var(--grey);font-size:10.5px;margin-top:20px;line-height:1.95;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:899px){table{font-size:11.5px}thead th,tbody td{padding:6px 7px}td.lbl{max-width:150px}.swipe{display:block}
+  h1{font-size:19px}.sub{font-size:12px}header.top{gap:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>القوائم المالية والنسب · مباشر</h1>
+      <div class="sub">قراءة فقط. كل رقم كما ظهر في المصدر، بدون أي حساب أو تحويل من عندنا.</div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <div class="controls">
+    <input type="search" id="q" placeholder="اكتب كود السهم… مثال: COMI" autocomplete="off">
+    <select id="sel" aria-label="اختيار السهم"></select>
+  </div>
+
+  <div id="state" class="loader">بيحمّل البيانات…</div>
+
+  <div class="grid" id="main" style="display:none">
+    <div class="list" id="list"></div>
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <div class="foot">
+    المصدر: مباشر (mubasher.info) — صفحة القوائم المالية وصفحة النسب لكل سهم.
+    البيانات مسحوبة بتاريخ مذكور مع كل جدول. الصفحة لا تعدّل أي شيء ولا ترسل أي طلب غير قراءة ملف البيانات.
+  </div>
+</div>
+
+<script>
+const STMT_AR = {income:'قائمة الدخل', cashflow:'قائمة التدفقات النقدية', balance:'الميزانية العمومية'};
+const MISS_AR = {not_published:'مباشر مش منشور', page_empty:'صفحة فاضية عند مباشر'};
+let DATA = null, CUR = null;
+
+const el = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function fail(msg){
+  el('state').style.display='block';
+  el('state').className='';
+  el('state').innerHTML = '<div class="err">مش قادر أحمّل البيانات.<br><span style="font-size:12px;color:#c9a">'
+    + esc(msg) + '</span><br><button onclick="location.reload()">حاول تاني</button></div>';
+}
+
+async function load(){
+  try{
+    const r = await fetch('data/fundamentals.json', {cache:'no-cache'});
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    DATA = await r.json();
+  }catch(e){ fail(e.message || 'خطأ غير معروف'); return; }
+  const meta = DATA.meta, T = DATA.tickers;
+  const keys = Object.keys(T).sort();
+  const withSt = keys.filter(k => Object.keys(T[k].statements||{}).length > 0).length;
+  const withRa = keys.filter(k => T[k].ratios).length;
+  el('chips').innerHTML =
+      '<span class="chip"><b>' + keys.length + '</b> سهم</span>'
+    + '<span class="chip">فيهم قوائم <b>' + withSt + '</b></span>'
+    + '<span class="chip">فيهم نسب <b>' + withRa + '</b></span>'
+    + '<span class="chip">مسحوب <b>' + esc((meta.generated_at||'').slice(0,10)) + '</b></span>';
+  const opts = keys.map(k => {
+    const n = Object.keys(T[k].statements||{}).length;
+    return '<option value="' + k + '">' + k + (n ? '' : ' — فاضي') + '</option>';
+  }).join('');
+  el('sel').innerHTML = opts;
+  el('list').innerHTML = keys.map(k => {
+    const t = T[k], n = Object.keys(t.statements||{}).length;
+    const tag = n ? 'قوائم: ' + n : 'فاضي';
+    return '<div class="tk" data-k="' + k + '"><span>' + k + '</span><span class="meta">' + tag + '</span></div>';
+  }).join('');
+  el('state').style.display='none';
+  el('main').style.display='grid';
+  el('list').onclick = e => { const d = e.target.closest('.tk'); if(d) show(d.dataset.k); };
+  el('sel').onchange = e => show(e.target.value);
+  el('q').oninput = e => filterList(e.target.value.trim().toUpperCase());
+  const h = location.hash.replace('#','');
+  show(T[h] ? h : keys[0]);
+}
+
+function filterList(q){
+  document.querySelectorAll('.tk').forEach(d => {
+    d.style.display = (!q || d.dataset.k.indexOf(q) === 0) ? 'flex' : 'none';
+  });
+}
+
+function tableHTML(st){
+  const p = st.periods || [];
+  const head = '<thead><tr><th>البند</th>' + p.map(x => '<th>' + esc(x) + '</th>').join('') + '</tr></thead>';
+  const body = (st.rows||[]).map(r => {
+    const cells = p.map((_, i) => {
+      const v = r.values[i];
+      const empty = (v == null || v === '' || v === '—');
+      return '<td class="num' + (empty ? ' empty' : '') + '">' + esc(empty ? '—' : v) + '</td>';
+    }).join('');
+    return '<tr><td class="lbl" title="' + esc(r.label) + '">' + esc(r.label) + '</td>' + cells + '</tr>';
+  }).join('');
+  return '<div class="tblwrap"><table>' + head + '<tbody>' + body + '</tbody></table></div>'
+       + '<div class="swipe">اسحب الجدول يمين وشمال لباقي السنوات ←</div>';
+}
+
+function epsCard(title, list, url, def){
+  if(!list || !list.length) return '<div class="epscard"><div class="t">' + title + '</div><div class="v" style="color:#94a3b8">غير متاح</div></div>';
+  const v = list.filter(x => x.value && x.value !== '—')
+    .map(x => '<span>' + esc(x.period) + ': <b>' + esc(x.value) + '</b></span>').join('');
+  return '<div class="epscard"><div class="t">' + title + '</div><div class="v">' + (v || '—')
+    + '</div>' + (def ? '<div class="def">' + def + '</div>' : '')
+    + '<div class="note"><a href="' + esc(url||'#') + '" target="_blank" rel="noopener">المصدر</a> · سحب '
+    + esc((list[0].fetched_at||'').slice(0,10)) + '</div></div>';
+}
+
+function show(k){
+  CUR = k;
+  const t = DATA.tickers[k];
+  if(!t) return;
+  location.hash = k;
+  el('sel').value = k;
+  document.querySelectorAll('.tk').forEach(d => d.classList.toggle('sel', d.dataset.k === k));
+  const st = t.statements || {}, src = t.source || {};
+  let h = '<div class="tkhead"><h2>' + esc(k) + '</h2>'
+        + '<div class="sub">' + (t.ratios ? 'النسب متاحة' : 'مفيش نسب') + '</div></div>'
+        + '<div class="src">المصدر: <a href="' + esc(src.statements_url||'#') + '" target="_blank" rel="noopener">صفحة القوائم</a>'
+        + (src.ratios_url ? ' · <a href="' + esc(src.ratios_url) + '" target="_blank" rel="noopener">صفحة النسب</a>' : '')
+        + '<br>تاريخ السحب: <code class="ltr">' + esc(src.fetched_at || '') + '</code></div>';
+
+  const missKeys = Object.keys(t.statements_missing || {});
+  if(missKeys.length){
+    h += '<div class="miss">ناقص: ' + missKeys.map(x => STMT_AR[x] + ' (' + (MISS_AR[t.statements_missing[x]] || t.statements_missing[x]) + ')').join(' · ') + '</div>';
+  }
+  if(!Object.keys(st).length){
+    h += '<div class="miss">مباشر مش ناشر أي قوائم لهذا السهم. الصفحة عند مباشر فاضية.</div>';
+  }
+
+  h += '<h3>ربحية السهم <span class="n">· مقياسان مختلفان من مصدرين، الفرق غير مفسّر</span></h3><div class="eps">'
+     + epsCard('من قائمة الدخل: «ربحية السهم الأساسية المعلنة»', t.eps_reported, src.statements_url,
+         'مباشر مش ناشر تعريف للبند ده. الاسم المنشور حرفيًا هو <b>«ربحية السهم الأساسية المعلنة»</b>، يعني الرقم اللي الشركة أعلنته في قائمتها.')
+     + epsCard('من صفحة النسب: «ربحية السهم»', t.eps_ratios_page, src.ratios_url,
+         'تعريف مباشر من المصدر (تلميح البند في صفحة النسب): <b>«ربحية السهم هو نصيب السهم من دخل الفترة ويمكن حسابه بقسمة صافي دخل الفترة على عدد الاسهم المصدرة»</b>')
+     + '</div>'
+     + '<div class="epsnote"><b>الفرق بين الرقمين غير مفسّر عندنا، ومش بنختار واحد.</b> اللي محتاج رقم واحد يرجع للمصدر. الرقمين مخزّنين منفصلين، كل واحد بمصدره وتاريخ سحبه، ومفيش متوسط ولا دمج بينهم.</div>';
+
+  ['income','cashflow','balance'].forEach(key => {
+    const s = st[key];
+    if(!s) return;
+    h += '<h3>' + STMT_AR[key] + ' <span class="n">· ' + (s.rows||[]).length + ' بند · ' + (s.periods||[]).length + ' سنة</span></h3>'
+       + tableHTML(s)
+       + '<div class="note">المصدر: <a href="' + esc(s.source_url) + '" target="_blank" rel="noopener">مباشر</a> · سحب ' + esc((s.fetched_at||'').slice(0,10)) + ' · القيم كما وردت، والأقواس تعني سالب.</div>';
+  });
+
+  if(t.ratios){
+    const r = t.ratios;
+    h += '<h3>النسب <span class="n">— ' + (r.rows||[]).length + ' بند</span></h3>' + tableHTML(r)
+       + '<div class="note">المصدر: <a href="' + esc(r.source_url) + '" target="_blank" rel="noopener">صفحة النسب</a> · سحب ' + esc((r.fetched_at||'').slice(0,10)) + '</div>';
+  }
+  el('panel').innerHTML = h;
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+window.addEventListener('hashchange', () => {
+  const k = location.hash.replace('#','');
+  if(DATA && DATA.tickers[k] && k !== CUR) show(k);
+});
+load();
+</script>
+</body>
+</html>
