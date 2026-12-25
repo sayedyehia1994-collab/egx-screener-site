@@ -962,6 +962,13 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
   #v-mo .mo table.itab tr.tot td{font-weight:800}
 }
 
+.opins{margin-top:6px;display:grid;gap:2px}
+.op{font-size:11.5px;line-height:1.6;color:var(--ink);display:flex;gap:6px;align-items:baseline}
+.opl{color:#6b7280;min-width:52px;flex:0 0 52px;font-weight:600}
+.opok{color:#146c2e;font-weight:600}
+.opno{color:#a51b12}
+.opmut{color:#8a8f98}
+.opstale{color:#8a5a00;font-size:10.5px}
 </style>
 </head>
 <body>
@@ -3391,7 +3398,14 @@ document.addEventListener('click', function(e){
   if(c){ e.preventDefault(); STATE.alertFilter=null; renderAlerts(); renderList(); return; }
 });
 (function loadNames(){
-  fetch('names_ar.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+  /* opinions.json is the per-session opinion file for every stock; it is read, never computed here. */
+fetch('opinions.json',{cache:'no-cache'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+  if(!d||!d.stocks) return;
+  OPIN={}; OPIN_SESSION=d.session;
+  d.stocks.forEach(function(x){ OPIN[x.t]=x; });
+  try{ renderList(); }catch(e){}
+}).catch(function(){});
+fetch('names_ar.json',{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
     .then(function(j){ if(!j||!j.names) throw 0; STATE.names=j; try{ renderList(); renderQRes(); renderMine(); }catch(e){} })
     .catch(function(){});
 })();
@@ -3995,6 +4009,27 @@ function chgCell(r){
   return '<span class="chg '+cls+'"><span class="ar" aria-hidden="true">'+ar+'</span>'+
     (v==null?'\u2014':pct(v))+'</span>';
 }
+/* Three opinions per stock, computed once per session in the build (opinions.json):
+   the filter's verdict, the patterns active on its last real session, and the indicators.
+   Nothing here recomputes a rule in the browser; it only prints what the file says. */
+var OPIN=null, OPIN_SESSION=null;
+function opinionHTML(t){
+  if(!OPIN) return '';
+  var o=OPIN[t]; if(!o) return '';
+  var f=o.filter||{};
+  var fs=f.passed ? ('عدّى — '+(f.section===1?'القسم الأول (اختراق أونيل)':'القسم الثاني (فلتر انتقائي)'))
+                  : ('ماعدّاش — '+((f.why&&f.why[0])||'مش موضّح'));
+  var p=(o.patterns||[]).map(function(x){ return esc(x.ar)+(x.verdict?(' · '+esc(x.verdict)):''); });
+  var i=(o.indicators||[]).map(function(x){ return esc(x.name)+(x.grade?(' · '+esc(x.grade)):''); });
+  var out='<div class="opins">'+
+    '<div class="op"><span class="opl">الفلتر</span><span class="'+(f.passed?'opok':'opno')+'">'+esc(fs)+'</span></div>'+
+    '<div class="op"><span class="opl">النماذج</span><span class="'+(p.length?'':'opmut')+'">'+(p.length?p.join(' · '):'مفيش نمط شغال')+'</span></div>'+
+    '<div class="op"><span class="opl">المؤشرات</span><span class="'+(i.length?'':'opmut')+'">'+(i.length?i.join(' · '):'مفيش مؤشر شغال')+'</span></div>';
+  if(o.last && OPIN_SESSION && o.last!==OPIN_SESSION){
+    out+='<div class="op opstale">آخر شمعة حقيقية '+esc(o.last)+'</div>';
+  }
+  return out+'</div>';
+}
 function rowHTML(r){
   var st=stageOf(r);
   var chgCls=(r.chg==null)?'fl':(r.chg>0?'up':(r.chg<0?'dn':'fl'));
@@ -4006,7 +4041,7 @@ function rowHTML(r){
       '<span class="px">'+num(r.close)+'</span>'+
       chgCell(r)+
       sparkSVG(r)+'</div>'+
-    checklist(r)+
+    checklist(r)+opinionHTML(r.tick)+
     (function(){ var c=weakBadge(r.tick)+fvgChip(r)+idxChip(r.tick)+bigMoveChip(r)+probChip(r)+staleChip(r.tick); return c?('<div class="fchips">'+c+'</div>'):''; })()+
     '<div class="rowfoot">'+gaugeHTML(r.score,r.tick)+
       '<a class="tvLogo" href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.sym)+'" target="_blank" rel="noopener" title="افتح شارت '+esc(r.tick)+' على TradingView" aria-label="TradingView">'+
