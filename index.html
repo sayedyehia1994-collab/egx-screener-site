@@ -4843,10 +4843,27 @@ var VIEW_EL={list:'v-list',all:'v-all',top:'v-top',picks:'v-picks',mo:'v-mo',ind
 var MIX={key:'filter',done:0,want:null};
 function mixInit(){
   if(MIX.done) return; MIX.done=1;
+  setTimeout(function(){ wrapMixTables(); },2500);
+  setTimeout(function(){ wrapMixTables(); },6000);
   var map={filter:'v-picks',patterns:'v-patterns',ind:'v-ind'};
   for(var k in map){ var src=$(map[k]), pane=$('mixp-'+k);
     if(src&&pane){ src.classList.add('on'); pane.appendChild(src); } }
   try{ var sv=sessionStorage.getItem('mixkey'); if(sv&&$('mixp-'+sv)) MIX.key=sv; }catch(e){}
+}
+function wrapMixTables(){
+  try{ Array.prototype.forEach.call(document.querySelectorAll('#v-mix table'),function(t){
+    var par=t.parentNode; if(!par||par.className==='tscroll') return;
+    var d=document.createElement('div'); d.className='tscroll';
+    par.insertBefore(d,t); d.appendChild(t);
+  }); }catch(e){}
+}
+function mixWatch(){
+  try{
+    if(MIX.obs||!window.MutationObserver) return;
+    var host=$('v-mix'); if(!host) return;
+    MIX.obs=new MutationObserver(function(){ wrapMixTables(); });
+    MIX.obs.observe(host,{childList:true,subtree:true});
+  }catch(e){}
 }
 function mixShow(key,silent){
   mixInit();
@@ -4859,11 +4876,7 @@ function mixShow(key,silent){
     else { b.classList.remove('on'); b.setAttribute('aria-selected','false'); }
   });
   ['filter','patterns','ind'].forEach(function(k){ var p=$('mixp-'+k); if(p){ if(k===key) p.classList.add('on'); else p.classList.remove('on'); } });
-  try{ Array.prototype.forEach.call(document.querySelectorAll('#v-mix table'),function(t){
-    var par=t.parentNode; if(par&&par.className==='tscroll') return;
-    var d=document.createElement('div'); d.className='tscroll';
-    par.insertBefore(d,t); d.appendChild(t);
-  }); }catch(e){}
+  wrapMixTables(); mixWatch();
   try{ if(key==='patterns') renderPatterns(); else if(key==='ind'){ STATE.indOpen=true; renderInd(); } }catch(e){}
   if(!silent) requestAnimationFrame(function(){ try{ bidiSigns(document.body); }catch(e){} });
 }
