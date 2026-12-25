@@ -1,24 +1,19 @@
 {
- "last_attempt_at": "2026-12-25T16:13:02+00:00",
- "last_attempt_status": "failed",
- "last_failure": {
-  "step": "Measure the screener criteria on this sessions panel",
-  "code": "FAILURE_DETAILS_MISSING",
-  "summary_ar": "السبب مش مسجل في هذا التشغيل",
-  "details": {}
- },
- "last_success_at": "2026-12-24T22:06:52+00:00",
+ "last_attempt_at": "2026-12-25T16:24:14+00:00",
+ "last_attempt_status": "success",
+ "last_failure": null,
+ "last_success_at": "2026-12-25T16:24:14+00:00",
  "session": "2026-12-24",
  "expected_session": "2026-12-24",
  "panel_freshness": {
   "state": "pass",
   "expected_session": "2026-12-24",
-  "panel_tickers": 260,
-  "traded_panel_tickers": 234,
+  "panel_tickers": 264,
+  "traded_panel_tickers": 236,
   "stale_tickers": 0,
   "stale_percent": 0.0,
   "stale": [],
-  "dormant_tickers": 26,
+  "dormant_tickers": 28,
   "dormant": {
    "ALEX": {
     "last_bar": "2026-12-24"
@@ -29,14 +24,20 @@
    "BIDI": {
     "last_bar": "2026-07-20"
    },
-   "DCCC": {
-    "last_bar": "2008-04-07"
-   },
    "DCRC": {
     "last_bar": "2026-12-24"
    },
    "DEIN": {
     "last_bar": "2026-12-20"
+   },
+   "EGS30AJ1C016-EGP": {
+    "last_bar": "2026-12-24"
+   },
+   "EGS48271C018-EGP": {
+    "last_bar": "2026-12-24"
+   },
+   "EGS659O1C015": {
+    "last_bar": "2026-12-24"
    },
    "EITP": {
     "last_bar": "2026-12-24"
@@ -55,6 +56,9 @@
    },
    "IRAX": {
     "last_bar": "2026-12-22"
+   },
+   "LKGP": {
+    "last_bar": "2026-12-24"
    },
    "MEGM": {
     "last_bar": "2022-04-28"
@@ -92,9 +96,6 @@
    "TORA": {
     "last_bar": "2026-12-24"
    },
-   "TOUR": {
-    "last_bar": "2017-04-02"
-   },
    "WATP": {
     "last_bar": "2026-12-24"
    }
@@ -104,14 +105,22 @@
   "stale_sample": [],
   "future_sample": [],
   "stale_names": [],
-  "checked_at": "2026-12-25T16:07:25+00:00"
+  "checked_at": "2026-12-25T16:19:52+00:00"
  },
  "session_closed": true,
  "signals_asof": "2026-12-24",
- "workflow_run": "51811644046",
+ "workflow_run": "51813265327",
  "archive": {
-  "state": "not_attempted",
-  "reason": "archive step did not produce a result"
+  "state": "already_archived",
+  "written_by_workflow": true,
+  "workflow_run": "51813265327",
+  "session": "2026-12-24",
+  "expected_session": "2026-12-24",
+  "screener_asof": "2026-12-25T18:22:49+02:00",
+  "scan_session": "2026-12-24",
+  "file": "2026-12-24.json",
+  "original_workflow_run": "51635924315",
+  "reason": "session already exists; immutable archive record left unchanged"
  },
  "index_series_source": {
   "provider": "Mubasher",
@@ -124,14 +133,12 @@
  },
  "freshness": {
   "expected": "2026-12-24",
-  "checked_at": "2026-12-25T16:13:23Z",
-  "ok": true,
-  "state": "ok",
   "calendar_expected": "2026-12-24",
-  "data_session": "2026-12-24",
   "red_after": "2026-12-27T14:30:00Z",
+  "state": "ok",
+  "checked_at": "2026-12-25T16:22:48Z",
+  "ok": true,
   "stale": [],
-  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-24",
@@ -180,7 +187,7 @@
   }
  },
  "screener": {
-  "asof": "2026-12-25T18:11:31+02:00",
+  "asof": "2026-12-25T18:22:49+02:00",
   "age_minutes": 1,
   "names": 299,
   "state": "fresh",

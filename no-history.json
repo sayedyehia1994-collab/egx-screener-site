@@ -7,10 +7,6 @@
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
-  "AIH": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
   "ALXD": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
@@ -24,6 +20,10 @@
    "why": "in the session file, no bars in the panel"
   },
   "CID": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "DCCC": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -64,10 +64,6 @@
    "why": "in the session file, no bars in the panel"
   },
   "KNGC": {
-   "state": "no_history",
-   "why": "in the session file, no bars in the panel"
-  },
-  "LKGP": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },
@@ -116,6 +112,10 @@
    "why": "in the session file, no bars in the panel"
   },
   "SPRK": {
+   "state": "no_history",
+   "why": "in the session file, no bars in the panel"
+  },
+  "TOUR": {
    "state": "no_history",
    "why": "in the session file, no bars in the panel"
   },

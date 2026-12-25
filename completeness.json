@@ -1,19 +1,27 @@
 {
  "schema": 1,
- "checked_at": "2026-12-25T14:43:50+00:00",
+ "checked_at": "2026-12-25T16:24:14+00:00",
  "session": "2026-12-24",
  "expected_source": "status.json:expected_session",
  "files_checked": 30,
  "counts": {
   "missing": 0,
   "nodate": 0,
-  "stale": 0,
+  "stale": 1,
   "seasonal": 3,
   "static": 2,
-  "ok": 25
+  "ok": 24
  },
- "behind": 0,
+ "behind": 1,
  "files": [
+  {
+   "file": "hlc_sessions.json",
+   "read_by": "index.html",
+   "date_key": "updated_at",
+   "session": "2026-12-25",
+   "state": "stale",
+   "reason": "آخر تاريخ جواه 2026-12-25، والمطلوب 2026-12-24"
+  },
   {
    "file": "backfill.json",
    "read_by": "index.html",
@@ -131,14 +139,6 @@
    "file": "funnel.json",
    "read_by": "index.html",
    "date_key": "asof",
-   "session": "2026-12-24",
-   "state": "ok",
-   "reason": ""
-  },
-  {
-   "file": "hlc_sessions.json",
-   "read_by": "index.html",
-   "date_key": "updated_at",
    "session": "2026-12-24",
    "state": "ok",
    "reason": ""
@@ -281,5 +281,5 @@
   "criteria.json",
   "screener.json"
  ],
- "note_ar": "كل ملف الصفحة بتقراه اتفحص: 30 ملف، 25 على الجلسة، 3 موسمي، 2 قايمة ثابتة، 0 ورا."
+ "note_ar": "كل ملف الصفحة بتقراه اتفحص: 30 ملف، 24 على الجلسة، 3 موسمي، 2 قايمة ثابتة، 1 ورا."
 }

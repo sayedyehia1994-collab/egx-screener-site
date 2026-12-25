@@ -1,17 +1,17 @@
 {
  "standard": "v2",
  "session_date": "2026-12-24",
- "generated_at": "2026-12-25T00:04:18+02:00",
+ "generated_at": "2026-12-25T18:22:24+02:00",
  "universe": 99,
  "count": 0,
  "picks": [],
  "liquidity_rule": "أعلى 90% من متوسط قيمة التداول على 20 جلسة (نسبي) — بيستبعد أقل 10% بس، ودي اللي مش ممكن تخرج منها",
- "reason": "مفيش سهم عدّى بوابة الحجم: 2 سهم اخترقوا قمة 20 جلسة، وكلهم حجمهم النسبي تحت 2×. أعلى واحد KABO بحجم 1.04× (فوق المستوى 2.75%). السوق نفسه: 29% من أسهم EGX100 فوق متوسط 200 يوم.",
+ "reason": "مفيش سهم عدّى بوابة الحجم: 1 سهم اخترقوا قمة 20 جلسة، وكلهم حجمهم النسبي تحت 2×. أعلى واحد EFID بحجم 0.48× (فوق المستوى 0.50%). السوق نفسه: 27% من أسهم EGX100 فوق متوسط 200 يوم.",
  "gate_diagnostics": {
   "liquidity_blocked": 10,
-  "trend_blocked": 75,
+  "trend_blocked": 76,
   "breakout_blocked": 12,
-  "volume_blocked": 2,
+  "volume_blocked": 1,
   "passed": 0
  },
  "closest_to_passing": [
@@ -34,9 +34,9 @@
   {
    "ticker": "EFIH",
    "close": 24.04,
-   "breakout_level": 25.2,
-   "gap_to_breakout_pct": -4.6,
-   "rel_volume": 0.38,
+   "breakout_level": 24.99,
+   "gap_to_breakout_pct": -3.8,
+   "rel_volume": 0.37,
    "liquidity_pctile": 55.0
   },
   {
@@ -45,7 +45,7 @@
    "breakout_level": 2.28,
    "gap_to_breakout_pct": -4.82,
    "rel_volume": 0.39,
-   "liquidity_pctile": 90.0
+   "liquidity_pctile": 89.0
   },
   {
    "ticker": "AIFI",
@@ -57,14 +57,6 @@
   }
  ],
  "volume_blocked": [
-  {
-   "ticker": "KABO",
-   "close": 8.58,
-   "breakout_level": 8.35,
-   "above_level_pct": 2.75,
-   "rel_volume": 1.04,
-   "liquidity_pctile": 60.0
-  },
   {
    "ticker": "EFID",
    "close": 22.14,

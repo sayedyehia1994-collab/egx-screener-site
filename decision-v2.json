@@ -12,7 +12,7 @@
    "breakout_level": 22.03,
    "relvol_prev": 0.19,
    "change_pct": 2.07,
-   "dist_from_52w_high_pct": -5.72,
+   "dist_from_52w_high_pct": -5.18,
    "turnover": 16670047,
    "near_high_5pct": false,
    "votes": 2,
@@ -22,8 +22,8 @@
  ],
  "panel": {
   "file": "panel.csv.gz",
-  "sha256": "92e29a0001b0fe47f10eac326be3ce1eecbe2c4fdb0f2e9bc0a772268e2b420c",
-  "commit": "0fd26e05969743b92df086dfcd0c0348667e306b",
+  "sha256": "32bd50b3bfce674cb6626b070053263f545530b663d40c484d0bc1eac01b612a",
+  "commit": "c36971267b82b7aecf81c524489c01ef241ca690",
   "last_session": "2026-12-24"
  }
 }

@@ -5,10 +5,10 @@
  "counts": {
   "universe": 290,
   "computable": 251,
-  "thin": 0,
-  "no_bars": 39,
-  "no_bars_traded": 6,
-  "no_bars_suspended": 33
+  "thin": 9,
+  "no_bars": 30,
+  "no_bars_traded": 0,
+  "no_bars_suspended": 30
  },
  "names": {
   "ACFR": {
@@ -20,12 +20,10 @@
    "source_code": "NO_SERIES"
   },
   "AIH": {
-   "state": "no_bars",
-   "bars": 0,
+   "state": "thin",
+   "bars": 5,
    "traded": true,
-   "volume": 13477585,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
+   "reason": "only 5 bar(s) in the panel"
   },
   "ALXD": {
    "state": "no_bars",
@@ -52,12 +50,10 @@
    "source_code": "NO_SERIES"
   },
   "BQDC": {
-   "state": "no_bars",
-   "bars": 0,
+   "state": "thin",
+   "bars": 39,
    "traded": true,
-   "volume": 7089138,
-   "reason": "the source series is shorter than 60 bars",
-   "source_code": "SHORT_SERIES"
+   "reason": "only 39 bar(s) in the panel"
   },
   "CID": {
    "state": "no_bars",
@@ -66,6 +62,14 @@
    "volume": 0,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
+  },
+  "DCCC": {
+   "state": "no_bars",
+   "bars": 0,
+   "traded": false,
+   "volume": 0,
+   "reason": "no series and no recorded reason",
+   "source_code": null
   },
   "EEP": {
    "state": "no_bars",
@@ -132,12 +136,10 @@
    "source_code": "NO_SERIES"
   },
   "HALN": {
-   "state": "no_bars",
-   "bars": 0,
+   "state": "thin",
+   "bars": 48,
    "traded": true,
-   "volume": 496771,
-   "reason": "the source series is shorter than 60 bars",
-   "source_code": "SHORT_SERIES"
+   "reason": "only 48 bar(s) in the panel"
   },
   "HDST": {
    "state": "no_bars",
@@ -146,14 +148,6 @@
    "volume": 0,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
-  },
-  "ICLE": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": false,
-   "volume": 0,
-   "reason": "the source series is shorter than 60 bars",
-   "source_code": "SHORT_SERIES"
   },
   "KNGC": {
    "state": "no_bars",
@@ -164,20 +158,16 @@
    "source_code": "NO_SERIES"
   },
   "LKGP": {
-   "state": "no_bars",
-   "bars": 0,
+   "state": "thin",
+   "bars": 5,
    "traded": true,
-   "volume": 128081,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
+   "reason": "only 5 bar(s) in the panel"
   },
-  "MISR": {
-   "state": "no_bars",
-   "bars": 0,
+  "MEGM": {
+   "state": "thin",
+   "bars": 5,
    "traded": false,
-   "volume": 0,
-   "reason": "the source series is shorter than 60 bars",
-   "source_code": "SHORT_SERIES"
+   "reason": "only 5 bar(s) in the panel"
   },
   "MITR": {
    "state": "no_bars",
@@ -188,12 +178,10 @@
    "source_code": "NO_SERIES"
   },
   "MLIC": {
-   "state": "no_bars",
-   "bars": 0,
+   "state": "thin",
+   "bars": 16,
    "traded": true,
-   "volume": 7141462,
-   "reason": "the source series is shorter than 60 bars",
-   "source_code": "SHORT_SERIES"
+   "reason": "only 16 bar(s) in the panel"
   },
   "MMHC": {
    "state": "no_bars",
@@ -220,12 +208,10 @@
    "source_code": "NO_SERIES"
   },
   "NDRL": {
-   "state": "no_bars",
-   "bars": 0,
+   "state": "thin",
+   "bars": 55,
    "traded": false,
-   "volume": 0,
-   "reason": "the source series is shorter than 60 bars",
-   "source_code": "SHORT_SERIES"
+   "reason": "only 55 bar(s) in the panel"
   },
   "NFCI": {
    "state": "no_bars",
@@ -268,20 +254,10 @@
    "source_code": "NO_SERIES"
   },
   "RMTV": {
-   "state": "no_bars",
-   "bars": 0,
+   "state": "thin",
+   "bars": 1,
    "traded": false,
-   "volume": 0,
-   "reason": "the source has no series for this ticker",
-   "source_code": "NO_SERIES"
-  },
-  "SAIB": {
-   "state": "no_bars",
-   "bars": 0,
-   "traded": true,
-   "volume": 368341,
-   "reason": "the source series is shorter than 60 bars",
-   "source_code": "SHORT_SERIES"
+   "reason": "only 1 bar(s) in the panel"
   },
   "SIEG": {
    "state": "no_bars",
@@ -300,12 +276,10 @@
    "source_code": "NO_SERIES"
   },
   "SPHT": {
-   "state": "no_bars",
-   "bars": 0,
+   "state": "thin",
+   "bars": 44,
    "traded": false,
-   "volume": 0,
-   "reason": "the source series is shorter than 60 bars",
-   "source_code": "SHORT_SERIES"
+   "reason": "only 44 bar(s) in the panel"
   },
   "SPRK": {
    "state": "no_bars",
@@ -314,6 +288,14 @@
    "volume": 0,
    "reason": "the source has no series for this ticker",
    "source_code": "NO_SERIES"
+  },
+  "TOUR": {
+   "state": "no_bars",
+   "bars": 0,
+   "traded": false,
+   "volume": 0,
+   "reason": "no series and no recorded reason",
+   "source_code": null
   },
   "YAYT": {
    "state": "no_bars",

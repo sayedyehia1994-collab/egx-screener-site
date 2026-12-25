@@ -2,11 +2,11 @@
  "asof": "2026-12-24",
  "panel": {
   "file": "panel.csv.gz",
-  "sha256": "92e29a0001b0fe47f10eac326be3ce1eecbe2c4fdb0f2e9bc0a772268e2b420c",
-  "commit": "0fd26e05969743b92df086dfcd0c0348667e306b",
+  "sha256": "32bd50b3bfce674cb6626b070053263f545530b663d40c484d0bc1eac01b612a",
+  "commit": "c36971267b82b7aecf81c524489c01ef241ca690",
   "last_session": "2026-12-24"
  },
- "note": "سيولة — دوران ≥ وسيط السهم نفسه لـ20 جلسة وإغلاق ≥ 2 جنيه (56 من 251 في الجلسة)",
+ "note": "سيولة — دوران ≥ وسيط السهم نفسه لـ20 جلسة وإغلاق ≥ 2 جنيه (58 من 264 في الجلسة)",
  "section1": {
   "title": "اختراق مؤكد",
   "rule": "معيار أونيل: إغلاق فوق أعلى 20 جلسة + فوليوم ≥ 1.5× متوسط 50 جلسة + الإغلاق في أعلى 25% من مدى الشمعة؛ ومن غير أي تحذير",
@@ -59,6 +59,15 @@
     "inst_accum": false
    },
    {
+    "ticker": "MOIN",
+    "why": [
+     "انقلاب Parabolic SAR",
+     "صعود +3% بفوليوم 1.5×"
+    ],
+    "strong_combo": false,
+    "inst_accum": false
+   },
+   {
     "ticker": "AMER",
     "why": [
      "ثلاث شموع بيضاء",
@@ -66,14 +75,6 @@
     ],
     "strong_combo": false,
     "inst_accum": true
-   },
-   {
-    "ticker": "MOIN",
-    "why": [
-     "صعود +3% بفوليوم 1.5×"
-    ],
-    "strong_combo": false,
-    "inst_accum": false
    },
    {
     "ticker": "ZMID",
@@ -87,6 +88,14 @@
     "ticker": "EGSA",
     "why": [
      "داخل 5% من أعلى 52 أسبوع"
+    ],
+    "strong_combo": false,
+    "inst_accum": false
+   },
+   {
+    "ticker": "ACAP",
+    "why": [
+     "ثلاث شموع بيضاء"
     ],
     "strong_combo": false,
     "inst_accum": false
@@ -112,7 +121,7 @@
  "excluded_by_warnings": [
   {
    "ticker": "CICH",
-   "why": "درو داون 20-35%"
+   "why": "درو داون 20-35% · هامر"
   },
   {
    "ticker": "EFIC",
