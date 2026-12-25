@@ -3503,6 +3503,14 @@ window.renderFailBar=function(st){
     if(buildFailed||hasRecordedFailure) h+='<br>سبب فشل المحاولة: '+esc(failReason);
     el.className=''; el.innerHTML=h; el.hidden=false; return;
   }
+  /* A step that kept the previous session's file is not a data failure, but the page should
+     say which file is behind instead of leaving it to whoever opens the file. */
+  var warns=(st.warnings||[]).filter(function(w){ return String(w||'').trim().length>0; });
+  if(warns.length){
+    el.className='calm';
+    el.innerHTML='<b>تحذير من آخر تشغيل</b><br>'+warns.map(function(w){ return esc(String(w)); }).join('<br>');
+    el.hidden=false; return;
+  }
   if(buildFailed){
     el.className='calm';
     /* never claim the shown session is the required one: say both when they differ, and
