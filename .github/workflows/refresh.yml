@@ -127,17 +127,30 @@ jobs:
             --exchange-hlc hlc_sessions.json \
             --out history.json || { echo "history: the source did not answer; the names it covers stay absent this run"; python3 scripts/note_fallback.py --step history --file history.json --label "خطوة تاريخ الأسهم"; }
 
-      - name: Build the panel
-        id: build_panel
+      # The archive replaces the Yahoo pull. Every session from 2019-01-02 comes
+      # from Mubasher with the exchange bulletin winning the last three sessions;
+      # before that the old store, scaled by one recorded factor per name.
+      - name: Fetch the Mubasher series for the universe
+        id: mubasher
+        run: python3 scripts/fetch-mubasher.py --universe /tmp/tickers.txt --out /tmp/mubasher
+
+      - name: Build the archive (a source on every bar, no frozen bar)
+        id: archive
         run: |
-          # --previous: a name that carried a series last run and comes back empty now is
-          # a fetch failure, not a delisting. Keep retries and the broad-loss guard unchanged.
-          build_panel() {
-            python3 scripts/build-panel.py --tickers-file /tmp/tickers.txt --out /tmp/panel.csv.gz \
-              --cache-dir /tmp/raw --previous ohlc.json --skips-out panel-skips.json \
-              --current-session "$(cat /tmp/session.txt)"
-          }
-          build_panel || { echo "panel build failed; retrying cached transient fetch misses in 20s" >&2; sleep 20; build_panel; }
+          python3 scripts/build-archive.py --root . --mubasher /tmp/mubasher \
+            --register archive-register.json --out build
+
+      - name: Gate the archive per session
+        id: archive_gate
+        run: python3 scripts/check-archive.py --build build --mubasher /tmp/mubasher
+
+      - name: Publish the archive as the chart store (keeps the old one in archive-old/)
+        id: chart_store
+        run: python3 scripts/export-chart-data.py --build build --root .
+
+      - name: Build the panel from the archive
+        id: build_panel
+        run: python3 scripts/build-panel-from-archive.py --build build --out /tmp/panel.csv.gz
 
       # append_session verifies panel_session == this run's scanner session before writing.
       - name: Put the closed session into the panel (same-run scanner only)
@@ -313,6 +326,12 @@ jobs:
       # moved. The source is the exchange's own daily report PDF; the step refuses the file if
       # the date inside that report is not this run's session, and a report that is simply not
       # out yet is a skip (exit 3) rather than a failed run.
+      # opinions.json is not in the daily refresh: it reads the panel and the
+      # shortlist, so it has to run after both exist.
+      - name: Opinions per pick from this panel
+        id: opinions
+        run: python3 scripts/build-opinions.py --panel /tmp/panel.csv.gz --out opinions.json
+
       - name: Market summary from the exchange's daily report
         id: market_summary
         run: |
@@ -903,6 +922,12 @@ jobs:
           else
             echo "no /tmp/panel.csv.gz this run; pattern audit skipped" >&2
           fi
+
+      # forward-test.html reads ledger.json only, but the sample comes from the
+      # same panel universe, so it is rebuilt after the session archive.
+      - name: Forward test page
+        id: forward_test
+        run: python3 scripts/build-forward-test.py
 
       - name: Commit
         if: always()

@@ -1,0 +1,188 @@
+name: Re-measure on the archive
+
+# workflow_dispatch only, on purpose: this job rewrites the figures on the indicator and
+# pattern cards, so it runs when someone asks for it and never on a timer. It is the second
+# half of a publish: refresh.yml puts the archive on the page, this measures the page's own
+# numbers against that archive so a card cannot keep showing a figure from a panel the site
+# no longer serves.
+#
+# What it writes, and nothing else:
+#   patterns.json                     every pattern row re-measured, with the panel it was measured on
+#   indicators.json                   rebuilt by scripts/refresh-signals.py from the new CSV rows
+#   scripts/indicator-results.csv     the new rows are appended, so the old figure stays on record
+#   build/re-measure.md and .json     old against new, item by item, with the sample sizes
+#
+# Run it twice to separate the two things that moved: once as-is, and once with
+# `open_variant: archive` (the panel takes the old store's open wherever the close is
+# unchanged). A grade that moves in both runs moved with the data; a grade that moves only
+# in the first run moved with the entry price.
+on:
+  workflow_dispatch:
+    inputs:
+      open_variant:
+        description: 'which panel to measure on: old-open (default) or archive'
+        default: 'old-open'
+      asof:
+        description: 'date to stamp the measurement with (blank = newest session file)'
+        default: ''
+
+
+permissions:
+  contents: write
+
+
+concurrency:
+  group: remeasure
+  cancel-in-progress: false
+
+
+jobs:
+  remeasure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ github.token }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install --quiet numpy pandas
+
+      # the committed files are what the page shows today; the diff needs them before the run
+      - name: Keep the current measurement for the comparison
+        run: |
+          mkdir -p /tmp/old
+          git show HEAD:patterns.json > /tmp/old/patterns.json
+          git show HEAD:indicators.json > /tmp/old/indicators.json
+
+      - name: Universe from the newest session file
+        id: universe
+        run: |
+          python3 - <<'PY'
+          import glob, json, re, sys
+          files = sorted(f for f in glob.glob('*.json') if re.fullmatch(r'\d{4}-\d{2}-\d{2}\.json', f))
+          if not files:
+              sys.exit('no session files at the repo root')
+          newest = files[-1]
+          rec = json.load(open(newest, encoding='utf-8'))
+          ticks = [s.get('ticker') or s.get('symbol') for s in (rec.get('stocks') or [])]
+          ticks = [t for t in ticks if t]
+          if not ticks:
+              sys.exit('no tickers in ' + newest)
+          open('/tmp/tickers.txt', 'w').write('\n'.join(ticks) + '\n')
+          open('/tmp/session.txt', 'w').write(rec.get('session_date') or newest[:-5])
+          print('universe', len(ticks), 'from', newest)
+          PY
+          if [ -f universe-extra.txt ]; then
+            cat /tmp/tickers.txt universe-extra.txt | grep -E '^[A-Z]{3,6}$' | sort -u > /tmp/tickers.all
+            mv /tmp/tickers.all /tmp/tickers.txt
+          fi
+          if [ -n "${{ inputs.asof }}" ]; then echo "${{ inputs.asof }}" > /tmp/session.txt; fi
+          echo "session $(cat /tmp/session.txt) · $(wc -l < /tmp/tickers.txt) names"
+
+      - name: Fetch the Mubasher series for the universe
+        run: python3 scripts/fetch-mubasher.py --universe /tmp/tickers.txt --out /tmp/mubasher
+
+      - name: Build the archive and gate it
+        run: |
+          python3 scripts/build-archive.py --root . --mubasher /tmp/mubasher \
+            --register archive-register.json --out build
+          python3 scripts/check-archive.py --build build --mubasher /tmp/mubasher
+
+      - name: Build both panels
+        id: panels
+        run: |
+          python3 scripts/build-panel-from-archive.py --build build --out /tmp/panel-archive.csv.gz
+          python3 scripts/build-panel-old-open.py --panel /tmp/panel-archive.csv.gz --out /tmp/panel-old-open.csv.gz
+          PANEL=/tmp/panel-old-open.csv.gz
+          if [ "${{ inputs.open_variant }}" = "archive" ]; then PANEL=/tmp/panel-archive.csv.gz; fi
+          cp "$PANEL" /tmp/panel.csv.gz
+          echo "panel=$PANEL" >> "$GITHUB_OUTPUT"
+          echo "sha=$(sha256sum /tmp/panel.csv.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "measuring on $PANEL"
+
+      # the card figures. 21 of the 27 measured cards have their rule in the repo; the six
+      # builtin ones (VAH cross, Ichimoku, PSAR, CCI, Choppiness, SuperTrend) carry a figure
+      # whose rule is not in the tree, so they are printed and left as they are rather than
+      # re-derived from a guess.
+      - name: Measure the indicator cards
+        run: python3 scripts/measure-cards.py --panel /tmp/panel.csv.gz --out /tmp/bt-cards.json
+
+      - name: Append the new rows to the record
+        run: |
+          python3 scripts/append-remeasure-rows.py --labels scripts/re-measure-labels.json \
+            --results /tmp/bt-cards.json --csv scripts/indicator-results.csv \
+            --asof "$(cat /tmp/session.txt)" \
+            --note "re-measured على أرشيف $(cat /tmp/session.txt)"
+
+      - name: Rebuild the indicator cards from the record
+        run: |
+          python3 scripts/refresh-signals.py --panel /tmp/panel.csv.gz --out . \
+            --results scripts/indicator-results.csv
+          python3 -c "import json;d=json.load(open('indicators.json',encoding='utf-8'));print('indicators.json: %d cards · asof %s' % (len(d.get('indicators') or []), d.get('asof')))"
+          # the page prints the measurement date beside the figures, so it has to say this run,
+          # not the run before it
+          PANEL_SHA="${{ steps.panels.outputs.sha }}" python3 - <<'PY'
+          import json, os
+          d = json.load(open('indicators.json', encoding='utf-8'))
+          d['measurement'] = {**(d.get('measurement') or {}),
+                              'measured_at': open('/tmp/session.txt').read().strip(),
+                              'panel_sha256': os.environ['PANEL_SHA'],
+                              'rows_source': 'scripts/indicator-results.csv',
+                              'note': 're-measured from the appended CSV rows on the archive panel'}
+          json.dump(d, open('indicators.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+          print('indicators.json measurement ->', d['measurement']['measured_at'], d['measurement']['panel_sha256'][:12])
+          PY
+
+      # the pattern figures: every row names its rule id, and the rule id is the EVENTS key
+      - name: Measure the pattern cards
+        run: |
+          : > /tmp/bt-patterns.json
+          for M in pattern-rules.py pattern-rules-b2.py pattern-rules-b3.py pattern-rules-b4.py pattern-rules-b5.py; do
+            python3 scripts/indicator-backtest.py --panel /tmp/panel.csv.gz --module "$M" --out /tmp/bt-patterns.json
+          done
+          python3 -c "import json;d=json.load(open('/tmp/bt-patterns.json'));print('measured %d rules' % (len(d)-1))"
+
+      - name: Write the pattern cards
+        run: |
+          python3 scripts/apply-pattern-results.py --patterns patterns.json --measured /tmp/bt-patterns.json \
+            --out patterns.json --asof "$(cat /tmp/session.txt)" --panel-sha "${{ steps.panels.outputs.sha }}" \
+            --note "متقاس على أرشيف $(cat /tmp/session.txt) · الفتح من المصدر، ولو المصدر مش مدّي فتح بياخد إغلاق الجلسة اللي قبلها"
+          python3 -c "import json;d=json.load(open('patterns.json',encoding='utf-8'));m=d.get('measurement') or {};print('patterns.json: %d rows · %d measured · panel %s' % (len(d['rows']), m.get('rows_measured') or 0, (m.get('panel_sha256') or '')[:12]))"
+
+      - name: Old against new, item by item
+        run: |
+          mkdir -p build
+          python3 scripts/grade-diff.py --old-indicators /tmp/old/indicators.json --new-indicators indicators.json \
+            --old-patterns /tmp/old/patterns.json --new-patterns patterns.json \
+            --md build/re-measure.md --json-out build/re-measure.json
+
+      - name: Audit the cards against the fresh measurement
+        run: |
+          python3 scripts/audit-indicator-cards.py || true
+          python3 scripts/audit-pattern-cards.py --panel /tmp/panel.csv.gz || true
+
+      - name: Commit the re-measurement
+        run: |
+          git config user.name "egx-refresh"
+          git config user.email "actions@users.noreply.github.com"
+          git add patterns.json indicators.json scripts/indicator-results.csv build/re-measure.md build/re-measure.json scripts/re-measure-labels.json scripts/measure-cards.py scripts/append-remeasure-rows.py scripts/apply-pattern-results.py scripts/build-panel-old-open.py scripts/grade-diff.py
+          if git diff --cached --quiet; then
+            echo "nothing changed"
+          else
+            git commit -m "عيد قياس الكروت على الأرشيف ($(cat /tmp/session.txt) · ${{ inputs.open_variant }})"
+            git push
+          fi
+
+      - name: Keep the report
+        uses: actions/upload-artifact@v4
+        with:
+          name: re-measure-${{ github.run_id }}
+          path: |
+            build/re-measure.md
+            build/re-measure.json
+          if-no-files-found: error
+          retention-days: 30
