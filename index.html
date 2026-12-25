@@ -2162,6 +2162,7 @@ function patCardHTML(r){
       '<span class="pside '+(side==='شراء'?'buy':(side==='بيع'?'sell':'neu'))+'">'+esc(side||'حيرة')+'</span></div>'+
     '<div class="pchips"><span class="vchip '+v.cls+'">'+v.label+'</span>'+
       '<span class="dchip '+(r.conf==='حاسم'?'dc-hard':'dc-soft')+'">'+(r.conf||'—')+'</span>'+
+      (r.small_sample?'<span class="dchip dc-soft">عينة صغيرة</span>':'')+
       (fam?'<span class="fchip">'+esc(fam)+'</span>':'')+'</div>';
   h+='<div class="pnums">'+
      '<div><span>ex5</span><b>'+patNum(r.ex5,true)+'</b></div>'+
