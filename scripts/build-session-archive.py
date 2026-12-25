@@ -23,7 +23,7 @@ RULES = {
                         'rel_volume': 0.20, 'liquidity_percentile': 0.10,
                         'inverse_volatility': 0.10},
 }
-STAGE_AR = {'liquidity': 'السيولة والسعر', 'trend': 'الترند', 'setup': 'التجهيز',
+STAGE_AR = {'liquidity': 'السيولة — دوران ≥ وسيط السوق والسعر ≥ 2', 'trend': 'الترند', 'setup': 'التجهيز',
             'trigger': 'التفعيل', 'armed': 'مؤهل'}
 WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
 MO = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس',
@@ -228,7 +228,7 @@ def main():
              'counts':{'rows_returned':len(raw),'excluded_not_traded':sum(not r['traded'] for r in raw),'excluded_missing_data':sum(r['traded'] and not r['has_data'] for r in raw)},
              'market_medians':{'turnover_egp':round(med_turn) if med_turn is not None else None,'relative_volume_10d':r4(med_rvol)},
              'regime':{'verdict':verdict,'verdict_rule':'Buy only when EGX30 is above SMA200 and at least 55% of traded names are above SMA200; otherwise sit.','idx_symbol':idxdata.get('symbol') if idxdata else None,'idx_close':r4(idx_close),'idx_sma200':r4(idx_sma),'pct_above_sma200':breadth200,'stocks_above_sma200':above200,'n_with_sma200':len(with200),'pct_above_sma50':share,'stocks_above_sma50':above50,'universe':len(uni),'state':regime_state if idx_close is not None else None},
-             'funnel':{'universe':len(uni),'liquidity':len(s1),'regime':len(s1),'trend':len(s3),'setup':len(s4),'trigger':len(s5),'armed':len(s5)},
+             'funnel':{'universe':len(uni),'universe_basis':'session_rows','universe_label_ar':'أسهم الجلسة في الأرشيف (اللي ليها صف في تقرير البورصة)','liquidity':len(s1),'regime':len(s1),'trend':len(s3),'setup':len(s4),'trigger':len(s5),'armed':len(s5)},
              'rule_versions':{'funnel':'funnel-v1','ranking':'strength-v1-6comp'},
              'reference_sources':{'signals':{'file':'signals.json','asof':signal.get('asof'),'is_session':signal.get('asof')==session},'indicators':{'file':'indicators.json','asof':indicators.get('asof') if indicators else None}},
              'ranked_basis':'armed' if s5 else 'liquidity_passed_watchlist',
