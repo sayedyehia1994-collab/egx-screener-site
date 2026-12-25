@@ -68,8 +68,10 @@ def main(argv=None):
             row['why'] = 'القاعدة موجودة بس القياس مطلعش نتيجة على البانل'
             continue
         row['n'] = s5.get('n')
-        row['ex5'] = round(s5.get('ex', 0), 3)
-        row['t5'] = round(s5.get('t', 0), 2)
+        # a rule can come back with n but no t (every window identical), and None is a
+        # measurement we do not have, not a zero: round() on it kills the whole run.
+        row['ex5'] = round(s5['ex'], 3) if s5.get('ex') is not None else None
+        row['t5'] = round(s5['t'], 2) if s5.get('t') is not None else None
         row['hit'] = round(s5.get('hit', 0), 3) if s5.get('hit') is not None else None
         row['med'] = round(s5.get('med', 0), 3) if s5.get('med') is not None else None
         if s5.get('h1') is not None:
