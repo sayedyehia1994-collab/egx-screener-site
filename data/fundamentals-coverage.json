@@ -1,0 +1,53 @@
+{
+ "generated_at": "2026-12-25T22:49:59Z",
+ "tickers_total": 260,
+ "tickers_with_any_statement": 260,
+ "counts": {
+  "income": 252,
+  "cashflow": 252,
+  "balance": 252,
+  "ratios": 246
+ },
+ "missing_by_statement": {
+  "income": [
+   "AIDC",
+   "AIH",
+   "APPC",
+   "EGREF",
+   "KORA",
+   "LKGP",
+   "MLIC",
+   "SNFI"
+  ],
+  "cashflow": [
+   "AIDC",
+   "AIH",
+   "APPC",
+   "EGREF",
+   "KORA",
+   "LKGP",
+   "MLIC",
+   "SNFI"
+  ],
+  "balance": [
+   "AIDC",
+   "AIH",
+   "APPC",
+   "EGREF",
+   "KORA",
+   "LKGP",
+   "MLIC",
+   "SNFI"
+  ]
+ },
+ "empty_pages": [
+  "AIDC",
+  "AIH",
+  "APPC",
+  "EGREF",
+  "KORA",
+  "LKGP",
+  "MLIC",
+  "SNFI"
+ ]
+}
