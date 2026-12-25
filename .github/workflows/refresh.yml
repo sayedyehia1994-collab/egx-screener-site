@@ -186,8 +186,10 @@ jobs:
 
           def fail(message, session=None):
               save({'state': 'error', 'expected_session': session,
-                    'panel_tickers': None, 'stale_tickers': None,
-                    'stale_percent': None, 'future_tickers': None,
+                    'panel_tickers': None, 'traded_panel_tickers': None,
+                    'stale_tickers': None, 'stale_percent': None,
+                    'dormant_tickers': None, 'dormant': {},
+                    'future_tickers': None,
                     'threshold_percent': threshold_pct,
                     'checked_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
                     'error': message})
@@ -214,14 +216,48 @@ jobs:
               if not latest:
                   fail('panel has no ticker bars; OHLC refresh is blocked', session)
 
-              stale = [ticker for ticker, last in latest.items() if last < session]
+              # Which names actually traded this session, from this run's own scanner tape
+              # (the same feed the page reads for price). A name that traded and whose last
+              # panel bar is older is stale: the panel is missing its bar. A name that did not
+              # trade has no bar to be missing, so it is dormant and its last bar date is
+              # reported as-is instead of counting against the panel.
+              traded = set()
+              if os.path.isfile('/tmp/scan.json'):
+                  try:
+                      scan = json.load(open('/tmp/scan.json', encoding='utf-8'))
+                      for ticker, row in (scan or {}).items():
+                          if not isinstance(row, dict):
+                              continue
+                          if str(row.get('session_date') or '')[:10] != session:
+                              continue
+                          try:
+                              volume = float(row.get('volume') or 0)
+                          except (TypeError, ValueError):
+                              continue
+                          if volume > 0:
+                              traded.add(ticker)
+                  except Exception as exc:
+                      print('panel freshness: the scanner tape could not be read (' + str(exc) +
+                            '); every behind name is reported as stale', file=sys.stderr)
+              if not traded:
+                  # no tape to separate the two states: keep the plain stale rule so the guard
+                  # still stops a broad source failure instead of waving everything through.
+                  traded = set(latest)
+              traded_panel = [ticker for ticker in latest if ticker in traded]
+              stale = [ticker for ticker in traded_panel if latest[ticker] < session]
+              dormant = {ticker: {'last_bar': latest[ticker]}
+                         for ticker in sorted(latest)
+                         if ticker not in traded and latest[ticker] <= session}
               future = [ticker for ticker, last in latest.items() if last > session]
               stale_pct = round(100.0 * len(stale) / len(latest), 2)
               stale_ratio = len(stale) / len(latest)
               passed = stale_ratio <= threshold_pct / 100.0 and not future
               report = {'state': 'pass' if passed else 'fail',
                         'expected_session': session, 'panel_tickers': len(latest),
+                        'traded_panel_tickers': len(traded_panel),
                         'stale_tickers': len(stale), 'stale_percent': stale_pct,
+                        'stale': sorted(stale),
+                        'dormant_tickers': len(dormant), 'dormant': dormant,
                         'future_tickers': len(future), 'threshold_percent': threshold_pct,
                         'stale_sample': sorted(stale)[:20], 'future_sample': sorted(future)[:20],
                         # the whole list with each name's last bar, so a page can label the
