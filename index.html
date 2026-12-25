@@ -829,6 +829,22 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .mixpane{display:none}
 .mixpane.on{display:block}
 .mixpane .view{display:block !important}
+#v-funnel .fnsum{display:flex;gap:8px;margin:10px 0 12px;flex-wrap:wrap}
+#v-funnel .fnsum div{flex:1 1 0;min-width:96px;background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:9px 10px;text-align:center}
+#v-funnel .fnsum b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+#v-funnel .fnsum span{font-size:10.5px;color:#5b6472}
+#v-funnel .fcard{background:#fff;border:1px solid #e4e7ec;border-radius:14px;padding:11px 12px;margin:0 0 10px}
+#v-funnel .fhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1px solid #f1f3f6;padding-bottom:7px;margin-bottom:8px}
+#v-funnel .fhead b{font-size:16px;direction:ltr;unicode-bidi:isolate}
+#v-funnel .fhead i{font-style:normal;font-size:11px;color:#5b6472}
+#v-funnel .fhead .fp{margin-inline-start:auto;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+#v-funnel .fblk{margin:8px 0 0}
+#v-funnel .fblk h4{margin:0 0 5px;font-size:12px;color:#334155}
+#v-funnel .fchip2{display:inline-block;font-size:11px;border-radius:99px;padding:2px 8px;margin:0 0 4px 4px;border:1px solid #e5e7eb;background:#f8fafc;color:#334155}
+#v-funnel .fchip2.best{background:#e7f6ec;border-color:#c3e6d1;color:#15803d}
+#v-funnel .fchip2.good{background:#eef4fd;border-color:#dbe7f8;color:#1d4ed8}
+#v-funnel .fchip2.bad{background:#fdecec;border-color:#f5c2c2;color:#b91c1c}
+#v-funnel .fnone{font-size:11.5px;color:#8a93a0}
 .mixfull{display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 10px;padding:9px 12px;border-radius:11px;border:1px solid #b6d3ea;background:#e8f1ff;color:#1d4ed8;font-size:12.5px;font-weight:700;text-decoration:none}
 .mixfull:active{background:#dbe9ff}
 .tscroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -963,6 +979,7 @@ header .sub{font-size:12px;line-height:1.85;color:#5b6472;max-width:62ch}
 <a class="sectab" href="chart.html" id="tabChart" onclick="var o=document.querySelector('.row.open .tkw[data-tick]')||document.querySelector('.row .tkw[data-tick]');if(o){this.href='chart.html?ticker='+encodeURIComponent(o.getAttribute('data-tick'));}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V9M6 13V5M10 13V7M14 13V3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><span>الشارت</span></a>
   <a class="sectab on" href="#/list" data-view="list" aria-current="page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M13.2 2.9v3.3H9.9" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>قرار اليوم</span></a>
   <a class="sectab" href="#/mo" data-view="mo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12.5 6 8l3 2.5 5-6" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>نظرة على السوق</span></a>
+  <a class="sectab" href="#/funnel" data-view="funnel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12l-4.6 5.6V13l-2.8 1V8.6z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/><path d="M9 5.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span>نتائج الفلتر والمؤشرات والنماذج</span></a>
   <a class="sectab" href="#/mix" data-view="mix"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12L9.6 8.4V13l-3.2 1V8.4z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg><span>فلتر · نماذج · مؤشرات</span></a>
   <a class="sectab tab-hidden" href="#/ind" data-view="ind" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" fill="currentColor"/></svg><span>المؤشرات</span></a>
   <a class="sectab tab-hidden" href="#/patterns" data-view="patterns" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12l3-4 2.5 2L11 5l3 3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>النماذج</span></a>
@@ -1229,6 +1246,10 @@ html[data-stale] #fsBlock .fs-h::after{content:'جلسة أقدم';display:inlin
 <div class="mixpane on" id="mixp-filter"><a class="mixfull" href="screener.html"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M2 3h12L9.6 8.4V13l-3.2 1V8.4z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>افتح فلترة الأسهم كاملة</a></div>
 <div class="mixpane" id="mixp-patterns"></div>
 <div class="mixpane" id="mixp-ind"></div>
+</div>
+<div class="view" id="v-funnel"><div class="vbackBar"><a class="backBtn" href="#/list">→ رجوع للقايمة</a></div>
+<div class="sechead" id="fnSec"><b>نتائج الفلتر والمؤشرات والنماذج</b><span>كل سهم عدّى الفلتر — النماذج والمؤشرات بيقولوا رأيهم عليه</span></div>
+<div id="fnBox"></div>
 </div>
 <div class="view" id="v-mo"></div>
 <div class="view" id="v-ind">
@@ -2167,6 +2188,39 @@ function renderPatterns(){
       box.innerHTML=html; box.setAttribute('data-ready','1');
     })
     .catch(function(){ box.innerHTML='<div class="pwrap"><div class="pempty">مش قادر أقرا patterns.json — حاول تاني</div></div>'; });
+}
+function fnGradeCls(g){
+  if(g==='ممتاز'||g==='جيد جدًا') return 'best';
+  if(g==='جيد'||g==='مقبول') return 'good';
+  if(g==='مرفوض'||g==='ضعيف جدًا') return 'bad';
+  return '';
+}
+function renderFunnel(){
+  var box=document.getElementById('fnBox'); if(!box) return;
+  if(box.getAttribute('data-ready')==='1') return;
+  box.innerHTML='<div class="pempty">لحظة…</div>';
+  fetch(sessUrl('funnel.json'),{cache:'no-cache'}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(d){
+      var st=(d&&d.stocks)||[];
+      var h='<div class="fnsum"><div><span>دخل الفلتر</span><b>'+num(d.entered||0,0)+'</b></div>'+
+            '<div><span>خرج منه</span><b>'+num(st.length,0)+'</b></div>'+
+            '<div><span>آخر جلسة</span><b>'+esc(String(d.asof||'').slice(5))+'</b></div></div>';
+      st.forEach(function(x){
+        var pats=(x.patterns||[]), inds=(x.indicators||[]);
+        h+='<div class="fcard"><div class="fhead"><b>'+esc(x.t)+'</b>'+
+           '<i>آخر جلسة '+esc(x.last||'')+'</i>'+
+           '<span class="fp">'+num(x.close,2)+(x.chg==null?'':' <span style="font-size:11px">('+(x.chg>0?'+':'')+num(x.chg,1)+'%)</span>')+'</span></div>';
+        h+='<div class="fblk"><h4>رأي النماذج ('+pats.length+')</h4>';
+        h+= pats.length? pats.map(function(p){ return '<span class="fchip2 '+fnGradeCls(p.verdict)+'">'+esc(p.ar)+' · '+esc(p.verdict||'—')+'</span>'; }).join('')
+                       : '<div class="fnone">مفيش نمط شغال على آخر جلسة</div>';
+        h+='</div><div class="fblk"><h4>رأي المؤشرات ('+inds.length+')</h4>';
+        h+= inds.length? inds.map(function(p){ return '<span class="fchip2 '+fnGradeCls(p.grade)+'">'+esc(p.name)+' · '+esc(p.grade||'—')+'</span>'; }).join('')
+                       : '<div class="fnone">مفيش مؤشر شغال على آخر جلسة</div>';
+        h+='</div></div>';
+      });
+      box.innerHTML=h; box.setAttribute('data-ready','1');
+    })
+    .catch(function(){ box.innerHTML='<div class="pempty">مش قادر أقرا funnel.json — حاول تاني</div>'; });
 }
 function sigGrid(r){
   var v=sigOf(r.tick);
@@ -4838,8 +4892,8 @@ function trendCoverageNote(){
 
 
 /* ---------- separate views: one page per tab (2026-12-22) ---------- */
-var VIEWS=['list','all','top','picks','mo','ind','patterns','va','fib','mix'];
-var VIEW_EL={list:'v-list',all:'v-all',top:'v-top',picks:'v-picks',mo:'v-mo',ind:'v-ind',patterns:'v-patterns',va:'v-va',fib:'v-fib',mix:'v-mix'};
+var VIEWS=['list','all','top','picks','mo','ind','patterns','va','fib','mix','funnel'];
+var VIEW_EL={list:'v-list',all:'v-all',top:'v-top',picks:'v-picks',mo:'v-mo',ind:'v-ind',patterns:'v-patterns',va:'v-va',fib:'v-fib',mix:'v-mix',funnel:'v-funnel'};
 var MIX={key:'filter',done:0,want:null};
 function mixInit(){
   if(MIX.done) return; MIX.done=1;
@@ -4885,6 +4939,7 @@ function viewFromHash(){
   var h=String(location.hash||'').replace(/^#\/?/,'').replace(/\/+$/,'').toLowerCase();
   if(h==='mo'||h==='market') return 'mo';
   if(h==='mix'||h==='merged') return 'mix';
+  if(h==='funnel'||h==='نتائج') return 'funnel';
   if(h==='ind'||h==='indicators'){ MIX.want='ind'; return 'mix'; }
   if(h==='patterns'||h==='نماذج'){ MIX.want='patterns'; return 'mix'; }
   if(h==='va'||h==='breakout') return 'va';
@@ -4923,6 +4978,7 @@ function applyView(name){
       }
     }
     else if(name==='mix'){ if(MIX.want){ mixShow(MIX.want,true); MIX.want=null; } else mixShow(MIX.key,true); }
+    else if(name==='funnel'){ renderFunnel(); }
     else if(name==='va'){ renderVA(); }
     else if(name==='fib'){
       if(!STATE.ohlc) loadOHLC();
