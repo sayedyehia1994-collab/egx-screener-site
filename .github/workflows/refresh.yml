@@ -225,7 +225,7 @@ jobs:
               if os.path.isfile('/tmp/scan.json'):
                   try:
                       scan = json.load(open('/tmp/scan.json', encoding='utf-8'))
-                      for ticker, row in (scan or {}).items():
+                      for ticker, row in (scan.get('names') or {}).items():
                           if not isinstance(row, dict):
                               continue
                           if str(row.get('session_date') or '')[:10] != session:
