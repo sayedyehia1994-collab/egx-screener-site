@@ -1,0 +1,20 @@
+name: cleanup-once
+# One dispatch, then it deletes itself in the same commit.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove decision.json and this workflow
+        run: |
+          set -e
+          git config user.name "egx-screener-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -q --ignore-unmatch decision.json
+          git rm -q --ignore-unmatch .github/workflows/cleanup-once.yml
+          git commit -m "cleanup: remove decision.json" -m "Nothing in the repo produces decision.json; it sat on session 2026-12-23 while every other file moved to 2026-12-24. index.html reads decision-v2.json (2026-12-24) and only mentions decision.json in a comment saying it has no producer. No number the user sees changes."
+          git push
