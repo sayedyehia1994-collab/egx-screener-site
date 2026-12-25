@@ -100,6 +100,27 @@ def html_session(path):
     return None, None
 
 
+def history_session(data):
+    """(date, key) for a per-session history file: the last session it holds.
+
+    A file like hlc_sessions.json keeps `updated_at` (when it was written) next to
+    `sessions` (the sessions it holds). The write time is not the data date: the run
+    that rebuilds it happens on the day after the session closes, so reading
+    `updated_at` flags a file that is exactly on the session as a day ahead. The
+    data date is the last session in the file.
+    """
+    sess = data.get("sessions")
+    if isinstance(sess, list) and sess:
+        last = sess[-1]
+        if isinstance(last, dict):
+            last = last.get("d") or last.get("date")
+        if isinstance(last, str):
+            m = DATE_RE.search(last)
+            if m:
+                return m.group(1), "sessions[-1]"
+    return None, None
+
+
 def file_session(path):
     """(date, key) from the file's own contents, or (None, None)."""
     if path.endswith((".html", ".htm")):
@@ -111,6 +132,9 @@ def file_session(path):
         return None, None
     if isinstance(data, list):
         return None, None
+    hist, hist_key = history_session(data)
+    if hist:
+        return hist, hist_key
     for key in DATE_KEYS:
         val = data.get(key)
         if isinstance(val, str):
