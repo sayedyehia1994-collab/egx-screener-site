@@ -21,7 +21,7 @@ WIRED RULES
   reaches the page.
   Indicators: every rule in scripts/ind-batch1.py with its measured grade.
 """
-import argparse, csv, gzip, importlib.util, json, os, sys
+import argparse, csv, gzip, hashlib, importlib.util, json, os, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -92,7 +92,17 @@ def main():
     if not os.path.exists(a.shortlist):
         print('funnel: no %s yet, nothing to write' % a.shortlist, file=sys.stderr)
         return 0
-    short = json.load(open(a.shortlist, encoding='utf-8'))
+    with open(a.shortlist, 'rb') as f:
+        shortlist_bytes = f.read()
+    short = json.loads(shortlist_bytes)
+    shortlist_sha = hashlib.sha256(shortlist_bytes).hexdigest()
+    expected_panel_sha = (short.get('panel') or {}).get('sha256')
+    digest = hashlib.sha256()
+    with open(a.panel, 'rb') as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b''):
+            digest.update(chunk)
+    if digest.hexdigest() != expected_panel_sha:
+        sys.exit('funnel: panel fingerprint does not match the shortlist; keeping the previous output')
     picks = []
     for sec in ('section1', 'section2'):
         for s in (short.get(sec) or {}).get('stocks') or []:
@@ -178,6 +188,7 @@ def main():
     except Exception:
         pass
     doc = {'asof': short.get('asof'), 'entered': liquid.get('universe') or 251,
+           'shortlist_sha256': shortlist_sha, 'panel_sha256': expected_panel_sha,
            'liquid': liquid,
            'picks': len(picks), 'stocks': stocks,
            'note': ('القايمة نفسها من filters-shortlist.json — مفيش سهم اتضاف أو اتشال هنا'
