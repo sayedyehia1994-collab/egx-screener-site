@@ -125,7 +125,7 @@ jobs:
             --to "$(cat /tmp/session.txt)" \
             --also-in history.json \
             --exchange-hlc hlc_sessions.json \
-            --out history.json || echo "history: the source did not answer; the names it covers stay absent this run"
+            --out history.json || { echo "history: the source did not answer; the names it covers stay absent this run"; python3 scripts/note_fallback.py --step history --file history.json --label "خطوة تاريخ الأسهم"; }
 
       - name: Build the panel
         id: build_panel
@@ -552,7 +552,7 @@ jobs:
       # the status write so status.json can report how old the tape is.
       - name: Screener tape for the filter tab
         id: screener_tape
-        run: python3 scripts/fetch-screener.py --out screener.json --names names_ar.json || echo "screener fetch failed; keeping the previous file"
+        run: python3 scripts/fetch-screener.py --out screener.json --names names_ar.json || { echo "screener fetch failed; keeping the previous file"; python3 scripts/note_fallback.py --step screener_tape --file screener.json --label "خطوة شريط السكانر"; }
 
       - name: Build session filters from this run's panel and screener
         id: session_filters
@@ -564,7 +564,7 @@ jobs:
       # own date, and a failure here keeps the previous file rather than turning the run red.
       - name: Funnel for the filter-results tab (patterns and indicators per pick)
         id: funnel
-        run: python3 scripts/build-funnel.py --panel /tmp/panel.csv.gz --out funnel.json || echo "funnel step failed; keeping the previous funnel.json"
+        run: python3 scripts/build-funnel.py --panel /tmp/panel.csv.gz --out funnel.json || { echo "funnel step failed; keeping the previous funnel.json"; python3 scripts/note_fallback.py --step funnel --file funnel.json --label "خطوة تاب الفانل"; }
 
       # The decision line from 25 Dec: channel-55 breakout with volume dry-up, close
       # within 5% of the 52-week high, and at least 3 of the five confirmation filters.
@@ -828,6 +828,17 @@ jobs:
               warnings.append('screener tape carries no asof')
           if index_source.get('state') not in ('updated', 'already_current') and 'index_series.json' in stale:
               warnings.append('Mubasher index source: %s' % index_source.get('reason', index_source.get('state')))
+          # A step that kept the previous session's file is not a failure of the run, but it
+          # is a file on an older session. Name it here so the page can say which file is behind.
+          try:
+              _fb = json.load(open('/tmp/fallbacks.json', encoding='utf-8'))
+          except Exception:
+              _fb = []
+          for _e in (_fb if isinstance(_fb, list) else []):
+              if not isinstance(_e, dict):
+                  continue
+              warnings.append('%s فشلت — %s لسه على جلسة %s' % (
+                  _e.get('label') or _e.get('step'), _e.get('file'), _e.get('session') or 'غير معروفة'))
           st['warnings'] = warnings
           json.dump(st, open('status.json', 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
           print(st)
