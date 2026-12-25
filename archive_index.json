@@ -21,7 +21,9 @@
     "trend": 7,
     "setup": 2,
     "trigger": 0,
-    "armed": 0
+    "armed": 0,
+    "universe_basis": "session_rows",
+    "universe_label_ar": "أسهم الجلسة في الأرشيف (اللي ليها صف في تقرير البورصة)"
    },
    "armed": 0
   },
@@ -53,7 +55,9 @@
     "trend": 5,
     "setup": 2,
     "trigger": 0,
-    "armed": 0
+    "armed": 0,
+    "universe_basis": "session_rows",
+    "universe_label_ar": "أسهم الجلسة في الأرشيف (اللي ليها صف في تقرير البورصة)"
    },
    "armed": 0
   },
@@ -85,7 +89,9 @@
     "trend": 5,
     "setup": 1,
     "trigger": 0,
-    "armed": 0
+    "armed": 0,
+    "universe_basis": "session_rows",
+    "universe_label_ar": "أسهم الجلسة في الأرشيف (اللي ليها صف في تقرير البورصة)"
    },
    "armed": 0
   },
@@ -117,7 +123,9 @@
     "trend": 6,
     "setup": 2,
     "trigger": 1,
-    "armed": 1
+    "armed": 1,
+    "universe_basis": "session_rows",
+    "universe_label_ar": "أسهم الجلسة في الأرشيف (اللي ليها صف في تقرير البورصة)"
    },
    "armed": 1
   },
@@ -149,7 +157,9 @@
     "trend": 7,
     "setup": 4,
     "trigger": 1,
-    "armed": 1
+    "armed": 1,
+    "universe_basis": "session_rows",
+    "universe_label_ar": "أسهم الجلسة في الأرشيف (اللي ليها صف في تقرير البورصة)"
    },
    "armed": 1
   }

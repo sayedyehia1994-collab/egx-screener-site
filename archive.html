@@ -66,7 +66,7 @@ a.open{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color
 (function(){
 var fmt=function(n,d){ if(n==null||isNaN(n)) return '—'; return Number(n).toFixed(d==null?2:d); };
 var esc=function(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
-var FUNNEL=[['universe','كل الأسهم'],['liquidity','سيولة'],['regime','حالة السوق'],['trend','ترند'],['setup','تجهيز'],['trigger','تفعيل'],['armed','جاهز']];
+var FUNNEL=[['universe','أسهم الجلسة في الأرشيف'],['liquidity','سيولة — دوران ≥ وسيط السوق'],['regime','حالة السوق'],['trend','ترند'],['setup','تجهيز'],['trigger','تفعيل'],['armed','جاهز']];
 function card(rec,data){
   var s=data||{};
   var verdict=(s.regime&&s.regime.verdict)||((rec.regime&&rec.regime.state)?(rec.regime.state==='on'?'يوم شراء':'يوم قعود'):'—');
