@@ -280,7 +280,10 @@ def build(doc, logos, out, extra_note=None, fragment=False):
   %s""" % (' zero' if not armed_n else '', armed_n, lbl, esc(label),
              chip_html, zero, cards, excl_line, note)
     if fragment:
-        body = '<style>%s</style>\n<div class="fvRoot">\n%s\n</div>' % (scope_css(CSS), inner)
+        # the fragment carries the session it was built from, so the completeness check can
+        # read it out of the file instead of trusting that the builder ran
+        body = ('<style>%s</style>\n<div class="fvRoot" data-session="%s">\n%s\n</div>'
+                % (scope_css(CSS), esc(doc['asof']), inner))
         open(out, 'w', encoding='utf-8').write(body)
         return out
     body = """<!doctype html>

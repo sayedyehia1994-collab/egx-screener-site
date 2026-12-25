@@ -43,6 +43,14 @@ DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 
 # reference lists the page reads that are not session data: they carry no date on purpose,
 # and saying so once here is better than reporting them as broken on every run
+# files the page reads that are not this run's business. They are shown quietly with their own
+# last-update date instead of in the warning bar: a bar that never clears stops being read.
+SEASONAL_FILES = {
+    "backfill.json": ("طبقة باكفيل تاريخية بتتبني مرة واحدة، مفيش خطوة بتكتبها كل جلسة", None),
+    "index_members.json": ("عضوية المؤشر بتتغير في مراجعة الدورة مش كل جلسة", "valid_until"),
+    "egx_screen.json": ("سكانر خارجي من أداة تانية بيقرا فيد متأخر يوم، والصفحة بتعرض تاريخ تشغيله بنفسها", None),
+}
+
 STATIC_FILES = {
     "logos_local.json": "قايمة أسماء ملفات اللوجو، مش بيانات جلسة",
     "names_ar.json": "قايمة الأسماء العربي، مش بيانات جلسة",
@@ -79,8 +87,23 @@ def page_reads(root):
     return sorted(reads), sorted(referenced), None
 
 
+def html_session(path):
+    """the session a generated fragment was built from, written into its root element."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            head = fh.read()
+    except OSError:
+        return None, None
+    m = re.search(r'data-session="(\d{4}-\d{2}-\d{2})"', head)
+    if m:
+        return m.group(1), "data-session"
+    return None, None
+
+
 def file_session(path):
     """(date, key) from the file's own contents, or (None, None)."""
+    if path.endswith((".html", ".htm")):
+        return html_session(path)
     try:
         with open(path, encoding="utf-8") as fh:
             data = json.load(fh)
@@ -153,6 +176,25 @@ def main():
                          reason="الملف مش موجود في الريبو")
             files.append(entry)
             continue
+        if rel in SEASONAL_FILES:
+            why, expiry_key = SEASONAL_FILES[rel]
+            got, key = file_session(path)
+            entry.update(state="seasonal", session=got, date_key=key,
+                         reason=why + ((" · آخر تحديث " + got) if got else ""))
+            if expiry_key:
+                try:
+                    data = json.load(open(path, encoding="utf-8"))
+                except (OSError, ValueError):
+                    data = {}
+                until = data.get(expiry_key)
+                m = DATE_RE.search(str(until)) if until else None
+                entry["valid_until"] = m.group(1) if m else None
+                today = dt.date.today().isoformat()
+                if m and m.group(1) < today:
+                    entry.update(state="stale",
+                                 reason="صلاحية القايمة خلصت في " + m.group(1) + " ومحدش جددها")
+            files.append(entry)
+            continue
         if rel in STATIC_FILES:
             entry.update(state="static", session=None, date_key=None,
                          reason=STATIC_FILES[rel])
@@ -176,7 +218,7 @@ def main():
             entry.update(state="ok", reason="")
         files.append(entry)
 
-    order = {"missing": 0, "nodate": 1, "stale": 2, "static": 3, "ok": 4}
+    order = {"missing": 0, "nodate": 1, "stale": 2, "seasonal": 3, "static": 4, "ok": 5}
     files.sort(key=lambda e: (order[e["state"]], e["file"]))
     counts = {k: sum(1 for f in files if f["state"] == k) for k in order}
     bad = counts["missing"] + counts["nodate"] + counts["stale"]
@@ -190,10 +232,13 @@ def main():
         "counts": counts,
         "behind": bad,
         "files": files,
+        "seasonal": [{"file": f["file"], "session": f["session"], "reason": f["reason"],
+                      "valid_until": f.get("valid_until")} for f in files if f["state"] == "seasonal"],
         "referenced_not_read": referenced,
         "note_ar": ("كل ملف الصفحة بتقراه اتفحص: " + str(len(files)) +
                     " ملف، " + str(counts["ok"]) + " على الجلسة، " +
-                    str(counts["static"]) + " قايمة ثابتة، " + str(bad) + " ورا."),
+                    str(counts["seasonal"]) + " موسمي، " + str(counts["static"]) +
+                    " قايمة ثابتة، " + str(bad) + " ورا."),
     }
     dest = os.path.join(root, args.out)
     with open(dest, "w", encoding="utf-8") as fh:
@@ -205,8 +250,11 @@ def main():
               % (expected or "?", expected_src or "?", len(files), counts["ok"],
                  counts["stale"], counts["nodate"], counts["missing"]))
         for f in files:
-            if f["state"] not in ("ok", "static"):
+            if f["state"] not in ("ok", "static", "seasonal"):
                 print("  %-9s %-28s %s" % (f["state"], f["file"], f["reason"]))
+        for f in files:
+            if f["state"] == "seasonal":
+                print("  (seasonal) %-24s %s" % (f["file"], f["session"] or "-"))
         if referenced:
             print("  (mentioned but not read: %s)" % ", ".join(referenced))
     if args.strict and bad:
