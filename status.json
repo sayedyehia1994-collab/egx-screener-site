@@ -1,116 +1,32 @@
 {
- "last_attempt_at": "2026-12-25T15:05:06+00:00",
+ "last_attempt_at": "2026-12-25T15:17:58+00:00",
  "last_attempt_status": "failed",
  "last_failure": {
-  "step": "Refresh the data files and correct the session record",
-  "code": "PANEL_SPIKE_REJECTED",
-  "summary_ar": "حارس جودة الشموع رفض البانل لوجود 3 سهم عليه قفزة شمعة منفردة.",
-  "details": {
-   "ticker_count": 3
-  }
+  "step": "Guard panel ticker dates before writing OHLC",
+  "code": "FAILURE_DETAILS_MISSING",
+  "summary_ar": "السبب مش مسجل في هذا التشغيل",
+  "details": {}
  },
  "last_success_at": "2026-12-24T22:06:52+00:00",
  "session": "2026-12-24",
  "expected_session": "2026-12-24",
  "panel_freshness": {
-  "state": "pass",
-  "expected_session": "2026-12-24",
-  "panel_tickers": 260,
-  "traded_panel_tickers": 234,
-  "stale_tickers": 0,
-  "stale_percent": 0.0,
-  "stale": [],
-  "dormant_tickers": 26,
-  "dormant": {
-   "ALEX": {
-    "last_bar": "2026-12-24"
-   },
-   "APPC": {
-    "last_bar": "2026-12-24"
-   },
-   "BIDI": {
-    "last_bar": "2026-07-20"
-   },
-   "DCCC": {
-    "last_bar": "2008-04-07"
-   },
-   "DCRC": {
-    "last_bar": "2026-12-24"
-   },
-   "DEIN": {
-    "last_bar": "2026-12-20"
-   },
-   "EITP": {
-    "last_bar": "2026-12-24"
-   },
-   "EPPK": {
-    "last_bar": "2026-09-09"
-   },
-   "GPPL": {
-    "last_bar": "2026-12-20"
-   },
-   "GTHE": {
-    "last_bar": "2026-12-24"
-   },
-   "ICLE": {
-    "last_bar": "2026-12-17"
-   },
-   "IRAX": {
-    "last_bar": "2026-12-22"
-   },
-   "MEGM": {
-    "last_bar": "2022-04-28"
-   },
-   "MISR": {
-    "last_bar": "2026-12-23"
-   },
-   "NBKE": {
-    "last_bar": "2026-12-24"
-   },
-   "NCGC": {
-    "last_bar": "2026-12-24"
-   },
-   "NDRL": {
-    "last_bar": "2026-10-07"
-   },
-   "PACH": {
-    "last_bar": "2026-12-24"
-   },
-   "RMTV": {
-    "last_bar": "2021-12-16"
-   },
-   "SMPP": {
-    "last_bar": "2026-12-24"
-   },
-   "SNFI": {
-    "last_bar": "2026-12-24"
-   },
-   "SPHT": {
-    "last_bar": "2026-11-02"
-   },
-   "SUCE": {
-    "last_bar": "2026-12-24"
-   },
-   "TORA": {
-    "last_bar": "2026-12-24"
-   },
-   "TOUR": {
-    "last_bar": "2017-04-02"
-   },
-   "WATP": {
-    "last_bar": "2026-12-24"
-   }
-  },
-  "future_tickers": 0,
+  "state": "error",
+  "expected_session": null,
+  "panel_tickers": null,
+  "traded_panel_tickers": null,
+  "stale_tickers": null,
+  "stale_percent": null,
+  "dormant_tickers": null,
+  "dormant": {},
+  "future_tickers": null,
   "threshold_percent": 10.0,
-  "stale_sample": [],
-  "future_sample": [],
-  "stale_names": [],
-  "checked_at": "2026-12-25T15:05:04+00:00"
+  "checked_at": "2026-12-25T15:17:58+00:00",
+  "error": "panel file is missing; OHLC refresh is blocked"
  },
  "session_closed": true,
  "signals_asof": "2026-12-24",
- "workflow_run": "51803916481",
+ "workflow_run": "51805625921",
  "archive": {
   "state": "not_attempted",
   "reason": "archive step did not produce a result"
@@ -123,14 +39,12 @@
  },
  "freshness": {
   "expected": "2026-12-24",
+  "calendar_expected": "2026-12-24",
+  "red_after": "2026-12-27T14:30:00Z",
+  "state": "ok",
   "checked_at": "2026-12-25T15:05:28Z",
   "ok": true,
-  "state": "ok",
-  "calendar_expected": "2026-12-24",
-  "data_session": "2026-12-24",
-  "red_after": "2026-12-27T14:30:00Z",
   "stale": [],
-  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-24",
@@ -180,12 +94,12 @@
  },
  "screener": {
   "asof": "2026-12-25T00:04:59+02:00",
-  "age_minutes": 1020,
+  "age_minutes": 1032,
   "names": 299,
   "state": "stale",
   "limit_minutes": 720
  },
  "warnings": [
-  "screener tape is 1020 minutes old (limit 720)"
+  "screener tape is 1032 minutes old (limit 720)"
  ]
 }
