@@ -13,6 +13,7 @@ band. Nothing here decides a grade; it only reads the rule that is already writt
 """
 import argparse
 import json
+import os
 
 
 def grade(t5, ex5):
