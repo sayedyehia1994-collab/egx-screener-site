@@ -2190,7 +2190,8 @@ function renderPatterns(){
         return y-x;
       });
       var html='<div class="pwrap"><h2 class="phead">النماذج</h2>'+
-        '<div class="psub">'+rows.length+' نمط اتقاس على ١٩ سنة — مرتّبين بالحكم: ممتاز ← جيد جدًا ← جيد ← مقبول ← مرفوض ← مش مقاس، وجوه كل حكم بالـt من الأعلى للأقل. الأرقام من patterns.json زي ما القياس طلّعها.</div>';
+        (function(){ var meas=rows.filter(function(r){return !!r.measured_at;}).length;
+          return '<div class="psub">'+rows.length+' نمط · <b>'+meas+'</b> اتقاسوا على البانل ('+(function(){var m=rows.filter(function(r){return !!r.measured_at;})[0];return m?esc(m.measured_at):'—';})()+') · '+(rows.length-meas)+' مفيش لهم قاعدة في الريبو. مرتّبين بالحكم: ممتاز ← جيد جدًا ← جيد ← مقبول ← مرفوض ← مش مقاس، وجوه كل حكم بالـt من الأعلى للأقل. الأرقام من patterns.json زي ما القياس طلّعها.</div>'; })();
       var cur=null, counts={};
       rows.forEach(function(r){
         var v=patVerdict(r);
