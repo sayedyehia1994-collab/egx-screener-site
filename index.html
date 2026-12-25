@@ -2208,7 +2208,7 @@ function renderFunnel(){
             '<div><span>آخر جلسة</span><b>'+esc(String(d.asof||'').slice(5))+'</b></div></div>';
       st.forEach(function(x){
         var pats=(x.patterns||[]), inds=(x.indicators||[]);
-        h+='<div class="fcard"><div class="fhead"><b>'+esc(x.t)+'</b>'+
+        h+='<div class="fcard"><div class="fhead"><b>'+esc(x.t)+'</b>'+unverifiedChip(x.t)+
            '<i>آخر جلسة '+esc(x.last||'')+'</i>'+
            '<span class="fp">'+num(x.close,2)+(x.chg==null?'':' <span style="font-size:11px">('+(x.chg>0?'+':'')+num(x.chg,1)+'%)</span>')+'</span></div>';
         h+='<div class="fblk"><h4>رأي النماذج ('+pats.length+')</h4>';
@@ -3986,7 +3986,7 @@ function rowHTML(r){
       chgCell(r)+
       sparkSVG(r)+'</div>'+
     checklist(r)+
-    (function(){ var c=weakBadge(r.tick)+fvgChip(r)+idxChip(r.tick)+bigMoveChip(r)+probChip(r)+staleChip(r.tick); return c?('<div class="fchips">'+c+'</div>'):''; })()+
+    (function(){ var c=weakBadge(r.tick)+unverifiedChip(r.tick)+fvgChip(r)+idxChip(r.tick)+bigMoveChip(r)+probChip(r)+staleChip(r.tick); return c?('<div class="fchips">'+c+'</div>'):''; })()+
     '<div class="rowfoot">'+gaugeHTML(r.score,r.tick)+
       '<a class="tvLogo" href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(r.sym)+'" target="_blank" rel="noopener" title="افتح شارت '+esc(r.tick)+' على TradingView" aria-label="TradingView">'+
         '<img alt="TradingView" src="data:image/png;base64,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" width="26" height="26" loading="lazy">'+
@@ -4454,6 +4454,34 @@ function staleChip(t){
   if(!s||!d||d===s) return '';
   return '<span class="staleTag" title="آخر شمعة محسوبة للسهم ده — مش جلسة الصفحة">آخر جلسة: '+d.slice(8,10)+'/'+d.slice(5,7)+'</span>';
 }
+/* ---------- unverified price source ----------
+   A thin name whose price can only come from Mubasher is marked, so its price never
+   reads as solid as a liquid name's. The list is data: mubasher-verification.json
+   carries thin_names_served_by_mubasher, written when the cross-check ran. */
+function unverifiedChip(t){
+  var u=window.__unvTickers;
+  if(!u||!u[t]) return '';
+  var tip='السعر جاي من مصدر واحد (مبشر) والسهم رفيع — المقارنة بتابلوه البورصة مااتطابقتش. مش زي أسهم السيولة.';
+  return '<span class="unvTag" title="'+esc2(tip)+'">سعر غير متحقق</span>';
+}
+(function loadUnverified(){
+  try{
+    fetch(sessUrl('mubasher-verification.json'),{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(d){
+      if(!d) return;
+      window.__unvTickers={};
+      (d.thin_names_served_by_mubasher||[]).forEach(function(t){window.__unvTickers[t]=d.asof||true;});
+      document.querySelectorAll('.tkw[data-tick]').forEach(function(el){
+        var t=el.getAttribute('data-tick');
+        if(window.__unvTickers[t]&&!el.querySelector('.unvTag')){
+          var sp=document.createElement('span'); sp.className='unvTag';
+          sp.textContent='سعر غير متحقق';
+          sp.title='السعر جاي من مصدر واحد (مبشر) والسهم رفيع — مش زي أسهم السيولة';
+          el.appendChild(sp);
+        }
+      });
+    }).catch(function(){});
+  }catch(e){}
+})();
 function weakBadge(t){
   var w=weakOf(t); if(!w) return '';
   var ns=(w.sessions!=null?Number(w.sessions):null);
@@ -5771,6 +5799,7 @@ setInterval(autoTick,30000);
 }
 
 .staleTag{display:inline-block;margin-inline-start:6px;padding:2px 7px;border-radius:999px;background:#fff4e5;border:1px solid #f0c98a;color:#8a5a00;font-size:11px;font-weight:700}
+.unvTag{display:inline-block;margin-inline-start:6px;padding:2px 7px;border-radius:999px;background:#fff1f0;border:1px solid #e9a8a2;color:#8a2b22;font-size:11px;font-weight:700}
 .vchip{display:inline-block;margin-inline-start:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent;vertical-align:middle}
 .vchip.v-best,.vchip.v-great{background:#e8f5ec;border-color:#a9d8b8;color:#146c2e}
 .vchip.v-good{background:#e8eefc;border-color:#b7c8f0;color:#1d4ed8}
