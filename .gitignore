@@ -1,1 +1,5 @@
 __pycache__/
+
+build/*
+!build/re-measure.md
+!build/re-measure.json
