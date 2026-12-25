@@ -1,5 +1,5 @@
 {
- "last_attempt_at": "2026-12-25T15:17:58+00:00",
+ "last_attempt_at": "2026-12-25T15:54:15+00:00",
  "last_attempt_status": "failed",
  "last_failure": {
   "step": "Guard panel ticker dates before writing OHLC",
@@ -21,12 +21,12 @@
   "dormant": {},
   "future_tickers": null,
   "threshold_percent": 10.0,
-  "checked_at": "2026-12-25T15:17:58+00:00",
+  "checked_at": "2026-12-25T15:54:15+00:00",
   "error": "panel file is missing; OHLC refresh is blocked"
  },
  "session_closed": true,
  "signals_asof": "2026-12-24",
- "workflow_run": "51805625921",
+ "workflow_run": "51810138494",
  "archive": {
   "state": "not_attempted",
   "reason": "archive step did not produce a result"
@@ -39,14 +39,12 @@
  },
  "freshness": {
   "expected": "2026-12-24",
+  "calendar_expected": "2026-12-24",
+  "red_after": "2026-12-27T14:30:00Z",
+  "state": "ok",
   "checked_at": "2026-12-25T15:18:20Z",
   "ok": true,
-  "state": "ok",
-  "calendar_expected": "2026-12-24",
-  "data_session": "2026-12-24",
-  "red_after": "2026-12-27T14:30:00Z",
   "stale": [],
-  "missing": [],
   "files": {
    "signals.json": {
     "session": "2026-12-24",
@@ -96,12 +94,12 @@
  },
  "screener": {
   "asof": "2026-12-25T00:04:59+02:00",
-  "age_minutes": 1032,
+  "age_minutes": 1069,
   "names": 299,
   "state": "stale",
   "limit_minutes": 720
  },
  "warnings": [
-  "screener tape is 1032 minutes old (limit 720)"
+  "screener tape is 1069 minutes old (limit 720)"
  ]
 }
