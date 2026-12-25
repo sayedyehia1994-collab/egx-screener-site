@@ -702,6 +702,14 @@ def main(argv=None):
         with open(args.skips_out, 'w', encoding='utf-8') as fh:
             json.dump({'universe': sorted(tickers), 'skipped': why}, fh, indent=1, ensure_ascii=False)
         print('skips: %d names without a usable series -> %s' % (len(why), args.skips_out))
+        # The next run's history fallback reads this before the panel is built, so a name the
+        # main source dropped today is asked of the second source tomorrow morning instead of
+        # sitting absent until someone notices. Plain names, one per line, next to the skips
+        # file; the commit step stages the whole tree, so it publishes itself.
+        lost_path = os.path.join(os.path.dirname(args.skips_out) or '.', 'lost.txt')
+        with open(lost_path, 'w', encoding='utf-8') as fh:
+            fh.write('\n'.join(sorted(why)) + ('\n' if why else ''))
+        print('lost.txt: %d names for the next run history fallback -> %s' % (len(why), lost_path))
 
     rows_total = sum(len(v) for v in data.values())
     print('panel: %d tickers, %d rows -> %s' % (len(data), rows_total, args.out))
