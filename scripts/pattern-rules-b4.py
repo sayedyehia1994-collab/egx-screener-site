@@ -3,9 +3,10 @@
 (diamond, hanging man, gravestone doji), written as numeric rules before measuring.
 """
 import importlib.util
+import os
 import numpy as np
 
-_s = importlib.util.spec_from_file_location('pr', '/workspace/patterns/pattern-rules-b3.py')
+_s = importlib.util.spec_from_file_location('pr', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pattern-rules-b3.py'))
 pr = importlib.util.module_from_spec(_s); _s.loader.exec_module(pr)
 K = pr.K
 _ctx = pr._ctx

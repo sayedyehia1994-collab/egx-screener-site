@@ -3,9 +3,10 @@
 Same contract as pattern-rules.py (scripts/MEASURE.md). Imports batch 1 and extends EVENTS.
 """
 import importlib.util
+import os
 import numpy as np
 
-_spec = importlib.util.spec_from_file_location('pr', '/workspace/patterns/pattern-rules.py')
+_spec = importlib.util.spec_from_file_location('pr', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pattern-rules.py'))
 pr = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(pr)
 K = pr.K
 _ctx = pr._ctx
