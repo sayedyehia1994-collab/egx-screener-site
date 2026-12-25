@@ -1,0 +1,4069 @@
+{
+ "schema": "egx-groups-report-v1",
+ "generated_at": "2026-12-25T20:07:05.162Z",
+ "taxonomy": {
+  "file": "overlap-groups.json",
+  "version": "1.5.1",
+  "decided_at": "2026-12-25"
+ },
+ "universe": {
+  "conditions": 12,
+  "filters": 46,
+  "indicators": 169,
+  "total": 227,
+  "note": "the enumerable measured indicators are the graded list plus the catalogue groups; indicators.json states 240 measured and its catalogue states 302 rows in state measured, and neither number can be listed from the files (recorded in the baseline as a count disagreement)"
+ },
+ "groups": [
+  {
+   "group": "breakout:composite",
+   "concept": "breakout",
+   "method": "composite",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "9g9B9AO3",
+     "name": "Noise Breakout Pro",
+     "matched": "breakout"
+    }
+   ]
+  },
+  {
+   "group": "breakout:extreme_break",
+   "concept": "breakout",
+   "method": "extreme_break",
+   "size": 6,
+   "members": [
+    {
+     "family": "condition",
+     "id": "near",
+     "name": "جوه 10% من أعلى قمة 52 أسبوع",
+     "matched": "قمة"
+    },
+    {
+     "family": "filter",
+     "id": "donchian20_break",
+     "name": "اختراق أعلى 20 جلسة",
+     "matched": "donchian"
+    },
+    {
+     "family": "filter",
+     "id": "near_52w_high_5",
+     "name": "داخل 5% من أعلى 52 أسبوع",
+     "matched": "52w"
+    },
+    {
+     "family": "filter",
+     "id": "new_52w_high",
+     "name": "أعلى 52 أسبوع جديد",
+     "matched": "52w"
+    },
+    {
+     "family": "indicator",
+     "id": "ghktCmi1",
+     "name": "MA Convergence Breakout [Dual-Mode v5.5]",
+     "matched": "breakout"
+    },
+    {
+     "family": "indicator",
+     "id": "nRXDzeLB",
+     "name": "Triple Key Breakout [MarkitTick]",
+     "matched": "breakout"
+    }
+   ]
+  },
+  {
+   "group": "breakout:shape",
+   "concept": "breakout",
+   "method": "shape",
+   "size": 2,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "abpf",
+     "name": "Adaptive Breakout Pattern Filter",
+     "matched": "breakout"
+    },
+    {
+     "family": "indicator",
+     "id": "DDuCHFw9",
+     "name": "Myth Busting E12 - 1% Candle Breakout [PyneSys]",
+     "matched": "breakout"
+    }
+   ]
+  },
+  {
+   "group": "breakout:stat",
+   "concept": "breakout",
+   "method": "stat",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "Qt7fqntR",
+     "name": "Breakout Probability (Expo)",
+     "matched": "breakout"
+    }
+   ]
+  },
+  {
+   "group": "breakout:zone",
+   "concept": "breakout",
+   "method": "zone",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "va",
+     "name": "الاختراق مع منطقة القيمة",
+     "matched": "اختراق"
+    }
+   ]
+  },
+  {
+   "group": "divergence:divergence",
+   "concept": "divergence",
+   "method": "divergence",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "Msm4SjwI",
+     "name": "VuManChu Cipher B + Divergences",
+     "matched": "divergence"
+    }
+   ]
+  },
+  {
+   "group": "levels:composite",
+   "concept": "levels",
+   "method": "composite",
+   "size": 4,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "srscore",
+     "name": "Support and Resistance Scorecard [Quantum Algo]",
+     "matched": "support"
+    },
+    {
+     "family": "indicator",
+     "id": "Dp1vgBXu",
+     "name": "Anil Sharma SMC Pro plus",
+     "matched": "pro "
+    },
+    {
+     "family": "indicator",
+     "id": "dA4ZuUAk",
+     "name": "MAVERICK - Stop Liquidity Sandpile PRO",
+     "matched": "pro "
+    },
+    {
+     "family": "indicator",
+     "id": "HkasP5Bf",
+     "name": "POI Confluence Engine [MK Algo]",
+     "matched": "confluence"
+    }
+   ]
+  },
+  {
+   "group": "levels:sweep",
+   "concept": "levels",
+   "method": "sweep",
+   "size": 4,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "tvsweep",
+     "name": "Viprasol Quantum Market X-Ray",
+     "matched": "sweep"
+    },
+    {
+     "family": "indicator",
+     "id": "2zLU3Npn",
+     "name": "[PCA] Liquidity Sweep Radar Pro",
+     "matched": "sweep"
+    },
+    {
+     "family": "indicator",
+     "id": "X9xUcktm",
+     "name": "Liquidity Sweeps & Stop Hunts [AshiAlgo]",
+     "matched": "sweep"
+    },
+    {
+     "family": "indicator",
+     "id": "rsCQgWks",
+     "name": "Reaper Sweeps",
+     "matched": "sweep"
+    }
+   ]
+  },
+  {
+   "group": "levels:zone",
+   "concept": "levels",
+   "method": "zone",
+   "size": 15,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "tvsr",
+     "name": "Auto MTF S/R Zones [Pineify]",
+     "matched": "zone"
+    },
+    {
+     "family": "indicator",
+     "id": "tvlevels",
+     "name": "Automated Major Price Levels",
+     "matched": "level"
+    },
+    {
+     "family": "indicator",
+     "id": "tvsteve",
+     "name": "Steve's Levels (15 دقيقة)",
+     "matched": "level"
+    },
+    {
+     "family": "indicator",
+     "id": "d533X18t",
+     "name": "Inverse Fair Value Gaps (IFVG) - Retest [Dots3Red]",
+     "matched": "fair value gap"
+    },
+    {
+     "family": "indicator",
+     "id": "x3fbryON",
+     "name": "Fair Value Gaps (FVG) [AshiAlgo]",
+     "matched": "fair value gap"
+    },
+    {
+     "family": "indicator",
+     "id": "iFRYE9wZ",
+     "name": "Keel Equal Highs & Lows (Liquidity Pools)",
+     "matched": "liquidity pool"
+    },
+    {
+     "family": "indicator",
+     "id": "d4BOvUex",
+     "name": "Nambou Dip Buyer: Buy-the-Dip Setups with Confidence Levels",
+     "matched": "level"
+    },
+    {
+     "family": "indicator",
+     "id": "uhzCM1wK",
+     "name": "Ricochet Zones",
+     "matched": "zone"
+    },
+    {
+     "family": "indicator",
+     "id": "dvvmJjgI",
+     "name": "Strong Liquidation Levels [JPT]",
+     "matched": "level"
+    },
+    {
+     "family": "indicator",
+     "id": "WfFf34dC",
+     "name": "Absorption Zones with Retest Hold Statistics",
+     "matched": "zone"
+    },
+    {
+     "family": "indicator",
+     "id": "7CnYfqAx",
+     "name": "Keel FVG Fill Rates",
+     "matched": "fvg"
+    },
+    {
+     "family": "indicator",
+     "id": "z5B14R17",
+     "name": "Order Block Lifecycle Zones [tradewsamet]",
+     "matched": "zone"
+    },
+    {
+     "family": "indicator",
+     "id": "31bKNJU9",
+     "name": "Support & Resistance Zones [AshiAlgo]",
+     "matched": "support"
+    },
+    {
+     "family": "indicator",
+     "id": "f32tC1JZ",
+     "name": "Auto Multi-Timeframe S/R Zones [Pineify]",
+     "matched": "zone"
+    },
+    {
+     "family": "indicator",
+     "id": "kE1nhTTj",
+     "name": "Rearview - Previous Day/Week/Month Levels [CUAT]",
+     "matched": "level"
+    }
+   ]
+  },
+  {
+   "group": "mean_reversion:sweep",
+   "concept": "mean_reversion",
+   "method": "sweep",
+   "size": 4,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "QUb76M4X",
+     "name": "Liquidity Trap Detector PRO",
+     "matched": "trap"
+    },
+    {
+     "family": "indicator",
+     "id": "WI0UQF5o",
+     "name": "Liquidity Sweep Reversal PRO [Thomas]",
+     "matched": "reversal"
+    },
+    {
+     "family": "indicator",
+     "id": "oxC440OH",
+     "name": "Liquidity Trap Analyzer [GHS]",
+     "matched": "trap"
+    },
+    {
+     "family": "indicator",
+     "id": "JRMkLmG3",
+     "name": "Speed Trap - Liquidity Sweep Detector [CUAT]",
+     "matched": "trap"
+    }
+   ]
+  },
+  {
+   "group": "momentum:band",
+   "concept": "momentum",
+   "method": "band",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "rn9oyS7C",
+     "name": "Cornish-Fisher Tail-Risk Envelope",
+     "matched": "envelope"
+    }
+   ]
+  },
+  {
+   "group": "momentum:composite",
+   "concept": "momentum",
+   "method": "composite",
+   "size": 8,
+   "members": [
+    {
+     "family": "filter",
+     "id": "two_day_follow",
+     "name": "جلستين +2% متتاليتين",
+     "matched": "جلستين"
+    },
+    {
+     "family": "indicator",
+     "id": "momentum",
+     "name": "MOMENTUM BREAKOUT PRO [Kelly carter]",
+     "matched": "momentum"
+    },
+    {
+     "family": "indicator",
+     "id": "hMJl6kNC",
+     "name": "ANIL SHARMA SNIPER PRO",
+     "matched": "pro "
+    },
+    {
+     "family": "indicator",
+     "id": "RhqyGZRa",
+     "name": "SGT MACD Pro",
+     "matched": "macd"
+    },
+    {
+     "family": "indicator",
+     "id": "UlSIlvaG",
+     "name": "Flip Scorecard",
+     "matched": "score"
+    },
+    {
+     "family": "indicator",
+     "id": "rrZZ9Te3",
+     "name": "Discipline Score",
+     "matched": "score"
+    },
+    {
+     "family": "indicator",
+     "id": "OQx7vju0",
+     "name": "MacD Custom Indicator-Multiple Time Frame+All Available Options!",
+     "matched": "macd"
+    },
+    {
+     "family": "indicator",
+     "id": "XFr7xHqZ",
+     "name": "CM MACD Custom Indicator - Multiple Time Frame - V2",
+     "matched": "macd"
+    }
+   ]
+  },
+  {
+   "group": "momentum:divergence",
+   "concept": "momentum",
+   "method": "divergence",
+   "size": 2,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "div",
+     "name": "الدايفرجنس الهابط",
+     "matched": "هابط"
+    },
+    {
+     "family": "indicator",
+     "id": "8N5SixU8",
+     "name": "RSI Divergence + Median Line Cross Alerts",
+     "matched": "rsi"
+    }
+   ]
+  },
+  {
+   "group": "momentum:ma_relation",
+   "concept": "momentum",
+   "method": "ma_relation",
+   "size": 1,
+   "members": [
+    {
+     "family": "filter",
+     "id": "macd_cross_up",
+     "name": "MACD كروس لأعلى",
+     "matched": "macd"
+    }
+   ]
+  },
+  {
+   "group": "momentum:shape",
+   "concept": "momentum",
+   "method": "shape",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "QGcWM6Is",
+     "name": "Sandy Baba RSI Level Candles (80/20)",
+     "matched": "rsi"
+    }
+   ]
+  },
+  {
+   "group": "momentum:threshold",
+   "concept": "momentum",
+   "method": "threshold",
+   "size": 25,
+   "members": [
+    {
+     "family": "condition",
+     "id": "rsi",
+     "name": "RSI(14) بين 50 و75",
+     "matched": "rsi"
+    },
+    {
+     "family": "filter",
+     "id": "strong_vol_gainer",
+     "name": "صعود +3% بفوليوم 1.5×",
+     "matched": "صعود"
+    },
+    {
+     "family": "filter",
+     "id": "chg_gt3",
+     "name": "جلسة +3%",
+     "matched": "chg"
+    },
+    {
+     "family": "filter",
+     "id": "chgopen_gt2",
+     "name": "إغلاق فوق الافتتاح +2%",
+     "matched": "chg"
+    },
+    {
+     "family": "filter",
+     "id": "oversold_improving_rsi",
+     "name": "oversold_improving_rsi",
+     "matched": "rsi"
+    },
+    {
+     "family": "filter",
+     "id": "macd_hist_turn",
+     "name": "تحوّل MACD للموجب",
+     "matched": "macd"
+    },
+    {
+     "family": "filter",
+     "id": "vol_dryup_then_up",
+     "name": "جفاف فوليوم ثم صعود",
+     "matched": "صعود"
+    },
+    {
+     "family": "filter",
+     "id": "weekly_up",
+     "name": "أسبوع صاعد +1%",
+     "matched": "صاعد"
+    },
+    {
+     "family": "filter",
+     "id": "elder_green",
+     "name": "elder_green",
+     "matched": "elder"
+    },
+    {
+     "family": "filter",
+     "id": "rsi14_gt70",
+     "name": "RSI(14) فوق 70",
+     "matched": "rsi"
+    },
+    {
+     "family": "filter",
+     "id": "volchg_gt50",
+     "name": "الفوليوم +50% عن الجلسة السابقة",
+     "matched": "chg"
+    },
+    {
+     "family": "filter",
+     "id": "perf5_gt5",
+     "name": "+5% في 5 جلسات",
+     "matched": "في 5 جلسات"
+    },
+    {
+     "family": "filter",
+     "id": "macd_gt_sig",
+     "name": "MACD فوق إشارته",
+     "matched": "macd"
+    },
+    {
+     "family": "filter",
+     "id": "stoch_gt80",
+     "name": "ستوكاستيك فوق 80",
+     "matched": "stoch"
+    },
+    {
+     "family": "filter",
+     "id": "ult_gt70",
+     "name": "Ultimate Oscillator فوق 70",
+     "matched": "ultimate"
+    },
+    {
+     "family": "indicator",
+     "id": "cci",
+     "name": "زخم CCI(20) فوق 100 [دخول]",
+     "matched": "cci"
+    },
+    {
+     "family": "indicator",
+     "id": "davMa4cK",
+     "name": "Pat Ink Auto-Fibonacci: Retracements, Golden Pocket and Targets",
+     "matched": "cci"
+    },
+    {
+     "family": "indicator",
+     "id": "Tl7h2xfX",
+     "name": "Auto Fibonacci - Retracement Reaction Profile [PSL]",
+     "matched": "cci"
+    },
+    {
+     "family": "indicator",
+     "id": "kQ7uMLMD",
+     "name": "Adaptive RSI Reversal Signals",
+     "matched": "rsi"
+    },
+    {
+     "family": "indicator",
+     "id": "skstGox6",
+     "name": "Volatility-Adjusted Momentum Dynamics [VMD] - Momentum Strength",
+     "matched": "momentum"
+    },
+    {
+     "family": "indicator",
+     "id": "7hV2zGHn",
+     "name": "Myth Busting E13 - RSI Pullback Above the 200-Day [PyneSys]",
+     "matched": "rsi"
+    },
+    {
+     "family": "indicator",
+     "id": "nqQ1DT5a",
+     "name": "Squeeze Momentum Indicator [LazyBear]",
+     "matched": "momentum"
+    },
+    {
+     "family": "indicator",
+     "id": "og7JPrRA",
+     "name": "CM_Williams_Vix_Fix  Finds Market Bottoms",
+     "matched": "williams"
+    },
+    {
+     "family": "indicator",
+     "id": "HEJ9QSDw",
+     "name": "Fibonacci Price Cluster Sniper",
+     "matched": "cci"
+    },
+    {
+     "family": "indicator",
+     "id": "zX3fvduH",
+     "name": "TMA Overlay",
+     "matched": "over"
+    }
+   ]
+  },
+  {
+   "group": "pattern:shape",
+   "concept": "pattern",
+   "method": "shape",
+   "size": 13,
+   "members": [
+    {
+     "family": "filter",
+     "id": "gravestone_doji",
+     "name": "gravestone_doji",
+     "matched": "doji"
+    },
+    {
+     "family": "filter",
+     "id": "bull_engulf",
+     "name": "ابتلاع شرائي",
+     "matched": "engulf"
+    },
+    {
+     "family": "filter",
+     "id": "shooting_star",
+     "name": "shooting_star",
+     "matched": "shooting"
+    },
+    {
+     "family": "filter",
+     "id": "three_white",
+     "name": "ثلاث شموع بيضاء",
+     "matched": "white"
+    },
+    {
+     "family": "indicator",
+     "id": "tvfollow",
+     "name": "Candle Follow-Through Reality [TWC]",
+     "matched": "candle"
+    },
+    {
+     "family": "indicator",
+     "id": "powerbar",
+     "name": "Power Bar Finder",
+     "matched": "power bar"
+    },
+    {
+     "family": "indicator",
+     "id": "vcsWo8mh",
+     "name": "Candlestick Patterns Identified (updated 3/11/15)",
+     "matched": "pattern"
+    },
+    {
+     "family": "indicator",
+     "id": "9hJzElOK",
+     "name": "Candlestick Patterns Engulfing, Pin Bar, Doji & Stats [LunqFX]",
+     "matched": "pattern"
+    },
+    {
+     "family": "indicator",
+     "id": "MZN8CIGL",
+     "name": "Auto Cup & Handle [ITA]",
+     "matched": "cup & handle"
+    },
+    {
+     "family": "indicator",
+     "id": "12PrFd2Q",
+     "name": "Chart Patterns: Double and Triple Tops and Bottoms [Saikix]",
+     "matched": "pattern"
+    },
+    {
+     "family": "indicator",
+     "id": "Ays45bdt",
+     "name": "Chart Patterns: Head and Shoulders [Saikix]",
+     "matched": "pattern"
+    },
+    {
+     "family": "indicator",
+     "id": "gcKT4xDB",
+     "name": "Double Top and Double Bottom + Break Rate [ForexCracked]",
+     "matched": "double top"
+    },
+    {
+     "family": "indicator",
+     "id": "HmncKUQc",
+     "name": "Eye Candle Patterns [EyeAlgo]",
+     "matched": "pattern"
+    }
+   ]
+  },
+  {
+   "group": "relative:ratio",
+   "concept": "relative",
+   "method": "ratio",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "Xo7OdNgf",
+     "name": "Net Drift Ratio (NDR) [Olympus Cipher]",
+     "matched": "ratio"
+    }
+   ]
+  },
+  {
+   "group": "relative:stat",
+   "concept": "relative",
+   "method": "stat",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "tvsltp",
+     "name": "Stop Loss & Take Profit Hit Rates [Signal Pilot]",
+     "matched": "hit rate"
+    }
+   ]
+  },
+  {
+   "group": "relative:threshold",
+   "concept": "relative",
+   "method": "threshold",
+   "size": 4,
+   "members": [
+    {
+     "family": "condition",
+     "id": "m1",
+     "name": "أداء الشهر موجب",
+     "matched": "أداء"
+    },
+    {
+     "family": "condition",
+     "id": "m3",
+     "name": "أداء 3 شهور موجب",
+     "matched": "أداء"
+    },
+    {
+     "family": "condition",
+     "id": "y1",
+     "name": "أداء السنة موجب",
+     "matched": "أداء"
+    },
+    {
+     "family": "condition",
+     "id": "tech",
+     "name": "التقييم الفني +0.1 أو أعلى",
+     "matched": "التقييم"
+    }
+   ]
+  },
+  {
+   "group": "smoothing:transform",
+   "concept": "smoothing",
+   "method": "transform",
+   "size": 6,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "tvehlers",
+     "name": "Ehlers Filter Factory [Qx]",
+     "matched": "filter factory"
+    },
+    {
+     "family": "indicator",
+     "id": "tvsmooth",
+     "name": "Smooth Move XL",
+     "matched": "smooth"
+    },
+    {
+     "family": "indicator",
+     "id": "BssuTLg0",
+     "name": "Ehlers Fractal Integrity Trail [SchizoQuant]",
+     "matched": "ehler"
+    },
+    {
+     "family": "indicator",
+     "id": "WtcqNOBY",
+     "name": "Entropy Weighted MA + Kalman Filter",
+     "matched": "kalman"
+    },
+    {
+     "family": "indicator",
+     "id": "C4ukhG7B",
+     "name": "Ehlers Filter Factory [Qx]",
+     "matched": "filter factory"
+    },
+    {
+     "family": "indicator",
+     "id": "oRkidaBl",
+     "name": "Smooth Move XL",
+     "matched": "smooth"
+    }
+   ]
+  },
+  {
+   "group": "trend:band",
+   "concept": "trend",
+   "method": "band",
+   "size": 4,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "tvchan",
+     "name": "Auto Trend Channels + HTF [AFD]",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "vjHyz1vV",
+     "name": "QuantVerge S/R Channels",
+     "matched": "channel"
+    },
+    {
+     "family": "indicator",
+     "id": "idjMKQIF",
+     "name": "Auto Trend Channels + HTF [AFD]",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "Ej53t8Wv",
+     "name": "Support Resistance Channels",
+     "matched": "channel"
+    }
+   ]
+  },
+  {
+   "group": "trend:composite",
+   "concept": "trend",
+   "method": "composite",
+   "size": 9,
+   "members": [
+    {
+     "family": "filter",
+     "id": "s1_breakout_veto",
+     "name": "s1_breakout_veto",
+     "matched": "pos"
+    },
+    {
+     "family": "filter",
+     "id": "shortlist_union",
+     "name": "shortlist_union",
+     "matched": "pos"
+    },
+    {
+     "family": "filter",
+     "id": "s2_selective_veto",
+     "name": "s2_selective_veto",
+     "matched": "pos"
+    },
+    {
+     "family": "indicator",
+     "id": "ratchet",
+     "name": "Channel Ratchet Desk: Breakout with a Ratchet Stop",
+     "matched": "channel"
+    },
+    {
+     "family": "indicator",
+     "id": "uZl9ShEu",
+     "name": "Trend_Pro",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "84bfhiw3",
+     "name": "Precision Pullback & Re-Entry Engine PRO [Leo]",
+     "matched": "engine"
+    },
+    {
+     "family": "indicator",
+     "id": "QmKDDsRn",
+     "name": "AHP Trend Follower",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "qj9oRKIH",
+     "name": "HULL Moving Average PRO | BUY & SELL [GHS]",
+     "matched": "moving average"
+    },
+    {
+     "family": "indicator",
+     "id": "aGDcf4pR",
+     "name": "Smart Money Fake Breakout PRO [Leo]",
+     "matched": "sma"
+    }
+   ]
+  },
+  {
+   "group": "trend:extreme_break",
+   "concept": "trend",
+   "method": "extreme_break",
+   "size": 3,
+   "members": [
+    {
+     "family": "filter",
+     "id": "above_upper_price_channel_55",
+     "name": "اختراق قناة 55 جلسة",
+     "matched": "channel"
+    },
+    {
+     "family": "indicator",
+     "id": "RZ3YobrS",
+     "name": "Auto Trendline Breakout & Targets [PhenLabs]",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "Hvk5WzPi",
+     "name": "Smart Money Breakout Channels [AlgoAlpha]",
+     "matched": "sma"
+    }
+   ]
+  },
+  {
+   "group": "trend:ma_relation",
+   "concept": "trend",
+   "method": "ma_relation",
+   "size": 38,
+   "members": [
+    {
+     "family": "condition",
+     "id": "sma50",
+     "name": "الإغلاق فوق متوسط 50",
+     "matched": "sma"
+    },
+    {
+     "family": "condition",
+     "id": "sma200",
+     "name": "الإغلاق فوق متوسط 200",
+     "matched": "sma"
+    },
+    {
+     "family": "condition",
+     "id": "align",
+     "name": "متوسط 50 فوق متوسط 200",
+     "matched": "متوسط"
+    },
+    {
+     "family": "filter",
+     "id": "px_gt_sma20",
+     "name": "السعر فوق متوسط 20",
+     "matched": "sma"
+    },
+    {
+     "family": "filter",
+     "id": "ema_stack",
+     "name": "EMA12 فوق EMA26 والسعر فوقهما",
+     "matched": "ema"
+    },
+    {
+     "family": "filter",
+     "id": "ichimoku_above",
+     "name": "السعر فوق سحابة Ichimoku",
+     "matched": "ichimoku"
+    },
+    {
+     "family": "filter",
+     "id": "ichimoku_entered",
+     "name": "دخول سحابة Ichimoku",
+     "matched": "ichimoku"
+    },
+    {
+     "family": "indicator",
+     "id": "ichimoku",
+     "name": "Ichimoku TK cross فوق السحابة",
+     "matched": "ichimoku"
+    },
+    {
+     "family": "indicator",
+     "id": "chop",
+     "name": "تشوبي بيلو 38 مع إغلاق فوق متوسط 50 [حالة سوق]",
+     "matched": "متوسط"
+    },
+    {
+     "family": "indicator",
+     "id": "supertrend",
+     "name": "SuperTrend(10,4) انقلاب لصعود [دخول + ستوب متحرك]",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "freedom",
+     "name": "Freedom SMA's",
+     "matched": "sma"
+    },
+    {
+     "family": "indicator",
+     "id": "smrm",
+     "name": "Smart Money Reversal Matrix [Leo]",
+     "matched": "sma"
+    },
+    {
+     "family": "indicator",
+     "id": "73ERO3es",
+     "name": "Hull Trend Enhanced [Badr Edge]",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "2e9SjXYd",
+     "name": "EMA 8 / 21 / 50 / 200",
+     "matched": "ema"
+    },
+    {
+     "family": "indicator",
+     "id": "MobaUQcO",
+     "name": "EMA Trend + RSI Labels [Masoodkhan1]",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "4cGyKjpT",
+     "name": "5/20 SMA Cross",
+     "matched": "sma"
+    },
+    {
+     "family": "indicator",
+     "id": "quTAKY6k",
+     "name": "EMA Crossover by GA",
+     "matched": "ema"
+    },
+    {
+     "family": "indicator",
+     "id": "wQXjTCWr",
+     "name": "Hurst-Adaptive SuperTrend [QuantAlgo]",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "novCQ32T",
+     "name": "Ichimoku Cloud + Close Alerts",
+     "matched": "ichimoku"
+    },
+    {
+     "family": "indicator",
+     "id": "r6dAP7yi",
+     "name": "SuperTrend",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "CLk71Qgy",
+     "name": "Machine Learning Adaptive SuperTrend [AlgoAlpha]",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "AqXxNS7j",
+     "name": "Chandelier Exit [everget]",
+     "matched": "chandelier"
+    },
+    {
+     "family": "indicator",
+     "id": "48ZWvclR",
+     "name": "EMA 20/50/100/200",
+     "matched": "ema"
+    },
+    {
+     "family": "indicator",
+     "id": "hg92pFwS",
+     "name": "Hull Suite",
+     "matched": "hull"
+    },
+    {
+     "family": "indicator",
+     "id": "7R6ZxyZu",
+     "name": "QQE signals",
+     "matched": "qqe"
+    },
+    {
+     "family": "indicator",
+     "id": "whJATyGU",
+     "name": "UT Bot ",
+     "matched": "ut bot"
+    },
+    {
+     "family": "indicator",
+     "id": "TpUW4muw",
+     "name": "QQE MOD",
+     "matched": "qqe"
+    },
+    {
+     "family": "indicator",
+     "id": "VLWVV7tH",
+     "name": "SuperTrend [everget]",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "U1SJ8ubc",
+     "name": "HalfTrend [everget]",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "0vn4HZ7O",
+     "name": "Quantitative Qualitative Estimation QQE",
+     "matched": "qqe"
+    },
+    {
+     "family": "indicator",
+     "id": "RWUgQfmi",
+     "name": "Smart Money Radar [GBB]",
+     "matched": "sma"
+    },
+    {
+     "family": "indicator",
+     "id": "zDhcYrnH",
+     "name": "Waves of EMA + pi + cotraction CAT",
+     "matched": "ema"
+    },
+    {
+     "family": "indicator",
+     "id": "i55tluhn",
+     "name": "Vortex - Sentiment Blender [NICK789]",
+     "matched": "vortex"
+    },
+    {
+     "family": "indicator",
+     "id": "Oe805vBO",
+     "name": "Kawaii Ichimoku",
+     "matched": "ichimoku"
+    },
+    {
+     "family": "indicator",
+     "id": "n8ss8BID",
+     "name": "UT Bot Alerts",
+     "matched": "ut bot"
+    },
+    {
+     "family": "indicator",
+     "id": "o50NYLAZ",
+     "name": "AlphaTrend",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "JcYYJnn0",
+     "name": "Four EMA + Supertrend",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "RdDADdk0",
+     "name": "Supertrend Indicator Trend Direction & BUY/SELL Signals",
+     "matched": "trend"
+    }
+   ]
+  },
+  {
+   "group": "trend:pivot",
+   "concept": "trend",
+   "method": "pivot",
+   "size": 4,
+   "members": [
+    {
+     "family": "filter",
+     "id": "psar_flip_up",
+     "name": "انقلاب Parabolic SAR",
+     "matched": "parabolic"
+    },
+    {
+     "family": "filter",
+     "id": "psar_bullish",
+     "name": "Parabolic SAR صاعد",
+     "matched": "parabolic"
+    },
+    {
+     "family": "indicator",
+     "id": "psar",
+     "name": "Parabolic SAR انقلاب لصعود",
+     "matched": "parabolic"
+    },
+    {
+     "family": "indicator",
+     "id": "EKIYf0bX",
+     "name": "Fractal Adaptive Moving Average (FRAMA) [RC Tools]",
+     "matched": "moving average"
+    }
+   ]
+  },
+  {
+   "group": "trend:ratio",
+   "concept": "trend",
+   "method": "ratio",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "OpzHJ2ia",
+     "name": "First Part vs Last Part: A Forward Test on Your Own Chart",
+     "matched": "vs "
+    }
+   ]
+  },
+  {
+   "group": "trend:shape",
+   "concept": "trend",
+   "method": "shape",
+   "size": 2,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "UjEaxLlD",
+     "name": "MA Reflected Candles & Structure Breakout (Auto Length)",
+     "matched": "structure"
+    },
+    {
+     "family": "indicator",
+     "id": "FN5rbVvJ",
+     "name": "TTM Trend Candles (Wick colored)",
+     "matched": "trend"
+    }
+   ]
+  },
+  {
+   "group": "trend:stat",
+   "concept": "trend",
+   "method": "stat",
+   "size": 2,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "tvttp",
+     "name": "Trend Target Probabilities (Kaptain6)",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "hkaxq2BB",
+     "name": "Trend Target Probabilities",
+     "matched": "trend"
+    }
+   ]
+  },
+  {
+   "group": "trend:structure",
+   "concept": "trend",
+   "method": "structure",
+   "size": 5,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "tvreg",
+     "name": "Regime Switch Desk [AlgoNexta]",
+     "matched": "regime"
+    },
+    {
+     "family": "indicator",
+     "id": "slipstream",
+     "name": "Slipstream | Pressure Breakout with Swing-Vector Trendlines",
+     "matched": "trend"
+    },
+    {
+     "family": "indicator",
+     "id": "albert",
+     "name": "ALBERT Market Structure Intelligence V6",
+     "matched": "structure"
+    },
+    {
+     "family": "indicator",
+     "id": "sXBQDN4E",
+     "name": "Liquidity Structure Mastering [LordFabrizio]",
+     "matched": "structure"
+    },
+    {
+     "family": "indicator",
+     "id": "AQZIHzhv",
+     "name": "Market Structure Breaks (BOS & CHoCH) [AshiAlgo]",
+     "matched": "structure"
+    }
+   ]
+  },
+  {
+   "group": "trend:threshold",
+   "concept": "trend",
+   "method": "threshold",
+   "size": 6,
+   "members": [
+    {
+     "family": "condition",
+     "id": "adx",
+     "name": "ADX(14) 20 أو أكتر",
+     "matched": "adx"
+    },
+    {
+     "family": "filter",
+     "id": "aroon_up_gt70",
+     "name": "aroon_up_gt70",
+     "matched": "aroon"
+    },
+    {
+     "family": "filter",
+     "id": "roc20_pos",
+     "name": "roc20_pos",
+     "matched": "pos"
+    },
+    {
+     "family": "filter",
+     "id": "mom10_pos",
+     "name": "مومنتيوم 10 موجب",
+     "matched": "pos"
+    },
+    {
+     "family": "filter",
+     "id": "adx_gt25",
+     "name": "adx_gt25",
+     "matched": "adx"
+    },
+    {
+     "family": "indicator",
+     "id": "EOPpIxpz",
+     "name": "ADX Adaptive Baseline | NAL",
+     "matched": "adx"
+    }
+   ]
+  },
+  {
+   "group": "trend:transform",
+   "concept": "trend",
+   "method": "transform",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "8o4rAiUd",
+     "name": "Kalman Ratchet | Kalman Trend + Williams %R Pullback Strategy",
+     "matched": "trend"
+    }
+   ]
+  },
+  {
+   "group": "trend:zone",
+   "concept": "trend",
+   "method": "zone",
+   "size": 4,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "mBOsZ6Xw",
+     "name": "Liquidity Pools (BSL / SSL, Major & Minor) [Ray_P]",
+     "matched": "bos"
+    },
+    {
+     "family": "indicator",
+     "id": "L85MMYVM",
+     "name": "Order Blocks: Demand and Supply Zones with Retests [FXDILO]",
+     "matched": "ema"
+    },
+    {
+     "family": "indicator",
+     "id": "KNUMbSn5",
+     "name": "SGT Supply Demand Zones",
+     "matched": "ema"
+    },
+    {
+     "family": "indicator",
+     "id": "6RLPGwCh",
+     "name": "Supply & Demand Zones",
+     "matched": "ema"
+    }
+   ]
+  },
+  {
+   "group": "volatility:band",
+   "concept": "volatility",
+   "method": "band",
+   "size": 3,
+   "members": [
+    {
+     "family": "filter",
+     "id": "keltner_above",
+     "name": "فوق كيلتنر العلوي",
+     "matched": "keltner"
+    },
+    {
+     "family": "indicator",
+     "id": "xNUJP2R0",
+     "name": "Standard Deviation Mesh",
+     "matched": "deviation"
+    },
+    {
+     "family": "indicator",
+     "id": "YqtzxI1X",
+     "name": "Two Keltner Curves with Baseline Cross",
+     "matched": "keltner"
+    }
+   ]
+  },
+  {
+   "group": "volatility:percentile",
+   "concept": "volatility",
+   "method": "percentile",
+   "size": 1,
+   "members": [
+    {
+     "family": "filter",
+     "id": "close_in_range_top",
+     "name": "إغلاق فوق الافتتاح +1%",
+     "matched": "range"
+    }
+   ]
+  },
+  {
+   "group": "volatility:pivot",
+   "concept": "volatility",
+   "method": "pivot",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "uIwPor0E",
+     "name": "Range & Pivot Breaks",
+     "matched": "range"
+    }
+   ]
+  },
+  {
+   "group": "volatility:session",
+   "concept": "volatility",
+   "method": "session",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "tvrush",
+     "name": "Rush Hour - Session Ranges & Asian Box [CUAT]",
+     "matched": "range"
+    }
+   ]
+  },
+  {
+   "group": "volatility:threshold",
+   "concept": "volatility",
+   "method": "threshold",
+   "size": 1,
+   "members": [
+    {
+     "family": "filter",
+     "id": "bb_above_upper",
+     "name": "فوق البولنجر العلوي",
+     "matched": "بولنجر"
+    }
+   ]
+  },
+  {
+   "group": "volatility:zone",
+   "concept": "volatility",
+   "method": "zone",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "4Fg363sp",
+     "name": "Dealing Ranges: Premium, Discount, OTE Zones [Saikix]",
+     "matched": "range"
+    }
+   ]
+  },
+  {
+   "group": "volume:composite",
+   "concept": "volume",
+   "method": "composite",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "lwKuQYuA",
+     "name": "Zero-Loop 4-in-1 Confluence Suite [Pineify]",
+     "matched": "confluence"
+    }
+   ]
+  },
+  {
+   "group": "volume:cumulative",
+   "concept": "volume",
+   "method": "cumulative",
+   "size": 1,
+   "members": [
+    {
+     "family": "filter",
+     "id": "cmf_gt0_1",
+     "name": "Chaikin Money Flow فوق 0.1",
+     "matched": "cmf"
+    }
+   ]
+  },
+  {
+   "group": "volume:extreme_break",
+   "concept": "volume",
+   "method": "extreme_break",
+   "size": 2,
+   "members": [
+    {
+     "family": "filter",
+     "id": "breakout_vol",
+     "name": "اختراق بفوليوم 1.5× وإغلاق في أعلى 25%",
+     "matched": "vol"
+    },
+    {
+     "family": "indicator",
+     "id": "vdeAi788",
+     "name": "Support Resistance Breakout + Volume [Masoodkhan1]",
+     "matched": "volume"
+    }
+   ]
+  },
+  {
+   "group": "volume:ratio",
+   "concept": "volume",
+   "method": "ratio",
+   "size": 1,
+   "members": [
+    {
+     "family": "condition",
+     "id": "relvol",
+     "name": "حجم نسبي 1 أو أكتر",
+     "matched": "volume"
+    }
+   ]
+  },
+  {
+   "group": "volume:shape",
+   "concept": "volume",
+   "method": "shape",
+   "size": 1,
+   "members": [
+    {
+     "family": "indicator",
+     "id": "rvolbo",
+     "name": "RVOL Breakout Candles",
+     "matched": "vol"
+    }
+   ]
+  },
+  {
+   "group": "volume:threshold",
+   "concept": "volume",
+   "method": "threshold",
+   "size": 6,
+   "members": [
+    {
+     "family": "condition",
+     "id": "turn",
+     "name": "قيمة تداول 5 مليون جنيه أو أكتر",
+     "matched": "volume"
+    },
+    {
+     "family": "filter",
+     "id": "relvol_gt2",
+     "name": "فوليوم 2× المعدل",
+     "matched": "vol"
+    },
+    {
+     "family": "filter",
+     "id": "mfi_gt80",
+     "name": "MFI فوق 80",
+     "matched": "mfi"
+    },
+    {
+     "family": "filter",
+     "id": "relvol_gt1_5",
+     "name": "فوليوم 1.5× المعدل",
+     "matched": "vol"
+    },
+    {
+     "family": "filter",
+     "id": "px_gt_vwap20",
+     "name": "السعر فوق VWAP 20",
+     "matched": "vwap"
+    },
+    {
+     "family": "indicator",
+     "id": "7IQQfU6N",
+     "name": "Aggregated Volume Spike",
+     "matched": "volume"
+    }
+   ]
+  }
+ ],
+ "group_count": 45,
+ "grouped": 201,
+ "ungrouped_count": 26,
+ "ungrouped": [
+  {
+   "family": "indicator",
+   "id": "shockwave",
+   "name": "Shockwave [TradeIQ]",
+   "why": "no concept in the definition and no category to fall back on",
+   "concept": null,
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "tvcost",
+   "name": "Movement Cost Reality [TWC]",
+   "why": "no concept in the definition and no category to fall back on",
+   "concept": null,
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "tveoc",
+   "name": "EOC Timer",
+   "why": "no concept in the definition and no category to fall back on",
+   "concept": null,
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "tvny",
+   "name": "NY Macro Status",
+   "why": "no method in the definition",
+   "concept": "session",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "RaU3FHoG",
+   "name": "Dynamic Liquidity Exhaustion & Reversal [Breeze Alta]",
+   "why": "no method in the definition",
+   "concept": "mean_reversion",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "g4NG96wx",
+   "name": "Liquidity Fusion Equal High/Low [Jonkravinoff]",
+   "why": "no method in the definition",
+   "concept": "levels",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "JQbGiXDJ",
+   "name": "Trendlines with Breaks, measured [Signal Pilot]",
+   "why": "no method in the definition",
+   "concept": "trend",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "tTdK1CEW",
+   "name": "KS_Equity Tool",
+   "why": "no method in the definition",
+   "concept": "volatility",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "pIuyqZwN",
+   "name": "Ratchet Trail [SoberLine]",
+   "why": "no concept in the definition and no category to fall back on",
+   "concept": null,
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "EXGh8zSg",
+   "name": "Stillpoint | Pullback Trend Strategy",
+   "why": "no method in the definition",
+   "concept": "trend",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "rZT9qpPS",
+   "name": "Adaptive Counterflow Continuity Trend [SchizoQuant]",
+   "why": "no method in the definition",
+   "concept": "trend",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "BgYRbb99",
+   "name": "DipDaddyX Traffic Light",
+   "why": "no concept in the definition and no category to fall back on",
+   "concept": null,
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "LuwqnL3q",
+   "name": "Cruise Control - Adaptive Trend System [CUAT]",
+   "why": "no method in the definition",
+   "concept": "trend",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "u0igi8zn",
+   "name": "Viprasol Quantum Market X-Ray",
+   "why": "no concept in the definition and no category to fall back on",
+   "concept": null,
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "hHqIAEwH",
+   "name": "Dawn Rejection Block",
+   "why": "no method in the definition",
+   "concept": "levels",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "GE7tSQK1",
+   "name": "CM Sling Shot System",
+   "why": "no method in the definition",
+   "concept": "trend",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "I6ZhnRNd",
+   "name": "Buy Sell Signal",
+   "why": "no method in the definition",
+   "concept": "trend",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "q23anHmP",
+   "name": "VuManChu Swing Free",
+   "why": "no concept in the definition and no category to fall back on",
+   "concept": null,
+   "method": "structure"
+  },
+  {
+   "family": "indicator",
+   "id": "IAssyObN",
+   "name": "MavilimW",
+   "why": "no method in the definition",
+   "concept": "trend",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "r2aZvj57",
+   "name": "Twin Range Filter",
+   "why": "no method in the definition",
+   "concept": "volatility",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "aPNVgKvJ",
+   "name": "Range DNA",
+   "why": "no method in the definition",
+   "concept": "volatility",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "03HmOmHj",
+   "name": "Volume Product MA [ZirveAlgo]",
+   "why": "no method in the definition",
+   "concept": "volume",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "cfjM9WzO",
+   "name": "Market Tree - Holiday Edition",
+   "why": "no concept in the definition and no category to fall back on",
+   "concept": null,
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "6bvNaqRs",
+   "name": "Change in State of Delivery (CISD) + Reach Rate [ForexCracked]",
+   "why": "no concept in the definition and no category to fall back on",
+   "concept": null,
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "va09eWAp",
+   "name": "Support Resistance - Dynamic v2",
+   "why": "no method in the definition",
+   "concept": "levels",
+   "method": null
+  },
+  {
+   "family": "indicator",
+   "id": "Urzp1QUL",
+   "name": "Apex Cascade - Adaptive Trend & Volatility Suite",
+   "why": "no method in the definition",
+   "concept": "trend",
+   "method": null
+  }
+ ],
+ "assignments": [
+  {
+   "family": "condition",
+   "id": "sma50",
+   "name": "الإغلاق فوق متوسط 50",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "sma"
+  },
+  {
+   "family": "condition",
+   "id": "sma200",
+   "name": "الإغلاق فوق متوسط 200",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "sma"
+  },
+  {
+   "family": "condition",
+   "id": "align",
+   "name": "متوسط 50 فوق متوسط 200",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "متوسط"
+  },
+  {
+   "family": "condition",
+   "id": "adx",
+   "name": "ADX(14) 20 أو أكتر",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "trend:threshold",
+   "matched": "adx"
+  },
+  {
+   "family": "condition",
+   "id": "rsi",
+   "name": "RSI(14) بين 50 و75",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "rsi"
+  },
+  {
+   "family": "condition",
+   "id": "m1",
+   "name": "أداء الشهر موجب",
+   "concept": "relative",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "relative:threshold",
+   "matched": "أداء"
+  },
+  {
+   "family": "condition",
+   "id": "m3",
+   "name": "أداء 3 شهور موجب",
+   "concept": "relative",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "relative:threshold",
+   "matched": "أداء"
+  },
+  {
+   "family": "condition",
+   "id": "y1",
+   "name": "أداء السنة موجب",
+   "concept": "relative",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "relative:threshold",
+   "matched": "أداء"
+  },
+  {
+   "family": "condition",
+   "id": "near",
+   "name": "جوه 10% من أعلى قمة 52 أسبوع",
+   "concept": "breakout",
+   "concept_from": "definition",
+   "method": "extreme_break",
+   "group": "breakout:extreme_break",
+   "matched": "قمة"
+  },
+  {
+   "family": "condition",
+   "id": "relvol",
+   "name": "حجم نسبي 1 أو أكتر",
+   "concept": "volume",
+   "concept_from": "definition",
+   "method": "ratio",
+   "group": "volume:ratio",
+   "matched": "volume"
+  },
+  {
+   "family": "condition",
+   "id": "turn",
+   "name": "قيمة تداول 5 مليون جنيه أو أكتر",
+   "concept": "volume",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "volume:threshold",
+   "matched": "volume"
+  },
+  {
+   "family": "condition",
+   "id": "tech",
+   "name": "التقييم الفني +0.1 أو أعلى",
+   "concept": "relative",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "relative:threshold",
+   "matched": "التقييم"
+  },
+  {
+   "family": "filter",
+   "id": "s1_breakout_veto",
+   "name": "s1_breakout_veto",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "trend:composite",
+   "matched": "pos"
+  },
+  {
+   "family": "filter",
+   "id": "above_upper_price_channel_55",
+   "name": "اختراق قناة 55 جلسة",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "extreme_break",
+   "group": "trend:extreme_break",
+   "matched": "channel"
+  },
+  {
+   "family": "filter",
+   "id": "breakout_vol",
+   "name": "اختراق بفوليوم 1.5× وإغلاق في أعلى 25%",
+   "concept": "volume",
+   "concept_from": "definition",
+   "method": "extreme_break",
+   "group": "volume:extreme_break",
+   "matched": "vol"
+  },
+  {
+   "family": "filter",
+   "id": "donchian20_break",
+   "name": "اختراق أعلى 20 جلسة",
+   "concept": "breakout",
+   "concept_from": "definition",
+   "method": "extreme_break",
+   "group": "breakout:extreme_break",
+   "matched": "donchian"
+  },
+  {
+   "family": "filter",
+   "id": "gravestone_doji",
+   "name": "gravestone_doji",
+   "concept": "pattern",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "pattern:shape",
+   "matched": "doji"
+  },
+  {
+   "family": "filter",
+   "id": "strong_vol_gainer",
+   "name": "صعود +3% بفوليوم 1.5×",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "صعود"
+  },
+  {
+   "family": "filter",
+   "id": "bb_above_upper",
+   "name": "فوق البولنجر العلوي",
+   "concept": "volatility",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "volatility:threshold",
+   "matched": "بولنجر"
+  },
+  {
+   "family": "filter",
+   "id": "chg_gt3",
+   "name": "جلسة +3%",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "chg"
+  },
+  {
+   "family": "filter",
+   "id": "chgopen_gt2",
+   "name": "إغلاق فوق الافتتاح +2%",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "chg"
+  },
+  {
+   "family": "filter",
+   "id": "oversold_improving_rsi",
+   "name": "oversold_improving_rsi",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "rsi"
+  },
+  {
+   "family": "filter",
+   "id": "two_day_follow",
+   "name": "جلستين +2% متتاليتين",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "momentum:composite",
+   "matched": "جلستين"
+  },
+  {
+   "family": "filter",
+   "id": "shortlist_union",
+   "name": "shortlist_union",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "trend:composite",
+   "matched": "pos"
+  },
+  {
+   "family": "filter",
+   "id": "close_in_range_top",
+   "name": "إغلاق فوق الافتتاح +1%",
+   "concept": "volatility",
+   "concept_from": "definition",
+   "method": "percentile",
+   "group": "volatility:percentile",
+   "matched": "range"
+  },
+  {
+   "family": "filter",
+   "id": "macd_cross_up",
+   "name": "MACD كروس لأعلى",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "momentum:ma_relation",
+   "matched": "macd"
+  },
+  {
+   "family": "filter",
+   "id": "macd_hist_turn",
+   "name": "تحوّل MACD للموجب",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "macd"
+  },
+  {
+   "family": "filter",
+   "id": "psar_flip_up",
+   "name": "انقلاب Parabolic SAR",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "pivot",
+   "group": "trend:pivot",
+   "matched": "parabolic"
+  },
+  {
+   "family": "filter",
+   "id": "bull_engulf",
+   "name": "ابتلاع شرائي",
+   "concept": "pattern",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "pattern:shape",
+   "matched": "engulf"
+  },
+  {
+   "family": "filter",
+   "id": "near_52w_high_5",
+   "name": "داخل 5% من أعلى 52 أسبوع",
+   "concept": "breakout",
+   "concept_from": "definition",
+   "method": "extreme_break",
+   "group": "breakout:extreme_break",
+   "matched": "52w"
+  },
+  {
+   "family": "filter",
+   "id": "shooting_star",
+   "name": "shooting_star",
+   "concept": "pattern",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "pattern:shape",
+   "matched": "shooting"
+  },
+  {
+   "family": "filter",
+   "id": "vol_dryup_then_up",
+   "name": "جفاف فوليوم ثم صعود",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "صعود"
+  },
+  {
+   "family": "filter",
+   "id": "weekly_up",
+   "name": "أسبوع صاعد +1%",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "صاعد"
+  },
+  {
+   "family": "filter",
+   "id": "three_white",
+   "name": "ثلاث شموع بيضاء",
+   "concept": "pattern",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "pattern:shape",
+   "matched": "white"
+  },
+  {
+   "family": "filter",
+   "id": "cmf_gt0_1",
+   "name": "Chaikin Money Flow فوق 0.1",
+   "concept": "volume",
+   "concept_from": "definition",
+   "method": "cumulative",
+   "group": "volume:cumulative",
+   "matched": "cmf"
+  },
+  {
+   "family": "filter",
+   "id": "relvol_gt2",
+   "name": "فوليوم 2× المعدل",
+   "concept": "volume",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "volume:threshold",
+   "matched": "vol"
+  },
+  {
+   "family": "filter",
+   "id": "elder_green",
+   "name": "elder_green",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "elder"
+  },
+  {
+   "family": "filter",
+   "id": "rsi14_gt70",
+   "name": "RSI(14) فوق 70",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "rsi"
+  },
+  {
+   "family": "filter",
+   "id": "keltner_above",
+   "name": "فوق كيلتنر العلوي",
+   "concept": "volatility",
+   "concept_from": "definition",
+   "method": "band",
+   "group": "volatility:band",
+   "matched": "keltner"
+  },
+  {
+   "family": "filter",
+   "id": "new_52w_high",
+   "name": "أعلى 52 أسبوع جديد",
+   "concept": "breakout",
+   "concept_from": "definition",
+   "method": "extreme_break",
+   "group": "breakout:extreme_break",
+   "matched": "52w"
+  },
+  {
+   "family": "filter",
+   "id": "mfi_gt80",
+   "name": "MFI فوق 80",
+   "concept": "volume",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "volume:threshold",
+   "matched": "mfi"
+  },
+  {
+   "family": "filter",
+   "id": "s2_selective_veto",
+   "name": "s2_selective_veto",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "trend:composite",
+   "matched": "pos"
+  },
+  {
+   "family": "filter",
+   "id": "aroon_up_gt70",
+   "name": "aroon_up_gt70",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "trend:threshold",
+   "matched": "aroon"
+  },
+  {
+   "family": "filter",
+   "id": "volchg_gt50",
+   "name": "الفوليوم +50% عن الجلسة السابقة",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "chg"
+  },
+  {
+   "family": "filter",
+   "id": "perf5_gt5",
+   "name": "+5% في 5 جلسات",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "في 5 جلسات"
+  },
+  {
+   "family": "filter",
+   "id": "relvol_gt1_5",
+   "name": "فوليوم 1.5× المعدل",
+   "concept": "volume",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "volume:threshold",
+   "matched": "vol"
+  },
+  {
+   "family": "filter",
+   "id": "roc20_pos",
+   "name": "roc20_pos",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "trend:threshold",
+   "matched": "pos"
+  },
+  {
+   "family": "filter",
+   "id": "mom10_pos",
+   "name": "مومنتيوم 10 موجب",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "trend:threshold",
+   "matched": "pos"
+  },
+  {
+   "family": "filter",
+   "id": "px_gt_vwap20",
+   "name": "السعر فوق VWAP 20",
+   "concept": "volume",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "volume:threshold",
+   "matched": "vwap"
+  },
+  {
+   "family": "filter",
+   "id": "adx_gt25",
+   "name": "adx_gt25",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "trend:threshold",
+   "matched": "adx"
+  },
+  {
+   "family": "filter",
+   "id": "psar_bullish",
+   "name": "Parabolic SAR صاعد",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "pivot",
+   "group": "trend:pivot",
+   "matched": "parabolic"
+  },
+  {
+   "family": "filter",
+   "id": "px_gt_sma20",
+   "name": "السعر فوق متوسط 20",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "sma"
+  },
+  {
+   "family": "filter",
+   "id": "ema_stack",
+   "name": "EMA12 فوق EMA26 والسعر فوقهما",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "ema"
+  },
+  {
+   "family": "filter",
+   "id": "ichimoku_above",
+   "name": "السعر فوق سحابة Ichimoku",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "ichimoku"
+  },
+  {
+   "family": "filter",
+   "id": "ichimoku_entered",
+   "name": "دخول سحابة Ichimoku",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "ichimoku"
+  },
+  {
+   "family": "filter",
+   "id": "macd_gt_sig",
+   "name": "MACD فوق إشارته",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "macd"
+  },
+  {
+   "family": "filter",
+   "id": "stoch_gt80",
+   "name": "ستوكاستيك فوق 80",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "stoch"
+  },
+  {
+   "family": "filter",
+   "id": "ult_gt70",
+   "name": "Ultimate Oscillator فوق 70",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "ultimate"
+  },
+  {
+   "family": "indicator",
+   "id": "va",
+   "name": "الاختراق مع منطقة القيمة",
+   "concept": "breakout",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "breakout:zone",
+   "matched": "اختراق"
+  },
+  {
+   "family": "indicator",
+   "id": "shockwave",
+   "name": "Shockwave [TradeIQ]",
+   "concept": null,
+   "concept_from": null,
+   "method": null,
+   "group": null,
+   "matched": null
+  },
+  {
+   "family": "indicator",
+   "id": "ichimoku",
+   "name": "Ichimoku TK cross فوق السحابة",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "ichimoku"
+  },
+  {
+   "family": "indicator",
+   "id": "div",
+   "name": "الدايفرجنس الهابط",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "divergence",
+   "group": "momentum:divergence",
+   "matched": "هابط"
+  },
+  {
+   "family": "indicator",
+   "id": "psar",
+   "name": "Parabolic SAR انقلاب لصعود",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "pivot",
+   "group": "trend:pivot",
+   "matched": "parabolic"
+  },
+  {
+   "family": "indicator",
+   "id": "cci",
+   "name": "زخم CCI(20) فوق 100 [دخول]",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "cci"
+  },
+  {
+   "family": "indicator",
+   "id": "chop",
+   "name": "تشوبي بيلو 38 مع إغلاق فوق متوسط 50 [حالة سوق]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "متوسط"
+  },
+  {
+   "family": "indicator",
+   "id": "supertrend",
+   "name": "SuperTrend(10,4) انقلاب لصعود [دخول + ستوب متحرك]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "tvttp",
+   "name": "Trend Target Probabilities (Kaptain6)",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "stat",
+   "group": "trend:stat",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "tvsr",
+   "name": "Auto MTF S/R Zones [Pineify]",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "zone"
+  },
+  {
+   "family": "indicator",
+   "id": "tvreg",
+   "name": "Regime Switch Desk [AlgoNexta]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "structure",
+   "group": "trend:structure",
+   "matched": "regime"
+  },
+  {
+   "family": "indicator",
+   "id": "tvsweep",
+   "name": "Viprasol Quantum Market X-Ray",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "sweep",
+   "group": "levels:sweep",
+   "matched": "sweep"
+  },
+  {
+   "family": "indicator",
+   "id": "tvfollow",
+   "name": "Candle Follow-Through Reality [TWC]",
+   "concept": "pattern",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "pattern:shape",
+   "matched": "candle"
+  },
+  {
+   "family": "indicator",
+   "id": "tvchan",
+   "name": "Auto Trend Channels + HTF [AFD]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "band",
+   "group": "trend:band",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "tvehlers",
+   "name": "Ehlers Filter Factory [Qx]",
+   "concept": "smoothing",
+   "concept_from": "definition",
+   "method": "transform",
+   "group": "smoothing:transform",
+   "matched": "filter factory"
+  },
+  {
+   "family": "indicator",
+   "id": "tvsmooth",
+   "name": "Smooth Move XL",
+   "concept": "smoothing",
+   "concept_from": "definition",
+   "method": "transform",
+   "group": "smoothing:transform",
+   "matched": "smooth"
+  },
+  {
+   "family": "indicator",
+   "id": "tvlevels",
+   "name": "Automated Major Price Levels",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "level"
+  },
+  {
+   "family": "indicator",
+   "id": "freedom",
+   "name": "Freedom SMA's",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "sma"
+  },
+  {
+   "family": "indicator",
+   "id": "abpf",
+   "name": "Adaptive Breakout Pattern Filter",
+   "concept": "breakout",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "breakout:shape",
+   "matched": "breakout"
+  },
+  {
+   "family": "indicator",
+   "id": "powerbar",
+   "name": "Power Bar Finder",
+   "concept": "pattern",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "pattern:shape",
+   "matched": "power bar"
+  },
+  {
+   "family": "indicator",
+   "id": "smrm",
+   "name": "Smart Money Reversal Matrix [Leo]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "sma"
+  },
+  {
+   "family": "indicator",
+   "id": "momentum",
+   "name": "MOMENTUM BREAKOUT PRO [Kelly carter]",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "momentum:composite",
+   "matched": "momentum"
+  },
+  {
+   "family": "indicator",
+   "id": "rvolbo",
+   "name": "RVOL Breakout Candles",
+   "concept": "volume",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "volume:shape",
+   "matched": "vol"
+  },
+  {
+   "family": "indicator",
+   "id": "slipstream",
+   "name": "Slipstream | Pressure Breakout with Swing-Vector Trendlines",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "structure",
+   "group": "trend:structure",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "albert",
+   "name": "ALBERT Market Structure Intelligence V6",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "structure",
+   "group": "trend:structure",
+   "matched": "structure"
+  },
+  {
+   "family": "indicator",
+   "id": "ratchet",
+   "name": "Channel Ratchet Desk: Breakout with a Ratchet Stop",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "trend:composite",
+   "matched": "channel"
+  },
+  {
+   "family": "indicator",
+   "id": "srscore",
+   "name": "Support and Resistance Scorecard [Quantum Algo]",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "levels:composite",
+   "matched": "support"
+  },
+  {
+   "family": "indicator",
+   "id": "tvcost",
+   "name": "Movement Cost Reality [TWC]",
+   "concept": null,
+   "concept_from": null,
+   "method": null,
+   "group": null,
+   "matched": null
+  },
+  {
+   "family": "indicator",
+   "id": "tvsltp",
+   "name": "Stop Loss & Take Profit Hit Rates [Signal Pilot]",
+   "concept": "relative",
+   "concept_from": "definition",
+   "method": "stat",
+   "group": "relative:stat",
+   "matched": "hit rate"
+  },
+  {
+   "family": "indicator",
+   "id": "tvsteve",
+   "name": "Steve's Levels (15 دقيقة)",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "level"
+  },
+  {
+   "family": "indicator",
+   "id": "tveoc",
+   "name": "EOC Timer",
+   "concept": null,
+   "concept_from": null,
+   "method": null,
+   "group": null,
+   "matched": null
+  },
+  {
+   "family": "indicator",
+   "id": "tvrush",
+   "name": "Rush Hour - Session Ranges & Asian Box [CUAT]",
+   "concept": "volatility",
+   "concept_from": "definition",
+   "method": "session",
+   "group": "volatility:session",
+   "matched": "range"
+  },
+  {
+   "family": "indicator",
+   "id": "tvny",
+   "name": "NY Macro Status",
+   "concept": "session",
+   "concept_from": "definition",
+   "method": null,
+   "group": null,
+   "matched": "ny macro"
+  },
+  {
+   "family": "indicator",
+   "id": "RaU3FHoG",
+   "name": "Dynamic Liquidity Exhaustion & Reversal [Breeze Alta]",
+   "concept": "mean_reversion",
+   "concept_from": "definition",
+   "method": null,
+   "group": null,
+   "matched": "exhaustion"
+  },
+  {
+   "family": "indicator",
+   "id": "2zLU3Npn",
+   "name": "[PCA] Liquidity Sweep Radar Pro",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "sweep",
+   "group": "levels:sweep",
+   "matched": "sweep"
+  },
+  {
+   "family": "indicator",
+   "id": "Dp1vgBXu",
+   "name": "Anil Sharma SMC Pro plus",
+   "concept": "levels",
+   "concept_from": "category:Liquidity",
+   "method": "composite",
+   "group": "levels:composite",
+   "matched": "pro "
+  },
+  {
+   "family": "indicator",
+   "id": "sXBQDN4E",
+   "name": "Liquidity Structure Mastering [LordFabrizio]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "structure",
+   "group": "trend:structure",
+   "matched": "structure"
+  },
+  {
+   "family": "indicator",
+   "id": "dA4ZuUAk",
+   "name": "MAVERICK - Stop Liquidity Sandpile PRO",
+   "concept": "levels",
+   "concept_from": "category:Liquidity",
+   "method": "composite",
+   "group": "levels:composite",
+   "matched": "pro "
+  },
+  {
+   "family": "indicator",
+   "id": "g4NG96wx",
+   "name": "Liquidity Fusion Equal High/Low [Jonkravinoff]",
+   "concept": "levels",
+   "concept_from": "category:Liquidity",
+   "method": null,
+   "group": null,
+   "matched": null
+  },
+  {
+   "family": "indicator",
+   "id": "mBOsZ6Xw",
+   "name": "Liquidity Pools (BSL / SSL, Major & Minor) [Ray_P]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "trend:zone",
+   "matched": "bos"
+  },
+  {
+   "family": "indicator",
+   "id": "QUb76M4X",
+   "name": "Liquidity Trap Detector PRO",
+   "concept": "mean_reversion",
+   "concept_from": "definition",
+   "method": "sweep",
+   "group": "mean_reversion:sweep",
+   "matched": "trap"
+  },
+  {
+   "family": "indicator",
+   "id": "d533X18t",
+   "name": "Inverse Fair Value Gaps (IFVG) - Retest [Dots3Red]",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "fair value gap"
+  },
+  {
+   "family": "indicator",
+   "id": "WI0UQF5o",
+   "name": "Liquidity Sweep Reversal PRO [Thomas]",
+   "concept": "mean_reversion",
+   "concept_from": "definition",
+   "method": "sweep",
+   "group": "mean_reversion:sweep",
+   "matched": "reversal"
+  },
+  {
+   "family": "indicator",
+   "id": "X9xUcktm",
+   "name": "Liquidity Sweeps & Stop Hunts [AshiAlgo]",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "sweep",
+   "group": "levels:sweep",
+   "matched": "sweep"
+  },
+  {
+   "family": "indicator",
+   "id": "oxC440OH",
+   "name": "Liquidity Trap Analyzer [GHS]",
+   "concept": "mean_reversion",
+   "concept_from": "definition",
+   "method": "sweep",
+   "group": "mean_reversion:sweep",
+   "matched": "trap"
+  },
+  {
+   "family": "indicator",
+   "id": "x3fbryON",
+   "name": "Fair Value Gaps (FVG) [AshiAlgo]",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "fair value gap"
+  },
+  {
+   "family": "indicator",
+   "id": "rsCQgWks",
+   "name": "Reaper Sweeps",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "sweep",
+   "group": "levels:sweep",
+   "matched": "sweep"
+  },
+  {
+   "family": "indicator",
+   "id": "JRMkLmG3",
+   "name": "Speed Trap - Liquidity Sweep Detector [CUAT]",
+   "concept": "mean_reversion",
+   "concept_from": "definition",
+   "method": "sweep",
+   "group": "mean_reversion:sweep",
+   "matched": "trap"
+  },
+  {
+   "family": "indicator",
+   "id": "iFRYE9wZ",
+   "name": "Keel Equal Highs & Lows (Liquidity Pools)",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "liquidity pool"
+  },
+  {
+   "family": "indicator",
+   "id": "L85MMYVM",
+   "name": "Order Blocks: Demand and Supply Zones with Retests [FXDILO]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "trend:zone",
+   "matched": "ema"
+  },
+  {
+   "family": "indicator",
+   "id": "davMa4cK",
+   "name": "Pat Ink Auto-Fibonacci: Retracements, Golden Pocket and Targets",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "cci"
+  },
+  {
+   "family": "indicator",
+   "id": "vjHyz1vV",
+   "name": "QuantVerge S/R Channels",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "band",
+   "group": "trend:band",
+   "matched": "channel"
+  },
+  {
+   "family": "indicator",
+   "id": "RZ3YobrS",
+   "name": "Auto Trendline Breakout & Targets [PhenLabs]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "extreme_break",
+   "group": "trend:extreme_break",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "ghktCmi1",
+   "name": "MA Convergence Breakout [Dual-Mode v5.5]",
+   "concept": "breakout",
+   "concept_from": "definition",
+   "method": "extreme_break",
+   "group": "breakout:extreme_break",
+   "matched": "breakout"
+  },
+  {
+   "family": "indicator",
+   "id": "UjEaxLlD",
+   "name": "MA Reflected Candles & Structure Breakout (Auto Length)",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "trend:shape",
+   "matched": "structure"
+  },
+  {
+   "family": "indicator",
+   "id": "d4BOvUex",
+   "name": "Nambou Dip Buyer: Buy-the-Dip Setups with Confidence Levels",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "level"
+  },
+  {
+   "family": "indicator",
+   "id": "uhzCM1wK",
+   "name": "Ricochet Zones",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "zone"
+  },
+  {
+   "family": "indicator",
+   "id": "dvvmJjgI",
+   "name": "Strong Liquidation Levels [JPT]",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "level"
+  },
+  {
+   "family": "indicator",
+   "id": "Tl7h2xfX",
+   "name": "Auto Fibonacci - Retracement Reaction Profile [PSL]",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "cci"
+  },
+  {
+   "family": "indicator",
+   "id": "4Fg363sp",
+   "name": "Dealing Ranges: Premium, Discount, OTE Zones [Saikix]",
+   "concept": "volatility",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "volatility:zone",
+   "matched": "range"
+  },
+  {
+   "family": "indicator",
+   "id": "uIwPor0E",
+   "name": "Range & Pivot Breaks",
+   "concept": "volatility",
+   "concept_from": "definition",
+   "method": "pivot",
+   "group": "volatility:pivot",
+   "matched": "range"
+  },
+  {
+   "family": "indicator",
+   "id": "JQbGiXDJ",
+   "name": "Trendlines with Breaks, measured [Signal Pilot]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": null,
+   "group": null,
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "73ERO3es",
+   "name": "Hull Trend Enhanced [Badr Edge]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "2e9SjXYd",
+   "name": "EMA 8 / 21 / 50 / 200",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "ema"
+  },
+  {
+   "family": "indicator",
+   "id": "MobaUQcO",
+   "name": "EMA Trend + RSI Labels [Masoodkhan1]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "4cGyKjpT",
+   "name": "5/20 SMA Cross",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "sma"
+  },
+  {
+   "family": "indicator",
+   "id": "quTAKY6k",
+   "name": "EMA Crossover by GA",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "ema"
+  },
+  {
+   "family": "indicator",
+   "id": "KNUMbSn5",
+   "name": "SGT Supply Demand Zones",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "trend:zone",
+   "matched": "ema"
+  },
+  {
+   "family": "indicator",
+   "id": "6RLPGwCh",
+   "name": "Supply & Demand Zones",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "trend:zone",
+   "matched": "ema"
+  },
+  {
+   "family": "indicator",
+   "id": "uZl9ShEu",
+   "name": "Trend_Pro",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "trend:composite",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "tTdK1CEW",
+   "name": "KS_Equity Tool",
+   "concept": "volatility",
+   "concept_from": "category:Volatility",
+   "method": null,
+   "group": null,
+   "matched": null
+  },
+  {
+   "family": "indicator",
+   "id": "84bfhiw3",
+   "name": "Precision Pullback & Re-Entry Engine PRO [Leo]",
+   "concept": "trend",
+   "concept_from": "category:Trend and structure",
+   "method": "composite",
+   "group": "trend:composite",
+   "matched": "engine"
+  },
+  {
+   "family": "indicator",
+   "id": "kQ7uMLMD",
+   "name": "Adaptive RSI Reversal Signals",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "rsi"
+  },
+  {
+   "family": "indicator",
+   "id": "wQXjTCWr",
+   "name": "Hurst-Adaptive SuperTrend [QuantAlgo]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "pIuyqZwN",
+   "name": "Ratchet Trail [SoberLine]",
+   "concept": null,
+   "concept_from": null,
+   "method": null,
+   "group": null,
+   "matched": null
+  },
+  {
+   "family": "indicator",
+   "id": "8N5SixU8",
+   "name": "RSI Divergence + Median Line Cross Alerts",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "divergence",
+   "group": "momentum:divergence",
+   "matched": "rsi"
+  },
+  {
+   "family": "indicator",
+   "id": "EXGh8zSg",
+   "name": "Stillpoint | Pullback Trend Strategy",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": null,
+   "group": null,
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "lwKuQYuA",
+   "name": "Zero-Loop 4-in-1 Confluence Suite [Pineify]",
+   "concept": "volume",
+   "concept_from": "category:Volume",
+   "method": "composite",
+   "group": "volume:composite",
+   "matched": "confluence"
+  },
+  {
+   "family": "indicator",
+   "id": "rZT9qpPS",
+   "name": "Adaptive Counterflow Continuity Trend [SchizoQuant]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": null,
+   "group": null,
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "BgYRbb99",
+   "name": "DipDaddyX Traffic Light",
+   "concept": null,
+   "concept_from": null,
+   "method": null,
+   "group": null,
+   "matched": null
+  },
+  {
+   "family": "indicator",
+   "id": "BssuTLg0",
+   "name": "Ehlers Fractal Integrity Trail [SchizoQuant]",
+   "concept": "smoothing",
+   "concept_from": "definition",
+   "method": "transform",
+   "group": "smoothing:transform",
+   "matched": "ehler"
+  },
+  {
+   "family": "indicator",
+   "id": "novCQ32T",
+   "name": "Ichimoku Cloud + Close Alerts",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "ichimoku"
+  },
+  {
+   "family": "indicator",
+   "id": "8o4rAiUd",
+   "name": "Kalman Ratchet | Kalman Trend + Williams %R Pullback Strategy",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "transform",
+   "group": "trend:transform",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "QmKDDsRn",
+   "name": "AHP Trend Follower",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "trend:composite",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "LuwqnL3q",
+   "name": "Cruise Control - Adaptive Trend System [CUAT]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": null,
+   "group": null,
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "u0igi8zn",
+   "name": "Viprasol Quantum Market X-Ray",
+   "concept": null,
+   "concept_from": null,
+   "method": null,
+   "group": null,
+   "matched": null
+  },
+  {
+   "family": "indicator",
+   "id": "skstGox6",
+   "name": "Volatility-Adjusted Momentum Dynamics [VMD] - Momentum Strength",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "momentum"
+  },
+  {
+   "family": "indicator",
+   "id": "EOPpIxpz",
+   "name": "ADX Adaptive Baseline | NAL",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "trend:threshold",
+   "matched": "adx"
+  },
+  {
+   "family": "indicator",
+   "id": "hHqIAEwH",
+   "name": "Dawn Rejection Block",
+   "concept": "levels",
+   "concept_from": "category:Liquidity",
+   "method": null,
+   "group": null,
+   "matched": null
+  },
+  {
+   "family": "indicator",
+   "id": "WtcqNOBY",
+   "name": "Entropy Weighted MA + Kalman Filter",
+   "concept": "smoothing",
+   "concept_from": "definition",
+   "method": "transform",
+   "group": "smoothing:transform",
+   "matched": "kalman"
+  },
+  {
+   "family": "indicator",
+   "id": "HkasP5Bf",
+   "name": "POI Confluence Engine [MK Algo]",
+   "concept": "levels",
+   "concept_from": "category:Liquidity",
+   "method": "composite",
+   "group": "levels:composite",
+   "matched": "confluence"
+  },
+  {
+   "family": "indicator",
+   "id": "hkaxq2BB",
+   "name": "Trend Target Probabilities",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "stat",
+   "group": "trend:stat",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "FN5rbVvJ",
+   "name": "TTM Trend Candles (Wick colored)",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "trend:shape",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "OpzHJ2ia",
+   "name": "First Part vs Last Part: A Forward Test on Your Own Chart",
+   "concept": "trend",
+   "concept_from": "category:Moving averages",
+   "method": "ratio",
+   "group": "trend:ratio",
+   "matched": "vs "
+  },
+  {
+   "family": "indicator",
+   "id": "xNUJP2R0",
+   "name": "Standard Deviation Mesh",
+   "concept": "volatility",
+   "concept_from": "definition",
+   "method": "band",
+   "group": "volatility:band",
+   "matched": "deviation"
+  },
+  {
+   "family": "indicator",
+   "id": "YqtzxI1X",
+   "name": "Two Keltner Curves with Baseline Cross",
+   "concept": "volatility",
+   "concept_from": "definition",
+   "method": "band",
+   "group": "volatility:band",
+   "matched": "keltner"
+  },
+  {
+   "family": "indicator",
+   "id": "7hV2zGHn",
+   "name": "Myth Busting E13 - RSI Pullback Above the 200-Day [PyneSys]",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "rsi"
+  },
+  {
+   "family": "indicator",
+   "id": "nqQ1DT5a",
+   "name": "Squeeze Momentum Indicator [LazyBear]",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "momentum"
+  },
+  {
+   "family": "indicator",
+   "id": "r6dAP7yi",
+   "name": "SuperTrend",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "og7JPrRA",
+   "name": "CM_Williams_Vix_Fix  Finds Market Bottoms",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "williams"
+  },
+  {
+   "family": "indicator",
+   "id": "Hvk5WzPi",
+   "name": "Smart Money Breakout Channels [AlgoAlpha]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "extreme_break",
+   "group": "trend:extreme_break",
+   "matched": "sma"
+  },
+  {
+   "family": "indicator",
+   "id": "Qt7fqntR",
+   "name": "Breakout Probability (Expo)",
+   "concept": "breakout",
+   "concept_from": "definition",
+   "method": "stat",
+   "group": "breakout:stat",
+   "matched": "breakout"
+  },
+  {
+   "family": "indicator",
+   "id": "CLk71Qgy",
+   "name": "Machine Learning Adaptive SuperTrend [AlgoAlpha]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "AqXxNS7j",
+   "name": "Chandelier Exit [everget]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "chandelier"
+  },
+  {
+   "family": "indicator",
+   "id": "48ZWvclR",
+   "name": "EMA 20/50/100/200",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "ema"
+  },
+  {
+   "family": "indicator",
+   "id": "GE7tSQK1",
+   "name": "CM Sling Shot System",
+   "concept": "trend",
+   "concept_from": "category:Trend and structure",
+   "method": null,
+   "group": null,
+   "matched": null
+  },
+  {
+   "family": "indicator",
+   "id": "Msm4SjwI",
+   "name": "VuManChu Cipher B + Divergences",
+   "concept": "divergence",
+   "concept_from": "definition",
+   "method": "divergence",
+   "group": "divergence:divergence",
+   "matched": "divergence"
+  },
+  {
+   "family": "indicator",
+   "id": "hg92pFwS",
+   "name": "Hull Suite",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "hull"
+  },
+  {
+   "family": "indicator",
+   "id": "I6ZhnRNd",
+   "name": "Buy Sell Signal",
+   "concept": "trend",
+   "concept_from": "category:Moving averages",
+   "method": null,
+   "group": null,
+   "matched": null
+  },
+  {
+   "family": "indicator",
+   "id": "q23anHmP",
+   "name": "VuManChu Swing Free",
+   "concept": null,
+   "concept_from": null,
+   "method": "structure",
+   "group": null,
+   "matched": "swing"
+  },
+  {
+   "family": "indicator",
+   "id": "7R6ZxyZu",
+   "name": "QQE signals",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "qqe"
+  },
+  {
+   "family": "indicator",
+   "id": "whJATyGU",
+   "name": "UT Bot ",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "ut bot"
+  },
+  {
+   "family": "indicator",
+   "id": "TpUW4muw",
+   "name": "QQE MOD",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "qqe"
+  },
+  {
+   "family": "indicator",
+   "id": "VLWVV7tH",
+   "name": "SuperTrend [everget]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "U1SJ8ubc",
+   "name": "HalfTrend [everget]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "IAssyObN",
+   "name": "MavilimW",
+   "concept": "trend",
+   "concept_from": "category:Moving averages",
+   "method": null,
+   "group": null,
+   "matched": null
+  },
+  {
+   "family": "indicator",
+   "id": "0vn4HZ7O",
+   "name": "Quantitative Qualitative Estimation QQE",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "qqe"
+  },
+  {
+   "family": "indicator",
+   "id": "r2aZvj57",
+   "name": "Twin Range Filter",
+   "concept": "volatility",
+   "concept_from": "definition",
+   "method": null,
+   "group": null,
+   "matched": "range"
+  },
+  {
+   "family": "indicator",
+   "id": "WfFf34dC",
+   "name": "Absorption Zones with Retest Hold Statistics",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "zone"
+  },
+  {
+   "family": "indicator",
+   "id": "7CnYfqAx",
+   "name": "Keel FVG Fill Rates",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "fvg"
+  },
+  {
+   "family": "indicator",
+   "id": "z5B14R17",
+   "name": "Order Block Lifecycle Zones [tradewsamet]",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "zone"
+  },
+  {
+   "family": "indicator",
+   "id": "RWUgQfmi",
+   "name": "Smart Money Radar [GBB]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "sma"
+  },
+  {
+   "family": "indicator",
+   "id": "idjMKQIF",
+   "name": "Auto Trend Channels + HTF [AFD]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "band",
+   "group": "trend:band",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "vdeAi788",
+   "name": "Support Resistance Breakout + Volume [Masoodkhan1]",
+   "concept": "volume",
+   "concept_from": "definition",
+   "method": "extreme_break",
+   "group": "volume:extreme_break",
+   "matched": "volume"
+  },
+  {
+   "family": "indicator",
+   "id": "aPNVgKvJ",
+   "name": "Range DNA",
+   "concept": "volatility",
+   "concept_from": "definition",
+   "method": null,
+   "group": null,
+   "matched": "range"
+  },
+  {
+   "family": "indicator",
+   "id": "31bKNJU9",
+   "name": "Support & Resistance Zones [AshiAlgo]",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "support"
+  },
+  {
+   "family": "indicator",
+   "id": "f32tC1JZ",
+   "name": "Auto Multi-Timeframe S/R Zones [Pineify]",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "zone"
+  },
+  {
+   "family": "indicator",
+   "id": "nRXDzeLB",
+   "name": "Triple Key Breakout [MarkitTick]",
+   "concept": "breakout",
+   "concept_from": "definition",
+   "method": "extreme_break",
+   "group": "breakout:extreme_break",
+   "matched": "breakout"
+  },
+  {
+   "family": "indicator",
+   "id": "QGcWM6Is",
+   "name": "Sandy Baba RSI Level Candles (80/20)",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "momentum:shape",
+   "matched": "rsi"
+  },
+  {
+   "family": "indicator",
+   "id": "HEJ9QSDw",
+   "name": "Fibonacci Price Cluster Sniper",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "cci"
+  },
+  {
+   "family": "indicator",
+   "id": "kE1nhTTj",
+   "name": "Rearview - Previous Day/Week/Month Levels [CUAT]",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": "zone",
+   "group": "levels:zone",
+   "matched": "level"
+  },
+  {
+   "family": "indicator",
+   "id": "DDuCHFw9",
+   "name": "Myth Busting E12 - 1% Candle Breakout [PyneSys]",
+   "concept": "breakout",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "breakout:shape",
+   "matched": "breakout"
+  },
+  {
+   "family": "indicator",
+   "id": "9g9B9AO3",
+   "name": "Noise Breakout Pro",
+   "concept": "breakout",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "breakout:composite",
+   "matched": "breakout"
+  },
+  {
+   "family": "indicator",
+   "id": "qj9oRKIH",
+   "name": "HULL Moving Average PRO | BUY & SELL [GHS]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "trend:composite",
+   "matched": "moving average"
+  },
+  {
+   "family": "indicator",
+   "id": "EKIYf0bX",
+   "name": "Fractal Adaptive Moving Average (FRAMA) [RC Tools]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "pivot",
+   "group": "trend:pivot",
+   "matched": "moving average"
+  },
+  {
+   "family": "indicator",
+   "id": "zDhcYrnH",
+   "name": "Waves of EMA + pi + cotraction CAT",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "ema"
+  },
+  {
+   "family": "indicator",
+   "id": "hMJl6kNC",
+   "name": "ANIL SHARMA SNIPER PRO",
+   "concept": "momentum",
+   "concept_from": "category:Momentum",
+   "method": "composite",
+   "group": "momentum:composite",
+   "matched": "pro "
+  },
+  {
+   "family": "indicator",
+   "id": "RhqyGZRa",
+   "name": "SGT MACD Pro",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "momentum:composite",
+   "matched": "macd"
+  },
+  {
+   "family": "indicator",
+   "id": "UlSIlvaG",
+   "name": "Flip Scorecard",
+   "concept": "momentum",
+   "concept_from": "category:Momentum",
+   "method": "composite",
+   "group": "momentum:composite",
+   "matched": "score"
+  },
+  {
+   "family": "indicator",
+   "id": "i55tluhn",
+   "name": "Vortex - Sentiment Blender [NICK789]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "vortex"
+  },
+  {
+   "family": "indicator",
+   "id": "rn9oyS7C",
+   "name": "Cornish-Fisher Tail-Risk Envelope",
+   "concept": "momentum",
+   "concept_from": "category:Oscillators",
+   "method": "band",
+   "group": "momentum:band",
+   "matched": "envelope"
+  },
+  {
+   "family": "indicator",
+   "id": "rrZZ9Te3",
+   "name": "Discipline Score",
+   "concept": "momentum",
+   "concept_from": "category:Oscillators",
+   "method": "composite",
+   "group": "momentum:composite",
+   "matched": "score"
+  },
+  {
+   "family": "indicator",
+   "id": "C4ukhG7B",
+   "name": "Ehlers Filter Factory [Qx]",
+   "concept": "smoothing",
+   "concept_from": "definition",
+   "method": "transform",
+   "group": "smoothing:transform",
+   "matched": "filter factory"
+  },
+  {
+   "family": "indicator",
+   "id": "03HmOmHj",
+   "name": "Volume Product MA [ZirveAlgo]",
+   "concept": "volume",
+   "concept_from": "definition",
+   "method": null,
+   "group": null,
+   "matched": "volume"
+  },
+  {
+   "family": "indicator",
+   "id": "7IQQfU6N",
+   "name": "Aggregated Volume Spike",
+   "concept": "volume",
+   "concept_from": "definition",
+   "method": "threshold",
+   "group": "volume:threshold",
+   "matched": "volume"
+  },
+  {
+   "family": "indicator",
+   "id": "Oe805vBO",
+   "name": "Kawaii Ichimoku",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "ichimoku"
+  },
+  {
+   "family": "indicator",
+   "id": "cfjM9WzO",
+   "name": "Market Tree - Holiday Edition",
+   "concept": null,
+   "concept_from": null,
+   "method": null,
+   "group": null,
+   "matched": null
+  },
+  {
+   "family": "indicator",
+   "id": "6bvNaqRs",
+   "name": "Change in State of Delivery (CISD) + Reach Rate [ForexCracked]",
+   "concept": null,
+   "concept_from": null,
+   "method": null,
+   "group": null,
+   "matched": null
+  },
+  {
+   "family": "indicator",
+   "id": "Xo7OdNgf",
+   "name": "Net Drift Ratio (NDR) [Olympus Cipher]",
+   "concept": "relative",
+   "concept_from": "definition",
+   "method": "ratio",
+   "group": "relative:ratio",
+   "matched": "ratio"
+  },
+  {
+   "family": "indicator",
+   "id": "oRkidaBl",
+   "name": "Smooth Move XL",
+   "concept": "smoothing",
+   "concept_from": "definition",
+   "method": "transform",
+   "group": "smoothing:transform",
+   "matched": "smooth"
+  },
+  {
+   "family": "indicator",
+   "id": "OQx7vju0",
+   "name": "MacD Custom Indicator-Multiple Time Frame+All Available Options!",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "momentum:composite",
+   "matched": "macd"
+  },
+  {
+   "family": "indicator",
+   "id": "n8ss8BID",
+   "name": "UT Bot Alerts",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "ut bot"
+  },
+  {
+   "family": "indicator",
+   "id": "Ej53t8Wv",
+   "name": "Support Resistance Channels",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "band",
+   "group": "trend:band",
+   "matched": "channel"
+  },
+  {
+   "family": "indicator",
+   "id": "zX3fvduH",
+   "name": "TMA Overlay",
+   "concept": "momentum",
+   "concept_from": "category:Momentum",
+   "method": "threshold",
+   "group": "momentum:threshold",
+   "matched": "over"
+  },
+  {
+   "family": "indicator",
+   "id": "vcsWo8mh",
+   "name": "Candlestick Patterns Identified (updated 3/11/15)",
+   "concept": "pattern",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "pattern:shape",
+   "matched": "pattern"
+  },
+  {
+   "family": "indicator",
+   "id": "o50NYLAZ",
+   "name": "AlphaTrend",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "va09eWAp",
+   "name": "Support Resistance - Dynamic v2",
+   "concept": "levels",
+   "concept_from": "definition",
+   "method": null,
+   "group": null,
+   "matched": "support"
+  },
+  {
+   "family": "indicator",
+   "id": "XFr7xHqZ",
+   "name": "CM MACD Custom Indicator - Multiple Time Frame - V2",
+   "concept": "momentum",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "momentum:composite",
+   "matched": "macd"
+  },
+  {
+   "family": "indicator",
+   "id": "9hJzElOK",
+   "name": "Candlestick Patterns Engulfing, Pin Bar, Doji & Stats [LunqFX]",
+   "concept": "pattern",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "pattern:shape",
+   "matched": "pattern"
+  },
+  {
+   "family": "indicator",
+   "id": "AQZIHzhv",
+   "name": "Market Structure Breaks (BOS & CHoCH) [AshiAlgo]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "structure",
+   "group": "trend:structure",
+   "matched": "structure"
+  },
+  {
+   "family": "indicator",
+   "id": "MZN8CIGL",
+   "name": "Auto Cup & Handle [ITA]",
+   "concept": "pattern",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "pattern:shape",
+   "matched": "cup & handle"
+  },
+  {
+   "family": "indicator",
+   "id": "12PrFd2Q",
+   "name": "Chart Patterns: Double and Triple Tops and Bottoms [Saikix]",
+   "concept": "pattern",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "pattern:shape",
+   "matched": "pattern"
+  },
+  {
+   "family": "indicator",
+   "id": "Ays45bdt",
+   "name": "Chart Patterns: Head and Shoulders [Saikix]",
+   "concept": "pattern",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "pattern:shape",
+   "matched": "pattern"
+  },
+  {
+   "family": "indicator",
+   "id": "gcKT4xDB",
+   "name": "Double Top and Double Bottom + Break Rate [ForexCracked]",
+   "concept": "pattern",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "pattern:shape",
+   "matched": "double top"
+  },
+  {
+   "family": "indicator",
+   "id": "HmncKUQc",
+   "name": "Eye Candle Patterns [EyeAlgo]",
+   "concept": "pattern",
+   "concept_from": "definition",
+   "method": "shape",
+   "group": "pattern:shape",
+   "matched": "pattern"
+  },
+  {
+   "family": "indicator",
+   "id": "aGDcf4pR",
+   "name": "Smart Money Fake Breakout PRO [Leo]",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "composite",
+   "group": "trend:composite",
+   "matched": "sma"
+  },
+  {
+   "family": "indicator",
+   "id": "JcYYJnn0",
+   "name": "Four EMA + Supertrend",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "RdDADdk0",
+   "name": "Supertrend Indicator Trend Direction & BUY/SELL Signals",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": "ma_relation",
+   "group": "trend:ma_relation",
+   "matched": "trend"
+  },
+  {
+   "family": "indicator",
+   "id": "Urzp1QUL",
+   "name": "Apex Cascade - Adaptive Trend & Volatility Suite",
+   "concept": "trend",
+   "concept_from": "definition",
+   "method": null,
+   "group": null,
+   "matched": "trend"
+  }
+ ]
+}

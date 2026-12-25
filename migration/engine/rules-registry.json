@@ -1,0 +1,367 @@
+{
+ "schema": "egx-rules-registry-v1",
+ "version": "1.0.0",
+ "extracted_from": "filter-picks.js at commit b4049740c5df85cc4e4a991ce69881ad9ad92a79",
+ "extraction_note": "every rule below was read out of the running code, not re-decided. The golden harness proves the extraction: the engine that reads this file must reproduce the frozen baseline with zero differences.",
+ "weights": {
+  "map": {
+   "ممتاز": 4,
+   "جيد جدا": 3,
+   "جيد": 2,
+   "مقبول": 1.5,
+   "ضعيف": 0.75,
+   "ضعيف جدا": 0.5,
+   "دليل غير كاف": 1
+  },
+  "default": 1,
+  "source": "criteria.json field `g` → this map. A condition with no criterion, or whose criterion carries no grade, takes the default."
+ },
+ "conditions": [
+  {
+   "id": "sma50",
+   "label_ar": "الإغلاق فوق متوسط 50",
+   "criterion": "Ma",
+   "test": {
+    "op": "gt",
+    "left": {
+     "field": "price"
+    },
+    "right": {
+     "field": "sma50"
+    }
+   }
+  },
+  {
+   "id": "sma200",
+   "label_ar": "الإغلاق فوق متوسط 200",
+   "criterion": null,
+   "test": {
+    "op": "gt",
+    "left": {
+     "field": "price"
+    },
+    "right": {
+     "field": "sma200"
+    }
+   }
+  },
+  {
+   "id": "align",
+   "label_ar": "متوسط 50 فوق متوسط 200",
+   "criterion": null,
+   "test": {
+    "op": "gt",
+    "left": {
+     "field": "sma50"
+    },
+    "right": {
+     "field": "sma200"
+    }
+   }
+  },
+  {
+   "id": "adx",
+   "label_ar": "ADX(14) 20 أو أكتر",
+   "criterion": "AverageDirectionalIndex",
+   "test": {
+    "op": "gte",
+    "left": {
+     "field": "adx"
+    },
+    "right": {
+     "value": 20
+    }
+   }
+  },
+  {
+   "id": "rsi",
+   "label_ar": "RSI(14) بين 50 و75",
+   "criterion": "RelativeStrengthIndex",
+   "test": {
+    "op": "between",
+    "field": "rsi",
+    "min": 50,
+    "max": 75
+   }
+  },
+  {
+   "id": "m1",
+   "label_ar": "أداء الشهر موجب",
+   "criterion": "Performance",
+   "test": {
+    "op": "gt",
+    "left": {
+     "field": "perf_1m"
+    },
+    "right": {
+     "value": 0
+    }
+   }
+  },
+  {
+   "id": "m3",
+   "label_ar": "أداء 3 شهور موجب",
+   "criterion": null,
+   "test": {
+    "op": "gt",
+    "left": {
+     "field": "perf_3m"
+    },
+    "right": {
+     "value": 0
+    }
+   }
+  },
+  {
+   "id": "y1",
+   "label_ar": "أداء السنة موجب",
+   "criterion": null,
+   "test": {
+    "op": "gt",
+    "left": {
+     "field": "perf_1y"
+    },
+    "right": {
+     "value": 0
+    }
+   }
+  },
+  {
+   "id": "near",
+   "label_ar": "جوه 10% من أعلى قمة 52 أسبوع",
+   "criterion": null,
+   "test": {
+    "op": "gte",
+    "left": {
+     "field": "dist_52w"
+    },
+    "right": {
+     "value": -10
+    }
+   }
+  },
+  {
+   "id": "relvol",
+   "label_ar": "حجم نسبي 1 أو أكتر",
+   "criterion": "RelativeVolume",
+   "test": {
+    "op": "gte",
+    "left": {
+     "field": "relvol"
+    },
+    "right": {
+     "value": 1
+    }
+   }
+  },
+  {
+   "id": "turn",
+   "label_ar": "قيمة تداول 5 مليون جنيه أو أكتر",
+   "criterion": "VolumePrice",
+   "test": {
+    "op": "gte",
+    "left": {
+     "field": "turnover"
+    },
+    "right": {
+     "value": 5000000
+    }
+   }
+  },
+  {
+   "id": "tech",
+   "label_ar": "التقييم الفني +0.1 أو أعلى",
+   "criterion": "TechnicalRating",
+   "test": {
+    "op": "gte",
+    "left": {
+     "field": "tech"
+    },
+    "right": {
+     "value": 0.1
+    }
+   }
+  }
+ ],
+ "selection": {
+  "cut_start": 10,
+  "min_names": 5,
+  "min_cut": 7,
+  "max_names": 15,
+  "note": "pass at least `cut` of the conditions; if fewer than min_names pass, the cut steps down one at a time until it reaches min_cut; the published list is the first max_names."
+ },
+ "ordering": {
+  "indicators": [
+   {
+    "by": "score",
+    "dir": "desc"
+   },
+   {
+    "by": "passed_count",
+    "dir": "desc"
+   },
+   {
+    "by": "row.dist_52w",
+    "dir": "asc",
+    "nulls": "last"
+   },
+   {
+    "by": "row.turnover",
+    "dir": "desc"
+   }
+  ],
+  "home": [
+   {
+    "by": "section",
+    "dir": "asc"
+   },
+   {
+    "by": "strong_combo",
+    "dir": "desc"
+   },
+   {
+    "by": "strength_rank",
+    "dir": "asc"
+   },
+   {
+    "by": "ticker",
+    "dir": "asc"
+   }
+  ],
+  "strength_rank": {
+   "قوي": 0,
+   "متوسط": 1,
+   "ضعيف": 2,
+   "null": 3
+  }
+ },
+ "strength": {
+  "readings": [
+   {
+    "id": "supertrend",
+    "label": "سوبر ترند",
+    "agree_when": {
+     "op": "eq",
+     "path": "sig.st.d",
+     "value": 1
+    },
+    "against_when": {
+     "op": "eq",
+     "path": "sig.st.d",
+     "value": -1
+    }
+   },
+   {
+    "id": "ichimoku",
+    "label": "إيشيموكو",
+    "agree_when": {
+     "op": "eq",
+     "path": "sig.ik.s",
+     "value": "up"
+    },
+    "against_when": {
+     "op": "eq",
+     "path": "sig.ik.s",
+     "value": "down"
+    }
+   },
+   {
+    "id": "cci",
+    "label": "CCI",
+    "agree_when": {
+     "op": "gt",
+     "path": "sig.cci",
+     "value": 100
+    },
+    "against_when": {
+     "op": "lt",
+     "path": "sig.cci",
+     "value": -100
+    }
+   },
+   {
+    "id": "sma50",
+    "label": "فوق متوسط 50",
+    "agree_when": {
+     "op": "gt",
+     "path": "row.price",
+     "value_path": "row.sma50"
+    },
+    "against_when": {
+     "op": "lte",
+     "path": "row.price",
+     "value_path": "row.sma50"
+    }
+   },
+   {
+    "id": "value_area",
+    "label": "منطقة القيمة",
+    "agree_when": {
+     "op": "truthy",
+     "path": "sig.va"
+    }
+   },
+   {
+    "id": "divergence",
+    "label": "دايفرجنس",
+    "against_when": {
+     "op": "truthy",
+     "path": "sig.div"
+    }
+   }
+  ],
+  "levels": [
+   {
+    "when": {
+     "agree_gte": 3,
+     "against_eq": 0
+    },
+    "level": "قوي"
+   },
+   {
+    "when": {
+     "agree_gte": 2,
+     "against_lte": 1
+    },
+    "level": "متوسط"
+   }
+  ],
+  "fallback": "ضعيف",
+  "total": 5,
+  "note": "the two readings that need both sides (sma50) only count when both values exist, as the old code did"
+ },
+ "exclusions": {
+  "bar_check_lists": [
+   {
+    "list": "quarantined",
+    "short": "quarantined",
+    "exclusion": "quarantined in bar-check.json"
+   },
+   {
+    "list": "weak",
+    "short": "weak",
+    "exclusion": "weak bars in bar-check.json"
+   },
+   {
+    "list": "reported_for_repair",
+    "short": "reported for repair",
+    "exclusion": "reported for repair: {why}"
+   }
+  ],
+  "ticker_pattern": "^[A-Z0-9]{2,8}$",
+  "require_nonzero": [
+   "volume",
+   "turnover"
+  ],
+  "note": "a name on any bar-check list is out of the screen; a name without volume or turnover never reaches scoring; a symbol that is not a ticker is not a stock"
+ },
+ "home_screen": {
+  "source": "filters-shortlist.json",
+  "sections": [
+   "section1",
+   "section2"
+  ],
+  "dedupe": "first section wins",
+  "note": "the shortlist itself is generated by scripts/build-filters.py; this registry only orders and labels what that file decides"
+ }
+}

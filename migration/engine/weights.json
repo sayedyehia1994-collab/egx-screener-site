@@ -1,0 +1,127 @@
+{
+ "schema": "egx-scoring-weights-v1",
+ "generated_at": "2026-12-25T20:08:12.219Z",
+ "taxonomy_version": "1.5.1",
+ "total_points": 100,
+ "concepts_with_members": 12,
+ "cap_per_concept": 8.333,
+ "weights": {
+  "trend": {
+   "concept": "trend",
+   "label": "اتجاه",
+   "members": 87,
+   "cap": 8.333,
+   "per_member": 0.0958,
+   "evidence_weight": null,
+   "weight_source": "structural_placeholder"
+  },
+  "momentum": {
+   "concept": "momentum",
+   "label": "زخم",
+   "members": 38,
+   "cap": 8.333,
+   "per_member": 0.2193,
+   "evidence_weight": null,
+   "weight_source": "structural_placeholder"
+  },
+  "mean_reversion": {
+   "concept": "mean_reversion",
+   "label": "رجوع للمتوسط",
+   "members": 5,
+   "cap": 8.333,
+   "per_member": 1.6667,
+   "evidence_weight": null,
+   "weight_source": "structural_placeholder"
+  },
+  "volatility": {
+   "concept": "volatility",
+   "label": "تقلب",
+   "members": 11,
+   "cap": 8.333,
+   "per_member": 0.7576,
+   "evidence_weight": null,
+   "weight_source": "structural_placeholder"
+  },
+  "volume": {
+   "concept": "volume",
+   "label": "حجم",
+   "members": 13,
+   "cap": 8.333,
+   "per_member": 0.641,
+   "evidence_weight": null,
+   "weight_source": "structural_placeholder"
+  },
+  "breakout": {
+   "concept": "breakout",
+   "label": "اختراق",
+   "members": 11,
+   "cap": 8.333,
+   "per_member": 0.7576,
+   "evidence_weight": null,
+   "weight_source": "structural_placeholder"
+  },
+  "levels": {
+   "concept": "levels",
+   "label": "مستويات",
+   "members": 26,
+   "cap": 8.333,
+   "per_member": 0.3205,
+   "evidence_weight": null,
+   "weight_source": "structural_placeholder"
+  },
+  "pattern": {
+   "concept": "pattern",
+   "label": "نماذج",
+   "members": 13,
+   "cap": 8.333,
+   "per_member": 0.641,
+   "evidence_weight": null,
+   "weight_source": "structural_placeholder"
+  },
+  "relative": {
+   "concept": "relative",
+   "label": "نسبي",
+   "members": 6,
+   "cap": 8.333,
+   "per_member": 1.3889,
+   "evidence_weight": null,
+   "weight_source": "structural_placeholder"
+  },
+  "divergence": {
+   "concept": "divergence",
+   "label": "دايفرجنس",
+   "members": 1,
+   "cap": 8.333,
+   "per_member": 8.3333,
+   "evidence_weight": null,
+   "weight_source": "structural_placeholder"
+  },
+  "smoothing": {
+   "concept": "smoothing",
+   "label": "تنعيم",
+   "members": 6,
+   "cap": 8.333,
+   "per_member": 1.3889,
+   "evidence_weight": null,
+   "weight_source": "structural_placeholder"
+  },
+  "session": {
+   "concept": "session",
+   "label": "توقيت الجلسة",
+   "members": 1,
+   "cap": 8.333,
+   "per_member": 8.3333,
+   "evidence_weight": null,
+   "weight_source": "structural_placeholder"
+  }
+ },
+ "weight_source": "structural_placeholder",
+ "weight_source_note": "the per-concept weight is a placeholder, not a measurement: the concepts share the 100 points equally and the rules inside a concept carry their measured grade weight. The real weight of a concept is how much it predicts, and that number arrives with the signal matrix from the measurement layer. Each concept carries evidence_weight: null until then, so the real number drops into a place that already exists instead of a rebuild.",
+ "inside_concept": "grade weight (criteria.json `g` -> the weight map), capped by the concept cap",
+ "unclassified": {
+  "weight": 0,
+  "count": 26,
+  "note": "a rule with no concept scores nothing until it is classified; the classification change is a new taxonomy version with a reason"
+ },
+ "derived_from": "overlap-groups.json (the decision) + groups-report.json (the assignments). Neither is changed here."
+}

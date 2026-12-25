@@ -1,0 +1,3701 @@
+{
+ "schema": "egx-before-after-v1",
+ "generated_at": "2026-12-25T20:08:12.292Z",
+ "session": "2026-12-24",
+ "data": "the same session and the same 245 scored names as the frozen baseline",
+ "applied_to_platform": false,
+ "decided": {
+  "home_order": "option A - section first, then the score (2026-12-25)",
+  "scoring": "option C - concept cap with the grade weight inside (2026-12-25)",
+  "selection": "unchanged: the count cut, 10 of 12 (2026-12-25)"
+ },
+ "decision_needed": "Sayed approves the ordering (and any membership change) before anything on the platform moves",
+ "scoring": {
+  "total_points": 100,
+  "cap_per_concept": 8.333,
+  "concepts_with_members": 12,
+  "unclassified_weight": 0,
+  "taxonomy_version": "1.5.1"
+ },
+ "membership": {
+  "home": {
+   "old": 11,
+   "new": 11,
+   "entered": [],
+   "left": [],
+   "note": "the home list membership comes from filters-shortlist.json and is untouched by scoring: same names, different order"
+  },
+  "indicators_tab": {
+   "old": 13,
+   "new": 13,
+   "entered": [],
+   "left": [],
+   "note": "the published list is still cut on how many conditions a name passes, exactly as before. Scoring changes the order, not who is on it. A score-based cut is shown as an option below and is NOT applied."
+  }
+ },
+ "home": {
+  "old_order": [
+   "AMPI",
+   "KABO",
+   "MMAT",
+   "SUGR",
+   "TWSA",
+   "MENA",
+   "ACAP",
+   "AMER",
+   "EGSA",
+   "MOIN",
+   "ZMID"
+  ],
+  "option_a_section_first": {
+   "order": [
+    "AMPI",
+    "SUGR",
+    "MMAT",
+    "KABO",
+    "TWSA",
+    "MENA",
+    "AMER",
+    "EGSA",
+    "MOIN",
+    "ZMID",
+    "ACAP"
+   ],
+   "rule": "section 1 first, then the score inside each section — keeps the confirmed-breakout block where it is",
+   "moved": 7
+  },
+  "option_b_score_first": {
+   "order": [
+    "SUGR",
+    "AMPI",
+    "MMAT",
+    "KABO",
+    "TWSA",
+    "MENA",
+    "AMER",
+    "EGSA",
+    "MOIN",
+    "ZMID",
+    "ACAP"
+   ],
+   "rule": "the score alone decides the order, sections become labels — this moves AMPI, the only confirmed breakout, off the top",
+   "moved": 8
+  },
+  "rows": [
+   {
+    "ticker": "SUGR",
+    "section": "section2",
+    "old_rank": 4,
+    "rank_option_a": 2,
+    "rank_option_b": 1,
+    "score_v2": 10.5,
+    "passed_count": 11,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 3.25
+    },
+    "by_concept": {
+     "trend": {
+      "raw": 2.75,
+      "capped": 2.75,
+      "capped_hit": false
+     },
+     "momentum": {
+      "raw": 2,
+      "capped": 2,
+      "capped_hit": false
+     },
+     "relative": {
+      "raw": 3.25,
+      "capped": 3.25,
+      "capped_hit": false
+     },
+     "breakout": {
+      "raw": 1,
+      "capped": 1,
+      "capped_hit": false
+     },
+     "volume": {
+      "raw": 1.5,
+      "capped": 1.5,
+      "capped_hit": false
+     }
+    }
+   },
+   {
+    "ticker": "AMPI",
+    "section": "section1",
+    "old_rank": 1,
+    "rank_option_a": 1,
+    "rank_option_b": 2,
+    "score_v2": 8.75,
+    "passed_count": 9,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.5
+    },
+    "by_concept": {
+     "trend": {
+      "raw": 2.5,
+      "capped": 2.5,
+      "capped_hit": false
+     },
+     "momentum": {
+      "raw": 2,
+      "capped": 2,
+      "capped_hit": false
+     },
+     "relative": {
+      "raw": 2.25,
+      "capped": 2.25,
+      "capped_hit": false
+     },
+     "breakout": {
+      "raw": 1,
+      "capped": 1,
+      "capped_hit": false
+     },
+     "volume": {
+      "raw": 1,
+      "capped": 1,
+      "capped_hit": false
+     }
+    }
+   },
+   {
+    "ticker": "MMAT",
+    "section": "section2",
+    "old_rank": 3,
+    "rank_option_a": 3,
+    "rank_option_b": 3,
+    "score_v2": 7.75,
+    "passed_count": 9,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 3.5
+    },
+    "by_concept": {
+     "trend": {
+      "raw": 3.5,
+      "capped": 3.5,
+      "capped_hit": false
+     },
+     "relative": {
+      "raw": 3.25,
+      "capped": 3.25,
+      "capped_hit": false
+     },
+     "breakout": {
+      "raw": 1,
+      "capped": 1,
+      "capped_hit": false
+     }
+    }
+   },
+   {
+    "ticker": "KABO",
+    "section": "section2",
+    "old_rank": 2,
+    "rank_option_a": 4,
+    "rank_option_b": 4,
+    "score_v2": 7.5,
+    "passed_count": 8,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 2.25
+    },
+    "by_concept": {
+     "trend": {
+      "raw": 1.75,
+      "capped": 1.75,
+      "capped_hit": false
+     },
+     "momentum": {
+      "raw": 2,
+      "capped": 2,
+      "capped_hit": false
+     },
+     "relative": {
+      "raw": 2.25,
+      "capped": 2.25,
+      "capped_hit": false
+     },
+     "volume": {
+      "raw": 1.5,
+      "capped": 1.5,
+      "capped_hit": false
+     }
+    }
+   },
+   {
+    "ticker": "TWSA",
+    "section": "section2",
+    "old_rank": 5,
+    "rank_option_a": 5,
+    "rank_option_b": 5,
+    "score_v2": 7.25,
+    "passed_count": 9,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 3.5
+    },
+    "by_concept": {
+     "trend": {
+      "raw": 3.5,
+      "capped": 3.5,
+      "capped_hit": false
+     },
+     "relative": {
+      "raw": 3.25,
+      "capped": 3.25,
+      "capped_hit": false
+     },
+     "volume": {
+      "raw": 0.5,
+      "capped": 0.5,
+      "capped_hit": false
+     }
+    }
+   },
+   {
+    "ticker": "MENA",
+    "section": "section2",
+    "old_rank": 6,
+    "rank_option_a": 6,
+    "rank_option_b": 6,
+    "score_v2": 6.25,
+    "passed_count": 6,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.5
+    },
+    "by_concept": {
+     "trend": {
+      "raw": 2.5,
+      "capped": 2.5,
+      "capped_hit": false
+     },
+     "momentum": {
+      "raw": 2,
+      "capped": 2,
+      "capped_hit": false
+     },
+     "relative": {
+      "raw": 1.75,
+      "capped": 1.75,
+      "capped_hit": false
+     }
+    }
+   },
+   {
+    "ticker": "AMER",
+    "section": "section2",
+    "old_rank": 8,
+    "rank_option_a": 7,
+    "rank_option_b": 7,
+    "score_v2": 5.25,
+    "passed_count": 6,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    },
+    "by_concept": {
+     "trend": {
+      "raw": 2.75,
+      "capped": 2.75,
+      "capped_hit": false
+     },
+     "relative": {
+      "raw": 1,
+      "capped": 1,
+      "capped_hit": false
+     },
+     "volume": {
+      "raw": 1.5,
+      "capped": 1.5,
+      "capped_hit": false
+     }
+    }
+   },
+   {
+    "ticker": "EGSA",
+    "section": "section2",
+    "old_rank": 9,
+    "rank_option_a": 8,
+    "rank_option_b": 8,
+    "score_v2": 5,
+    "passed_count": 5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2
+    },
+    "by_concept": {
+     "trend": {
+      "raw": 2,
+      "capped": 2,
+      "capped_hit": false
+     },
+     "relative": {
+      "raw": 1,
+      "capped": 1,
+      "capped_hit": false
+     },
+     "breakout": {
+      "raw": 1,
+      "capped": 1,
+      "capped_hit": false
+     },
+     "volume": {
+      "raw": 1,
+      "capped": 1,
+      "capped_hit": false
+     }
+    }
+   },
+   {
+    "ticker": "MOIN",
+    "section": "section2",
+    "old_rank": 10,
+    "rank_option_a": 9,
+    "rank_option_b": 9,
+    "score_v2": 4.25,
+    "passed_count": 5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    },
+    "by_concept": {
+     "trend": {
+      "raw": 1.75,
+      "capped": 1.75,
+      "capped_hit": false
+     },
+     "relative": {
+      "raw": 1,
+      "capped": 1,
+      "capped_hit": false
+     },
+     "volume": {
+      "raw": 1.5,
+      "capped": 1.5,
+      "capped_hit": false
+     }
+    }
+   },
+   {
+    "ticker": "ZMID",
+    "section": "section2",
+    "old_rank": 11,
+    "rank_option_a": 10,
+    "rank_option_b": 10,
+    "score_v2": 3.25,
+    "passed_count": 4,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    },
+    "by_concept": {
+     "trend": {
+      "raw": 0.75,
+      "capped": 0.75,
+      "capped_hit": false
+     },
+     "relative": {
+      "raw": 1,
+      "capped": 1,
+      "capped_hit": false
+     },
+     "volume": {
+      "raw": 1.5,
+      "capped": 1.5,
+      "capped_hit": false
+     }
+    }
+   },
+   {
+    "ticker": "ACAP",
+    "section": "section2",
+    "old_rank": 7,
+    "rank_option_a": 11,
+    "rank_option_b": 11,
+    "score_v2": 1.5,
+    "passed_count": 2,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1
+    },
+    "by_concept": {
+     "relative": {
+      "raw": 0.5,
+      "capped": 0.5,
+      "capped_hit": false
+     },
+     "volume": {
+      "raw": 1,
+      "capped": 1,
+      "capped_hit": false
+     }
+    }
+   }
+  ]
+ },
+ "indicators_tab": {
+  "old_order": [
+   "SNFC",
+   "SUGR",
+   "ICFC",
+   "ZEOT",
+   "ARAB",
+   "ETEL",
+   "AJWA",
+   "AIFI",
+   "BQDC",
+   "FAITA",
+   "EFID",
+   "ETRS",
+   "ACGC",
+   "EFIH",
+   "ICID",
+   "FAIT",
+   "DCRC",
+   "SUCE",
+   "AMPI",
+   "ADRI",
+   "CPME",
+   "MBEG",
+   "COSG",
+   "INFI",
+   "GPIM",
+   "MMAT",
+   "AFDI",
+   "MPCO",
+   "COPR",
+   "KABO",
+   "SAUD",
+   "MOIL",
+   "TWSA",
+   "AIH",
+   "TANM",
+   "QNBE",
+   "SDTI",
+   "CCAP",
+   "FWRY",
+   "EGREF",
+   "TALM",
+   "MEPA",
+   "NCCW",
+   "UNIT",
+   "MENA",
+   "MPRC",
+   "SPIN",
+   "CICH",
+   "HRHO",
+   "WATP",
+   "HELI",
+   "TMGH",
+   "EGTS",
+   "AIDC",
+   "ELSH",
+   "IFAP",
+   "HBCO",
+   "COMI",
+   "AMER",
+   "HALN",
+   "UNIP",
+   "EOSB",
+   "EGSA",
+   "AREH",
+   "RACC",
+   "TRTO",
+   "CCRS",
+   "BIOC",
+   "MBSC",
+   "ELNA",
+   "KZPC",
+   "MOIN",
+   "MPCI",
+   "AMIA",
+   "SCEM",
+   "AMOC",
+   "HDBK",
+   "ORAS",
+   "EASB",
+   "EPCO",
+   "ADPC",
+   "EMFD",
+   "GTHE",
+   "ALEX",
+   "MOSC",
+   "NAPR",
+   "CPCI",
+   "PHTV",
+   "MIPH",
+   "NAHO",
+   "ALCN",
+   "GTEX",
+   "CANA",
+   "TYCN",
+   "GTWL",
+   "IEEC",
+   "DTPP",
+   "INEG",
+   "SWDY",
+   "EGBE",
+   "VERT",
+   "CRST",
+   "LUTS",
+   "UTOP",
+   "NIPH",
+   "PHAR",
+   "SIPC",
+   "NARE",
+   "ARCC",
+   "GIHD",
+   "ZMID",
+   "RMDA",
+   "EEII",
+   "MASR",
+   "OIH",
+   "LCSW",
+   "EGAL",
+   "CNFN",
+   "AFMC",
+   "BINV",
+   "MICH",
+   "CIRA",
+   "RREI",
+   "PRDC",
+   "ASCM",
+   "RAYA",
+   "BIGP",
+   "RKAZ",
+   "AXPH",
+   "FIRE",
+   "GOUR",
+   "GMCI",
+   "GRCA",
+   "RUBX",
+   "MFPC",
+   "ABUK",
+   "UEGC",
+   "OBRI",
+   "AMES",
+   "GGCC",
+   "KORA",
+   "PRCL",
+   "GDWA",
+   "POUL",
+   "ASPI",
+   "OFH",
+   "ACAMD",
+   "EGCH",
+   "KRDI",
+   "PHDC",
+   "VLMRA",
+   "JUFO",
+   "TAQA",
+   "BONY",
+   "EAST",
+   "MTIE",
+   "ORHD",
+   "CAED",
+   "CEFM",
+   "SEIG",
+   "EDFM",
+   "CSAG",
+   "ORWE",
+   "UBEE",
+   "ISMQ",
+   "ELWA",
+   "MILS",
+   "OCPH",
+   "ADCI",
+   "FNAR",
+   "ECAP",
+   "APPC",
+   "OCDI",
+   "UPMS",
+   "SMFR",
+   "DOMT",
+   "OLFI",
+   "EXPA",
+   "RAKT",
+   "CIEB",
+   "ELEC",
+   "MAAL",
+   "SPMD",
+   "EFIC",
+   "SCTS",
+   "ACAP",
+   "SVCE",
+   "SMPP",
+   "MCRO",
+   "MHOT",
+   "PHGC",
+   "ADIB",
+   "CERA",
+   "GBCO",
+   "ISPH",
+   "BTFH",
+   "IBCT",
+   "DSCW",
+   "EBSC",
+   "CLHO",
+   "ATQA",
+   "MLIC",
+   "SKPC",
+   "ISMA",
+   "NINH",
+   "AALR",
+   "MCQE",
+   "ELKA",
+   "WCDF",
+   "ATLC",
+   "TORA",
+   "PRMH",
+   "EGAS",
+   "DGTZ",
+   "GGRN",
+   "MOED",
+   "LKGP",
+   "FTNS",
+   "SCFM",
+   "RTVC",
+   "ACTF",
+   "EHDR",
+   "NCGC",
+   "FERC",
+   "VALU",
+   "UEFM",
+   "NEDA",
+   "APSW",
+   "CFGH",
+   "VLMR",
+   "AMII",
+   "DAPH",
+   "ALUM",
+   "KWIN",
+   "MFSC",
+   "ODIN",
+   "NHPS",
+   "ROTO",
+   "EALR",
+   "IRON",
+   "WKOL",
+   "ENGC",
+   "IDRE",
+   "GSSC",
+   "EITP"
+  ],
+  "new_order": [
+   "SNFC",
+   "ICFC",
+   "SUGR",
+   "AIFI",
+   "AJWA",
+   "ARAB",
+   "ETEL",
+   "ZEOT",
+   "BQDC",
+   "FAITA",
+   "EFID",
+   "ETRS",
+   "ACGC",
+   "EFIH",
+   "FAIT",
+   "ICID",
+   "ADRI",
+   "AMPI",
+   "DCRC",
+   "SUCE",
+   "CPME",
+   "COSG",
+   "MBEG",
+   "GPIM",
+   "INFI",
+   "MMAT",
+   "AFDI",
+   "COPR",
+   "KABO",
+   "MPCO",
+   "SAUD",
+   "MOIL",
+   "TWSA",
+   "AIH",
+   "QNBE",
+   "TANM",
+   "SDTI",
+   "CCAP",
+   "FWRY",
+   "EGREF",
+   "TALM",
+   "MEPA",
+   "MENA",
+   "NCCW",
+   "UNIT",
+   "CICH",
+   "HRHO",
+   "MPRC",
+   "SPIN",
+   "WATP",
+   "HELI",
+   "TMGH",
+   "AIDC",
+   "COMI",
+   "EGTS",
+   "ELSH",
+   "HBCO",
+   "IFAP",
+   "AMER",
+   "HALN",
+   "UNIP",
+   "EGSA",
+   "EOSB",
+   "AREH",
+   "RACC",
+   "TRTO",
+   "CCRS",
+   "BIOC",
+   "ELNA",
+   "MBSC",
+   "AMIA",
+   "AMOC",
+   "HDBK",
+   "KZPC",
+   "MOIN",
+   "MPCI",
+   "ORAS",
+   "SCEM",
+   "ADPC",
+   "EASB",
+   "EPCO",
+   "EMFD",
+   "ALCN",
+   "ALEX",
+   "CANA",
+   "CPCI",
+   "GTEX",
+   "GTHE",
+   "MIPH",
+   "MOSC",
+   "NAHO",
+   "NAPR",
+   "PHTV",
+   "TYCN",
+   "DTPP",
+   "EGBE",
+   "GTWL",
+   "IEEC",
+   "INEG",
+   "SWDY",
+   "VERT",
+   "ARCC",
+   "CRST",
+   "EEII",
+   "EGAL",
+   "GIHD",
+   "LCSW",
+   "LUTS",
+   "MASR",
+   "NARE",
+   "NIPH",
+   "OIH",
+   "PHAR",
+   "RMDA",
+   "SIPC",
+   "UTOP",
+   "ZMID",
+   "CNFN",
+   "AFMC",
+   "BINV",
+   "CIRA",
+   "MICH",
+   "ASCM",
+   "PRDC",
+   "RAYA",
+   "RREI",
+   "AXPH",
+   "BIGP",
+   "FIRE",
+   "GOUR",
+   "RKAZ",
+   "GMCI",
+   "ABUK",
+   "GRCA",
+   "MFPC",
+   "RUBX",
+   "OBRI",
+   "UEGC",
+   "ACAMD",
+   "AMES",
+   "ASPI",
+   "BONY",
+   "EAST",
+   "EGCH",
+   "GDWA",
+   "GGCC",
+   "JUFO",
+   "KORA",
+   "KRDI",
+   "OFH",
+   "PHDC",
+   "POUL",
+   "PRCL",
+   "TAQA",
+   "VLMRA",
+   "MTIE",
+   "ORHD",
+   "CAED",
+   "CEFM",
+   "CSAG",
+   "EDFM",
+   "ORWE",
+   "SEIG",
+   "UBEE",
+   "ISMQ",
+   "ADCI",
+   "APPC",
+   "CIEB",
+   "DOMT",
+   "ECAP",
+   "ELWA",
+   "EXPA",
+   "FNAR",
+   "MILS",
+   "OCDI",
+   "OCPH",
+   "OLFI",
+   "RAKT",
+   "SMFR",
+   "UPMS",
+   "ACAP",
+   "ADIB",
+   "EFIC",
+   "ELEC",
+   "MAAL",
+   "MCRO",
+   "MHOT",
+   "PHGC",
+   "SCTS",
+   "SMPP",
+   "SPMD",
+   "SVCE",
+   "ATQA",
+   "BTFH",
+   "CERA",
+   "CLHO",
+   "DSCW",
+   "EBSC",
+   "GBCO",
+   "IBCT",
+   "ISPH",
+   "MLIC",
+   "SKPC",
+   "AALR",
+   "ATLC",
+   "EGAS",
+   "ELKA",
+   "ISMA",
+   "MCQE",
+   "NINH",
+   "PRMH",
+   "TORA",
+   "WCDF",
+   "ACTF",
+   "APSW",
+   "CFGH",
+   "DGTZ",
+   "EHDR",
+   "FERC",
+   "FTNS",
+   "GGRN",
+   "LKGP",
+   "MOED",
+   "NCGC",
+   "NEDA",
+   "RTVC",
+   "SCFM",
+   "UEFM",
+   "VALU",
+   "VLMR",
+   "ALUM",
+   "AMII",
+   "DAPH",
+   "EALR",
+   "EITP",
+   "ENGC",
+   "GSSC",
+   "IDRE",
+   "IRON",
+   "KWIN",
+   "MFSC",
+   "NHPS",
+   "ODIN",
+   "ROTO",
+   "WKOL"
+  ],
+  "moved_count": 190,
+  "moved": [
+   {
+    "ticker": "APSW",
+    "old_rank": 228,
+    "new_rank": 215,
+    "delta": 13,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "CFGH",
+    "old_rank": 229,
+    "new_rank": 216,
+    "delta": 13,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "EGAL",
+    "old_rank": 117,
+    "new_rank": 105,
+    "delta": 12,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "UTOP",
+    "old_rank": 104,
+    "new_rank": 116,
+    "delta": -12,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "BONY",
+    "old_rank": 154,
+    "new_rank": 142,
+    "delta": 12,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "EAST",
+    "old_rank": 155,
+    "new_rank": 143,
+    "delta": 12,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "CIEB",
+    "old_rank": 180,
+    "new_rank": 168,
+    "delta": 12,
+    "score_v2": 1.75,
+    "score_legacy": 1.75,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "PRCL",
+    "old_rank": 142,
+    "new_rank": 153,
+    "delta": -11,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "ADIB",
+    "old_rank": 192,
+    "new_rank": 182,
+    "delta": 10,
+    "score_v2": 1.5,
+    "score_legacy": 1.5,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "EITP",
+    "old_rank": 245,
+    "new_rank": 235,
+    "delta": 10,
+    "score_v2": 0,
+    "score_legacy": 0,
+    "raised_by": null
+   },
+   {
+    "ticker": "EEII",
+    "old_rank": 113,
+    "new_rank": 104,
+    "delta": 9,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "LCSW",
+    "old_rank": 116,
+    "new_rank": 107,
+    "delta": 9,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "ALCN",
+    "old_rank": 91,
+    "new_rank": 83,
+    "delta": 8,
+    "score_v2": 3.75,
+    "score_legacy": 3.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "CANA",
+    "old_rank": 93,
+    "new_rank": 85,
+    "delta": 8,
+    "score_v2": 3.75,
+    "score_legacy": 3.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "SIPC",
+    "old_rank": 107,
+    "new_rank": 115,
+    "delta": -8,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "ACAMD",
+    "old_rank": 147,
+    "new_rank": 139,
+    "delta": 8,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "POUL",
+    "old_rank": 144,
+    "new_rank": 152,
+    "delta": -8,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "OCPH",
+    "old_rank": 168,
+    "new_rank": 176,
+    "delta": -8,
+    "score_v2": 1.75,
+    "score_legacy": 1.75,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "SPMD",
+    "old_rank": 183,
+    "new_rank": 191,
+    "delta": -8,
+    "score_v2": 1.5,
+    "score_legacy": 1.5,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "ATQA",
+    "old_rank": 201,
+    "new_rank": 193,
+    "delta": 8,
+    "score_v2": 1.25,
+    "score_legacy": 1.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "SCFM",
+    "old_rank": 219,
+    "new_rank": 227,
+    "delta": -8,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "ARCC",
+    "old_rank": 109,
+    "new_rank": 102,
+    "delta": 7,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "PHAR",
+    "old_rank": 106,
+    "new_rank": 113,
+    "delta": -7,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "KORA",
+    "old_rank": 141,
+    "new_rank": 148,
+    "delta": -7,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "DOMT",
+    "old_rank": 176,
+    "new_rank": 169,
+    "delta": 7,
+    "score_v2": 1.75,
+    "score_legacy": 1.75,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "MILS",
+    "old_rank": 167,
+    "new_rank": 174,
+    "delta": -7,
+    "score_v2": 1.75,
+    "score_legacy": 1.75,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "EGAS",
+    "old_rank": 213,
+    "new_rank": 206,
+    "delta": 7,
+    "score_v2": 1,
+    "score_legacy": 1,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "ACTF",
+    "old_rank": 221,
+    "new_rank": 214,
+    "delta": 7,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "MOED",
+    "old_rank": 216,
+    "new_rank": 223,
+    "delta": -7,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "GSSC",
+    "old_rank": 244,
+    "new_rank": 237,
+    "delta": 7,
+    "score_v2": 0,
+    "score_legacy": 0,
+    "raised_by": null
+   },
+   {
+    "ticker": "ODIN",
+    "old_rank": 236,
+    "new_rank": 243,
+    "delta": -7,
+    "score_v2": 0,
+    "score_legacy": 0,
+    "raised_by": null
+   },
+   {
+    "ticker": "NAPR",
+    "old_rank": 86,
+    "new_rank": 92,
+    "delta": -6,
+    "score_v2": 3.75,
+    "score_legacy": 3.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "NIPH",
+    "old_rank": 105,
+    "new_rank": 111,
+    "delta": -6,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "ZMID",
+    "old_rank": 111,
+    "new_rank": 117,
+    "delta": -6,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "GGCC",
+    "old_rank": 140,
+    "new_rank": 146,
+    "delta": -6,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "EXPA",
+    "old_rank": 178,
+    "new_rank": 172,
+    "delta": 6,
+    "score_v2": 1.75,
+    "score_legacy": 1.75,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "UPMS",
+    "old_rank": 174,
+    "new_rank": 180,
+    "delta": -6,
+    "score_v2": 1.75,
+    "score_legacy": 1.75,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "ISPH",
+    "old_rank": 195,
+    "new_rank": 201,
+    "delta": -6,
+    "score_v2": 1.25,
+    "score_legacy": 1.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "GGRN",
+    "old_rank": 215,
+    "new_rank": 221,
+    "delta": -6,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "RTVC",
+    "old_rank": 220,
+    "new_rank": 226,
+    "delta": -6,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "ENGC",
+    "old_rank": 242,
+    "new_rank": 236,
+    "delta": 6,
+    "score_v2": 0,
+    "score_legacy": 0,
+    "raised_by": null
+   },
+   {
+    "ticker": "KWIN",
+    "old_rank": 234,
+    "new_rank": 240,
+    "delta": -6,
+    "score_v2": 0,
+    "score_legacy": 0,
+    "raised_by": null
+   },
+   {
+    "ticker": "MFSC",
+    "old_rank": 235,
+    "new_rank": 241,
+    "delta": -6,
+    "score_v2": 0,
+    "score_legacy": 0,
+    "raised_by": null
+   },
+   {
+    "ticker": "ROTO",
+    "old_rank": 238,
+    "new_rank": 244,
+    "delta": -6,
+    "score_v2": 0,
+    "score_legacy": 0,
+    "raised_by": null
+   },
+   {
+    "ticker": "GTEX",
+    "old_rank": 92,
+    "new_rank": 87,
+    "delta": 5,
+    "score_v2": 3.75,
+    "score_legacy": 3.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "GTHE",
+    "old_rank": 83,
+    "new_rank": 88,
+    "delta": -5,
+    "score_v2": 3.75,
+    "score_legacy": 3.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "MOSC",
+    "old_rank": 85,
+    "new_rank": 90,
+    "delta": -5,
+    "score_v2": 3.75,
+    "score_legacy": 3.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "PHTV",
+    "old_rank": 88,
+    "new_rank": 93,
+    "delta": -5,
+    "score_v2": 3.75,
+    "score_legacy": 3.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "LUTS",
+    "old_rank": 103,
+    "new_rank": 108,
+    "delta": -5,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "MASR",
+    "old_rank": 114,
+    "new_rank": 109,
+    "delta": 5,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "JUFO",
+    "old_rank": 152,
+    "new_rank": 147,
+    "delta": 5,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "APPC",
+    "old_rank": 172,
+    "new_rank": 167,
+    "delta": 5,
+    "score_v2": 1.75,
+    "score_legacy": 1.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "ELWA",
+    "old_rank": 166,
+    "new_rank": 171,
+    "delta": -5,
+    "score_v2": 1.75,
+    "score_legacy": 1.75,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "ACAP",
+    "old_rank": 186,
+    "new_rank": 181,
+    "delta": 5,
+    "score_v2": 1.5,
+    "score_legacy": 1.5,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "SVCE",
+    "old_rank": 187,
+    "new_rank": 192,
+    "delta": -5,
+    "score_v2": 1.5,
+    "score_legacy": 1.5,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "GBCO",
+    "old_rank": 194,
+    "new_rank": 199,
+    "delta": -5,
+    "score_v2": 1.25,
+    "score_legacy": 1.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "ATLC",
+    "old_rank": 210,
+    "new_rank": 205,
+    "delta": 5,
+    "score_v2": 1,
+    "score_legacy": 1,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "NINH",
+    "old_rank": 205,
+    "new_rank": 210,
+    "delta": -5,
+    "score_v2": 1,
+    "score_legacy": 1,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "FERC",
+    "old_rank": 224,
+    "new_rank": 219,
+    "delta": 5,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "LKGP",
+    "old_rank": 217,
+    "new_rank": 222,
+    "delta": -5,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "EALR",
+    "old_rank": 239,
+    "new_rank": 234,
+    "delta": 5,
+    "score_v2": 0,
+    "score_legacy": 0,
+    "raised_by": null
+   },
+   {
+    "ticker": "IDRE",
+    "old_rank": 243,
+    "new_rank": 238,
+    "delta": 5,
+    "score_v2": 0,
+    "score_legacy": 0,
+    "raised_by": null
+   },
+   {
+    "ticker": "NHPS",
+    "old_rank": 237,
+    "new_rank": 242,
+    "delta": -5,
+    "score_v2": 0,
+    "score_legacy": 0,
+    "raised_by": null
+   },
+   {
+    "ticker": "AIFI",
+    "old_rank": 8,
+    "new_rank": 4,
+    "delta": 4,
+    "score_v2": 10.25,
+    "score_legacy": 10.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 3.5
+    }
+   },
+   {
+    "ticker": "ZEOT",
+    "old_rank": 4,
+    "new_rank": 8,
+    "delta": -4,
+    "score_v2": 10.25,
+    "score_legacy": 10.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 3.5
+    }
+   },
+   {
+    "ticker": "COMI",
+    "old_rank": 58,
+    "new_rank": 54,
+    "delta": 4,
+    "score_v2": 5.5,
+    "score_legacy": 5.5,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 2.25
+    }
+   },
+   {
+    "ticker": "AMOC",
+    "old_rank": 76,
+    "new_rank": 72,
+    "delta": 4,
+    "score_v2": 4.25,
+    "score_legacy": 4.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "HDBK",
+    "old_rank": 77,
+    "new_rank": 73,
+    "delta": 4,
+    "score_v2": 4.25,
+    "score_legacy": 4.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "EGBE",
+    "old_rank": 100,
+    "new_rank": 96,
+    "delta": 4,
+    "score_v2": 3.5,
+    "score_legacy": 3.5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "GIHD",
+    "old_rank": 110,
+    "new_rank": 106,
+    "delta": 4,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "ASPI",
+    "old_rank": 145,
+    "new_rank": 141,
+    "delta": 4,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "EGCH",
+    "old_rank": 148,
+    "new_rank": 144,
+    "delta": 4,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "OFH",
+    "old_rank": 146,
+    "new_rank": 150,
+    "delta": -4,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "VLMRA",
+    "old_rank": 151,
+    "new_rank": 155,
+    "delta": -4,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "SMFR",
+    "old_rank": 175,
+    "new_rank": 179,
+    "delta": -4,
+    "score_v2": 1.75,
+    "score_legacy": 1.75,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "SCTS",
+    "old_rank": 185,
+    "new_rank": 189,
+    "delta": -4,
+    "score_v2": 1.5,
+    "score_legacy": 1.5,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "CLHO",
+    "old_rank": 200,
+    "new_rank": 196,
+    "delta": 4,
+    "score_v2": 1.25,
+    "score_legacy": 1.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "ISMA",
+    "old_rank": 204,
+    "new_rank": 208,
+    "delta": -4,
+    "score_v2": 1,
+    "score_legacy": 1,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "WCDF",
+    "old_rank": 209,
+    "new_rank": 213,
+    "delta": -4,
+    "score_v2": 1,
+    "score_legacy": 1,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "EHDR",
+    "old_rank": 222,
+    "new_rank": 218,
+    "delta": 4,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "VALU",
+    "old_rank": 225,
+    "new_rank": 229,
+    "delta": -4,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "WKOL",
+    "old_rank": 241,
+    "new_rank": 245,
+    "delta": -4,
+    "score_v2": 0,
+    "score_legacy": 0,
+    "raised_by": null
+   },
+   {
+    "ticker": "ADRI",
+    "old_rank": 20,
+    "new_rank": 17,
+    "delta": 3,
+    "score_v2": 8.75,
+    "score_legacy": 8.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "AMIA",
+    "old_rank": 74,
+    "new_rank": 71,
+    "delta": 3,
+    "score_v2": 4.25,
+    "score_legacy": 4.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "KZPC",
+    "old_rank": 71,
+    "new_rank": 74,
+    "delta": -3,
+    "score_v2": 4.25,
+    "score_legacy": 4.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "MOIN",
+    "old_rank": 72,
+    "new_rank": 75,
+    "delta": -3,
+    "score_v2": 4.25,
+    "score_legacy": 4.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "MPCI",
+    "old_rank": 73,
+    "new_rank": 76,
+    "delta": -3,
+    "score_v2": 4.25,
+    "score_legacy": 4.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "SCEM",
+    "old_rank": 75,
+    "new_rank": 78,
+    "delta": -3,
+    "score_v2": 4.25,
+    "score_legacy": 4.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "OIH",
+    "old_rank": 115,
+    "new_rank": 112,
+    "delta": 3,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "RREI",
+    "old_rank": 123,
+    "new_rank": 126,
+    "delta": -3,
+    "score_v2": 2.75,
+    "score_legacy": 2.75,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "RKAZ",
+    "old_rank": 128,
+    "new_rank": 131,
+    "delta": -3,
+    "score_v2": 2.75,
+    "score_legacy": 2.75,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "ABUK",
+    "old_rank": 136,
+    "new_rank": 133,
+    "delta": 3,
+    "score_v2": 2.5,
+    "score_legacy": 2.5,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "SEIG",
+    "old_rank": 160,
+    "new_rank": 163,
+    "delta": -3,
+    "score_v2": 2,
+    "score_legacy": 2,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "ADCI",
+    "old_rank": 169,
+    "new_rank": 166,
+    "delta": 3,
+    "score_v2": 1.75,
+    "score_legacy": 1.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "FNAR",
+    "old_rank": 170,
+    "new_rank": 173,
+    "delta": -3,
+    "score_v2": 1.75,
+    "score_legacy": 1.75,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "ELEC",
+    "old_rank": 181,
+    "new_rank": 184,
+    "delta": -3,
+    "score_v2": 1.5,
+    "score_legacy": 1.5,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "MAAL",
+    "old_rank": 182,
+    "new_rank": 185,
+    "delta": -3,
+    "score_v2": 1.5,
+    "score_legacy": 1.5,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "MCRO",
+    "old_rank": 189,
+    "new_rank": 186,
+    "delta": 3,
+    "score_v2": 1.5,
+    "score_legacy": 1.5,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "MHOT",
+    "old_rank": 190,
+    "new_rank": 187,
+    "delta": 3,
+    "score_v2": 1.5,
+    "score_legacy": 1.5,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "PHGC",
+    "old_rank": 191,
+    "new_rank": 188,
+    "delta": 3,
+    "score_v2": 1.5,
+    "score_legacy": 1.5,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "IBCT",
+    "old_rank": 197,
+    "new_rank": 200,
+    "delta": -3,
+    "score_v2": 1.25,
+    "score_legacy": 1.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "DGTZ",
+    "old_rank": 214,
+    "new_rank": 217,
+    "delta": -3,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "AJWA",
+    "old_rank": 7,
+    "new_rank": 5,
+    "delta": 2,
+    "score_v2": 10.25,
+    "score_legacy": 10.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 3.5
+    }
+   },
+   {
+    "ticker": "DCRC",
+    "old_rank": 17,
+    "new_rank": 19,
+    "delta": -2,
+    "score_v2": 8.75,
+    "score_legacy": 8.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 3.5
+    }
+   },
+   {
+    "ticker": "SUCE",
+    "old_rank": 18,
+    "new_rank": 20,
+    "delta": -2,
+    "score_v2": 8.75,
+    "score_legacy": 8.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 3.5
+    }
+   },
+   {
+    "ticker": "MPCO",
+    "old_rank": 28,
+    "new_rank": 30,
+    "delta": -2,
+    "score_v2": 7.5,
+    "score_legacy": 7.5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "MENA",
+    "old_rank": 45,
+    "new_rank": 43,
+    "delta": 2,
+    "score_v2": 6.25,
+    "score_legacy": 6.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.5
+    }
+   },
+   {
+    "ticker": "CICH",
+    "old_rank": 48,
+    "new_rank": 46,
+    "delta": 2,
+    "score_v2": 6,
+    "score_legacy": 6,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 2.25
+    }
+   },
+   {
+    "ticker": "HRHO",
+    "old_rank": 49,
+    "new_rank": 47,
+    "delta": 2,
+    "score_v2": 6,
+    "score_legacy": 6,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "MPRC",
+    "old_rank": 46,
+    "new_rank": 48,
+    "delta": -2,
+    "score_v2": 6,
+    "score_legacy": 6,
+    "raised_by": {
+     "concept": "momentum",
+     "label": "زخم",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "SPIN",
+    "old_rank": 47,
+    "new_rank": 49,
+    "delta": -2,
+    "score_v2": 6,
+    "score_legacy": 6,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 2.25
+    }
+   },
+   {
+    "ticker": "EGTS",
+    "old_rank": 53,
+    "new_rank": 55,
+    "delta": -2,
+    "score_v2": 5.5,
+    "score_legacy": 5.5,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 2.25
+    }
+   },
+   {
+    "ticker": "IFAP",
+    "old_rank": 56,
+    "new_rank": 58,
+    "delta": -2,
+    "score_v2": 5.5,
+    "score_legacy": 5.5,
+    "raised_by": {
+     "concept": "momentum",
+     "label": "زخم",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "ADPC",
+    "old_rank": 81,
+    "new_rank": 79,
+    "delta": 2,
+    "score_v2": 4.25,
+    "score_legacy": 4.25,
+    "raised_by": {
+     "concept": "momentum",
+     "label": "زخم",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "DTPP",
+    "old_rank": 97,
+    "new_rank": 95,
+    "delta": 2,
+    "score_v2": 3.5,
+    "score_legacy": 3.5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "GTWL",
+    "old_rank": 95,
+    "new_rank": 97,
+    "delta": -2,
+    "score_v2": 3.5,
+    "score_legacy": 3.5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "IEEC",
+    "old_rank": 96,
+    "new_rank": 98,
+    "delta": -2,
+    "score_v2": 3.5,
+    "score_legacy": 3.5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "NARE",
+    "old_rank": 108,
+    "new_rank": 110,
+    "delta": -2,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "RMDA",
+    "old_rank": 112,
+    "new_rank": 114,
+    "delta": -2,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "ASCM",
+    "old_rank": 125,
+    "new_rank": 123,
+    "delta": 2,
+    "score_v2": 2.75,
+    "score_legacy": 2.75,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "AXPH",
+    "old_rank": 129,
+    "new_rank": 127,
+    "delta": 2,
+    "score_v2": 2.75,
+    "score_legacy": 2.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "RUBX",
+    "old_rank": 134,
+    "new_rank": 136,
+    "delta": -2,
+    "score_v2": 2.5,
+    "score_legacy": 2.5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "GDWA",
+    "old_rank": 143,
+    "new_rank": 145,
+    "delta": -2,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "CSAG",
+    "old_rank": 162,
+    "new_rank": 160,
+    "delta": 2,
+    "score_v2": 2,
+    "score_legacy": 2,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "OCDI",
+    "old_rank": 173,
+    "new_rank": 175,
+    "delta": -2,
+    "score_v2": 1.75,
+    "score_legacy": 1.75,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "SMPP",
+    "old_rank": 188,
+    "new_rank": 190,
+    "delta": -2,
+    "score_v2": 1.5,
+    "score_legacy": 1.5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "BTFH",
+    "old_rank": 196,
+    "new_rank": 194,
+    "delta": 2,
+    "score_v2": 1.25,
+    "score_legacy": 1.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "CERA",
+    "old_rank": 193,
+    "new_rank": 195,
+    "delta": -2,
+    "score_v2": 1.25,
+    "score_legacy": 1.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "AALR",
+    "old_rank": 206,
+    "new_rank": 204,
+    "delta": 2,
+    "score_v2": 1,
+    "score_legacy": 1,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "MCQE",
+    "old_rank": 207,
+    "new_rank": 209,
+    "delta": -2,
+    "score_v2": 1,
+    "score_legacy": 1,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "FTNS",
+    "old_rank": 218,
+    "new_rank": 220,
+    "delta": -2,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "NEDA",
+    "old_rank": 227,
+    "new_rank": 225,
+    "delta": 2,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "UEFM",
+    "old_rank": 226,
+    "new_rank": 228,
+    "delta": -2,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "ALUM",
+    "old_rank": 233,
+    "new_rank": 231,
+    "delta": 2,
+    "score_v2": 0.5,
+    "score_legacy": 0.5,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 0.5
+    }
+   },
+   {
+    "ticker": "ICFC",
+    "old_rank": 3,
+    "new_rank": 2,
+    "delta": 1,
+    "score_v2": 10.5,
+    "score_legacy": 10.5,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 3.25
+    }
+   },
+   {
+    "ticker": "SUGR",
+    "old_rank": 2,
+    "new_rank": 3,
+    "delta": -1,
+    "score_v2": 10.5,
+    "score_legacy": 10.5,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 3.25
+    }
+   },
+   {
+    "ticker": "ARAB",
+    "old_rank": 5,
+    "new_rank": 6,
+    "delta": -1,
+    "score_v2": 10.25,
+    "score_legacy": 10.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 3.5
+    }
+   },
+   {
+    "ticker": "ETEL",
+    "old_rank": 6,
+    "new_rank": 7,
+    "delta": -1,
+    "score_v2": 10.25,
+    "score_legacy": 10.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 3.5
+    }
+   },
+   {
+    "ticker": "FAIT",
+    "old_rank": 16,
+    "new_rank": 15,
+    "delta": 1,
+    "score_v2": 9,
+    "score_legacy": 9,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 3.25
+    }
+   },
+   {
+    "ticker": "ICID",
+    "old_rank": 15,
+    "new_rank": 16,
+    "delta": -1,
+    "score_v2": 9,
+    "score_legacy": 9,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 3.25
+    }
+   },
+   {
+    "ticker": "AMPI",
+    "old_rank": 19,
+    "new_rank": 18,
+    "delta": 1,
+    "score_v2": 8.75,
+    "score_legacy": 8.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.5
+    }
+   },
+   {
+    "ticker": "COSG",
+    "old_rank": 23,
+    "new_rank": 22,
+    "delta": 1,
+    "score_v2": 8.25,
+    "score_legacy": 8.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.5
+    }
+   },
+   {
+    "ticker": "MBEG",
+    "old_rank": 22,
+    "new_rank": 23,
+    "delta": -1,
+    "score_v2": 8.25,
+    "score_legacy": 8.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 3.5
+    }
+   },
+   {
+    "ticker": "GPIM",
+    "old_rank": 25,
+    "new_rank": 24,
+    "delta": 1,
+    "score_v2": 8,
+    "score_legacy": 8,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 3.25
+    }
+   },
+   {
+    "ticker": "INFI",
+    "old_rank": 24,
+    "new_rank": 25,
+    "delta": -1,
+    "score_v2": 8,
+    "score_legacy": 8,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "COPR",
+    "old_rank": 29,
+    "new_rank": 28,
+    "delta": 1,
+    "score_v2": 7.5,
+    "score_legacy": 7.5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 3.5
+    }
+   },
+   {
+    "ticker": "KABO",
+    "old_rank": 30,
+    "new_rank": 29,
+    "delta": 1,
+    "score_v2": 7.5,
+    "score_legacy": 7.5,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 2.25
+    }
+   },
+   {
+    "ticker": "QNBE",
+    "old_rank": 36,
+    "new_rank": 35,
+    "delta": 1,
+    "score_v2": 7,
+    "score_legacy": 7,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "TANM",
+    "old_rank": 35,
+    "new_rank": 36,
+    "delta": -1,
+    "score_v2": 7,
+    "score_legacy": 7,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "NCCW",
+    "old_rank": 43,
+    "new_rank": 44,
+    "delta": -1,
+    "score_v2": 6.25,
+    "score_legacy": 6.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "UNIT",
+    "old_rank": 44,
+    "new_rank": 45,
+    "delta": -1,
+    "score_v2": 6.25,
+    "score_legacy": 6.25,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 2.25
+    }
+   },
+   {
+    "ticker": "AIDC",
+    "old_rank": 54,
+    "new_rank": 53,
+    "delta": 1,
+    "score_v2": 5.5,
+    "score_legacy": 5.5,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 2.25
+    }
+   },
+   {
+    "ticker": "ELSH",
+    "old_rank": 55,
+    "new_rank": 56,
+    "delta": -1,
+    "score_v2": 5.5,
+    "score_legacy": 5.5,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 2.25
+    }
+   },
+   {
+    "ticker": "EGSA",
+    "old_rank": 63,
+    "new_rank": 62,
+    "delta": 1,
+    "score_v2": 5,
+    "score_legacy": 5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "EOSB",
+    "old_rank": 62,
+    "new_rank": 63,
+    "delta": -1,
+    "score_v2": 5,
+    "score_legacy": 5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "ELNA",
+    "old_rank": 70,
+    "new_rank": 69,
+    "delta": 1,
+    "score_v2": 4.5,
+    "score_legacy": 4.5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 3.5
+    }
+   },
+   {
+    "ticker": "MBSC",
+    "old_rank": 69,
+    "new_rank": 70,
+    "delta": -1,
+    "score_v2": 4.5,
+    "score_legacy": 4.5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "ORAS",
+    "old_rank": 78,
+    "new_rank": 77,
+    "delta": 1,
+    "score_v2": 4.25,
+    "score_legacy": 4.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "EASB",
+    "old_rank": 79,
+    "new_rank": 80,
+    "delta": -1,
+    "score_v2": 4.25,
+    "score_legacy": 4.25,
+    "raised_by": {
+     "concept": "momentum",
+     "label": "زخم",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "EPCO",
+    "old_rank": 80,
+    "new_rank": 81,
+    "delta": -1,
+    "score_v2": 4.25,
+    "score_legacy": 4.25,
+    "raised_by": {
+     "concept": "momentum",
+     "label": "زخم",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "CPCI",
+    "old_rank": 87,
+    "new_rank": 86,
+    "delta": 1,
+    "score_v2": 3.75,
+    "score_legacy": 3.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "NAHO",
+    "old_rank": 90,
+    "new_rank": 91,
+    "delta": -1,
+    "score_v2": 3.75,
+    "score_legacy": 3.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2.75
+    }
+   },
+   {
+    "ticker": "INEG",
+    "old_rank": 98,
+    "new_rank": 99,
+    "delta": -1,
+    "score_v2": 3.5,
+    "score_legacy": 3.5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "SWDY",
+    "old_rank": 99,
+    "new_rank": 100,
+    "delta": -1,
+    "score_v2": 3.5,
+    "score_legacy": 3.5,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "CRST",
+    "old_rank": 102,
+    "new_rank": 103,
+    "delta": -1,
+    "score_v2": 3.25,
+    "score_legacy": 3.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "CIRA",
+    "old_rank": 122,
+    "new_rank": 121,
+    "delta": 1,
+    "score_v2": 3,
+    "score_legacy": 3,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "MICH",
+    "old_rank": 121,
+    "new_rank": 122,
+    "delta": -1,
+    "score_v2": 3,
+    "score_legacy": 3,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "RAYA",
+    "old_rank": 126,
+    "new_rank": 125,
+    "delta": 1,
+    "score_v2": 2.75,
+    "score_legacy": 2.75,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "BIGP",
+    "old_rank": 127,
+    "new_rank": 128,
+    "delta": -1,
+    "score_v2": 2.75,
+    "score_legacy": 2.75,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "FIRE",
+    "old_rank": 130,
+    "new_rank": 129,
+    "delta": 1,
+    "score_v2": 2.75,
+    "score_legacy": 2.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "GOUR",
+    "old_rank": 131,
+    "new_rank": 130,
+    "delta": 1,
+    "score_v2": 2.75,
+    "score_legacy": 2.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1.75
+    }
+   },
+   {
+    "ticker": "GRCA",
+    "old_rank": 133,
+    "new_rank": 134,
+    "delta": -1,
+    "score_v2": 2.5,
+    "score_legacy": 2.5,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "OBRI",
+    "old_rank": 138,
+    "new_rank": 137,
+    "delta": 1,
+    "score_v2": 2.5,
+    "score_legacy": 2.5,
+    "raised_by": {
+     "concept": "momentum",
+     "label": "زخم",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "UEGC",
+    "old_rank": 137,
+    "new_rank": 138,
+    "delta": -1,
+    "score_v2": 2.5,
+    "score_legacy": 2.5,
+    "raised_by": {
+     "concept": "momentum",
+     "label": "زخم",
+     "points": 2
+    }
+   },
+   {
+    "ticker": "AMES",
+    "old_rank": 139,
+    "new_rank": 140,
+    "delta": -1,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "PHDC",
+    "old_rank": 150,
+    "new_rank": 151,
+    "delta": -1,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "TAQA",
+    "old_rank": 153,
+    "new_rank": 154,
+    "delta": -1,
+    "score_v2": 2.25,
+    "score_legacy": 2.25,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "ORWE",
+    "old_rank": 163,
+    "new_rank": 162,
+    "delta": 1,
+    "score_v2": 2,
+    "score_legacy": 2,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "ECAP",
+    "old_rank": 171,
+    "new_rank": 170,
+    "delta": 1,
+    "score_v2": 1.75,
+    "score_legacy": 1.75,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "RAKT",
+    "old_rank": 179,
+    "new_rank": 178,
+    "delta": 1,
+    "score_v2": 1.75,
+    "score_legacy": 1.75,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "EFIC",
+    "old_rank": 184,
+    "new_rank": 183,
+    "delta": 1,
+    "score_v2": 1.5,
+    "score_legacy": 1.5,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 1.5
+    }
+   },
+   {
+    "ticker": "DSCW",
+    "old_rank": 198,
+    "new_rank": 197,
+    "delta": 1,
+    "score_v2": 1.25,
+    "score_legacy": 1.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "EBSC",
+    "old_rank": 199,
+    "new_rank": 198,
+    "delta": 1,
+    "score_v2": 1.25,
+    "score_legacy": 1.25,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "ELKA",
+    "old_rank": 208,
+    "new_rank": 207,
+    "delta": 1,
+    "score_v2": 1,
+    "score_legacy": 1,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "PRMH",
+    "old_rank": 212,
+    "new_rank": 211,
+    "delta": 1,
+    "score_v2": 1,
+    "score_legacy": 1,
+    "raised_by": {
+     "concept": "relative",
+     "label": "نسبي",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "TORA",
+    "old_rank": 211,
+    "new_rank": 212,
+    "delta": -1,
+    "score_v2": 1,
+    "score_legacy": 1,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 1
+    }
+   },
+   {
+    "ticker": "NCGC",
+    "old_rank": 223,
+    "new_rank": 224,
+    "delta": -1,
+    "score_v2": 0.75,
+    "score_legacy": 0.75,
+    "raised_by": {
+     "concept": "trend",
+     "label": "اتجاه",
+     "points": 0.75
+    }
+   },
+   {
+    "ticker": "AMII",
+    "old_rank": 231,
+    "new_rank": 232,
+    "delta": -1,
+    "score_v2": 0.5,
+    "score_legacy": 0.5,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 0.5
+    }
+   },
+   {
+    "ticker": "DAPH",
+    "old_rank": 232,
+    "new_rank": 233,
+    "delta": -1,
+    "score_v2": 0.5,
+    "score_legacy": 0.5,
+    "raised_by": {
+     "concept": "volume",
+     "label": "حجم",
+     "points": 0.5
+    }
+   },
+   {
+    "ticker": "IRON",
+    "old_rank": 240,
+    "new_rank": 239,
+    "delta": 1,
+    "score_v2": 0,
+    "score_legacy": 0,
+    "raised_by": null
+   }
+  ],
+  "option_c_grade_weights_inside_cap": {
+   "rule": "the same fixed cap per concept, but inside it the rule keeps its measured grade weight — the cap stops one concept dominating, the grade keeps the evidence",
+   "order": [
+    "SNFC",
+    "ICFC",
+    "SUGR",
+    "AIFI",
+    "AJWA",
+    "ARAB",
+    "ETEL",
+    "ZEOT",
+    "BQDC",
+    "FAITA",
+    "EFID",
+    "ETRS",
+    "ACGC",
+    "EFIH",
+    "FAIT",
+    "ICID",
+    "ADRI",
+    "AMPI",
+    "DCRC",
+    "SUCE",
+    "CPME",
+    "COSG",
+    "MBEG",
+    "GPIM",
+    "INFI",
+    "MMAT",
+    "AFDI",
+    "COPR",
+    "KABO",
+    "MPCO",
+    "SAUD",
+    "MOIL",
+    "TWSA",
+    "AIH",
+    "QNBE",
+    "TANM",
+    "SDTI",
+    "CCAP",
+    "FWRY",
+    "EGREF",
+    "TALM",
+    "MEPA",
+    "MENA",
+    "NCCW",
+    "UNIT",
+    "CICH",
+    "HRHO",
+    "MPRC",
+    "SPIN",
+    "WATP",
+    "HELI",
+    "TMGH",
+    "AIDC",
+    "COMI",
+    "EGTS",
+    "ELSH",
+    "HBCO",
+    "IFAP",
+    "AMER",
+    "HALN",
+    "UNIP",
+    "EGSA",
+    "EOSB",
+    "AREH",
+    "RACC",
+    "TRTO",
+    "CCRS",
+    "BIOC",
+    "ELNA",
+    "MBSC",
+    "AMIA",
+    "AMOC",
+    "HDBK",
+    "KZPC",
+    "MOIN",
+    "MPCI",
+    "ORAS",
+    "SCEM",
+    "ADPC",
+    "EASB",
+    "EPCO",
+    "EMFD",
+    "ALCN",
+    "ALEX",
+    "CANA",
+    "CPCI",
+    "GTEX",
+    "GTHE",
+    "MIPH",
+    "MOSC",
+    "NAHO",
+    "NAPR",
+    "PHTV",
+    "TYCN",
+    "DTPP",
+    "EGBE",
+    "GTWL",
+    "IEEC",
+    "INEG",
+    "SWDY",
+    "VERT",
+    "ARCC",
+    "CRST",
+    "EEII",
+    "EGAL",
+    "GIHD",
+    "LCSW",
+    "LUTS",
+    "MASR",
+    "NARE",
+    "NIPH",
+    "OIH",
+    "PHAR",
+    "RMDA",
+    "SIPC",
+    "UTOP",
+    "ZMID",
+    "CNFN",
+    "AFMC",
+    "BINV",
+    "CIRA",
+    "MICH",
+    "ASCM",
+    "PRDC",
+    "RAYA",
+    "RREI",
+    "AXPH",
+    "BIGP",
+    "FIRE",
+    "GOUR",
+    "RKAZ",
+    "GMCI",
+    "ABUK",
+    "GRCA",
+    "MFPC",
+    "RUBX",
+    "OBRI",
+    "UEGC",
+    "ACAMD",
+    "AMES",
+    "ASPI",
+    "BONY",
+    "EAST",
+    "EGCH",
+    "GDWA",
+    "GGCC",
+    "JUFO",
+    "KORA",
+    "KRDI",
+    "OFH",
+    "PHDC",
+    "POUL",
+    "PRCL",
+    "TAQA",
+    "VLMRA",
+    "MTIE",
+    "ORHD",
+    "CAED",
+    "CEFM",
+    "CSAG",
+    "EDFM",
+    "ORWE",
+    "SEIG",
+    "UBEE",
+    "ISMQ",
+    "ADCI",
+    "APPC",
+    "CIEB",
+    "DOMT",
+    "ECAP",
+    "ELWA",
+    "EXPA",
+    "FNAR",
+    "MILS",
+    "OCDI",
+    "OCPH",
+    "OLFI",
+    "RAKT",
+    "SMFR",
+    "UPMS",
+    "ACAP",
+    "ADIB",
+    "EFIC",
+    "ELEC",
+    "MAAL",
+    "MCRO",
+    "MHOT",
+    "PHGC",
+    "SCTS",
+    "SMPP",
+    "SPMD",
+    "SVCE",
+    "ATQA",
+    "BTFH",
+    "CERA",
+    "CLHO",
+    "DSCW",
+    "EBSC",
+    "GBCO",
+    "IBCT",
+    "ISPH",
+    "MLIC",
+    "SKPC",
+    "AALR",
+    "ATLC",
+    "EGAS",
+    "ELKA",
+    "ISMA",
+    "MCQE",
+    "NINH",
+    "PRMH",
+    "TORA",
+    "WCDF",
+    "ACTF",
+    "APSW",
+    "CFGH",
+    "DGTZ",
+    "EHDR",
+    "FERC",
+    "FTNS",
+    "GGRN",
+    "LKGP",
+    "MOED",
+    "NCGC",
+    "NEDA",
+    "RTVC",
+    "SCFM",
+    "UEFM",
+    "VALU",
+    "VLMR",
+    "ALUM",
+    "AMII",
+    "DAPH",
+    "EALR",
+    "EITP",
+    "ENGC",
+    "GSSC",
+    "IDRE",
+    "IRON",
+    "KWIN",
+    "MFSC",
+    "NHPS",
+    "ODIN",
+    "ROTO",
+    "WKOL"
+   ],
+   "top8": [
+    {
+     "ticker": "SNFC",
+     "score": 11.25
+    },
+    {
+     "ticker": "ICFC",
+     "score": 10.5
+    },
+    {
+     "ticker": "SUGR",
+     "score": 10.5
+    },
+    {
+     "ticker": "AIFI",
+     "score": 10.25
+    },
+    {
+     "ticker": "AJWA",
+     "score": 10.25
+    },
+    {
+     "ticker": "ARAB",
+     "score": 10.25
+    },
+    {
+     "ticker": "ETEL",
+     "score": 10.25
+    },
+    {
+     "ticker": "ZEOT",
+     "score": 10.25
+    }
+   ],
+   "moved_count": 190
+  }
+ },
+ "option_score_cut": {
+  "applied": false,
+  "rule": "publish the first 15 names by score instead of cutting on the count of conditions",
+  "today_list_size": 13,
+  "would_enter": [
+   "EFIH",
+   "FAIT"
+  ],
+  "would_leave": [],
+  "note": "a change to who appears, so it is an option for Sayed and not a default"
+ },
+ "ceiling": {
+  "concepts_scored_today": 5,
+  "concepts_in_taxonomy": 12,
+  "max_points_today": 41.67,
+  "max_points_when_all_online": 100,
+  "note": "only the 12 conditions carry a per-name signal today, so 5 of 12 concepts can score and the ceiling is 41.67 of 100. The cap per concept is fixed by the taxonomy, so bringing the filters and indicators online raises the ceiling without moving any weight.",
+  "concepts": [
+   "breakout",
+   "momentum",
+   "relative",
+   "trend",
+   "volume"
+  ]
+ },
+ "singleton_concepts": {
+  "concepts": [
+   {
+    "concept": "divergence",
+    "members": 1,
+    "per_member": 8.3333,
+    "cap": 8.333
+   },
+   {
+    "concept": "session",
+    "members": 1,
+    "per_member": 8.3333,
+    "cap": 8.333
+   }
+  ],
+  "effect": "a concept with one member gives that member the whole cap: one passing rule is worth 8.33 points, against 0.0958 for one trend rule. This follows the fixed-cap rule as decided; it is the one place where the rule can be lifted by a single indicator. Flagged for a decision, not changed here."
+ }
+}

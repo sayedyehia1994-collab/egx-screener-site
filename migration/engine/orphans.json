@@ -1,0 +1,173 @@
+{
+ "schema": "egx-rules-orphans-v1",
+ "scanned_at": "2026-12-25",
+ "commit": "b4049740c5df85cc4e4a991ce69881ad9ad92a79",
+ "what_this_is": "Every rule found in the running platform, where it lives, and whether a definition file owns it. A rule that exists only in code is a rule that disappears silently in a rewrite: the code gets replaced and nobody notices the rule was never written down.",
+ "status_meaning": {
+  "moved_to_registry": "was code-only; now a row in rules-registry.json, and the golden harness proves the engine reproduces the old behaviour exactly",
+  "duplicate_implementation": "the same rule implemented twice with different inputs or thresholds — both live, both deciding something",
+  "rule_in_generator": "the rule is in a build script (Python), not in a definition file; it decides who appears on a screen",
+  "rule_in_output_only": "the rule's text or numbers exist only in a generated JSON — no definition file to edit",
+  "defined_in_data": "the thresholds are in a data file, but the code that applies them is elsewhere"
+ },
+ "entries": [
+  {
+   "id": "conds-12",
+   "where": "filter-picks.js:41-82",
+   "decides": "which of 12 conditions a name passes",
+   "status": "moved_to_registry",
+   "registry": "conditions",
+   "note": "thresholds (ADX>=20, RSI 50-75, within 10% of the 52-week high, relvol>=1, turnover>=5e6, tech>=0.1) existed nowhere but this array"
+  },
+  {
+   "id": "cut-selection",
+   "where": "filter-picks.js:11-17,150-157",
+   "decides": "how many conditions a name must pass, and how many names are published",
+   "status": "moved_to_registry",
+   "registry": "selection",
+   "note": "cutStart 10, minNames 5, minCut 7, maxNames 15, with a step-down loop"
+  },
+  {
+   "id": "weights-map",
+   "where": "filter-picks.js:19-20",
+   "decides": "what each grade is worth",
+   "status": "moved_to_registry",
+   "registry": "weights.map"
+  },
+  {
+   "id": "weight-source",
+   "where": "filter-picks.js:84-88",
+   "decides": "which grade a condition uses (criteria.json `g`), and the default when it has none",
+   "status": "moved_to_registry",
+   "registry": "weights.default",
+   "note": "the default is 1, not 0: an ungraded condition still counts"
+  },
+  {
+   "id": "strength-reading",
+   "where": "filter-picks.js:94-106",
+   "decides": "the قوي / متوسط / ضعيف reading shown on every row",
+   "status": "moved_to_registry",
+   "registry": "strength",
+   "note": "five readings; 3 agree and 0 against = strong, 2 agree and <=1 against = medium"
+  },
+  {
+   "id": "tab-ordering",
+   "where": "filter-picks.js:142-149",
+   "decides": "the order of the indicators table",
+   "status": "moved_to_registry",
+   "registry": "ordering.indicators",
+   "note": "score, then count, then distance from the 52-week high, then turnover"
+  },
+  {
+   "id": "home-ordering",
+   "where": "filter-picks.js:450-467",
+   "decides": "the order of the home list",
+   "status": "moved_to_registry",
+   "registry": "ordering.home",
+   "note": "section, then strong combination, then the reading, then ticker"
+  },
+  {
+   "id": "ticker-pattern",
+   "where": "filter-picks.js:136",
+   "decides": "whether a row is a stock at all",
+   "status": "moved_to_registry",
+   "registry": "exclusions.ticker_pattern",
+   "note": "^[A-Z0-9]{2,8}$ — the bond and index rows in screener.json are not stocks"
+  },
+  {
+   "id": "liquidity-gate",
+   "where": "filter-picks.js:135",
+   "decides": "whether a name reaches scoring",
+   "status": "moved_to_registry",
+   "registry": "exclusions.require_nonzero",
+   "note": "no volume or no turnover means no score"
+  },
+  {
+   "id": "bar-check-exclusion",
+   "where": "filter-picks.js:127-130",
+   "decides": "whether a name is kept out because its bars are suspect",
+   "status": "moved_to_registry",
+   "registry": "exclusions.bar_check_lists",
+   "note": "the lists are data (bar-check.json); the rule that a name on them is out was code"
+  },
+  {
+   "id": "home-ordering-html",
+   "where": "index.html:1034-1045",
+   "decides": "the order and the visible count of the same home list",
+   "status": "duplicate_implementation",
+   "note": "a SECOND ordering of filters-shortlist.json: strong combination first, then the file's own order, capped at 15 and 10. filter-picks.js orders the same names differently (section, combination, reading, ticker). Two live rules for one screen."
+  },
+  {
+   "id": "strength-reading-html",
+   "where": "index.html:4225-4245",
+   "decides": "the same reading on the chart and detail views",
+   "status": "duplicate_implementation",
+   "note": "a SECOND strength reading: it adds ADX (total 6 instead of 5), reads `close` instead of `price`, and appends a staleness suffix to the labels. The thresholds are the same, the inputs are not, so the two can disagree on the same name."
+  },
+  {
+   "id": "shortlist-sections",
+   "where": "scripts/build-filters.py:86-211",
+   "decides": "which names are in section1 (confirmed breakout) and section2 (candidates)",
+   "status": "rule_in_generator",
+   "note": "breakout = oneil_breakout; selective = any of six filters; triple = channel-55 + volume dry-up + near the 52-week high. Written in Python, in a builder, with no definition file."
+  },
+  {
+   "id": "shortlist-warnings",
+   "where": "scripts/build-filters.py:86-211",
+   "decides": "which names are removed by warnings",
+   "status": "rule_in_generator",
+   "note": "hanging man, dragonfly doji, MFI below 20, bearish engulfing, strong-volume decliner, breakaway gap up"
+  },
+  {
+   "id": "shortlist-ordering",
+   "where": "scripts/build-filters.py:910-911",
+   "decides": "the order the shortlist is written in",
+   "status": "rule_in_generator",
+   "note": "a THIRD ordering: strong combination, then a score function, then ticker"
+  },
+  {
+   "id": "picks-v2-gates",
+   "where": "scripts/build-picks-v2.py:8-20,123-175",
+   "decides": "the v2 picks list",
+   "status": "rule_in_generator",
+   "note": "liquidity top 90%, breakout above the 20-session high, volume >= 2x, stop by ATR multiple. A second, newer rule set living in its own builder."
+  },
+  {
+   "id": "final-verdict-gates",
+   "where": "final-verdict.json",
+   "decides": "the final verdict funnel",
+   "status": "rule_in_output_only",
+   "note": "liquidity 1,000,000 EGP, price >= 2, confirmed indicators 20, stop <= 8% — the numbers exist only in the generated file; nothing to edit, nothing to version"
+  },
+  {
+   "id": "decision-v2-rule",
+   "where": "decision-v2.json",
+   "decides": "the decision screen",
+   "status": "rule_in_output_only",
+   "note": "channel-55 breakout + volume dry-up + within 5% of the 52-week high + 3 of 5 confirmations — written as prose in a generated file"
+  },
+  {
+   "id": "bar-check-thresholds",
+   "where": "bar-check.json rules",
+   "decides": "when a bar is flagged",
+   "status": "defined_in_data",
+   "note": "close 0.5% outside its range, open 10% outside — the thresholds are in the data file, which is right; the code that applies them is build-chart-guard.py"
+  },
+  {
+   "id": "criteria-rule-text",
+   "where": "criteria-grades.csv column `rule`",
+   "decides": "how each criterion is turned into a signal",
+   "status": "rule_in_generator",
+   "note": "the text says 'top quintile of the session cross-section'; the code that does it is build-criteria.py, one criterion at a time"
+  }
+ ],
+ "counts": {
+  "total": 20,
+  "moved_to_registry": 10,
+  "duplicate_implementation": 2,
+  "rule_in_generator": 5,
+  "rule_in_output_only": 2,
+  "defined_in_data": 1
+ },
+ "what_the_new_engine_did": "the 10 moved rules now live in rules-registry.json and engine.js holds no threshold, no list and no field name of its own. The golden harness runs the engine against the frozen baseline: 39 of 39 checks, zero differences. The other 11 are named here because they are still where they were, and a rewrite that ignores them will drop them."
+}

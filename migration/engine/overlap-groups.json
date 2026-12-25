@@ -1,0 +1,608 @@
+{
+ "schema": "egx-overlap-groups-v1",
+ "version": "1.5.1",
+ "decided_at": "2026-12-25",
+ "decided_by": "Sayed, through the migration plan: membership from the definition, correlation as an audit",
+ "why_this_file_exists": "A group is a claim that two rules measure the same thing. That claim is a decision, so it lives here with a version and a reason, and it does not move when the data moves. Correlation is measured separately, on each data version, and can only confirm a group or raise an alarm about two groups that turned out to be the same — it can never rewrite the membership.",
+ "membership_rule": "A rule joins a concept and a method by what its definition says: its name, its category and the way it computes. Each assignment records the token that matched, so a wrong assignment can be traced to a wrong token instead of an opinion. A rule whose name states neither a concept nor a method is left ungrouped and reported: that is a definition that was never written, not a gap to paper over.",
+ "change_rule": "Changing a group is a new version of this file with a date and a reason. It is never a side effect of a data update, and it is never done to make a correlation table look tidier.",
+ "concepts": [
+  {
+   "id": "trend",
+   "label": "اتجاه",
+   "when": [
+    "trend",
+    "ema",
+    "sma",
+    "moving average",
+    "supertrend",
+    "ichimoku",
+    "structure",
+    "channel",
+    "ribbon",
+    "trendline",
+    "regime",
+    "bos",
+    "choch",
+    "parabolic",
+    "sar",
+    "adx",
+    "اتجاه",
+    "هيكل",
+    "قناة",
+    "متوسط",
+    "aroon",
+    "pos",
+    "hull",
+    "qqe",
+    "ut bot",
+    "halftrend",
+    "alphatrend",
+    "vortex",
+    "chandelier"
+   ]
+  },
+  {
+   "id": "momentum",
+   "label": "زخم",
+   "when": [
+    "momentum",
+    "rsi",
+    "roc",
+    "rate of change",
+    "macd",
+    "cci",
+    "stoch",
+    "awesome",
+    "ultimate",
+    "williams",
+    "tsi",
+    "smi",
+    "zscore",
+    "z-score",
+    "زخم",
+    "قوة",
+    "chg",
+    "elder",
+    "صاعد",
+    "هابط",
+    "جلستين",
+    "مومنتيوم",
+    "صعود",
+    "هبوط",
+    "جلسات +",
+    "في 5 جلسات"
+   ]
+  },
+  {
+   "id": "mean_reversion",
+   "label": "رجوع للمتوسط",
+   "when": [
+    "reversion",
+    "overbought",
+    "oversold",
+    "exhaustion",
+    "mean reversion",
+    "reversal",
+    "revert",
+    "fade",
+    "trap",
+    "انعكاس",
+    "ارتداد",
+    "ارجاع",
+    "نجمة"
+   ]
+  },
+  {
+   "id": "volatility",
+   "label": "تقلب",
+   "when": [
+    "volatility",
+    "atr",
+    "range",
+    "squeeze",
+    "bollinger",
+    "keltner",
+    "deviation",
+    "std",
+    "variance",
+    "session ranges",
+    "box",
+    "تقلب",
+    "مدى",
+    "بولنجر",
+    "range filter",
+    "range dna",
+    "vix"
+   ]
+  },
+  {
+   "id": "volume",
+   "label": "حجم",
+   "when": [
+    "volume",
+    "vol",
+    "obv",
+    "cmf",
+    "money flow",
+    "mfi",
+    "accumulation",
+    "distribution",
+    "vwap",
+    "participation",
+    "قيمة تداول",
+    "حجم",
+    "فوليوم",
+    "dryup",
+    "dry up",
+    "volume spike",
+    "volume product",
+    "aggregated volume"
+   ]
+  },
+  {
+   "id": "breakout",
+   "label": "اختراق",
+   "when": [
+    "breakout",
+    "break out",
+    "donchian",
+    "channel break",
+    "new high",
+    "new low",
+    "52w",
+    "52-week",
+    "breakdown",
+    "اختراق",
+    "كسر",
+    "قمة",
+    "قاع"
+   ]
+  },
+  {
+   "id": "levels",
+   "label": "مستويات",
+   "when": [
+    "support",
+    "resistance",
+    "pivot",
+    "level",
+    "zone",
+    "supply",
+    "demand",
+    "order block",
+    "imbalance",
+    "liquidity pool",
+    "pool",
+    "fair value gap",
+    "fvg",
+    "sweep",
+    "bsl",
+    "ssl",
+    "مستوى",
+    "مستويات",
+    "دعم",
+    "مقاومة",
+    "منطقة"
+   ]
+  },
+  {
+   "id": "pattern",
+   "label": "نماذج",
+   "when": [
+    "pattern",
+    "engulf",
+    "doji",
+    "hammer",
+    "harami",
+    "morning star",
+    "evening star",
+    "three white",
+    "three black",
+    "pin bar",
+    "power bar",
+    "bar finder",
+    "candle",
+    "شمعة",
+    "نموذج",
+    "بار",
+    "shooting",
+    "نجمة",
+    "white",
+    "بيضاء",
+    "ثلاث شموع",
+    "double top",
+    "double bottom",
+    "cup & handle",
+    "cup and handle"
+   ]
+  },
+  {
+   "id": "relative",
+   "label": "نسبي",
+   "when": [
+    "relative",
+    "ratio",
+    "percentile",
+    "rank",
+    "quintile",
+    "cross-section",
+    "versus",
+    "vs market",
+    "probabilit",
+    "hit rate",
+    "التقييم",
+    "أداء",
+    "نسبي"
+   ]
+  },
+  {
+   "id": "divergence",
+   "label": "دايفرجنس",
+   "when": [
+    "divergence",
+    "دايفرجنس"
+   ]
+  },
+  {
+   "id": "internals",
+   "label": "داخل السوق",
+   "when": [
+    "breadth",
+    "advance",
+    "decline",
+    "internals",
+    "sentiment",
+    "put call",
+    "شامل السوق"
+   ]
+  },
+  {
+   "id": "smoothing",
+   "label": "تنعيم",
+   "when": [
+    "smooth",
+    "filter factory",
+    "ehler",
+    "denoise",
+    "kalman",
+    "fourier",
+    "تنعيم"
+   ]
+  },
+  {
+   "id": "session",
+   "label": "توقيت الجلسة",
+   "when": [
+    "session",
+    "asian",
+    "rush hour",
+    "ny macro",
+    "opening range"
+   ]
+  },
+  {
+   "id": "meta",
+   "label": "قاعدة مركّبة على قواعد",
+   "when": [
+    "veto",
+    "union",
+    "selective",
+    "shortlist"
+   ]
+  }
+ ],
+ "methods": [
+  {
+   "id": "divergence",
+   "label": "تباعد",
+   "when": [
+    "divergence",
+    "دايفرجنس"
+   ]
+  },
+  {
+   "id": "shape",
+   "label": "شكل",
+   "when": [
+    "pattern",
+    "engulf",
+    "doji",
+    "hammer",
+    "harami",
+    "star",
+    "pin bar",
+    "power bar",
+    "candle",
+    "shape",
+    "شمعة",
+    "نموذج",
+    "بار",
+    "ثلاث شموع",
+    "white",
+    "double top",
+    "double bottom",
+    "cup & handle",
+    "cup and handle"
+   ]
+  },
+  {
+   "id": "zone",
+   "label": "منطقة",
+   "when": [
+    "pool",
+    "zone",
+    "fair value gap",
+    "fvg",
+    "order block",
+    "imbalance",
+    "bsl",
+    "ssl",
+    "levels",
+    "level",
+    "مستويات",
+    "منطقة"
+   ]
+  },
+  {
+   "id": "sweep",
+   "label": "كنس سيولة",
+   "when": [
+    "sweep",
+    "trap",
+    "grab",
+    "stop hunt",
+    "كنس"
+   ]
+  },
+  {
+   "id": "structure",
+   "label": "بنية",
+   "when": [
+    "structure",
+    "bos",
+    "choch",
+    "regime",
+    "swing",
+    "هيكل"
+   ]
+  },
+  {
+   "id": "stat",
+   "label": "إحصاء",
+   "when": [
+    "probabilit",
+    "hit rate",
+    "statistic",
+    "odds",
+    "احتمال"
+   ]
+  },
+  {
+   "id": "session",
+   "label": "جلسة",
+   "when": [
+    "session",
+    "asian",
+    "rush hour",
+    "opening range"
+   ]
+  },
+  {
+   "id": "transform",
+   "label": "تحويل",
+   "when": [
+    "filter factory",
+    "smooth",
+    "ehler",
+    "kalman",
+    "fourier",
+    "denoise",
+    "transform"
+   ]
+  },
+  {
+   "id": "composite",
+   "label": "مركّب",
+   "when": [
+    "combo",
+    "composite",
+    "confluence",
+    "multi",
+    "score",
+    "votes",
+    "setup",
+    "engine",
+    "intelligence",
+    "pro ",
+    "xl",
+    "desk",
+    "veto",
+    "union",
+    "selective",
+    "follow",
+    "meta"
+   ]
+  },
+  {
+   "id": "percentile",
+   "label": "مرتبة نسبية",
+   "when": [
+    "percentile",
+    "quintile",
+    "rank",
+    "top ",
+    "bottom ",
+    "decile",
+    "z-score",
+    "zscore"
+   ]
+  },
+  {
+   "id": "extreme_break",
+   "label": "كسر حد أقصى",
+   "when": [
+    "breakout",
+    "breakdown",
+    "new high",
+    "new low",
+    "52w",
+    "52-week",
+    "donchian",
+    "channel break",
+    "highest",
+    "lowest",
+    "اختراق",
+    "قمة",
+    "قاع",
+    "كسر"
+   ]
+  },
+  {
+   "id": "band",
+   "label": "نطاق",
+   "when": [
+    "bollinger",
+    "keltner",
+    "band",
+    "envelope",
+    "deviation",
+    "channel"
+   ]
+  },
+  {
+   "id": "cumulative",
+   "label": "تراكم",
+   "when": [
+    "obv",
+    "accumulation",
+    "distribution",
+    "cumulative",
+    "cum(",
+    "cumsum",
+    "money flow"
+   ]
+  },
+  {
+   "id": "pivot",
+   "label": "نقاط تحوّل",
+   "when": [
+    "pivot",
+    "fractal",
+    "zigzag",
+    "sar"
+   ]
+  },
+  {
+   "id": "ma_relation",
+   "label": "علاقة متوسطات",
+   "when": [
+    "ema",
+    "sma",
+    "moving average",
+    "ma cross",
+    "crossover",
+    "ribbon",
+    "supertrend",
+    "ichimoku",
+    "parabolic",
+    "متوسط",
+    "كروس",
+    "cross",
+    "hull",
+    "qqe",
+    "ut bot",
+    "halftrend",
+    "alphatrend",
+    "vortex",
+    "chandelier"
+   ]
+  },
+  {
+   "id": "threshold",
+   "label": "عتبة ثابتة",
+   "when": [
+    "rsi",
+    "cci",
+    "mfi",
+    "stoch",
+    "adx",
+    "above 0",
+    "below 0",
+    "over 20",
+    "over 30",
+    "over 70",
+    "overbought",
+    "oversold",
+    "threshold",
+    "قيمة تداول",
+    "التقييم",
+    "_gt",
+    "_lt",
+    "above",
+    "below",
+    "over",
+    "%",
+    "موجب",
+    "تحوّل",
+    "جفاف",
+    "dryup",
+    "dry up",
+    "elder",
+    "pos",
+    "spike",
+    "vix",
+    "momentum"
+   ]
+  },
+  {
+   "id": "ratio",
+   "label": "نسبة",
+   "when": [
+    "ratio",
+    "relative",
+    "versus",
+    "vs ",
+    "normalized",
+    "normalised",
+    "percent",
+    "pct",
+    "أداء",
+    "chg",
+    "week"
+   ]
+  }
+ ],
+ "precedence": [
+  "divergence",
+  "shape",
+  "zone",
+  "sweep",
+  "structure",
+  "stat",
+  "session",
+  "transform",
+  "composite",
+  "percentile",
+  "extreme_break",
+  "band",
+  "cumulative",
+  "pivot",
+  "ma_relation",
+  "threshold",
+  "ratio"
+ ],
+ "correlation_audit": {
+  "rule": "measured on every data version, never used to choose a group",
+  "intra_group": "no alarm: members of one group are expected to correlate",
+  "cross_group_alarm": {
+   "metric": "phi coefficient on the signal vectors of the same session universe",
+   "threshold": 0.85,
+   "meaning": "two groups that the definition calls different are measuring the same thing; recorded as an alarm and resolved by a written decision, never by moving a member"
+  },
+  "inputs": {
+   "conditions": "screener.json rows + the engine's own evaluation (available now)",
+   "indicators_and_filters": "needs a per-session signal matrix (indicator id, ticker, session, signal). The repo does not hold one: scripts/indicator-results.csv carries per-indicator aggregates only. Until the measurement layer writes that matrix, the audit covers the conditions and says so."
+  }
+ }
+}

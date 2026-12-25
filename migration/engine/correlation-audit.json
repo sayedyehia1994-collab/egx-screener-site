@@ -1,0 +1,133 @@
+{
+ "schema": "egx-correlation-audit-v1",
+ "generated_at": "2026-12-25T20:07:05.185Z",
+ "data": {
+  "session": "2026-12-24",
+  "names": 245,
+  "source": "screener.json as the engine reads it"
+ },
+ "taxonomy_version": "1.5.1",
+ "computed": {
+  "scope": "the 12 conditions of the screening engine, on the names it scored this session",
+  "metric": "phi coefficient between two pass/fail vectors",
+  "pairs": 66,
+  "threshold": 0.85,
+  "alarms": [],
+  "highest_pairs": [
+   {
+    "a": "rsi",
+    "b": "tech",
+    "group_a": "momentum:threshold",
+    "group_b": "relative:threshold",
+    "same_group": false,
+    "phi": 0.776,
+    "names": 245
+   },
+   {
+    "a": "sma50",
+    "b": "rsi",
+    "group_a": "trend:ma_relation",
+    "group_b": "momentum:threshold",
+    "same_group": false,
+    "phi": 0.724,
+    "names": 245
+   },
+   {
+    "a": "sma200",
+    "b": "align",
+    "group_a": "trend:ma_relation",
+    "group_b": "trend:ma_relation",
+    "same_group": true,
+    "phi": 0.708,
+    "names": 245
+   },
+   {
+    "a": "sma50",
+    "b": "tech",
+    "group_a": "trend:ma_relation",
+    "group_b": "relative:threshold",
+    "same_group": false,
+    "phi": 0.707,
+    "names": 245
+   },
+   {
+    "a": "m3",
+    "b": "near",
+    "group_a": "relative:threshold",
+    "group_b": "breakout:extreme_break",
+    "same_group": false,
+    "phi": 0.634,
+    "names": 245
+   },
+   {
+    "a": "rsi",
+    "b": "m1",
+    "group_a": "momentum:threshold",
+    "group_b": "relative:threshold",
+    "same_group": false,
+    "phi": 0.592,
+    "names": 245
+   },
+   {
+    "a": "sma50",
+    "b": "m1",
+    "group_a": "trend:ma_relation",
+    "group_b": "relative:threshold",
+    "same_group": false,
+    "phi": 0.585,
+    "names": 245
+   },
+   {
+    "a": "m1",
+    "b": "tech",
+    "group_a": "relative:threshold",
+    "group_b": "relative:threshold",
+    "same_group": true,
+    "phi": 0.535,
+    "names": 245
+   },
+   {
+    "a": "m3",
+    "b": "tech",
+    "group_a": "relative:threshold",
+    "group_b": "relative:threshold",
+    "same_group": true,
+    "phi": 0.52,
+    "names": 245
+   },
+   {
+    "a": "sma200",
+    "b": "m3",
+    "group_a": "trend:ma_relation",
+    "group_b": "relative:threshold",
+    "same_group": false,
+    "phi": 0.486,
+    "names": 245
+   },
+   {
+    "a": "sma50",
+    "b": "m3",
+    "group_a": "trend:ma_relation",
+    "group_b": "relative:threshold",
+    "same_group": false,
+    "phi": 0.484,
+    "names": 245
+   },
+   {
+    "a": "sma200",
+    "b": "tech",
+    "group_a": "trend:ma_relation",
+    "group_b": "relative:threshold",
+    "same_group": false,
+    "phi": 0.483,
+    "names": 245
+   }
+  ]
+ },
+ "not_computed": {
+  "scope": "the 46 filters and the measured indicators",
+  "why": "needs a per-session signal matrix (indicator id, ticker, session, signal). The repo does not hold one: scripts/indicator-results.csv carries per-indicator aggregates only. Until the measurement layer writes that matrix, the audit covers the conditions and says so.",
+  "needed": "a per-session signal matrix: indicator id, ticker, session, signal. One row per signal, written by the measurement layer.",
+  "status": "blocked on that input, not skipped"
+ }
+}
