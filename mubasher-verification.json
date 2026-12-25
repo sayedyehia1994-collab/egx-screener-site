@@ -1,0 +1,192 @@
+{
+ "schema": "egx-mubasher-verification-v1",
+ "asof": "2026-12-24",
+ "reference": "exchange-table-2026-12-24.json (the exchange table prices the platform already shows)",
+ "gate": {
+  "min_match_rate": 90,
+  "min_matched": 50,
+  "close_tolerance_pct": 0.51
+ },
+ "session_alignment": {
+  "asked": 230,
+  "answered": 229,
+  "last_bar_date": "2026-12-24",
+  "note": "every answering symbol returned 2026-12-24 as its last bar, so the comparison is same-session"
+ },
+ "overall": {
+  "n": 228,
+  "matched": 208,
+  "rate_pct": 91.2,
+  "note": "never show this number on its own: it blends two populations that behave differently"
+ },
+ "liquid": {
+  "n": 198,
+  "matched": 193,
+  "rate_pct": 97.5
+ },
+ "thin": {
+  "n": 30,
+  "matched": 15,
+  "rate_pct": 50.0
+ },
+ "excluded": [
+  {
+   "ticker": "DEIN_r1",
+   "reason": "a rights line, not a share; 27.07% apart"
+  }
+ ],
+ "no_answer": [
+  "EGBKRSK01CV"
+ ],
+ "divergences": [
+  {
+   "ticker": "MICH",
+   "trades": 246.0,
+   "exchange_close": 41.75,
+   "mubasher_close": 41.49,
+   "diff_pct": -0.62
+  },
+  {
+   "ticker": "MENA",
+   "trades": 125.0,
+   "exchange_close": 6.4,
+   "mubasher_close": 6.36,
+   "diff_pct": -0.63
+  },
+  {
+   "ticker": "CNFN",
+   "trades": 260.0,
+   "exchange_close": 3.92,
+   "mubasher_close": 3.9,
+   "diff_pct": -0.51
+  },
+  {
+   "ticker": "WCDF",
+   "trades": 61.0,
+   "exchange_close": 491.0,
+   "mubasher_close": 488.05,
+   "diff_pct": -0.6
+  },
+  {
+   "ticker": "WKOL",
+   "trades": 45.0,
+   "exchange_close": 160.4,
+   "mubasher_close": 159.18,
+   "diff_pct": -0.76
+  },
+  {
+   "ticker": "APSW",
+   "trades": 47.0,
+   "exchange_close": 7.4,
+   "mubasher_close": 7.57,
+   "diff_pct": 2.3
+  },
+  {
+   "ticker": "MFSC",
+   "trades": 36.0,
+   "exchange_close": 32.39,
+   "mubasher_close": 32.19,
+   "diff_pct": -0.62
+  },
+  {
+   "ticker": "BINV",
+   "trades": 57.0,
+   "exchange_close": 49.3,
+   "mubasher_close": 49.82,
+   "diff_pct": 1.05
+  },
+  {
+   "ticker": "NAHO",
+   "trades": 15.0,
+   "exchange_close": 0.123,
+   "mubasher_close": 0.125,
+   "diff_pct": 1.63
+  },
+  {
+   "ticker": "CEFM",
+   "trades": 48.0,
+   "exchange_close": 113.11,
+   "mubasher_close": 113.8,
+   "diff_pct": 0.61
+  },
+  {
+   "ticker": "EDFM",
+   "trades": 15.0,
+   "exchange_close": 352.01,
+   "mubasher_close": 358.96,
+   "diff_pct": 1.97
+  },
+  {
+   "ticker": "MIPH",
+   "trades": 8.0,
+   "exchange_close": 758.9,
+   "mubasher_close": 750.0,
+   "diff_pct": -1.17
+  },
+  {
+   "ticker": "RAKT",
+   "trades": 18.0,
+   "exchange_close": 21.25,
+   "mubasher_close": 22.35,
+   "diff_pct": 5.18
+  },
+  {
+   "ticker": "TRTO",
+   "trades": 5.0,
+   "exchange_close": 0.059,
+   "mubasher_close": 0.06,
+   "diff_pct": 1.69
+  },
+  {
+   "ticker": "DGTZ",
+   "trades": 15.0,
+   "exchange_close": 1.7,
+   "mubasher_close": 1.78,
+   "diff_pct": 4.71
+  },
+  {
+   "ticker": "CFGH",
+   "trades": 2.0,
+   "exchange_close": 0.104,
+   "mubasher_close": 0.102,
+   "diff_pct": -1.92
+  },
+  {
+   "ticker": "GMCI",
+   "trades": 17.0,
+   "exchange_close": 1.56,
+   "mubasher_close": 1.51,
+   "diff_pct": -3.21
+  },
+  {
+   "ticker": "GTEX",
+   "trades": 1.0,
+   "exchange_close": 0.039,
+   "mubasher_close": 0.041,
+   "diff_pct": 5.13
+  },
+  {
+   "ticker": "ELNA",
+   "trades": 2.0,
+   "exchange_close": 39.22,
+   "mubasher_close": 41.28,
+   "diff_pct": 5.25
+  },
+  {
+   "ticker": "EOSB",
+   "trades": 5.0,
+   "exchange_close": 1.6,
+   "mubasher_close": 1.61,
+   "diff_pct": 0.63
+  }
+ ],
+ "hypothesis": "The divergences look like a different reference basis rather than a read error: they cluster in names with few trades and hold a near-constant gap. This is a hypothesis, not a finding.",
+ "thin_names_served_by_mubasher": [
+  "ELNA",
+  "NAHO",
+  "SAIB",
+  "TRTO"
+ ],
+ "rule": "A thin name whose price can only come from Mubasher is flagged unverified wherever it is shown. No filter rule, threshold or gate was changed.",
+ "generated_at": "2026-12-25T07:56:42+00:00"
+}
