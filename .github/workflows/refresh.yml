@@ -947,37 +947,30 @@ jobs:
           # archive is complete). If it is missing, treat the run as failed.
           RUN_OK=$(cat /tmp/run-ok 2>/dev/null || echo 0)
           if [ "$RUN_OK" = "1" ]; then
-            # Stage the working tree, not a list of names. Three files that every run rebuilt
-            # correctly never reached the page because their name was missing from that list:
-            # plans.json, final-verdict.json, and chart_guard.json - which sat three sessions
-            # behind while charts.json moved on, so the card kept drawing a series the guard had
-            # stopped. A hand-written list cannot keep up with the chain: any file a new step
-            # writes has to publish itself. .gitignore owns what stays out.
-            git add -A .
+            PUBLISH_MODE=all
           else
-            git reset -q
+            PUBLISH_MODE=status
+            echo "run failed: publishing status.json only, every other file stays as it was"
             if [ ! -f status.json ]; then
               echo "run failed before the status step wrote status.json; nothing to publish"
               exit 0
             fi
-            git add -f status.json
-            echo "run failed: publishing status.json only, every other file stays as it was"
-          fi
-          if git diff --cached --quiet; then
-            echo "Nothing new for this session."
-            exit 0
           fi
           # the session the data covers, not the newest session file at the root: run 24's
           # message said "session 2026-12-21" over files that were all on the 22nd.
           SESSION=$(python3 -c "import json;print(json.load(open('signals.json', encoding='utf-8')).get('asof') or '')")
           MSG="data: session ${SESSION:-$(date -u +%F)}"
-          git commit -m "$MSG"
-          # The page builder and the screener both push to this repo, several times a minute
-          # while the market is open. A push that loses that race is a run that published
-          # nothing while every step above it read green: that is how run 27 threw away a
-          # fully computed session. So: fetch and rebase onto origin/main immediately before
-          # every push attempt, keep trying with growing pauses for up to seven minutes, and
-          # if it still cannot land, name the files that were computed and lost.
+          # The page builder, the screener and the freshness watchdog all push to this repo,
+          # several times a minute while the market is open. A push that loses that race is a
+          # run that published nothing while every step above it read green: that is how run 27
+          # threw away a fully computed session.
+          #
+          # One loop owns staging, committing and pushing. There is exactly one staging block
+          # and it runs on every attempt, so the first attempt and a rebuild after a conflict
+          # cannot drift apart. Run #63 died on `stage_data: command not found`: the function
+          # had been replaced by an inline block and one stale call was left behind. There is no
+          # helper to go missing now.
+          NEED_COMMIT=1
           pushed=0
           attempts=0
           deadline=$(( $(date +%s) + 420 ))
@@ -986,19 +979,45 @@ jobs:
             if ! git fetch origin main; then
               echo "fetch of origin/main failed on attempt $attempts" >&2
             fi
-            if ! git rebase origin/main; then
-              # A rebase that conflicts on a one-line snapshot (screener.json, ohlc.json,
-              # status.json) leaves the tree stuck and every later push fails the same way: that
-              # is how run 27's predecessor lost a session. Abort it and rebuild the commit on
-              # the remote tip with only the files this chain owns, so nothing the page builder
-              # or the screener wrote gets reverted.
-              echo "rebase onto origin/main failed on attempt $attempts; rebuilding the commit on the remote tip" >&2
-              git rebase --abort 2>/dev/null || true
-              git reset --mixed origin/main || true
-              stage_data
-              if ! git diff --cached --quiet; then
-                git commit -m "$MSG" || true
+            # Move this run's commit onto whatever landed while it was building. A conflict on
+            # a snapshot file (status.json, screener.json, ohlc.json) is the watchdog or the
+            # page builder writing the same file: the tree this run built is the one to keep,
+            # so resolve by rebuilding the commit on the remote tip rather than by hand.
+            if ! git merge-base --is-ancestor origin/main HEAD; then
+              if ! git rebase origin/main; then
+                echo "rebase onto origin/main conflicted on attempt $attempts; rebuilding the commit on the remote tip" >&2
+                git rebase --abort 2>/dev/null || true
+                git reset -q --mixed origin/main || true
+                NEED_COMMIT=1
               fi
+            fi
+            if [ "$NEED_COMMIT" = "1" ]; then
+              # THE staging rule, in one place. A full run stages the working tree, not a list
+              # of names: three files that every run rebuilt correctly never reached the page
+              # because their name was missing from a hand-written list (plans.json,
+              # final-verdict.json, chart_guard.json). A failed run stages status.json and
+              # nothing else. .gitignore owns what stays out.
+              if [ "$PUBLISH_MODE" = "all" ]; then
+                git add -A .
+              else
+                git reset -q
+                git add -f status.json
+              fi
+              if git diff --cached --quiet; then
+                if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+                  echo "Nothing new for this session."
+                  exit 0
+                fi
+                echo "rebuild after a conflict produced no new content; the remote tip already holds it"
+              else
+                git commit -m "$MSG" || echo "commit on attempt $attempts failed; the tree is unchanged" >&2
+              fi
+              NEED_COMMIT=0
+            fi
+            if [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ]; then
+              echo "origin/main is already at this run's commit on attempt $attempts"
+              pushed=1
+              break
             fi
             if git push origin HEAD:main; then
               echo "pushed on attempt $attempts"
