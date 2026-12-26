@@ -10,6 +10,7 @@ var TABS=[
  ['الشارت','chart.html','M2 11.5l3.4-4 2.6 2.4 2.4-3.4 3.6 4.6M2 14h12'],
  ['فيبوناتشي','index.html#/fib','M2.5 4h11M2.5 8h7.5M2.5 12h4'],
  ['فلترة الأسهم','screener.html','M2 3h12L9.6 8.4V13l-3.2 1V8.4z'],
+ ['القوائم المالية','fundamentals.html','M4.5 2.5h5L12 5v8.5H4.5zM6.2 7.2h3.6M6.2 9.5h3.6M6.2 11.8h2.2'],
  ['الأرشيف','archive.html','M2 5.2 8 2l6 3.2v6.4L8 14.8 2 11.6z']
 ];
 document.getElementById('nav').innerHTML=TABS.map(function(t){

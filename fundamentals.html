@@ -13,6 +13,17 @@ html,body{margin:0;background:var(--bg);color:var(--ink);
   -webkit-text-size-adjust:100%}
 a{color:var(--blue);text-decoration:none}
 a:hover{text-decoration:underline}
+nav.sectabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+nav.sectabs a{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:6px 12px;border-radius:999px;
+  border:1px solid #e4e7ec;background:#f7f9fc;color:#4b5563;text-decoration:none;white-space:nowrap}
+nav.sectabs a svg{width:12px;height:12px;flex:0 0 auto}
+nav.sectabs a.on{background:#e8f1ff;border-color:#1d4ed8;color:var(--blue);font-weight:700;
+  box-shadow:inset 0 -2px 0 #1d4ed8}
+@media (max-width:520px){
+  nav.sectabs{flex-wrap:nowrap;overflow-x:auto;gap:4px;padding-bottom:2px;scrollbar-width:none;-ms-overflow-style:none}
+  nav.sectabs::-webkit-scrollbar{display:none;height:0}
+  nav.sectabs a{flex:0 0 auto;font-size:11px;padding:6px 9px}
+}
 .wrap{max-width:1180px;margin:0 auto;padding:16px 14px 60px;overflow-x:hidden}
 header.top{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;
   border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
@@ -91,6 +102,16 @@ td.empty{color:#c2c9d2}
     </div>
     <div class="chips" id="chips"></div>
   </header>
+  <nav class="sectabs" aria-label="أقسام الموقع">
+  <a href="./index.html#/list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13.2 2.9v3.3H9.9" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>تحديث السوق</span></a>
+  <a href="./index.html#/ind"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V6h2.6v7H2zm4.7 0V3h2.6v10H6.7zm4.7 0V8h2.6v5H11.4z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>المؤشرات</span></a>
+  <a href="./index.html#/va"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12.5 12.5 3M6.5 3h6v6" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>الاختراق</span></a>
+  <a href="./chart.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 11.5l3.4-4 2.6 2.4 2.4-3.4 3.6 4.6M2 14h12" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>الشارت</span></a>
+  <a href="./index.html#/fib"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h7.5M2.5 12h4" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>فيبوناتشي</span></a>
+  <a href="./screener.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12L9.6 8.4V13l-3.2 1V8.4z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>فلترة</span></a>
+  <a class="on" href="./fundamentals.html" aria-current="page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5h5L12 5v8.5H4.5zM6.2 7.2h3.6M6.2 9.5h3.6M6.2 11.8h2.2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>القوائم المالية</span></a>
+  <a href="./archive.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.2 8 2l6 3.2v6.4L8 14.8 2 11.6z" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M2 5.2 8 8.4l6-3.2M8 8.4v6.4" stroke="currentColor" stroke-width="1.2" fill="none"/></svg><span>الأرشيف</span></a>
+  </nav>
 
   <div class="controls">
     <input type="search" id="q" placeholder="اكتب كود السهم… مثال: COMI" autocomplete="off">
