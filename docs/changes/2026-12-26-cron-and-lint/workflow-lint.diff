@@ -1,0 +1,48 @@
+--- workflow-lint-6826b351.yml	2026-12-26 03:02:59.042341576 +0200
++++ workflow-lint-final.yml	2026-12-26 03:11:03.076993911 +0200
+@@ -38,7 +38,8 @@
+       # Three checks, the two that actually bit us and the one that keeps the file honest:
+       #   1. the file parses, and no mapping repeats a key (YAML keeps the last one silently);
+       #   2. no step id is used twice in the same job (valid YAML, invalid workflow);
+-      #   3. every `steps.<id>` reference names an id that exists somewhere in the file.
++      #   3. every `steps.<id>` reference names an id that exists in the same job (a reference cannot
++      #      reach a step in another job, so a file-wide id set would hide a real break and excuse a fake one).
+       - name: Parse every workflow, refuse duplicate keys and duplicate step ids
+         run: |
+           python3 - <<'PY'
+@@ -92,26 +93,29 @@
+                   print('::error file=%s::no `jobs:`' % path)
+                   errors += 1
+                   continue
+-              known = set()
+               for job_id, job in jobs.items():
+                   seen = {}
++                  job_ids = set()
+                   for index, step in enumerate((job or {}).get('steps') or []):
+                       sid = step.get('id')
+                       if not sid:
+                           continue
+-                      known.add(sid)
++                      sid = str(sid)
++                      job_ids.add(sid)
+                       if sid in seen:
+                           lines = [n for n, line in enumerate(raw.splitlines(), 1)
+-                                   if re.match(r'\s*id:\s*%s\s*(#.*)?$' % re.escape(sid), line)]
++                                   if re.match(r'\s*(?:-\s*)?id:\s*%s\s*(#.*)?$' % re.escape(sid), line)]
+                           print('::error file=%s::job %r uses the id %r twice — step %d %r and step %d %r (lines %s)'
+                                 % (path, job_id, sid, seen[sid][0], seen[sid][1], index,
+                                    step.get('name'), ', '.join(map(str, lines)) or '?'))
+                           errors += 1
+                       else:
+                           seen[sid] = (index, step.get('name'))
+-              for ref in sorted(set(re.findall(r'steps\.([A-Za-z0-9_-]+)\.', raw))):
+-                  if ref not in known:
+-                      print('::warning file=%s::steps.%s is referenced but no step has that id' % (path, ref))
++                  job_text = yaml.safe_dump({job_id: job})
++                  for ref in sorted(set(re.findall(r'steps\.([A-Za-z0-9_-]+)\.', job_text))):
++                      if ref not in job_ids:
++                          print('::warning file=%s::job %r references steps.%s but no step in that job has that id'
++                                % (path, job_id, ref))
+ 
+           print('%d workflow file(s) checked, %d error(s)' % (len(files), errors))
+           sys.exit(1 if errors else 0)

@@ -1,0 +1,43 @@
+--- a/.github/workflows/refresh.yml
++++ b/.github/workflows/refresh.yml
+@@ -15,14 +15,32 @@
+ # the page can say the data is not current instead of showing a stale session as fresh.
+ on:
+   schedule:
+-    - cron: '0 13 * * 0-4'
+-    - cron: '30 13 * * 0-4'
+-    - cron: '0 14 * * 0-4'
+-    - cron: '30 14 * * 0-4'
+-    - cron: '0 15 * * 0-4'
+-    # before the session opens (05:30 Cairo), so the day starts on the previous close
+-    # with everything refreshed.
+-    - cron: '30 3 * * 0-4'
++    # GitHub's scheduler is best-effort here, not a timetable. Of the twelve slots the old list
++    # offered on 23 and 24 December, three fired — seven to nine hours late, and all three failed —
++    # and every run that actually published a session was started by hand. Three things follow, and
++    # all three are in the times rather than in the count: keep off the top of the hour (:00 and
++    # :30 are the minutes the scheduler is busiest), keep out of the 13:00-15:00 UTC band where
++    # five of the six old slots sat, and space the attempts out so a delayed run does not queue
++    # behind the next one.
++    #
++    # Times are UTC and fixed. GitHub's cron does not follow a local timezone, so these four slots
++    # stay put and Cairo moves around them: Egypt adds an hour from the last Friday of April to the
++    # end of the last Thursday in October (Law 24 of 2023), which lands every slot one hour later
++    # in summer. That is the safe direction — the evening runs get staler, never earlier than the
++    # report, and the catch-up run still clears the 08:30 adjustment session by 1h53m. Agreed
++    # 26 December 2026; the per-line times below give both seasons.
++    #
++    # The EGX closes at 14:30 Cairo and publishes its daily report at about 16:06 Cairo (14:06
++    # UTC). A run before that finds yesterday's edition, leaves market_summary.json pending, and
++    # the chain treats it as a skip — so the first run of the evening is 71 minutes after the
++    # report, not after the close.
++    - cron: '17 15 * * 0-4'   # 17:17 Cairo winter / 18:17 summer - first run, 71 min after the daily report
++    - cron: '43 16 * * 0-4'   # 18:43 Cairo winter / 19:43 summer - retry, 86 min later
++    - cron: '7 18 * * 0-4'    # 20:07 Cairo winter / 21:07 summer - last retry of the evening, 84 min later
++    # before the day's order entry opens (08:30 Cairo), so a day whose evening runs never landed
++    # still starts on a current file: 2h53m of margin in winter and 1h53m in summer, and 4h23m /
++    # 3h23m ahead of continuous trading at 10:00.
++    - cron: '37 3 * * 0-4'    # 05:37 Cairo winter / 06:37 summer - catch-up
+   workflow_dispatch:
+ 
+ 

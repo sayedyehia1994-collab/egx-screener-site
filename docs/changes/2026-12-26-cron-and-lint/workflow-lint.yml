@@ -1,0 +1,122 @@
+name: Workflow file lint
+
+# A workflow file that does not parse never runs, and GitHub records that as a failed run on the
+# workflow itself — easy to miss when the thing you were watching was a different workflow. Twice
+# in four days refresh.yml was invalid on main: a YAML syntax error on 22 December (run #20, line
+# 33) and a step id used twice on 24 December (runs #47, #48, #50, #52 — `screener_tape`, pushed
+# by 41536ea and removed 4m41s later by 4a83c6a). For those minutes nothing on that workflow could
+# start, scheduled runs included, and nothing said so.
+#
+# This cannot stop the break: the commits are made from the web UI, so there is no pre-commit hook
+# to hang a check on. It turns a silent break into a red run with the file, the key or the id and
+# the line numbers, within seconds of the push.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+
+permissions:
+  contents: read
+
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pyyaml
+        run: python3 -m pip install --quiet pyyaml
+
+      # Three checks, the two that actually bit us and the one that keeps the file honest:
+      #   1. the file parses, and no mapping repeats a key (YAML keeps the last one silently);
+      #   2. no step id is used twice in the same job (valid YAML, invalid workflow);
+      #   3. every `steps.<id>` reference names an id that exists in the same job (a reference cannot
+      #      reach a step in another job, so a file-wide id set would hide a real break and excuse a fake one).
+      - name: Parse every workflow, refuse duplicate keys and duplicate step ids
+        run: |
+          python3 - <<'PY'
+          import glob, re, sys
+          import yaml
+
+
+          class UniqueKeyLoader(yaml.SafeLoader):
+              """SafeLoader that refuses a mapping with the same key twice."""
+
+
+          def construct_mapping(loader, node, deep=False):
+              mapping, lines = {}, {}
+              for key_node, value_node in node.value:
+                  key = loader.construct_object(key_node, deep=deep)
+                  if key in lines:
+                      raise yaml.YAMLError(
+                          'duplicate key %r: first at line %d, again at line %d'
+                          % (key, lines[key], key_node.start_mark.line + 1))
+                  lines[key] = key_node.start_mark.line + 1
+                  mapping[key] = loader.construct_object(value_node, deep=deep)
+              return mapping
+
+
+          UniqueKeyLoader.add_constructor(
+              yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construct_mapping)
+
+          files = sorted(glob.glob('.github/workflows/*.yml') + glob.glob('.github/workflows/*.yaml'))
+          if not files:
+              sys.exit('no workflow files under .github/workflows')
+
+          errors = 0
+          for path in files:
+              raw = open(path, encoding='utf-8').read()
+              try:
+                  doc = yaml.load(raw, Loader=UniqueKeyLoader)
+              except yaml.YAMLError as exc:
+                  print('::error file=%s::%s' % (path, str(exc).replace('\n', ' ')))
+                  errors += 1
+                  continue
+              if not isinstance(doc, dict):
+                  print('::error file=%s::the file is not a mapping' % path)
+                  errors += 1
+                  continue
+              # PyYAML reads an unquoted `on:` as the boolean True under YAML 1.1
+              if 'on' not in doc and True not in doc:
+                  print('::error file=%s::no `on:` trigger' % path)
+                  errors += 1
+              jobs = doc.get('jobs')
+              if not isinstance(jobs, dict) or not jobs:
+                  print('::error file=%s::no `jobs:`' % path)
+                  errors += 1
+                  continue
+              for job_id, job in jobs.items():
+                  seen = {}
+                  job_ids = set()
+                  for index, step in enumerate((job or {}).get('steps') or []):
+                      sid = step.get('id')
+                      if not sid:
+                          continue
+                      sid = str(sid)
+                      job_ids.add(sid)
+                      if sid in seen:
+                          lines = [n for n, line in enumerate(raw.splitlines(), 1)
+                                   if re.match(r'\s*(?:-\s*)?id:\s*%s\s*(#.*)?$' % re.escape(sid), line)]
+                          print('::error file=%s::job %r uses the id %r twice — step %d %r and step %d %r (lines %s)'
+                                % (path, job_id, sid, seen[sid][0], seen[sid][1], index,
+                                   step.get('name'), ', '.join(map(str, lines)) or '?'))
+                          errors += 1
+                      else:
+                          seen[sid] = (index, step.get('name'))
+                  job_text = yaml.safe_dump({job_id: job})
+                  for ref in sorted(set(re.findall(r'steps\.([A-Za-z0-9_-]+)\.', job_text))):
+                      if ref not in job_ids:
+                          print('::warning file=%s::job %r references steps.%s but no step in that job has that id'
+                                % (path, job_id, ref))
+
+          print('%d workflow file(s) checked, %d error(s)' % (len(files), errors))
+          sys.exit(1 if errors else 0)
+          PY
